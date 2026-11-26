@@ -8,6 +8,7 @@ import { useAppData } from '../hooks/useAppData';
 import { useAppNavigation } from '../hooks/useAppNavigation';
 import { useCloudSync } from '../hooks/useCloudSync';
 import { useLiveShareSync } from '../hooks/useLiveShareSync';
+import { useSafetyAlerts } from '../hooks/useSafetyAlerts';
 import { shouldShowOnboarding } from '../pages/Onboarding';
 import { useAccountFlows } from './useAccountFlows';
 import { useAppPreferences } from './useAppPreferences';
@@ -39,6 +40,13 @@ export const useAppShell = () => {
         events: data.events,
         simulation: data.simulation,
         calibrationFn: data.calibrationFn,
+    });
+
+    const safety = useSafetyAlerts({
+        events: data.events,
+        simulation: data.simulation,
+        labResults: data.labResults,
+        providedNowH: nowH,
     });
 
     const navigation = useAppNavigation(user);
@@ -146,6 +154,7 @@ export const useAppShell = () => {
         nowH,
         handleEditEvent,
         syncState,
+        safety,
     };
 };
 
