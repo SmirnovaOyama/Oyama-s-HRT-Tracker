@@ -10,11 +10,13 @@ import {
     getHormoneLevelAdvisory,
     isT_LabUnit,
     CPA_MIN_NGML,
+    SafetyAlert,
 } from '../../logic';
 import ResultChart from '../components/ResultChart';
 import DoseHeatmap from '../components/DoseHeatmap';
 import DoseAdvisoryNotice from '../components/DoseAdvisory';
 import Odometer from '../components/Odometer';
+import SafetyAlertNotice from '../components/SafetyAlertNotice';
 import LevelRail from '../components/LevelRail';
 import PixelCat from '../components/PixelCat';
 import DoseDoodle from '../components/DoseDoodle';
@@ -77,6 +79,8 @@ interface HomeProps {
      * moves to the journal's Stats.
      */
     embedded?: boolean;
+    safetyAlerts: SafetyAlert[];
+    onOpenSafetySettings: () => void;
 }
 
 const Home: React.FC<HomeProps> = ({
@@ -112,6 +116,8 @@ const Home: React.FC<HomeProps> = ({
     onNavigateToCommunityVote,
     onCommunityVoteSignIn,
     embedded = false,
+    safetyAlerts,
+    onOpenSafetySettings,
 }) => {
     const isDarkMode =
         theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
@@ -526,6 +532,16 @@ const Home: React.FC<HomeProps> = ({
                         {hasAdvisory && (
                             <div className={hasReading ? 'mt-3' : ''}>
                                 <DoseAdvisoryNotice advisory={doseAdvisory} hormoneAdvisory={hormoneAdvisory} t={t} />
+                            </div>
+                        )}
+
+                        {safetyAlerts.length > 0 && (
+                            <div className={hasReading || hasAdvisory ? 'mt-3' : ''}>
+                                <SafetyAlertNotice
+                                    alerts={safetyAlerts}
+                                    t={t}
+                                    onOpenSettings={onOpenSafetySettings}
+                                />
                             </div>
                         )}
 
