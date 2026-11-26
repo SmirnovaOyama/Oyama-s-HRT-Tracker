@@ -363,6 +363,7 @@ const AppViews = ({ shell }: { shell: AppShell }) => {
                                         onCommunityVoteSignIn={() => signInForCommunityVote('home')}
                                         safetyAlerts={safety.alerts}
                                         onOpenSafetySettings={() => handleViewChange('settings')}
+                                        safetyReminderEnabled={safety.enabled}
                                         embedded
                                     />
                                 }
@@ -388,6 +389,7 @@ const AppViews = ({ shell }: { shell: AppShell }) => {
                                 onDeleteQuickDose={deleteQuickDose}
                                 openEditId={editFromOverview}
                                 onOpenEditHandled={() => setEditFromOverview(null)}
+                                safetyReminderEnabled={safety.enabled}
                             />
                         )}
 
