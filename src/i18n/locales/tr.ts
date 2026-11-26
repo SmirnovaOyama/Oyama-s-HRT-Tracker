@@ -1187,4 +1187,17 @@ export const TR = {
     'session.unknown_device': 'Bilinmeyen cihaz',
     'session.sign_out_device': 'Cihazın oturumunu kapat',
     'account.passkey': 'Geçiş anahtarı',
+    'settings.section.safety': 'Güvenlik',
+    'settings.safety_reminder': 'Güvenlik hatırlatıcıları',
+    'settings.safety_reminder_desc':
+        'Aşırı değer açılır pencereleri, ana sayfa bildirimleri ve kırmızı noktalar; kapatınca hepsi gizlenir.',
+    'safety.modal.title_extreme': 'Aşırı değer tespit edildi',
+    'safety.modal.title_cumulative': 'Kümülatif doz yüksek',
+    'safety.modal.body': 'Kendinizi iyi hissetmiyorsanız lütfen tıbbi yardım alın.',
+    'safety.modal.disable_hint': 'Ayarlar → Güvenlik → Güvenlik hatırlatıcıları bölümünden kapatabilirsiniz',
+    'safety.modal.close': 'Kapat',
+    'safety.notice.critical': 'Aşırı değer tespit edildi. Lütfen inceleyin.',
+    'safety.notice.high': 'İncelenmesi gereken bir güvenlik uyarısı var.',
+    'safety.notice.notice': 'Güvenlik uyarısı var.',
+    'safety.notice.settings': 'Ayarlar',
 } as const;
