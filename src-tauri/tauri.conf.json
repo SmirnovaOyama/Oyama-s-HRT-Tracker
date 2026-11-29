@@ -1,16 +1,15 @@
 {
-  "$schema": "https://schema.tauri.app/config/1",
-  "package": {
-    "productName": "Oyama's HRT Tracker",
-    "version": "1.5.4"
-  },
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Oyama's HRT Tracker",
+  "version": "1.5.4",
+  "identifier": "com.smirnovayama.hrttracker",
   "build": {
     "beforeDevCommand": "npm run dev -- --host",
-    "devPath": "http://localhost:3000",
     "beforeBuildCommand": "npm run build",
-    "distDir": "../dist"
+    "devUrl": "http://localhost:3000",
+    "frontendDist": "../dist"
   },
-  "tauri": {
+  "app": {
     "windows": [
       {
         "label": "main",
@@ -23,37 +22,27 @@
         "fullscreen": false
       }
     ],
-    "bundle": {
-      "active": true,
-      "identifier": "com.smirnovayama.hrttracker",
-      "icon": [
-        "icons/32x32.png",
-        "icons/128x128.png",
-        "icons/128x128@2x.png",
-        "icons/icon.icns",
-        "icons/icon.ico"
-      ],
-      "targets": [
-        "dmg",
-        "app",
-        "msi"
-      ],
-      "macOS": {
-        "signingIdentity": "-"
-      }
-    },
     "security": {
       "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://hrt.mahiro.uk; object-src 'none'; base-uri 'self'; frame-ancestors 'self'; form-action 'self';"
     },
-    "allowlist": {
-      "all": false,
-      "shell": {
-        "all": false,
-        "open": true
-      }
-    },
-    "updater": {
-      "active": false
+    "withGlobalTauri": false
+  },
+  "bundle": {
+    "active": true,
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "targets": [
+      "dmg",
+      "app",
+      "msi"
+    ],
+    "macOS": {
+      "signingIdentity": "-"
     }
   }
 }
