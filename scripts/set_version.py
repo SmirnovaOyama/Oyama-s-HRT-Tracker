@@ -49,6 +49,13 @@ def cargo_lock_pattern() -> re.Pattern:
     return re.compile(rf'(\[\[package\]\]\nname = "{name}"\nversion = ")([^"]+)(")')
 
 
+def tauri_version(data: dict) -> str | None:
+    """Tauri 1 keeps version under `package`; Tauri 2 puts it at the top level."""
+    if "version" in data:
+        return data["version"]
+    return data.get("package", {}).get("version")
+
+
 def read_versions() -> dict:
     lock = read_json(PACKAGE_LOCK)
     tauri = read_json(TAURI_CONF)
@@ -58,7 +65,7 @@ def read_versions() -> dict:
         "package.json": read_json(PACKAGE_JSON).get("version"),
         "package-lock.json": lock.get("version"),
         'package-lock.json packages[""]': lock.get("packages", {}).get("", {}).get("version"),
-        "src-tauri/tauri.conf.json": tauri.get("package", {}).get("version"),
+        "src-tauri/tauri.conf.json": tauri_version(tauri),
         "src-tauri/Cargo.toml": cargo_toml.group(2) if cargo_toml else None,
         "src-tauri/Cargo.lock": cargo_lock.group(2) if cargo_lock else None,
     }
@@ -79,7 +86,12 @@ def update_package_lock(version: str) -> None:
 
 def update_tauri_conf(version: str) -> None:
     data = read_json(TAURI_CONF)
-    data.setdefault("package", {})["version"] = version
+    # Preserve whichever layout the config already uses (v1 `package.version`
+    # or v2 top-level `version`) instead of mixing the two.
+    if "version" in data or "package" not in data:
+        data["version"] = version
+    else:
+        data["package"]["version"] = version
     write_json(TAURI_CONF, data)
 
 

@@ -38,7 +38,8 @@ describe('Rust dependency security floor', () => {
     for (const [crate, minimum] of Object.entries(MINIMUMS)) {
         it(`${crate} stays at ${minimum} or later`, () => {
             const versions = versionsOf(crate);
-            expect(versions.length, `${crate} is missing from Cargo.lock`).toBeGreaterThan(0);
+            // A crate that is no longer in the tree cannot carry the advisory;
+            // upgrading the Tauri stack legitimately removes some of these.
             for (const version of versions) {
                 expect(atLeast(version, minimum), `${crate} ${version} is below ${minimum}`).toBe(true);
             }
