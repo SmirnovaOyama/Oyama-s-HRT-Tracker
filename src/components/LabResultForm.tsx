@@ -7,7 +7,6 @@ import { v4 as uuidv4 } from 'uuid';
 import DateTimePicker from './DateTimePicker';
 import { SelectChevron } from './CustomSelect';
 import { headerAction, headerActionAccent } from './PageHeader';
-import Segmented from './Segmented';
 import { LOCALE_MAP } from '../utils/helpers';
 import { clinicalUnit } from '../utils/clinicalUnit';
 
@@ -32,8 +31,6 @@ interface LabResultFormProps {
 type AssayChoice = LabAssay | 'unknown';
 const ASSAY_CHOICES: AssayChoice[] = ['unknown', ...LAB_ASSAYS];
 const withAssay = (choice: AssayChoice) => (choice === 'unknown' ? {} : { assay: choice });
-
-const divider = 'border-b-(length:--hairline) border-[var(--border)]';
 
 const E2_UNITS: LabUnit[] = ['pmol/l', 'pg/ml'];
 const T_UNITS: LabUnit[] = ['ng/dl', 'nmol/l'];
@@ -72,17 +69,9 @@ const HormoneValueField: React.FC<{
     const reading = parsed !== null ? otherUnitReading(parsed, unit, units) : null;
     return (
         <div>
-            <div className="flex items-center justify-between mb-3">
-                <label htmlFor={id} className="text-sm text-[var(--text)]">
-                    {label}
-                </label>
-                <Segmented
-                    options={units.map(u => ({ id: u, label: clinicalUnit(u) }))}
-                    value={unit}
-                    onChange={onUnitChange}
-                    aria-label={label}
-                />
-            </div>
+            <label htmlFor={id} className="mb-1.5 block text-xs font-medium text-[var(--text-muted)]">
+                {label}
+            </label>
             {/* The other-unit reading sits inside the field, so it appears
                 as you type without pushing the rows below it down. */}
             <div className="relative">
@@ -103,6 +92,21 @@ const HormoneValueField: React.FC<{
                         {reading}
                     </span>
                 )}
+            </div>
+            {/* The unit as chips under the figure, as the journal's amount has
+                them: one tap, both in sight, the chosen one in the accent. */}
+            <div className="mt-2.5 flex flex-wrap gap-2" role="group" aria-label={label}>
+                {units.map(u => (
+                    <button
+                        type="button"
+                        key={u}
+                        className={`chip ${unit === u ? 'chip-on' : 'chip-static'}`}
+                        aria-pressed={unit === u}
+                        onClick={() => onUnitChange(u)}
+                    >
+                        {clinicalUnit(u)}
+                    </button>
+                ))}
             </div>
         </div>
     );
@@ -190,9 +194,9 @@ const LabResultForm: React.FC<LabResultFormProps> = ({
 
     return (
         <div className="flex flex-col h-full">
-            <div className="flex-1">
+            <div className="flex flex-1 flex-col gap-5 pt-2">
                 {resultToEdit ? (
-                    <div className={`py-[18px] ${divider}`}>
+                    <div>
                         <HormoneValueField
                             label={editIsT ? t('lab.value_t') : t('lab.value')}
                             units={editIsT ? T_UNITS : E2_UNITS}
@@ -204,7 +208,7 @@ const LabResultForm: React.FC<LabResultFormProps> = ({
                     </div>
                 ) : (
                     <>
-                        <div className={`py-[18px] ${divider}`}>
+                        <div>
                             <HormoneValueField
                                 label={t('lab.value')}
                                 units={E2_UNITS}
@@ -214,7 +218,7 @@ const LabResultForm: React.FC<LabResultFormProps> = ({
                                 onValueChange={setE2Value}
                             />
                         </div>
-                        <div className={`py-[18px] ${divider}`}>
+                        <div>
                             <HormoneValueField
                                 label={t('lab.value_t')}
                                 units={T_UNITS}
@@ -223,6 +227,8 @@ const LabResultForm: React.FC<LabResultFormProps> = ({
                                 value={tValue}
                                 onValueChange={setTValue}
                             />
+                            {/* Said under the two figures it is about. */}
+                            <p className="mt-2 text-xs text-[var(--text-muted)]">{t('lab.dual_hint')}</p>
                         </div>
                     </>
                 )}
@@ -231,7 +237,7 @@ const LabResultForm: React.FC<LabResultFormProps> = ({
                     draw at once: one blood sample goes through one lab. Its
                     four answers as chips, as the journal offers a few short
                     choices: one tap, all of them in sight. */}
-                <div className={`py-[18px] ${divider}`}>
+                <div>
                     <span className="mb-1.5 block text-xs font-medium text-[var(--text-muted)]">{t('lab.assay')}</span>
                     <div className="flex flex-wrap gap-2" role="group" aria-label={t('lab.assay')}>
                         {ASSAY_CHOICES.map(a => (
@@ -249,12 +255,11 @@ const LabResultForm: React.FC<LabResultFormProps> = ({
                     {/* One line on the chosen method, so the choice can be made without looking it up. */}
                     <p className="mt-2 text-xs text-[var(--text-muted)]">{t(`lab.assay_desc.${assay}`)}</p>
                 </div>
-                {!resultToEdit && <p className="text-xs text-[var(--text-muted)] pt-2">{t('lab.dual_hint')}</p>}
 
                 {/* When the blood was drawn: as the journal asks the time, a
                     line that says it and unfolds the picker under it, after
                     what was measured. */}
-                <div className="pt-5">
+                <div>
                     <div className="flex items-center justify-between gap-3">
                         <span className="text-xs font-medium text-[var(--text-muted)]">{t('lab.date')}</span>
                         <button
