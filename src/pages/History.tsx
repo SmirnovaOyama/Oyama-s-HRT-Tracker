@@ -18,6 +18,7 @@ import { QuickDose } from '../components/dose_form/QuickDoseButtons';
 import { DoseDayGroup } from '../hooks/useAppData';
 import { inertWhen } from '../utils/inert';
 import { useUpdateHeld } from '../utils/swUpdate';
+import { useNavHeldAway } from '../components/BottomNav';
 
 const MAX_BATCH_COUNT = 365;
 
@@ -135,9 +136,12 @@ const History: React.FC<HistoryProps> = ({
 }) => {
     const { showDialog } = useDialog();
     const [editingId, setEditingId] = useState<string | null>(openEditId ?? null);
-    // A dose being written isn't cut short by the update screen. The add form
-    // stays mounted folded away, so it holds only while open.
+    // A dose being written isn't cut short by the update screen, and the
+    // phone's bar steps aside so its Save isn't under it, as the journal's
+    // does. The add form stays mounted folded away, so both hold only while
+    // it's open.
     useUpdateHeld(isQuickAddOpen || editingId !== null);
+    useNavHeldAway(isQuickAddOpen || editingId !== null);
 
     // Batch add: repeat the quick-add dose at a fixed interval.
     const [batchOn, setBatchOn] = useState(false);

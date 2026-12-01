@@ -180,6 +180,34 @@
     }
 }
 
+/* A tab of the bar, as the journal's: the current one terracotta, the rest
+   grey, the colour easing over icon and label as one, since the doodle takes
+   its ink from the label's. Pressed, the icon sinks a little. In the bar a
+   doodle is one ink, without its wash. */
+.nav-tab {
+    transition: color var(--duration-base) var(--ease-standard);
+}
+.nav-tab svg {
+    color: inherit;
+}
+.nav-tab svg [class*="fill-"] {
+    fill: none;
+}
+.nav-ico {
+    transition: scale var(--duration-quick) var(--ease-out);
+}
+.nav-tab:active .nav-ico {
+    scale: 0.9;
+}
+@media (prefers-reduced-motion: reduce) {
+    .nav-ico {
+        transition: none;
+    }
+    .nav-tab:active .nav-ico {
+        scale: none;
+    }
+}
+
 @keyframes slide-in-from-end {
     from {
         transform: translateX(calc(100% * var(--move-dir)));
