@@ -657,6 +657,16 @@ export const KO = {
 
     'account.title': '계정',
     'account.sign_out': '로그아웃',
+    'account.sign_out_held_n': '이 기기에 이 계정의 기록이 {n}건 있습니다.',
+    'account.sign_out_held_one': '이 기기에 이 계정의 기록이 1건 있습니다.',
+    'account.sign_out_held_none': '이 기기에는 이 계정의 투여·검사 기록이 없습니다.',
+    'account.sign_out_backed_up': '계정에 백업되어 있습니다.',
+    'account.sign_out_not_backed_up': '계정에 백업되어 있지 않습니다.',
+    'account.sign_out_keep': '이 기기에 남기기',
+    'account.sign_out_remove': '이 기기에서 삭제',
+    'account.sign_out_keep_hint': '다시 로그인하면 돌아옵니다.',
+    'account.sign_out_remove_backed': '계정 백업에서 되살릴 수 있습니다.',
+    'account.sign_out_remove_lost': '삭제하면 되돌릴 수 없습니다.',
     'account.sign_out_confirm':
         '기록은 계정과 함께 이 기기에 남아 있고, 다시 로그인하면 돌아옵니다. 로그아웃한 동안에는 로그아웃한 뒤에 남긴 기록만 표시됩니다.',
     'auth.sign_in': '로그인',

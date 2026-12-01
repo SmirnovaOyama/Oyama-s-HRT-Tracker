@@ -898,6 +898,16 @@ export const RU = {
     'nav.account': 'Аккаунт',
     'account.title': 'Аккаунт',
     'account.sign_out': 'Выйти',
+    'account.sign_out_held_n': 'Записей этого аккаунта на этом устройстве: {n}.',
+    'account.sign_out_held_one': 'На этом устройстве 1 запись этого аккаунта.',
+    'account.sign_out_held_none': 'На этом устройстве нет записей о дозах и анализах этого аккаунта.',
+    'account.sign_out_backed_up': 'Они сохранены в резервной копии в вашем аккаунте.',
+    'account.sign_out_not_backed_up': 'Они не сохранены в резервной копии.',
+    'account.sign_out_keep': 'Оставить на устройстве',
+    'account.sign_out_remove': 'Удалить с устройства',
+    'account.sign_out_keep_hint': 'Они вернутся, когда вы снова войдёте.',
+    'account.sign_out_remove_backed': 'Их можно будет восстановить из резервной копии.',
+    'account.sign_out_remove_lost': 'Их нельзя будет восстановить.',
     'account.sign_out_confirm':
         'Ваши записи останутся на этом устройстве вместе с аккаунтом и вернутся, когда вы снова войдёте. Пока вы не вошли, приложение показывает только то, что вы запишете после выхода.',
     'account.sign_out_confirm_clear':

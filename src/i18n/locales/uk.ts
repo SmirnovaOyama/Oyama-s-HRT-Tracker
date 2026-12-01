@@ -894,6 +894,16 @@ export const UK = {
     'nav.account': 'Акаунт',
     'account.title': 'Акаунт',
     'account.sign_out': 'Вийти',
+    'account.sign_out_held_n': 'Записів цього акаунта на цьому пристрої: {n}.',
+    'account.sign_out_held_one': 'На цьому пристрої 1 запис цього акаунта.',
+    'account.sign_out_held_none': 'На цьому пристрої немає записів про дози й аналізи цього акаунта.',
+    'account.sign_out_backed_up': 'Їх збережено в резервній копії у вашому акаунті.',
+    'account.sign_out_not_backed_up': 'Їх не збережено в резервній копії.',
+    'account.sign_out_keep': 'Залишити на пристрої',
+    'account.sign_out_remove': 'Видалити з пристрою',
+    'account.sign_out_keep_hint': 'Вони повернуться, коли ви знову ввійдете.',
+    'account.sign_out_remove_backed': 'Їх можна буде відновити з резервної копії.',
+    'account.sign_out_remove_lost': 'Їх не можна буде відновити.',
     'account.sign_out_confirm':
         'Ваші записи залишаться на цьому пристрої разом з акаунтом і повернуться, коли ви знову ввійдете. Поки ви не ввійшли, застосунок показує лише те, що ви запишете після виходу.',
     'account.sign_out_confirm_clear':

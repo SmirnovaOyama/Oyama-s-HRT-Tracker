@@ -921,6 +921,16 @@ export const EN_BASE = {
     'nav.account': 'Account',
     'account.title': 'Account',
     'account.sign_out': 'Sign out',
+    'account.sign_out_held_n': 'This device holds {n} records from this account.',
+    'account.sign_out_held_one': 'This device holds 1 record from this account.',
+    'account.sign_out_held_none': 'This device holds no dose or lab records from this account.',
+    'account.sign_out_backed_up': 'They\u2019re backed up to your account.',
+    'account.sign_out_not_backed_up': 'They aren\u2019t backed up to your account.',
+    'account.sign_out_keep': 'Keep on this device',
+    'account.sign_out_remove': 'Remove from this device',
+    'account.sign_out_keep_hint': 'They come back when you sign in again.',
+    'account.sign_out_remove_backed': 'Your backup can bring them back.',
+    'account.sign_out_remove_lost': 'They can\u2019t be brought back.',
     'account.sign_out_confirm':
         "Your records stay on this device with your account, and come back when you sign in again. While you're signed out, the app shows only what you record after signing out.",
     'account.sign_out_confirm_clear':
