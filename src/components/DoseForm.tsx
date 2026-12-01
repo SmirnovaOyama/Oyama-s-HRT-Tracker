@@ -2,7 +2,6 @@ import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { v4 as uuidv4 } from 'uuid';
 import { useTranslation } from '../contexts/LanguageContext';
 import { useDialog } from '../contexts/DialogContext';
-import CustomSelect from './CustomSelect';
 import DateTimePicker from './DateTimePicker';
 import {
     Route,
@@ -19,7 +18,7 @@ import {
     sublingualThetaFromHold as thetaFromHold,
     sublingualHoldFromTheta as holdFromTheta,
 } from '../../logic';
-import { Save, Trash, Info, Bookmark, BookmarkPlus, Close, Check, External, Busy } from './icons';
+import { Info, BookmarkPlus, Close, Check, External, Busy, Clock } from './icons';
 import { DoseAdvisoryLine } from './DoseAdvisory';
 import { LOCALE_MAP } from '../utils/helpers';
 import { doseOf, drugLabel, productNames } from '../utils/regimenText';
@@ -31,7 +30,8 @@ import PatchFields from './dose_form/PatchFields';
 import QuickDoseButtons, { QuickDose } from './dose_form/QuickDoseButtons';
 import { useHRTMode } from '../contexts/HRTModeContext';
 
-import { useEscapeLayer, SelectChevron } from './CustomSelect';
+import { SelectChevron } from './CustomSelect';
+import { headerAction, headerActionAccent } from './PageHeader';
 import GuideFold from './dose_form/GuideFold';
 import Tick from './Tick';
 import { cleanDoseMG } from '../utils/cleanDose';
@@ -92,6 +92,9 @@ interface DoseFormProps {
     /** Existing doses: a new dose starts on the route and drug of the last
      *  one, and recent use shows whether it is already running high. */
     events?: DoseEvent[];
+    /** Asked under the time, as the journal asks what hangs on when a dose
+     *  was taken there: History's batch add. */
+    afterTime?: React.ReactNode;
 }
 
 // A stored dose as it is put back into a field: "12.5", not "12.500". Still
@@ -138,6 +141,7 @@ const DoseForm: React.FC<DoseFormProps> = ({
     onAddQuickDose,
     onDeleteQuickDose,
     events = [],
+    afterTime,
 }) => {
     const { t, lang } = useTranslation();
     const { showDialog } = useDialog();
@@ -153,19 +157,8 @@ const DoseForm: React.FC<DoseFormProps> = ({
         setIsDatePickerOpen(false);
     };
     const isInitializingRef = useRef(false);
-    const [showTemplateMenu, setShowTemplateMenu] = useState(false);
     const [showSaveTemplateInput, setShowSaveTemplateInput] = useState(false);
     const [templateName, setTemplateName] = useState('');
-    // Likewise for the template menu: closing it, by Escape, by choosing a
-    // row or by deleting one (the dialog hands focus back to the row's delete
-    // button first), takes focus from the row to the Load Template button.
-    const templateMenuRef = useRef<HTMLDivElement>(null);
-    const loadTemplateButtonRef = useRef<HTMLButtonElement>(null);
-    const closeTemplateMenu = () => {
-        if (templateMenuRef.current?.contains(document.activeElement)) loadTemplateButtonRef.current?.focus();
-        setShowTemplateMenu(false);
-    };
-    useEscapeLayer(closeTemplateMenu, showTemplateMenu);
     // The name field and the bookmark button take turns in one spot, and the
     // hidden one is inert, so focus moves across with each swap instead of
     // being dropped on the page.
@@ -180,6 +173,10 @@ const DoseForm: React.FC<DoseFormProps> = ({
 
     // Form State
     const [dateStr, setDateStr] = useState('');
+    // A new dose starts at "Now", as the journal's do: it is taken the moment
+    // it is saved, however long the form stood open. Choosing a time in the
+    // picker, or editing a dose, gives it that time instead.
+    const [atNow, setAtNow] = useState(!eventToEdit);
     const { isTransmasc } = useHRTMode();
     const [route, setRoute] = useState<Route>(Route.injection);
     const [ester, setEster] = useState<Ester>(isTransmasc ? Ester.TC : Ester.EV);
@@ -506,7 +503,6 @@ const DoseForm: React.FC<DoseFormProps> = ({
 
     const handleLoadTemplate = (template: DoseTemplate) => {
         fillFrom(template, true);
-        setShowTemplateMenu(false);
         setTemplateTick('loaded');
     };
 
@@ -523,7 +519,7 @@ const DoseForm: React.FC<DoseFormProps> = ({
             isSavingRef.current = false;
             setIsSaving(false);
         };
-        let timeH = new Date(dateStr).getTime() / 3600000;
+        let timeH = atNow ? Date.now() / 3600000 : new Date(dateStr).getTime() / 3600000;
         if (isNaN(timeH)) {
             timeH = new Date().getTime() / 3600000;
         }
@@ -743,104 +739,60 @@ const DoseForm: React.FC<DoseFormProps> = ({
             window.open(url, '_blank', 'noopener,noreferrer');
         });
     };
-    const renderLoadTemplateControl = () => {
-        // Hidden rather than greyed out while there is nothing to load: a dead
-        // button gave no hint why. It appears once the bookmark button in the
-        // footer has saved a first template.
+    // Saved doses as chips at the top of the form, as the journal offers what
+    // was logged lately: one tap fills the form in, all of them in sight and
+    // nothing unfolding over the page. Each has its own × to forget it.
+    const renderTemplateChips = () => {
         if (eventToEdit || templates.length === 0) return null;
-
         return (
-            <div className="relative">
-                <button
-                    ref={loadTemplateButtonRef}
-                    type="button"
-                    onClick={() => setShowTemplateMenu(!showTemplateMenu)}
-                    aria-expanded={showTemplateMenu}
-                    className="px-2 py-1 text-xs font-medium rounded flex items-center gap-1 text-[var(--accent-ink)] hover:bg-[var(--accent-subtle)] dark:hover:bg-[var(--accent-subtle)]/20"
-                    title={t('template.load_title')}
-                >
-                    {/* The bookmark gives way to the tick for a moment once a
-                        template is loaded, the swap CopyTick makes for Copy. */}
-                    <span className="inline-grid shrink-0 place-items-center" aria-hidden="true">
-                        <Bookmark
-                            size={14}
-                            data-hidden={templateTick === 'loaded'}
-                            className="copy-glyph col-start-1 row-start-1"
-                        />
-                        <Tick
-                            on={templateTick === 'loaded'}
-                            size={14}
-                            tone="current"
-                            className="col-start-1 row-start-1"
-                        />
+            <div className="flex flex-wrap gap-2" role="group" aria-label={t('template.load_title')}>
+                {templates.map((template: DoseTemplate) => (
+                    <span key={template.id} className="chip chip-static gap-0.5 !pe-1 text-[var(--text)]">
+                        <button
+                            type="button"
+                            onClick={() => handleLoadTemplate(template)}
+                            className="max-w-[14rem] truncate text-start"
+                            title={template.name}
+                        >
+                            {template.name}
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() =>
+                                showDialog('confirm', template.name, () => onDeleteTemplate(template.id), {
+                                    danger: true,
+                                    title: t('template.delete_confirm'),
+                                    confirmLabel: t('btn.delete'),
+                                })
+                            }
+                            className="grid size-6 shrink-0 place-items-center rounded-full text-[var(--text-muted)] hover:text-[var(--danger)]"
+                            aria-label={`${t('btn.delete')} ${template.name}`}
+                        >
+                            <Close size={13} />
+                        </button>
                     </span>
-                    <span>{t('template.load_title')}</span>
-                </button>
-                {showTemplateMenu && (
-                    <div
-                        ref={templateMenuRef}
-                        className="absolute right-0 top-full mt-1 bg-[var(--field)] rounded-xl border-(length:--hairline) border-[var(--border)] w-64 max-h-64 overflow-y-auto z-50"
-                    >
-                        <div className="py-1">
-                            {templates.map((template: DoseTemplate) => (
-                                <div
-                                    key={template.id}
-                                    className="group flex items-center justify-between px-3 py-2.5 hover:bg-[var(--surface-hover)] border-b-(length:--hairline) border-[var(--border)] last:border-b-0"
-                                >
-                                    <button
-                                        type="button"
-                                        onClick={() => {
-                                            handleLoadTemplate(template);
-                                            closeTemplateMenu();
-                                        }}
-                                        className="flex-1 text-left"
-                                    >
-                                        <div className="whitespace-pre-line text-sm font-medium text-[var(--text)]">
-                                            {template.name.replaceAll(' · ', '\n')}
-                                        </div>
-                                        <div className="mt-0.5 text-xs text-[var(--text-muted)]">
-                                            <span className="block">{t(`route.${template.route}`)}</span>
-                                            <span className="block">
-                                                {template.extras[ExtraKey.releaseRateUGPerDay]
-                                                    ? `${template.extras[ExtraKey.releaseRateUGPerDay]} µg/d`
-                                                    : `${trimDose(template.doseMG)} mg`}
-                                            </span>
-                                        </div>
-                                    </button>
-                                    <button
-                                        type="button"
-                                        onClick={e => {
-                                            e.stopPropagation();
-                                            showDialog(
-                                                'confirm',
-                                                template.name,
-                                                () => {
-                                                    closeTemplateMenu();
-                                                    onDeleteTemplate(template.id);
-                                                },
-                                                {
-                                                    danger: true,
-                                                    title: t('template.delete_confirm'),
-                                                    confirmLabel: t('btn.delete'),
-                                                },
-                                            );
-                                        }}
-                                        // Shown on hover where there is one; at rest, muted, on a
-                                        // touch screen, where it used to take taps unseen.
-                                        className="tap-target opacity-0 group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100 p-1.5 text-[var(--text-muted)] hover:text-[var(--danger)] rounded shrink-0"
-                                        title={t('btn.delete')}
-                                        aria-label={`${t('btn.delete')} ${template.name}`}
-                                    >
-                                        <Trash size={13} />
-                                    </button>
-                                </div>
-                            ))}
-                        </div>
-                    </div>
-                )}
+                ))}
             </div>
         );
     };
+
+    /** The time a dose was taken, as the journal writes it: "Now" while it is. */
+    const whenText = () => {
+        if (atNow) return t('time.now');
+        if (!dateStr) return '—';
+        return new Date(dateStr).toLocaleString(LOCALE_MAP[lang] || 'en-US', {
+            month: 'short',
+            day: 'numeric',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: false,
+        });
+    };
+
+    /** A choice among a few short options, as the journal makes it: a chip. */
+    const chip = (active: boolean) => `chip ${active ? 'chip-on' : 'chip-static'}`;
+    const label = 'block text-xs font-medium text-[var(--text-muted)] mb-1.5';
 
     // A real form, so Enter in a field (or Go on a phone keyboard) saves.
     // noValidate: the browser's own bubbles would block a save over a step
@@ -864,7 +816,6 @@ const DoseForm: React.FC<DoseFormProps> = ({
                         {eventToEdit ? t('modal.dose.edit_title') : t('modal.dose.add_title')}
                     </h3>
                     <div className="flex gap-2 items-center">
-                        {renderLoadTemplateControl()}
                         <button
                             type="button"
                             onClick={onCancel}
@@ -877,68 +828,28 @@ const DoseForm: React.FC<DoseFormProps> = ({
                 </div>
             )}
 
-            {/* Inline Header (Simpler) */}
-            {isInline && !hideHeader && (
-                <div className="pb-4 border-b-(length:--hairline) border-[var(--border)] flex justify-between items-center">
-                    <span className="text-xs font-semibold text-[var(--text-muted)]">{t('timeline.add_title')}</span>
-                    {renderLoadTemplateControl()}
-                </div>
-            )}
-
             <div
                 className={`space-y-4 flex-1 ${!isInline ? 'overflow-y-auto px-6 pb-4' : hideHeader ? 'pb-2' : 'pb-4'}`}
             >
-                {/* Time */}
-                <div ref={timeRowRef}>
-                    <button
-                        ref={timeButtonRef}
-                        type="button"
-                        onClick={() => setIsDatePickerOpen(v => !v)}
-                        className="w-full flex items-center justify-between py-[18px] border-b-(length:--hairline) border-[var(--border)] text-start"
-                    >
-                        <span className="text-sm text-[var(--text)]">{t('field.time')}</span>
-                        <div className="flex items-center gap-1.5 text-[var(--text-muted)]">
-                            <span className="text-sm tabular-nums">
-                                {dateStr
-                                    ? new Date(dateStr).toLocaleString(LOCALE_MAP[lang] || 'en-US', {
-                                          month: 'short',
-                                          day: 'numeric',
-                                          year: 'numeric',
-                                          hour: '2-digit',
-                                          minute: '2-digit',
-                                          hour12: false,
-                                      })
-                                    : '—'}
-                            </span>
-                            <SelectChevron open={isDatePickerOpen} />
-                        </div>
-                    </button>
-                    <DateTimePicker
-                        isOpen={isDatePickerOpen}
-                        inline
-                        onClose={closeDatePicker}
-                        onConfirm={date => {
-                            const iso = new Date(date.getTime() - date.getTimezoneOffset() * 60000)
-                                .toISOString()
-                                .slice(0, 16);
-                            setDateStr(iso);
-                        }}
-                        initialDate={dateStr ? new Date(dateStr) : new Date()}
-                        mode="datetime"
-                        title={t('field.time')}
-                    />
-                </div>
+                {renderTemplateChips()}
 
-                {/* Route */}
-                <CustomSelect
-                    label={t('field.route')}
-                    value={route}
-                    onChange={val => setRoute(val as Route)}
-                    options={availableRoutes.map(r => ({
-                        value: r,
-                        label: t(`route.${r}`),
-                    }))}
-                />
+                {/* How: the routes as chips, as the journal's are. */}
+                <div>
+                    <span className={label}>{t('field.route')}</span>
+                    <div className="flex flex-wrap gap-2" role="group" aria-label={t('field.route')}>
+                        {availableRoutes.map(r => (
+                            <button
+                                type="button"
+                                key={r}
+                                className={chip(route === r)}
+                                aria-pressed={route === r}
+                                onClick={() => setRoute(r)}
+                            >
+                                {t(`route.${r}`)}
+                            </button>
+                        ))}
+                    </div>
+                </div>
 
                 {route === Route.patchRemove && (
                     <div className="text-xs text-[var(--text-muted)] bg-[var(--surface-hover)] p-3 rounded-[var(--radius-md)]">
@@ -948,18 +859,30 @@ const DoseForm: React.FC<DoseFormProps> = ({
 
                 {route !== Route.patchRemove && (
                     <>
-                        {/* Ester Selection */}
+                        {/* What: the compounds as chips too, and under them what
+                            the chosen one is sold as. */}
                         {availableEsters.length > 1 && (
-                            <CustomSelect
-                                label={t('field.ester')}
-                                value={ester}
-                                onChange={val => setEster(val as Ester)}
-                                options={availableEsters.map(e => ({
-                                    value: e,
-                                    label: drugLabel(e, t),
-                                    description: productNames(route, e, t) || undefined,
-                                }))}
-                            />
+                            <div>
+                                <span className={label}>{t('field.ester')}</span>
+                                <div className="flex flex-wrap gap-2" role="group" aria-label={t('field.ester')}>
+                                    {availableEsters.map(e => (
+                                        <button
+                                            type="button"
+                                            key={e}
+                                            className={chip(ester === e)}
+                                            aria-pressed={ester === e}
+                                            onClick={() => setEster(e)}
+                                        >
+                                            {drugLabel(e, t)}
+                                        </button>
+                                    ))}
+                                </div>
+                                {productNames(route, ester, t) && (
+                                    <p className="mt-2 text-xs text-[var(--text-muted)]">
+                                        {productNames(route, ester, t)}
+                                    </p>
+                                )}
+                            </div>
                         )}
 
                         {quickDoses && onAddQuickDose && onDeleteQuickDose && (
@@ -1238,18 +1161,47 @@ const DoseForm: React.FC<DoseFormProps> = ({
                         )}
                     </>
                 )}
+                {/* When: as the journal asks it, a line that says the time and
+                    unfolds the picker under it, after what was taken. What
+                    hangs on the time (History's batch add) is asked under it. */}
+                <div ref={timeRowRef}>
+                    <div className="flex items-center justify-between gap-3">
+                        <span className={`${label} !mb-0`}>{t('field.time')}</span>
+                        <button
+                            ref={timeButtonRef}
+                            type="button"
+                            onClick={() => setIsDatePickerOpen(v => !v)}
+                            aria-expanded={isDatePickerOpen}
+                            className={`${isDatePickerOpen ? headerActionAccent : headerAction} -me-2.5 tabular-nums`}
+                        >
+                            <Clock size={16} />
+                            {whenText()}
+                            <SelectChevron open={isDatePickerOpen} />
+                        </button>
+                    </div>
+                    <DateTimePicker
+                        isOpen={isDatePickerOpen}
+                        inline
+                        onClose={closeDatePicker}
+                        onConfirm={date => {
+                            const iso = new Date(date.getTime() - date.getTimezoneOffset() * 60000)
+                                .toISOString()
+                                .slice(0, 16);
+                            setDateStr(iso);
+                            setAtNow(false);
+                        }}
+                        initialDate={dateStr ? new Date(dateStr) : new Date()}
+                        mode="datetime"
+                        title={t('field.time')}
+                    />
+                    {afterTime}
+                </div>
             </div>
 
-            {/* Footer Buttons. On a phone the template controls and Save
-                share one row, Save taking the rest of it; on rows of their own
-                they put Save under the floating nav for an injection at
-                390x844. Save keeps a 12rem basis and doesn't shrink, so when
-                the template name field opens it drops to a full row below.
-                Cancel and Save (the edit form in the list) keep a row of their
-                own, where neither label has to wrap. */}
-            <div
-                className={`flex flex-wrap gap-x-2 gap-y-2 justify-between items-center shrink-0 border-t-(length:--hairline) border-[var(--border)] ${!isInline ? 'px-6 py-3' : hideHeader ? 'py-2' : 'py-3'}`}
-            >
+            {/* The buttons, as the journal's form ends: the one that saves, Cancel
+                beside it, and what else there is to do with this dose at the
+                far end (keep it as a template, delete it). */}
+            <div className={`flex flex-wrap items-center gap-x-3 gap-y-2 ${!isInline ? 'px-6 py-3' : 'pt-5'}`}>
                 {/* Says what the tick shows, for anyone who can't see it. */}
                 <span role="status" className="sr-only">
                     {templateTick === 'saved'
@@ -1258,7 +1210,13 @@ const DoseForm: React.FC<DoseFormProps> = ({
                           ? t('template.loaded')
                           : ''}
                 </span>
-                <div className="flex gap-2 items-center flex-wrap min-h-10">
+                <button type="submit" disabled={isSaving} className="btn-primary min-w-[5.5rem]">
+                    {isSaving ? <Busy size={16} className="animate-spin" /> : t('btn.save')}
+                </button>
+                <button type="button" onClick={onCancel} className="btn-secondary">
+                    {t('btn.cancel')}
+                </button>
+                <div className="ms-auto flex items-center">
                     {/* Template Save Section. Both halves clip, to collapse to
                         nothing in turn, so their buttons draw the focus ring
                         inside their own box, where it isn't cut off. */}
@@ -1319,10 +1277,7 @@ const DoseForm: React.FC<DoseFormProps> = ({
                             <button
                                 ref={templateButtonRef}
                                 type="button"
-                                onClick={() => {
-                                    setShowSaveTemplateInput(true);
-                                    setShowTemplateMenu(false);
-                                }}
+                                onClick={() => setShowSaveTemplateInput(true)}
                                 className="p-2 text-[var(--text-muted)] hover:text-[var(--accent-ink)] rounded flex items-center justify-center focus-inset"
                                 title={t('template.save_title')}
                                 aria-label={t('template.save_title')}
@@ -1339,13 +1294,12 @@ const DoseForm: React.FC<DoseFormProps> = ({
                         </div>
                     </div>
 
-                    {/* Delete Event (only when editing) */}
+                    {/* Delete, only when editing, in words as the journal has it. */}
                     {eventToEdit && (
                         <button
                             type="button"
                             onClick={() => {
                                 setShowSaveTemplateInput(false);
-                                setShowTemplateMenu(false);
                                 showDialog(
                                     'confirm',
                                     describeDose(eventToEdit),
@@ -1360,41 +1314,12 @@ const DoseForm: React.FC<DoseFormProps> = ({
                                     },
                                 );
                             }}
-                            className="p-2 text-[var(--text-muted)] hover:text-[var(--danger)] rounded flex items-center justify-center"
-                            title={t('btn.delete')}
-                            aria-label={t('btn.delete')}
+                            className="inline-flex h-9 items-center gap-1 rounded-full px-3 text-sm font-medium text-[var(--danger)] hover:bg-[var(--surface-hover)]"
                         >
-                            <Trash size={18} />
+                            <Close size={15} />
+                            {t('btn.delete')}
                         </button>
                     )}
-                </div>
-
-                <div
-                    className={`flex gap-2 ml-auto shrink-0 grow ${hideHeader ? 'basis-full' : 'basis-48'} sm:grow-0 sm:basis-auto justify-end`}
-                >
-                    {hideHeader && (
-                        <button
-                            type="button"
-                            onClick={onCancel}
-                            className="flex-1 sm:flex-none sm:min-w-[88px] flex items-center justify-center px-4 py-2 text-[var(--text-muted)] hover:bg-[var(--surface-hover)] rounded-md text-sm"
-                        >
-                            {t('btn.cancel')}
-                        </button>
-                    )}
-                    <button
-                        type="submit"
-                        disabled={isSaving}
-                        className="btn-primary flex-1 sm:flex-none sm:min-w-[88px]"
-                    >
-                        {isSaving ? (
-                            <Busy size={16} className="animate-spin" />
-                        ) : (
-                            <>
-                                <Save size={16} />
-                                <span>{t('btn.save')}</span>
-                            </>
-                        )}
-                    </button>
                 </div>
             </div>
         </form>

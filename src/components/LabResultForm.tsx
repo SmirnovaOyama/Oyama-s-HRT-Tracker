@@ -2,10 +2,11 @@ import React, { useState, useEffect, useId } from 'react';
 import { useTranslation } from '../contexts/LanguageContext';
 import { useDialog } from '../contexts/DialogContext';
 import { LabResult, LabAssay, LAB_ASSAYS, isT_LabUnit, convertToPgMl, convertToNgDl } from '../../logic';
-import { Check, Trash } from './icons';
+import { Clock, Close } from './icons';
 import { v4 as uuidv4 } from 'uuid';
 import DateTimePicker from './DateTimePicker';
-import CustomSelect, { SelectChevron } from './CustomSelect';
+import { SelectChevron } from './CustomSelect';
+import { headerAction, headerActionAccent } from './PageHeader';
 import Segmented from './Segmented';
 import { LOCALE_MAP } from '../utils/helpers';
 import { clinicalUnit } from '../utils/clinicalUnit';
@@ -190,33 +191,6 @@ const LabResultForm: React.FC<LabResultFormProps> = ({
     return (
         <div className="flex flex-col h-full">
             <div className="flex-1">
-                {/* Date row */}
-                <button
-                    type="button"
-                    onClick={() => setIsDatePickerOpen(v => !v)}
-                    className={`w-full flex items-center justify-between py-[18px] ${divider} text-start`}
-                >
-                    <span className="text-sm text-[var(--text)]">{t('lab.date')}</span>
-                    <div className="flex items-center gap-1.5 text-[var(--text-muted)]">
-                        <span className="text-sm tabular-nums">{dateStr ? formatWhen(new Date(dateStr)) : '—'}</span>
-                        <SelectChevron open={isDatePickerOpen} />
-                    </div>
-                </button>
-                <DateTimePicker
-                    isOpen={isDatePickerOpen}
-                    inline
-                    onClose={() => setIsDatePickerOpen(false)}
-                    onConfirm={date => {
-                        const iso = new Date(date.getTime() - date.getTimezoneOffset() * 60000)
-                            .toISOString()
-                            .slice(0, 16);
-                        setDateStr(iso);
-                    }}
-                    initialDate={dateStr ? new Date(dateStr) : new Date()}
-                    mode="datetime"
-                    title={t('lab.date')}
-                />
-
                 {resultToEdit ? (
                     <div className={`py-[18px] ${divider}`}>
                         <HormoneValueField
@@ -254,60 +228,99 @@ const LabResultForm: React.FC<LabResultFormProps> = ({
                 )}
 
                 {/* How it was measured. Optional, and for both hormones of a
-                    draw at once: one blood sample goes through one lab. */}
-                <div className={`pt-1.5 pb-[18px] ${divider}`}>
-                    <CustomSelect
-                        inline
-                        label={t('lab.assay')}
-                        value={assay}
-                        onChange={v => setAssay(v as AssayChoice)}
-                        options={ASSAY_CHOICES.map(a => ({ value: a, label: t(`lab.assay.${a}`) }))}
-                    />
+                    draw at once: one blood sample goes through one lab. Its
+                    four answers as chips, as the journal offers a few short
+                    choices: one tap, all of them in sight. */}
+                <div className={`py-[18px] ${divider}`}>
+                    <span className="mb-1.5 block text-xs font-medium text-[var(--text-muted)]">{t('lab.assay')}</span>
+                    <div className="flex flex-wrap gap-2" role="group" aria-label={t('lab.assay')}>
+                        {ASSAY_CHOICES.map(a => (
+                            <button
+                                type="button"
+                                key={a}
+                                className={`chip ${assay === a ? 'chip-on' : 'chip-static'}`}
+                                aria-pressed={assay === a}
+                                onClick={() => setAssay(a)}
+                            >
+                                {t(`lab.assay.${a}`)}
+                            </button>
+                        ))}
+                    </div>
                     {/* One line on the chosen method, so the choice can be made without looking it up. */}
-                    <p className="text-xs text-[var(--text-muted)] pt-0.5">{t(`lab.assay_desc.${assay}`)}</p>
+                    <p className="mt-2 text-xs text-[var(--text-muted)]">{t(`lab.assay_desc.${assay}`)}</p>
                 </div>
                 {!resultToEdit && <p className="text-xs text-[var(--text-muted)] pt-2">{t('lab.dual_hint')}</p>}
+
+                {/* When the blood was drawn: as the journal asks the time, a
+                    line that says it and unfolds the picker under it, after
+                    what was measured. */}
+                <div className="pt-5">
+                    <div className="flex items-center justify-between gap-3">
+                        <span className="text-xs font-medium text-[var(--text-muted)]">{t('lab.date')}</span>
+                        <button
+                            type="button"
+                            onClick={() => setIsDatePickerOpen(v => !v)}
+                            aria-expanded={isDatePickerOpen}
+                            className={`${isDatePickerOpen ? headerActionAccent : headerAction} -me-2.5 tabular-nums`}
+                        >
+                            <Clock size={16} />
+                            {dateStr ? formatWhen(new Date(dateStr)) : '—'}
+                            <SelectChevron open={isDatePickerOpen} />
+                        </button>
+                    </div>
+                    <DateTimePicker
+                        isOpen={isDatePickerOpen}
+                        inline
+                        onClose={() => setIsDatePickerOpen(false)}
+                        onConfirm={date => {
+                            const iso = new Date(date.getTime() - date.getTimezoneOffset() * 60000)
+                                .toISOString()
+                                .slice(0, 16);
+                            setDateStr(iso);
+                        }}
+                        initialDate={dateStr ? new Date(dateStr) : new Date()}
+                        mode="datetime"
+                        title={t('lab.date')}
+                    />
+                </div>
             </div>
 
-            {/* Footer */}
-            <div className="pt-4 flex items-center justify-between shrink-0">
-                <div className="flex items-center gap-2">
-                    {resultToEdit && onDelete && (
-                        <button
-                            // The question is the heading; the body names the one
-                            // result going, as saved, so the right row is deleted.
-                            onClick={() =>
-                                showDialog(
-                                    'confirm',
-                                    `${resultToEdit.concValue} ${clinicalUnit(resultToEdit.unit)}\n${formatWhen(new Date(resultToEdit.timeH * 3600000))}`,
-                                    () => {
-                                        onDelete(resultToEdit.id);
-                                        onCancel();
-                                    },
-                                    { danger: true, title: t('lab.delete_confirm'), confirmLabel: t('btn.delete') },
-                                )
-                            }
-                            className="tap-target p-2 text-[var(--text-muted)] hover:text-[var(--danger)] rounded"
-                            title={t('btn.delete')}
-                            aria-label={t('btn.delete')}
-                        >
-                            <Trash size={16} />
-                        </button>
-                    )}
-                </div>
-
-                <div className="flex gap-2 ml-auto">
+            {/* The buttons, as the journal's forms end: the one that saves,
+                Cancel beside it, and Delete in words at the far end. */}
+            <div className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2 pt-5">
+                <button
+                    type="button"
+                    onClick={handleSave}
+                    disabled={!canSave || !dateStr}
+                    className="btn-primary min-w-[5.5rem]"
+                >
+                    {t('btn.save')}
+                </button>
+                <button type="button" onClick={onCancel} className="btn-secondary">
+                    {t('btn.cancel')}
+                </button>
+                {resultToEdit && onDelete && (
                     <button
-                        onClick={onCancel}
-                        className="min-w-[88px] px-4 py-2 text-sm text-[var(--text-muted)] hover:bg-[var(--surface-hover)] rounded-md flex items-center justify-center"
+                        type="button"
+                        // The question is the heading; the body names the one
+                        // result going, as saved, so the right row is deleted.
+                        onClick={() =>
+                            showDialog(
+                                'confirm',
+                                `${resultToEdit.concValue} ${clinicalUnit(resultToEdit.unit)}\n${formatWhen(new Date(resultToEdit.timeH * 3600000))}`,
+                                () => {
+                                    onDelete(resultToEdit.id);
+                                    onCancel();
+                                },
+                                { danger: true, title: t('lab.delete_confirm'), confirmLabel: t('btn.delete') },
+                            )
+                        }
+                        className="ms-auto inline-flex h-9 items-center gap-1 rounded-full px-3 text-sm font-medium text-[var(--danger)] hover:bg-[var(--surface-hover)]"
                     >
-                        {t('btn.cancel')}
+                        <Close size={15} />
+                        {t('btn.delete')}
                     </button>
-                    <button onClick={handleSave} disabled={!canSave || !dateStr} className="btn-primary min-w-[88px]">
-                        <Check size={14} />
-                        {t('btn.save')}
-                    </button>
-                </div>
+                )}
             </div>
         </div>
     );
