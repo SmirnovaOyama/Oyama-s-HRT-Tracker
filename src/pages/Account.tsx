@@ -18,8 +18,6 @@ import {
     Lock,
     Devices,
     CloudOff,
-    Alert,
-    Retry,
     Shield,
     ChevronRight,
 } from '../components/icons';
@@ -109,7 +107,7 @@ const SyncIcon: React.FC<{ status: SyncStatus; className?: string }> = ({ status
         case 'locked':
             return <Lock size={18} className={className} />;
         case 'error':
-            return <Alert size={18} className="text-[var(--warning)] shrink-0" />;
+            return <Cloud size={18} className="text-[var(--warning)] shrink-0" />;
         case 'off':
             return <CloudOff size={18} className={className} />;
         default:
@@ -872,20 +870,17 @@ const Account: React.FC<AccountProps> = ({
                                     <Busy className="animate-spin text-[var(--text-muted)]" size={20} />
                                 </div>
                             ) : backupsFailed ? (
-                                <div className="py-6 flex flex-col items-center gap-2 text-center">
-                                    <p
-                                        role="alert"
-                                        className="flex items-center gap-1.5 text-xs text-[var(--text-muted)]"
-                                    >
-                                        <Alert size={14} className="shrink-0 text-[var(--warning)]" />
+                                // A line like the rows above it: what went wrong,
+                                // and Retry on the right. No sign, nothing centred.
+                                <div className="flex items-center justify-between gap-3 py-3">
+                                    <p role="alert" className="text-sm text-[var(--text-muted)]">
                                         {t('account.backups_list_failed')}
                                     </p>
                                     <button
                                         type="button"
                                         onClick={() => fetchBackups()}
-                                        className="btn-ghost btn-ghost-accent tap-target"
+                                        className="btn-ghost btn-ghost-accent tap-target -me-2.5 shrink-0"
                                     >
-                                        <Retry size={14} />
                                         {t('account.retry')}
                                     </button>
                                 </div>

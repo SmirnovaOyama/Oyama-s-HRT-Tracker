@@ -19,7 +19,7 @@ import {
     sublingualThetaFromHold as thetaFromHold,
     sublingualHoldFromTheta as holdFromTheta,
 } from '../../logic';
-import { Save, Trash, Info, Bookmark, BookmarkPlus, Close, Check, Warning, External, Busy } from './icons';
+import { Save, Trash, Info, Bookmark, BookmarkPlus, Close, Check, External, Busy } from './icons';
 import { DoseAdvisoryLine } from './DoseAdvisory';
 import { LOCALE_MAP } from '../utils/helpers';
 import { doseOf, drugLabel, productNames } from '../utils/regimenText';
@@ -1064,11 +1064,7 @@ const DoseForm: React.FC<DoseFormProps> = ({
                             <div className="mt-3 border-t-(length:--hairline) border-[var(--border)] pt-3">
                                 {/* The safety warning stays in view; the rest folds. */}
                                 <GuideFold
-                                    icon={
-                                        <span className="icon-line text-sm">
-                                            <Warning className="w-4 h-4 text-[var(--warning)]" />
-                                        </span>
-                                    }
+                                    icon={null}
                                     heading={
                                         <span className="text-sm font-semibold text-[var(--text)]">
                                             {t('inj.guide.title')}
@@ -1082,7 +1078,7 @@ const DoseForm: React.FC<DoseFormProps> = ({
                                 >
                                     <div className="pt-3 space-y-3">
                                         {/* Usage & Dosage */}
-                                        <div className="space-y-1.5 pl-6">
+                                        <div className="space-y-1.5">
                                             <p className="text-sm text-[var(--text-muted)]">
                                                 {t('inj.guide.route_methods')}
                                             </p>
@@ -1114,7 +1110,7 @@ const DoseForm: React.FC<DoseFormProps> = ({
                                         </div>
 
                                         {/* Precautions */}
-                                        <div className="pl-6 space-y-1">
+                                        <div className="space-y-1">
                                             <p className="text-sm font-semibold text-[var(--text)]">
                                                 {t('inj.guide.notes_title')}
                                             </p>
