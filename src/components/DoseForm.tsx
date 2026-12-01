@@ -31,7 +31,6 @@ import QuickDoseButtons, { QuickDose } from './dose_form/QuickDoseButtons';
 import { useHRTMode } from '../contexts/HRTModeContext';
 
 import CustomSelect, { SelectChevron } from './CustomSelect';
-import Segmented from './Segmented';
 import { headerAction, headerActionAccent } from './PageHeader';
 import GuideFold from './dose_form/GuideFold';
 import Tick from './Tick';
@@ -867,16 +866,26 @@ const DoseForm: React.FC<DoseFormProps> = ({
                         })}
                     </div>
                     {isPatch && availableRoutes.includes(Route.patchRemove) && (
-                        <div className="mt-3">
-                            <Segmented
-                                options={[
-                                    { id: Route.patchApply, label: t('route.patchApply') },
-                                    { id: Route.patchRemove, label: t('route.patchRemove') },
-                                ]}
-                                value={route}
-                                onChange={setRoute}
+                        <div className="mt-2.5">
+                            {/* Putting it on or taking it off, as two chips under
+                                the patch's, the way every short choice here is. */}
+                            <div
+                                className="flex flex-wrap gap-2"
+                                role="group"
                                 aria-label={t('regimen.route.patchApply')}
-                            />
+                            >
+                                {[Route.patchApply, Route.patchRemove].map(r => (
+                                    <button
+                                        type="button"
+                                        key={r}
+                                        className={chip(route === r)}
+                                        aria-pressed={route === r}
+                                        onClick={() => setRoute(r)}
+                                    >
+                                        {t(`route.${r}`)}
+                                    </button>
+                                ))}
+                            </div>
                             {route === Route.patchRemove && (
                                 <p className="mt-2 text-xs text-[var(--text-muted)]">{t('patch.remove_hint')}</p>
                             )}
