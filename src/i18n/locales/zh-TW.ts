@@ -400,6 +400,9 @@ export const ZH_TW = {
 
     'route.patchApply': '貼片貼上',
     'route.patchRemove': '貼片移除',
+    'route.nasal': '鼻噴',
+    'route.sc': '皮下注射',
+    'route.pellet': '皮下植入',
 
     'ester.E2': '雌二醇（E2）',
     'ester.EV': '戊酸雌二醇（EV）',
@@ -572,6 +575,16 @@ export const ZH_TW = {
     'nav.account': '帳戶',
     'account.title': '帳戶',
     'account.sign_out': '登出',
+    'account.sign_out_held_n': '這台裝置上存有此帳戶的 {n} 條紀錄。',
+    'account.sign_out_held_one': '這台裝置上存有此帳戶的 1 條紀錄。',
+    'account.sign_out_held_none': '這台裝置上沒有此帳戶的劑量或檢驗紀錄。',
+    'account.sign_out_backed_up': '它們已備份到你的帳戶。',
+    'account.sign_out_not_backed_up': '它們尚未備份到你的帳戶。',
+    'account.sign_out_keep': '保留在這台裝置上',
+    'account.sign_out_remove': '從這台裝置移除',
+    'account.sign_out_keep_hint': '再次登入後就會回來。',
+    'account.sign_out_remove_backed': '之後可以從帳戶的備份復原。',
+    'account.sign_out_remove_lost': '移除後無法復原。',
     'account.sign_out_confirm':
         '你的紀錄會隨帳戶保留在這台裝置上，再次登入後就會回來。登出期間，這裡只顯示登出後記下的內容。',
     'auth.sign_in': '登入',

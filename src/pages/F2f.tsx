@@ -1,5 +1,5 @@
 import React, { useEffect, useId, useState } from 'react';
-import { Alert, Busy, ChevronDown } from '../components/icons';
+import { Busy, ChevronDown } from '../components/icons';
 import PageHeader, { PAGE_COLUMN } from '../components/PageHeader';
 import { settingsSection } from '../components/SettingsListItem';
 import { useDialog } from '../contexts/DialogContext';
@@ -309,12 +309,15 @@ const F2f: React.FC<F2fProps> = ({ token, onBack }) => {
                         <Busy className="animate-spin text-[var(--text-muted)]" size={20} />
                     </div>
                 ) : loadError ? (
-                    <div className="flex flex-col items-center gap-2 py-14 text-center">
-                        <p role="alert" className="flex items-center gap-1.5 text-sm text-[var(--text-muted)]">
-                            <Alert size={15} className="shrink-0 text-[var(--warning)]" />
+                    <div className="flex items-center justify-between gap-3 py-3">
+                        <p role="alert" className="text-sm text-[var(--text-muted)]">
                             {loadError}
                         </p>
-                        <button type="button" onClick={load} className="btn-ghost btn-ghost-accent tap-target">
+                        <button
+                            type="button"
+                            onClick={load}
+                            className="btn-ghost btn-ghost-accent tap-target -me-2.5 shrink-0"
+                        >
                             {t('account.retry')}
                         </button>
                     </div>

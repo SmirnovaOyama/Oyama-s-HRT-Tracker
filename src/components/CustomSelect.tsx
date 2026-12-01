@@ -33,6 +33,27 @@ export const useEscapeLayer = (onEscape: () => void, active: boolean) => {
     }, [active]);
 };
 
+// The one choice open at a time (this list or the date picker): opening
+// another folds whichever was open, so a form never has two long lists
+// unfolded in it at once, pushing Save out of sight.
+let foldOpen: (() => void) | null = null;
+
+export const useOnlyOneOpen = (isOpen: boolean, fold: () => void) => {
+    const foldRef = useRef(fold);
+    useLayoutEffect(() => {
+        foldRef.current = fold;
+    });
+    useEffect(() => {
+        if (!isOpen) return;
+        const mine = () => foldRef.current();
+        if (foldOpen) foldOpen();
+        foldOpen = mine;
+        return () => {
+            if (foldOpen === mine) foldOpen = null;
+        };
+    }, [isOpen]);
+};
+
 /**
  * The mark at the end of anything that opens a choice: this list, a date.
  * One size and one pen wherever it is, smaller and lighter than the words it
@@ -73,11 +94,13 @@ interface CustomSelectProps {
  * the line, a chevron at the end (SelectChevron). Pressed, the options unfold under it in
  * place, as plain rows with a tick by the chosen one. Nothing floats over the form.
  *
- * Picking a row moves the tick to it and the list stays open, as the date
- * picker does; it folds away only when its line is pressed again (or on
- * Escape). Folding on the pick, or on a press anywhere else, shut the list
- * under the finger and pulled the form up with it, even for a touch that
- * only meant to scroll.
+ * One tap chooses: picking a row puts it on the line and folds the list, and
+ * the line is kept in view while the form closes up under it. A press
+ * anywhere else leaves the list alone, so a touch that only meant to scroll
+ * never shuts it; it also folds when its line is pressed again, on Escape or
+ * Tab, and when another choice is opened (useOnlyOneOpen). With the list
+ * open, the arrow keys, Home and End move through it and typing the first
+ * letters of an option goes to it.
  */
 const CustomSelect: React.FC<CustomSelectProps> = ({ value, onChange, options, label, icon, labelledBy, inline }) => {
     const [isOpen, setIsOpen] = useState(false);
@@ -89,6 +112,7 @@ const CustomSelect: React.FC<CustomSelectProps> = ({ value, onChange, options, l
     const nameId = label && (!icon || inline) ? labelId : labelledBy;
 
     const selectedOption = options.find(o => o.value === value);
+    const typed = useRef({ text: '', at: 0 });
 
     // Closing from the keyboard hands focus back to the line, so the next Tab
     // carries on through the form from where the list was.
@@ -98,6 +122,22 @@ const CustomSelect: React.FC<CustomSelectProps> = ({ value, onChange, options, l
     };
 
     useEscapeLayer(close, isOpen);
+    useOnlyOneOpen(isOpen, () => setIsOpen(false));
+
+    // A pick folds the list. The line keeps focus, and once the list has
+    // folded it is brought back into view if a long list had carried it off
+    // the top of the screen.
+    const pick = (next: string) => {
+        if (next !== value) onChange(next);
+        setIsOpen(false);
+        const line = triggerRef.current;
+        line?.focus({ preventScroll: true });
+        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        window.setTimeout(
+            () => line?.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' }),
+            reduce ? 0 : 320,
+        );
+    };
 
     // The list opens with the chosen row focused, so the arrow keys start from
     // it, and the unfolded rows are brought into view if they ran off the
@@ -129,6 +169,21 @@ const CustomSelect: React.FC<CustomSelectProps> = ({ value, onChange, options, l
         else if (e.key === 'Home') go(0);
         else if (e.key === 'End') go(rows.length - 1);
         else if (e.key === 'Tab') setIsOpen(false);
+        else if (e.key.length === 1 && e.key !== ' ' && !e.altKey && !e.ctrlKey && !e.metaKey) {
+            // The first letters of an option go to it. A second press of the
+            // same letter moves on to the next option that starts with it.
+            const now = Date.now();
+            const t = typed.current;
+            t.text = (now - t.at < 700 ? t.text : '') + e.key.toLocaleLowerCase();
+            t.at = now;
+            const from = t.text.length === 1 ? at + 1 : Math.max(at, 0);
+            const order = [...rows.slice(from), ...rows.slice(0, from)];
+            const hit = order.find(r => (r.dataset.label ?? '').toLocaleLowerCase().startsWith(t.text));
+            if (hit) {
+                e.preventDefault();
+                hit.focus();
+            }
+        }
     };
 
     return (
@@ -215,7 +270,8 @@ const CustomSelect: React.FC<CustomSelectProps> = ({ value, onChange, options, l
                                 tabIndex={-1}
                                 role="option"
                                 aria-selected={opt.value === value}
-                                onClick={() => onChange(opt.value)}
+                                data-label={opt.label}
+                                onClick={() => pick(opt.value)}
                                 className="choice-option row-bleed"
                             >
                                 {opt.icon && <span className="text-[var(--text-muted)]">{opt.icon}</span>}

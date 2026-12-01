@@ -518,6 +518,9 @@ export const TR = {
     'patch.remove_hint': 'Yalnızca çıkarma zamanını kaydetmeniz yeterlidir; doz giyim süresinden hesaplanır.',
     'route.patchApply': 'Yama uygula',
     'route.patchRemove': 'Yama çıkar',
+    'route.nasal': 'Burun spreyi',
+    'route.sc': 'Deri altı enjeksiyon',
+    'route.pellet': 'Pelet',
 
     'ester.E2': 'Östradiol (E2)',
     'ester.EV': 'Östradiol valerat (EV)',
@@ -693,6 +696,16 @@ export const TR = {
 
     'account.title': 'Hesap',
     'account.sign_out': 'Çıkış yap',
+    'account.sign_out_held_n': 'Bu cihazda bu hesaba ait {n} kayıt var.',
+    'account.sign_out_held_one': 'Bu cihazda bu hesaba ait 1 kayıt var.',
+    'account.sign_out_held_none': 'Bu cihazda bu hesaba ait doz ya da tahlil kaydı yok.',
+    'account.sign_out_backed_up': 'Hesabına yedeklenmiş durumdalar.',
+    'account.sign_out_not_backed_up': 'Hesabına yedeklenmediler.',
+    'account.sign_out_keep': 'Bu cihazda kalsın',
+    'account.sign_out_remove': 'Bu cihazdan kaldır',
+    'account.sign_out_keep_hint': 'Tekrar giriş yaptığında geri gelirler.',
+    'account.sign_out_remove_backed': 'Yedeğinden geri getirebilirsin.',
+    'account.sign_out_remove_lost': 'Geri getirilemezler.',
     'account.sign_out_confirm':
         'Kayıtların hesabınla birlikte bu cihazda kalır ve tekrar giriş yaptığında geri gelir. Çıkış yaptığın sürece yalnızca çıkış yaptıktan sonra tuttuğun kayıtlar görünür.',
     'auth.sign_in': 'Giriş yap',

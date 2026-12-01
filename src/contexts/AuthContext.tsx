@@ -19,7 +19,9 @@ interface AuthContextType {
      */
     loginWithToken: (data: AuthResponse, verifiedPassword?: string) => Promise<void>;
     register: (username: string, password: string) => Promise<void>;
-    logout: () => Promise<void>;
+    /** `keepRecords`: leave the account's records on this device, filed under
+     *  it, for when it signs in again. Otherwise they are removed from it. */
+    logout: (opts?: { keepRecords?: boolean }) => Promise<void>;
     updateProfile: (username: string) => Promise<void>;
     changePassword: (current: string, newPass: string, totpCode?: string, backupCode?: string) => Promise<void>;
     deleteAccount: (password: string, code?: string, backupCode?: string) => Promise<void>;
@@ -113,9 +115,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     // Clear this device's copy of the session. Split out so the forced sign-out
     // below can reuse it without trying to revoke a session the server has
-    // already destroyed. Explicit sign-out and account deletion also remove the
-    // account's unencrypted health records; a forced 401 leaves them in place so
-    // a temporary network/session problem does not destroy local data.
+    // already destroyed. Account deletion also removes the account's
+    // unencrypted health records, and so does an explicit sign-out unless the
+    // person chose to keep them (Account.tsx asks); a forced 401 leaves them in
+    // place so a temporary network/session problem does not destroy local data.
     const clearLocalSession = (clearHealthData = false) => {
         if (clearHealthData && user) clearAccountHealthData(localStorage, user.id);
         setToken(null);
@@ -126,7 +129,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         cacheCloudKey(null);
     };
 
-    const logout = async () => {
+    const logout = async (opts?: { keepRecords?: boolean }) => {
         // Signing out is the one action a user takes precisely because they want
         // the credential to stop working, and it used to be local-only: the
         // session row survived, so the 7-day JWT kept passing the worker's
@@ -143,7 +146,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
                 /* revoke is best-effort */
             }
         }
-        clearLocalSession(true);
+        clearLocalSession(!opts?.keepRecords);
     };
 
     // When the server reports the session is no longer valid, drop the stale

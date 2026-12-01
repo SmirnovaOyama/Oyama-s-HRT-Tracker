@@ -601,6 +601,9 @@ export const ZH = {
     'patch.remove_hint': '记录移除时间即可，剂量会根据佩戴时长自动计算。',
     'route.patchApply': '贴片贴上',
     'route.patchRemove': '贴片移除',
+    'route.nasal': '鼻喷',
+    'route.sc': '皮下注射',
+    'route.pellet': '皮下埋植',
 
     'ester.E2': '雌二醇 (E2)',
     'ester.EV': '戊酸雌二醇 (EV)',
@@ -885,6 +888,16 @@ export const ZH = {
     'nav.account': '账户',
     'account.title': '账户',
     'account.sign_out': '退出登录',
+    'account.sign_out_held_n': '这台设备上存有此账户的 {n} 条记录。',
+    'account.sign_out_held_one': '这台设备上存有此账户的 1 条记录。',
+    'account.sign_out_held_none': '这台设备上没有此账户的剂量或检查记录。',
+    'account.sign_out_backed_up': '它们已备份到你的账户。',
+    'account.sign_out_not_backed_up': '它们尚未备份到你的账户。',
+    'account.sign_out_keep': '保留在这台设备上',
+    'account.sign_out_remove': '从这台设备移除',
+    'account.sign_out_keep_hint': '再次登录后就会回来。',
+    'account.sign_out_remove_backed': '之后可以从账户的备份恢复。',
+    'account.sign_out_remove_lost': '移除后无法恢复。',
     'account.sign_out_confirm':
         '你的记录会随账户保留在这台设备上，再次登录后就会回来。退出期间，这里只显示退出后记下的内容。',
     'account.sign_out_confirm_clear':

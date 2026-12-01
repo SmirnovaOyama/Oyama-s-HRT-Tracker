@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import PageHeader, { PAGE_COLUMN } from '../components/PageHeader';
-import { Monitor, Phone, Busy, Logout, Close, Alert, Retry } from '../components/icons';
+import { Monitor, Phone, Busy, Logout, Close } from '../components/icons';
 import { authService, Session } from '../services/auth';
 import { useTranslation } from '../contexts/LanguageContext';
 import { useDialog } from '../contexts/DialogContext';
@@ -119,13 +119,15 @@ const SessionsPage: React.FC<SessionsPageProps> = ({ token, onBack }) => {
                         <Busy className={`animate-spin ${settingsMuted}`} size={20} />
                     </div>
                 ) : failed ? (
-                    <div className="flex flex-col items-center gap-2 py-14 text-center">
-                        <p role="alert" className={`flex items-center gap-1.5 text-sm ${settingsMuted}`}>
-                            <Alert size={15} className="shrink-0 text-[var(--warning)]" />
+                    <div className="flex items-center justify-between gap-3 py-3">
+                        <p role="alert" className={`text-sm ${settingsMuted}`}>
                             {t('account.sessions_fetch_failed')}
                         </p>
-                        <button type="button" onClick={load} className="btn-ghost btn-ghost-accent tap-target">
-                            <Retry size={14} />
+                        <button
+                            type="button"
+                            onClick={load}
+                            className="btn-ghost btn-ghost-accent tap-target -me-2.5 shrink-0"
+                        >
                             {t('account.retry')}
                         </button>
                     </div>

@@ -18,9 +18,8 @@ import {
     Lock,
     Devices,
     CloudOff,
-    Alert,
-    Retry,
     Shield,
+    ChevronRight,
 } from '../components/icons';
 import { SettingsListItem, settingsSection } from '../components/SettingsListItem';
 import PageHeader, { PAGE_COLUMN } from '../components/PageHeader';
@@ -46,6 +45,8 @@ import { hrtService } from '../services/hrt';
 import { apiEndpoint, apiErrorCode } from '../services/apiClient';
 import PasswordPrompt from '../components/PasswordPrompt';
 import { describeSyncError, SyncStatus } from '../hooks/useCloudSync';
+import { useEscape } from '../hooks/useEscape';
+import { accountRecordsOnDevice } from '../utils/backupState';
 import { formatBytes, formatRelative, LOCALE_MAP } from '../utils/helpers';
 import { useTranslation } from '../contexts/LanguageContext';
 import { MAX_CLOUD_BACKUPS } from '../../backupPolicy';
@@ -62,7 +63,7 @@ interface AccountProps {
     t: (key: string) => string;
     user: any;
     token: string | null;
-    onLogout: () => void;
+    onLogout: (opts?: { keepRecords?: boolean }) => void;
     onCloudSave: () => void;
     onCloudLoad: (backupId?: string) => void;
     onCloudMerge: (backupId: string) => void;
@@ -106,12 +107,116 @@ const SyncIcon: React.FC<{ status: SyncStatus; className?: string }> = ({ status
         case 'locked':
             return <Lock size={18} className={className} />;
         case 'error':
-            return <Alert size={18} className="text-[var(--warning)] shrink-0" />;
+            return <Cloud size={18} className="text-[var(--warning)] shrink-0" />;
         case 'off':
             return <CloudOff size={18} className={className} />;
         default:
             return <Cloud size={18} className={className} />;
     }
+};
+
+// A choice in the sign-out prompt: a row with its hover fill bleeding into the
+// margin, as the page's other rows have.
+const choiceRow =
+    'row-bleed flex items-center gap-3 py-3 text-start rounded-[var(--radius-md)] hover:bg-[var(--surface-hover)]';
+
+// Two sentences side by side: a space between them, except after a CJK full
+// stop, which carries its own.
+const joinSentences = (a: string, b: string) => (/[。！？]$/.test(a) ? a + b : `${a} ${b}`);
+
+/**
+ * Signing out asks first, in a line put under its row: how many records this
+ * account holds on this device and whether they are backed up, then whether
+ * to keep them here (filed under the account, back when it signs in again)
+ * or remove them. Removing them used to be the only way out, after a plain
+ * confirm that promised a backup could bring them back without checking there
+ * was one, so records that had never been backed up were lost.
+ */
+const SignOutRow: React.FC<{
+    t: (key: string) => string;
+    userId: string;
+    /** When the cloud copy was last brought up to date, if it is now. */
+    backedUpAt: number | null;
+    onLogout: (opts: { keepRecords: boolean }) => void;
+}> = ({ t, userId, backedUpAt, onLogout }) => {
+    const [asking, setAsking] = useState(false);
+    const keepRef = useRef<HTMLButtonElement>(null);
+    const messageId = useId();
+    // Counted when the question is asked, so it says what is here right now.
+    const held = useMemo(() => (asking ? accountRecordsOnDevice(localStorage, userId) : null), [asking, userId]);
+    useEffect(() => {
+        if (asking) keepRef.current?.focus();
+    }, [asking]);
+    useEscape(() => setAsking(false), asking);
+
+    // Backed up: the cloud copy is current and nothing here changed after it.
+    const backedUp = held !== null && backedUpAt !== null && held.changedAt <= backedUpAt;
+    const message =
+        held === null
+            ? ''
+            : held.count === 0
+              ? t('account.sign_out_held_none')
+              : joinSentences(
+                    held.count === 1
+                        ? t('account.sign_out_held_one')
+                        : t('account.sign_out_held_n').replace('{n}', String(held.count)),
+                    backedUp ? t('account.sign_out_backed_up') : t('account.sign_out_not_backed_up'),
+                );
+
+    return (
+        <div className={settingsSection}>
+            <SettingsListItem
+                icon={Logout}
+                title={t('account.sign_out')}
+                onClick={() => setAsking(open => !open)}
+                showChevron={false}
+            />
+            {asking && held && (
+                <div className="inline-prompt m-appear block" role="group" aria-labelledby={messageId}>
+                    <p id={messageId} className="inline-prompt-message">
+                        {message}
+                    </p>
+                    {/* The two ways out, as rows like any list of choices: what
+                        each does under its name, the one that can't be taken
+                        back in red. */}
+                    <div className={`${settingsSection} mt-1`}>
+                        <button
+                            ref={keepRef}
+                            type="button"
+                            onClick={() => onLogout({ keepRecords: true })}
+                            className={choiceRow}
+                        >
+                            <span className="min-w-0 flex-1">
+                                <span className="block text-sm font-medium text-[var(--text)]">
+                                    {t('account.sign_out_keep')}
+                                </span>
+                                <span className="mt-0.5 block text-xs text-[var(--text-muted)]">
+                                    {t('account.sign_out_keep_hint')}
+                                </span>
+                            </span>
+                            <ChevronRight size={16} className="shrink-0 text-[var(--text-muted)] rtl:-scale-x-100" />
+                        </button>
+                        <button type="button" onClick={() => onLogout({ keepRecords: false })} className={choiceRow}>
+                            <span className="min-w-0 flex-1">
+                                <span className="block text-sm font-medium text-[var(--danger)]">
+                                    {t('account.sign_out_remove')}
+                                </span>
+                                <span className="mt-0.5 block text-xs text-[var(--text-muted)]">
+                                    {backedUp ? t('account.sign_out_remove_backed') : t('account.sign_out_remove_lost')}
+                                </span>
+                            </span>
+                            <ChevronRight size={16} className="shrink-0 text-[var(--text-muted)] rtl:-scale-x-100" />
+                        </button>
+                    </div>
+                    <div className="mt-1 flex justify-end">
+                        <button type="button" onClick={() => setAsking(false)} className="btn-ghost tap-target">
+                            {t('btn.cancel')}
+                        </button>
+                    </div>
+                </div>
+            )}
+        </div>
+    );
 };
 
 const Account: React.FC<AccountProps> = ({
@@ -268,17 +373,6 @@ const Account: React.FC<AccountProps> = ({
             },
             { danger: true, confirmLabel: t('btn.delete') },
         );
-    };
-
-    // Signing out hides every record made under this account: they stay on
-    // this device, filed under it, for when it signs back in. Nothing said so,
-    // and the empty History that followed read as the records being wiped. A
-    // plain confirm rather than a red one, since nothing is destroyed.
-    const confirmSignOut = () => {
-        showDialog('confirm', t('account.sign_out_confirm_clear'), onLogout, {
-            title: t('account.sign_out'),
-            confirmLabel: t('account.sign_out'),
-        });
     };
 
     const toggleExpand = async (b: BackupMeta) => {
@@ -776,20 +870,17 @@ const Account: React.FC<AccountProps> = ({
                                     <Busy className="animate-spin text-[var(--text-muted)]" size={20} />
                                 </div>
                             ) : backupsFailed ? (
-                                <div className="py-6 flex flex-col items-center gap-2 text-center">
-                                    <p
-                                        role="alert"
-                                        className="flex items-center gap-1.5 text-xs text-[var(--text-muted)]"
-                                    >
-                                        <Alert size={14} className="shrink-0 text-[var(--warning)]" />
+                                // A line like the rows above it: what went wrong,
+                                // and Retry on the right. No sign, nothing centred.
+                                <div className="flex items-center justify-between gap-3 py-3">
+                                    <p role="alert" className="text-sm text-[var(--text-muted)]">
                                         {t('account.backups_list_failed')}
                                     </p>
                                     <button
                                         type="button"
                                         onClick={() => fetchBackups()}
-                                        className="btn-ghost btn-ghost-accent tap-target"
+                                        className="btn-ghost btn-ghost-accent tap-target -me-2.5 shrink-0"
                                     >
-                                        <Retry size={14} />
                                         {t('account.retry')}
                                     </button>
                                 </div>
@@ -1151,14 +1242,12 @@ const Account: React.FC<AccountProps> = ({
                     {/* Sign out: a row like the rest, not a centred link, and
                         above the danger zone so deleting the account is the
                         last thing on the page. */}
-                    <div className={settingsSection}>
-                        <SettingsListItem
-                            icon={Logout}
-                            title={t('account.sign_out')}
-                            onClick={confirmSignOut}
-                            showChevron={false}
-                        />
-                    </div>
+                    <SignOutRow
+                        t={t}
+                        userId={String(user.id)}
+                        backedUpAt={syncStatus === 'synced' ? lastSyncedAt : null}
+                        onLogout={onLogout}
+                    />
 
                     {/* Danger Zone */}
                     <section>
