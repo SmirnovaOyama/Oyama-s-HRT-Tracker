@@ -920,6 +920,7 @@ export const EN_BASE = {
 
     'nav.account': 'Account',
     'account.title': 'Account',
+    'settings.account_hint': 'Back up and sync across devices',
     'account.sign_out': 'Sign out',
     'account.sign_out_held_n': 'This device holds {n} records from this account.',
     'account.sign_out_held_one': 'This device holds 1 record from this account.',

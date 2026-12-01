@@ -887,6 +887,7 @@ export const ZH = {
 
     'nav.account': '账户',
     'account.title': '账户',
+    'settings.account_hint': '加密备份，多设备同步',
     'account.sign_out': '退出登录',
     'account.sign_out_held_n': '这台设备上存有此账户的 {n} 条记录。',
     'account.sign_out_held_one': '这台设备上存有此账户的 1 条记录。',

@@ -427,6 +427,12 @@ const AppViews = ({ shell }: { shell: AppShell }) => {
                                 onNavigateToAdmin={() => handleViewChange('admin')}
                                 onNavigateToSupplies={() => handleViewChange('supplies')}
                                 supplyCount={supplies.length}
+                                onNavigateToAccount={() => handleViewChange('account')}
+                                accountHint={
+                                    user
+                                        ? [user.username, t(`sync.status.${syncState.status}`)].join(t('list.sep'))
+                                        : t('settings.account_hint')
+                                }
                             />
                         )}
 
@@ -505,6 +511,7 @@ const AppViews = ({ shell }: { shell: AppShell }) => {
                                 syncErrorCode={syncState.errorCode}
                                 lastSyncedAt={syncState.lastSyncedAt}
                                 signInReason={signInReason}
+                                onBack={() => handleViewChange('settings')}
                             />
                         )}
 

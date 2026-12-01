@@ -592,6 +592,7 @@ export const JA = {
 
     'nav.account': 'アカウント',
     'account.title': 'アカウント',
+    'settings.account_hint': '暗号化バックアップと端末間の同期',
     'account.sign_out': 'サインアウト',
     'account.sign_out_held_n': 'この端末には、このアカウントの記録が {n} 件あります。',
     'account.sign_out_held_one': 'この端末には、このアカウントの記録が 1 件あります。',

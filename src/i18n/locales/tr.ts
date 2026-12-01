@@ -695,6 +695,7 @@ export const TR = {
         "Tüm lab sonuçları silinsin mi? Bu işlem geri alınamaz. Sonuçları tutup yalnızca kalibrasyonu durdurmak istiyorsan Kalibrasyon ayarlarında Kapalı'yı seç.",
 
     'account.title': 'Hesap',
+    'settings.account_hint': 'Yedekleme ve cihazlar arası eşitleme',
     'account.sign_out': 'Çıkış yap',
     'account.sign_out_held_n': 'Bu cihazda bu hesaba ait {n} kayıt var.',
     'account.sign_out_held_one': 'Bu cihazda bu hesaba ait 1 kayıt var.',

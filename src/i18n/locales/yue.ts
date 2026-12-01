@@ -572,6 +572,7 @@ export const YUE = {
 
     'nav.account': '帳戶',
     'account.title': '帳戶',
+    'settings.account_hint': '加密備份，幾部裝置同步',
     'account.sign_out': '登出',
     'account.sign_out_confirm':
         '你嘅記錄會跟住帳戶留喺呢部裝置度，再登入就會返嚟。登出咗嘅時候，呢度淨係顯示登出之後記低嘅嘢。',

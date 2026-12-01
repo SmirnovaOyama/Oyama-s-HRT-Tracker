@@ -574,6 +574,7 @@ export const ZH_TW = {
 
     'nav.account': '帳戶',
     'account.title': '帳戶',
+    'settings.account_hint': '加密備份，多裝置同步',
     'account.sign_out': '登出',
     'account.sign_out_held_n': '這台裝置上存有此帳戶的 {n} 條紀錄。',
     'account.sign_out_held_one': '這台裝置上存有此帳戶的 1 條紀錄。',

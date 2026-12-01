@@ -78,6 +78,8 @@ interface AccountProps {
     /** Signed out, and sent here by a feature that needs an account: the form
      *  says which, and why, above itself. */
     signInReason?: 'share' | 'vote';
+    /** Back to Settings, which the account is a page of. */
+    onBack?: () => void;
 }
 
 const divider = 'border-b-(length:--hairline) border-[var(--border)]';
@@ -235,6 +237,7 @@ const Account: React.FC<AccountProps> = ({
     syncErrorCode,
     lastSyncedAt,
     signInReason,
+    onBack,
 }) => {
     const [avatarError, setAvatarError] = useState(false);
     // The hrt-tool page only exists when the Worker has HRT_RAW_ENABLED and a
@@ -656,7 +659,7 @@ const Account: React.FC<AccountProps> = ({
 
     return (
         <div className="relative md:pb-32">
-            <PageHeader title={t('account.title')} />
+            <PageHeader onBack={onBack} title={t('account.title')} />
 
             {user ? (
                 <div className={`${PAGE_COLUMN} mt-3 space-y-8`}>

@@ -656,6 +656,7 @@ export const KO = {
         "모든 검사 결과를 삭제하시겠습니까? 이 작업은 취소할 수 없습니다. 보정만 멈추려면 삭제하지 말고 보정 설정에서 '끄기'를 선택하세요.",
 
     'account.title': '계정',
+    'settings.account_hint': '암호화 백업과 기기 간 동기화',
     'account.sign_out': '로그아웃',
     'account.sign_out_held_n': '이 기기에 이 계정의 기록이 {n}건 있습니다.',
     'account.sign_out_held_one': '이 기기에 이 계정의 기록이 1건 있습니다.',
