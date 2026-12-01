@@ -1506,21 +1506,17 @@ const Account: React.FC<AccountProps> = ({
                             )}
                             {!needsTOTP && authSubmit}
                             {isLogin && !needsTOTP && typeof window !== 'undefined' && !!window.PublicKeyCredential && (
-                                <>
-                                    <div className="flex items-center gap-2">
-                                        <div className="flex-1 h-px bg-[var(--border)]" />
-                                        <span className="text-xs text-[var(--text-muted)]">{t('common.or')}</span>
-                                        <div className="flex-1 h-px bg-[var(--border)]" />
-                                    </div>
-                                    <button
-                                        type="button"
-                                        onClick={() => handlePasskeyLogin()}
-                                        disabled={passkeyLoading}
-                                        className="w-full py-2.5 text-sm font-medium border-(length:--hairline) border-[var(--border)] rounded-md hover:bg-[var(--surface-hover)] text-[var(--text)] disabled:opacity-50 flex items-center justify-center gap-2"
-                                    >
-                                        <BusyLabel busy={passkeyLoading}>{t('auth.passkey_login')}</BusyLabel>
-                                    </button>
-                                </>
+                                // The second way in, under the first, as the journal
+                                // has it: the plain button beside the filled one,
+                                // with no "or" rule between them.
+                                <button
+                                    type="button"
+                                    onClick={() => handlePasskeyLogin()}
+                                    disabled={passkeyLoading}
+                                    className="btn-secondary w-full disabled:opacity-50"
+                                >
+                                    <BusyLabel busy={passkeyLoading}>{t('auth.passkey_login')}</BusyLabel>
+                                </button>
                             )}
                         </form>
                     </div>
