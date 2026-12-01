@@ -413,6 +413,9 @@ export const JA = {
     'patch.remove_hint': '除去時刻のみ記録すれば、用量は貼付時間に基づいて自動計算されます。',
     'route.patchApply': 'パッチ貼付',
     'route.patchRemove': 'パッチ除去',
+    'route.nasal': '点鼻',
+    'route.sc': '皮下注射',
+    'route.pellet': 'ペレット',
 
     'ester.E2': 'エストラジオール (E2)',
     'ester.EV': '吉草酸エストラジオール (EV)',

@@ -518,6 +518,9 @@ export const TR = {
     'patch.remove_hint': 'Yalnızca çıkarma zamanını kaydetmeniz yeterlidir; doz giyim süresinden hesaplanır.',
     'route.patchApply': 'Yama uygula',
     'route.patchRemove': 'Yama çıkar',
+    'route.nasal': 'Burun spreyi',
+    'route.sc': 'Deri altı enjeksiyon',
+    'route.pellet': 'Pelet',
 
     'ester.E2': 'Östradiol (E2)',
     'ester.EV': 'Östradiol valerat (EV)',

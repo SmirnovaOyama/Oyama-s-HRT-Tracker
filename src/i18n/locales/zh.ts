@@ -601,6 +601,9 @@ export const ZH = {
     'patch.remove_hint': '记录移除时间即可，剂量会根据佩戴时长自动计算。',
     'route.patchApply': '贴片贴上',
     'route.patchRemove': '贴片移除',
+    'route.nasal': '鼻喷',
+    'route.sc': '皮下注射',
+    'route.pellet': '皮下埋植',
 
     'ester.E2': '雌二醇 (E2)',
     'ester.EV': '戊酸雌二醇 (EV)',

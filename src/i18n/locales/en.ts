@@ -622,6 +622,9 @@ export const EN_BASE = {
     'patch.remove_hint': 'You only need to record the removal time; dose is derived from wear duration.',
     'route.patchApply': 'Patch apply',
     'route.patchRemove': 'Patch remove',
+    'route.nasal': 'Nasal spray',
+    'route.sc': 'Subcutaneous injection',
+    'route.pellet': 'Pellet',
 
     'ester.E2': 'Estradiol (E2)',
     'ester.EV': 'Estradiol valerate (EV)',

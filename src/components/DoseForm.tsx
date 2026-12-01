@@ -111,9 +111,12 @@ const ROUTE_MENU_ORDER = [
     Route.patchApply,
     Route.patchRemove,
 ];
+// Testosterone's own routes, which only the transmasc model knows: the
+// estradiol menu leaves them out (its injection covers a subcutaneous shot).
+const TESTOSTERONE_ONLY_ROUTES: Route[] = [Route.nasal, Route.sc, Route.pellet];
 const menuRoutes = (isTransmasc: boolean): Route[] => {
     const all = [...ROUTE_MENU_ORDER, ...Object.values(Route).filter(r => !ROUTE_MENU_ORDER.includes(r))];
-    if (!isTransmasc) return all;
+    if (!isTransmasc) return all.filter(r => !TESTOSTERONE_ONLY_ROUTES.includes(r));
     // Transmasc: no oral/sublingual; no patches (T patches are uncommon and
     // not realistically modeled with the current µg/day scheme).
     return all.filter(
