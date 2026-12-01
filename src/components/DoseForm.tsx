@@ -30,7 +30,8 @@ import PatchFields from './dose_form/PatchFields';
 import QuickDoseButtons, { QuickDose } from './dose_form/QuickDoseButtons';
 import { useHRTMode } from '../contexts/HRTModeContext';
 
-import { SelectChevron } from './CustomSelect';
+import CustomSelect, { SelectChevron } from './CustomSelect';
+import Segmented from './Segmented';
 import { headerAction, headerActionAccent } from './PageHeader';
 import GuideFold from './dose_form/GuideFold';
 import Tick from './Tick';
@@ -792,6 +793,14 @@ const DoseForm: React.FC<DoseFormProps> = ({
 
     /** A choice among a few short options, as the journal makes it: a chip. */
     const chip = (active: boolean) => `chip ${active ? 'chip-on' : 'chip-static'}`;
+    // The routes as chips: by their short names (the plan's), the patch once.
+    const routeChips = availableRoutes.filter(r => r !== Route.patchRemove);
+    const routeName = (r: Route) => {
+        const key = `regimen.route.${r}`;
+        const short = t(key);
+        return short === key ? t(`route.${r}`) : short;
+    };
+    const isPatch = route === Route.patchApply || route === Route.patchRemove;
     const label = 'block text-xs font-medium text-[var(--text-muted)] mb-1.5';
 
     // A real form, so Enter in a field (or Go on a phone keyboard) saves.
@@ -833,56 +842,66 @@ const DoseForm: React.FC<DoseFormProps> = ({
             >
                 {renderTemplateChips()}
 
-                {/* How: the routes as chips, as the journal's are. */}
+                {/* How: the routes as chips, as the journal's are, each by its
+                    short name. The journal keeps chips to a few short words;
+                    so the patch is one chip, and whether it goes on or comes
+                    off is asked under it. */}
                 <div>
                     <span className={label}>{t('field.route')}</span>
                     <div className="flex flex-wrap gap-2" role="group" aria-label={t('field.route')}>
-                        {availableRoutes.map(r => (
-                            <button
-                                type="button"
-                                key={r}
-                                className={chip(route === r)}
-                                aria-pressed={route === r}
-                                onClick={() => setRoute(r)}
-                            >
-                                {t(`route.${r}`)}
-                            </button>
-                        ))}
+                        {routeChips.map(r => {
+                            const on = r === Route.patchApply ? isPatch : route === r;
+                            return (
+                                <button
+                                    type="button"
+                                    key={r}
+                                    className={chip(on)}
+                                    aria-pressed={on}
+                                    onClick={() => {
+                                        if (!on) setRoute(r);
+                                    }}
+                                >
+                                    {routeName(r)}
+                                </button>
+                            );
+                        })}
                     </div>
+                    {isPatch && availableRoutes.includes(Route.patchRemove) && (
+                        <div className="mt-3">
+                            <Segmented
+                                options={[
+                                    { id: Route.patchApply, label: t('route.patchApply') },
+                                    { id: Route.patchRemove, label: t('route.patchRemove') },
+                                ]}
+                                value={route}
+                                onChange={setRoute}
+                                aria-label={t('regimen.route.patchApply')}
+                            />
+                            {route === Route.patchRemove && (
+                                <p className="mt-2 text-xs text-[var(--text-muted)]">{t('patch.remove_hint')}</p>
+                            )}
+                        </div>
+                    )}
                 </div>
-
-                {route === Route.patchRemove && (
-                    <div className="text-xs text-[var(--text-muted)] bg-[var(--surface-hover)] p-3 rounded-[var(--radius-md)]">
-                        {t('patch.remove_hint')}
-                    </div>
-                )}
 
                 {route !== Route.patchRemove && (
                     <>
-                        {/* What: the compounds as chips too, and under them what
-                            the chosen one is sold as. */}
+                        {/* What: the compounds are too many and too long for chips
+                            (seven for an injection), so they are a list, as the
+                            journal puts any longer choice: the line shows the
+                            one chosen and unfolds the rest in place, each with
+                            what it is sold as. */}
                         {availableEsters.length > 1 && (
-                            <div>
-                                <span className={label}>{t('field.ester')}</span>
-                                <div className="flex flex-wrap gap-2" role="group" aria-label={t('field.ester')}>
-                                    {availableEsters.map(e => (
-                                        <button
-                                            type="button"
-                                            key={e}
-                                            className={chip(ester === e)}
-                                            aria-pressed={ester === e}
-                                            onClick={() => setEster(e)}
-                                        >
-                                            {drugLabel(e, t)}
-                                        </button>
-                                    ))}
-                                </div>
-                                {productNames(route, ester, t) && (
-                                    <p className="mt-2 text-xs text-[var(--text-muted)]">
-                                        {productNames(route, ester, t)}
-                                    </p>
-                                )}
-                            </div>
+                            <CustomSelect
+                                label={t('field.ester')}
+                                value={ester}
+                                onChange={val => setEster(val as Ester)}
+                                options={availableEsters.map(e => ({
+                                    value: e,
+                                    label: drugLabel(e, t),
+                                    description: productNames(route, e, t) || undefined,
+                                }))}
+                            />
                         )}
 
                         {quickDoses && onAddQuickDose && onDeleteQuickDose && (
