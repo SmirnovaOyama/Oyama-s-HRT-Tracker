@@ -483,6 +483,11 @@ path.ink-draw {
         left var(--duration-base) var(--ease-out),
         width var(--duration-base) var(--ease-out);
 }
+/* A tab's label in its two weights, one over the other (Tabs.tsx): the
+   semibold fades up on the chosen tab as the underline reaches it. */
+.tab-ink {
+    transition: opacity var(--duration-base) var(--ease-standard);
+}
 
 /* ── the sidebar ─────────────────────────────────────────────────────────────
    With a mouse, the wide-window sidebar rests as a strip of icons and opens
@@ -656,10 +661,15 @@ path.ink-draw {
 }
 .rail-label {
     animation: fade-in 320ms var(--ease-standard) both;
-    transition:
-        left var(--duration-base) var(--ease-standard),
-        transform var(--duration-base) var(--ease-standard),
-        color var(--duration-base) var(--ease-standard);
+    /* No transition on left or transform: the label follows the reading tick,
+       which is placed fresh each frame when the value glides. Easing it here
+       made it trail behind the tick it names. */
+    transition: color var(--duration-base) var(--ease-standard);
+}
+/* The status flown from the reading's tick goes where the tick goes, in the
+   same frame, as in Oyama Journal. Only its colour eases. */
+.rail-label.rail-flag {
+    transition: color var(--duration-base) var(--ease-standard);
 }
 
 /* The calibration plot: each calibrated lab glides from its raw-model twin to
@@ -1221,6 +1231,7 @@ path.ink-draw {
     .switch-knob,
     .chev,
     .chip-slide,
+    .tab-ink,
     .rail-tick,
     .rail-label,
     .cal-mark,
