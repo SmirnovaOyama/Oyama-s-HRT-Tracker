@@ -14,6 +14,7 @@ import { Regimen, Supply, Pack, PackKind, supplyStatus, packKindsFor, defaultPac
 import { supplyLabel, intervalLabel, dueLabel, fill, fillNodes, remainingLabel, packUnit } from '../utils/regimenText';
 import { usualFor } from '../utils/plan';
 import { inertWhen } from '../utils/inert';
+import { useUpdateHeld } from '../utils/swUpdate';
 
 const on = 'text-[var(--text)]';
 const muted = 'text-[var(--text-muted)]';
@@ -250,6 +251,8 @@ const Supplies: React.FC<SuppliesProps> = ({
     const [openId, setOpenId] = useState<string | null>(null);
     const [recount, setRecount] = useState('');
     const [recountMg, setRecountMg] = useState('');
+    // A supply being added or recounted isn't cut short by the update screen.
+    useUpdateHeld(adding || openId !== null);
 
     // A tablet's strength belongs to the drug, so choosing another drug
     // starts it again; a vial's size and concentration are kept.

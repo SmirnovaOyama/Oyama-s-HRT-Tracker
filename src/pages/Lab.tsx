@@ -29,6 +29,7 @@ import { AddCancelLabel, SwapLabel } from '../components/StableLabel';
 import { CopyTick } from '../components/Tick';
 import { scrollParent } from '../utils/scrollParent';
 import { inertWhen } from '../utils/inert';
+import { useUpdateHeld } from '../utils/swUpdate';
 
 interface LabProps {
     t: (key: string) => string;
@@ -63,6 +64,8 @@ const Lab: React.FC<LabProps> = ({
     lang,
 }) => {
     const [editingLabId, setEditingLabId] = useState<string | null>(null);
+    // A result being written isn't cut short by the update screen.
+    useUpdateHeld(isQuickAddLabOpen || editingLabId !== null);
     const rootRef = useRef<HTMLDivElement>(null);
     const { isTransmasc } = useHRTMode();
 

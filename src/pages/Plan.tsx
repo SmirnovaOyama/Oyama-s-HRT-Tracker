@@ -24,6 +24,7 @@ import {
 } from '../utils/plan';
 import { asTitle, regimenLabel, frequencyLabel, gelSiteName } from '../utils/regimenText';
 import { inertWhen } from '../utils/inert';
+import { useUpdateHeld } from '../utils/swUpdate';
 
 const on = 'text-[var(--text)]';
 const muted = 'text-[var(--text-muted)]';
@@ -132,6 +133,9 @@ const Plan: React.FC<PlanProps> = ({ onBack, plan, onSave, onDelete, events }) =
     const [cameInEmpty, setCameInEmpty] = useState(plan.length === 0);
     const [openId, setOpenId] = useState<string | null>(null);
     const [edit, setEdit] = useState<PlanDraft | null>(null);
+    // A drug being changed isn't cut short by the update screen (the
+    // questions for a new one hold it themselves).
+    useUpdateHeld(edit !== null);
 
     const openRow = (item: PlanItem) => {
         if (openId === item.id) {

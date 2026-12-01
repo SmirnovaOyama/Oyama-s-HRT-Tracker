@@ -32,11 +32,12 @@ import {
 
 // ── the plane ────────────────────────────────────────────────────────────
 // Fixed for both modes and every phase, so nothing under the reader's eye
-// rescales once it has been established.
-const X0 = 28,
-    X1 = 306; // plot box, left and right
-const Y0 = 20,
-    Y1 = 118; // plot box, top and baseline
+// rescales once it has been established. It runs the stage's full width: the
+// unit is written over it by the intro, not inside it.
+const X0 = 6,
+    X1 = 314; // plot box, left and right
+const Y0 = 14,
+    Y1 = 158; // plot box, top and baseline
 const DAYS = 56; // domain, 0 .. DAYS
 const SAMPLES = 225; // points along the curve
 
@@ -194,8 +195,10 @@ export const useOnboardingCurve = (isTransmasc: boolean): CurveData | null => {
     return data;
 };
 
-/** Matches the onboarding page's own background, so a marker reads as hollow. */
-const HOLLOW = 'fill-[var(--bg)]';
+/** Matches the ground of the intro's stage it's drawn on, so a marker reads as hollow. */
+const HOLLOW = 'fill-[var(--surface-muted)]';
+/** The day numbers' baseline, under the plot. */
+const TICK_Y = 172;
 const RULE = 'stroke-[var(--border)]';
 
 const TICKS: { day: number; anchor: 'start' | 'middle' | 'end' }[] = [
@@ -219,192 +222,139 @@ interface OnboardingCurveProps {
     data: CurveData | null;
     /** Which beat is playing. Everything from earlier beats stands still. */
     beat: Beat;
-    /** Bump to replay the current beat from its start. */
+    /** Bump to play the beats again from the start. */
     playKey: number;
-    /** What the axes are, and that this is not the reader's own data. */
-    caption: string;
-    /** Both legend labels, already translated. */
-    legend: { model: string; labs: string };
-    /** Sits at the end of the legend row once there is one — the replay. */
-    action?: React.ReactNode;
 }
 
-const OnboardingCurve: React.FC<OnboardingCurveProps> = ({ data, beat, playKey, caption, legend, action }) => (
-    <>
-        <svg
-            viewBox="0 0 320 146"
-            preserveAspectRatio="xMidYMid meet"
-            aria-hidden="true"
-            focusable="false"
-            className="block h-auto w-full text-[var(--accent-ink)]"
-        >
-            {/* The spine of every beat, so it is there from the first paint
-                with no animation of its own. */}
-            <line x1={X0} y1={Y1} x2={X1} y2={Y1} strokeWidth={1} className={RULE} />
+/**
+ * Only the chart: the intro writes its unit and its "an example" over it, and
+ * says under it what each beat is. No legend: the last beat's line says that
+ * the blood tests bring the curve down, and the dashes are where it was.
+ */
+const OnboardingCurve: React.FC<OnboardingCurveProps> = ({ data, beat, playKey }) => (
+    <svg
+        viewBox="0 0 320 180"
+        preserveAspectRatio="xMidYMid meet"
+        aria-hidden="true"
+        focusable="false"
+        className="block h-auto w-full text-[var(--accent-ink)]"
+    >
+        {/* The spine of every beat, so it is there from the first paint
+            with no animation of its own. */}
+        <line x1={X0} y1={Y1} x2={X1} y2={Y1} strokeWidth={1} className={RULE} />
 
-            {data && (
-                /* Keyed so a replay remounts the beat and its animations start
-                   over; React reuses nodes otherwise and a finished animation
-                   stays finished. */
-                <g key={playKey}>
-                    {beat >= 1 && (
-                        <g className={beat === 1 ? 'oc-frame-in' : undefined}>
-                            <line x1={X0} y1={Y0} x2={X0} y2={Y1} strokeWidth={1} className={RULE} />
-                            {[0.25, 0.5, 0.75].map(f => (
-                                <line
-                                    key={f}
-                                    x1={X0}
-                                    y1={Y1 - (Y1 - Y0) * f}
-                                    x2={X1}
-                                    y2={Y1 - (Y1 - Y0) * f}
-                                    strokeWidth={1}
-                                    opacity={0.55}
-                                    className={RULE}
-                                />
-                            ))}
-                            <g className="text-muted">
-                                {/* The only numerals on screen are days. A level
-                                    on the y axis would be a number to aim at, and
-                                    this is somebody else's body. */}
-                                {TICKS.map(({ day, anchor }) => (
-                                    <text
-                                        key={day}
-                                        x={X(day)}
-                                        y={131}
-                                        fontSize={12}
-                                        textAnchor={anchor}
-                                        fill="currentColor"
-                                    >
-                                        {day}
-                                    </text>
-                                ))}
-                                <text x={X0} y={12} fontSize={12} textAnchor="start" fill="currentColor">
-                                    {data.unit}
-                                </text>
-                            </g>
-                        </g>
-                    )}
-
-                    {/* Doses, on the zero rule rather than on the curve: this
-                        beat is only about when they were taken. */}
-                    {data.doseX.map((cx, i) => (
-                        <circle
-                            key={cx}
-                            className={`${beat === 0 ? 'oc-pop' : ''} ${HOLLOW}`}
-                            style={beat === 0 ? { animationDelay: `${i * 190}ms` } : undefined}
-                            cx={cx}
-                            cy={Y1}
-                            r={3}
-                            strokeWidth={1.5}
-                            stroke="currentColor"
-                        />
+        {/* The plane stands from the first frame the engine has answered
+            in, and stays through every replay, so only what is drawn on it
+            moves. */}
+        {data && (
+            <g className="oc-frame-in">
+                <line x1={X0} y1={Y0} x2={X0} y2={Y1} strokeWidth={1} className={RULE} />
+                {[0.25, 0.5, 0.75].map(f => (
+                    <line
+                        key={f}
+                        x1={X0}
+                        y1={Y1 - (Y1 - Y0) * f}
+                        x2={X1}
+                        y2={Y1 - (Y1 - Y0) * f}
+                        strokeWidth={1}
+                        opacity={0.55}
+                        className={RULE}
+                    />
+                ))}
+                <g className="text-muted">
+                    {/* The only numerals on screen are days. A level on the y
+                        axis would be a number to aim at, and this is somebody
+                        else's body. */}
+                    {TICKS.map(({ day, anchor }) => (
+                        <text key={day} x={X(day)} y={TICK_Y} fontSize={12} textAnchor={anchor} fill="currentColor">
+                            {day}
+                        </text>
                     ))}
+                </g>
+            </g>
+        )}
 
-                    {/* pathLength normalises the line to 1 unit long, which is
-                        what lets the CSS draw it on with a dasharray it can
-                        write without knowing the geometry. In the last beat the
-                        same line fades out as the ghost takes over. */}
-                    {beat >= 1 && (
+        {data && (
+            /* Keyed so a replay remounts the beats and their animations
+               start over; React reuses nodes otherwise and a finished
+               animation stays finished. */
+            <g key={playKey}>
+                {/* Doses, on the zero rule rather than on the curve: this beat
+                    is only about when they were taken. */}
+                {data.doseX.map((cx, i) => (
+                    <circle
+                        key={cx}
+                        className={`${beat === 0 ? 'oc-pop' : ''} ${HOLLOW}`}
+                        style={beat === 0 ? { animationDelay: `${i * 190}ms` } : undefined}
+                        cx={cx}
+                        cy={Y1}
+                        r={3}
+                        strokeWidth={1.5}
+                        stroke="currentColor"
+                    />
+                ))}
+
+                {/* pathLength normalises the line to 1 unit long, which is
+                    what lets the CSS draw it on with a dasharray it can write
+                    without knowing the geometry. In the last beat the same
+                    line fades out as the ghost takes over. */}
+                {beat >= 1 && (
+                    <path
+                        className={beat === 1 ? 'oc-model-draw' : 'oc-model-out'}
+                        d={data.modelD}
+                        pathLength={1}
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth={1.75}
+                        strokeLinejoin="round"
+                        strokeLinecap="round"
+                    />
+                )}
+                {beat === 2 && (
+                    <>
                         <path
-                            className={beat === 1 ? 'oc-model-draw' : 'oc-model-out'}
+                            className="oc-ghost-in"
                             d={data.modelD}
-                            pathLength={1}
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth={1.75}
+                            strokeDasharray="3 4"
+                            strokeLinejoin="round"
+                            strokeLinecap="round"
+                        />
+                        <path
+                            className="oc-cal-in"
+                            d={data.calD}
                             fill="none"
                             stroke="currentColor"
                             strokeWidth={1.75}
                             strokeLinejoin="round"
                             strokeLinecap="round"
                         />
-                    )}
-                    {beat === 2 && (
-                        <>
-                            <path
-                                className="oc-ghost-in"
-                                d={data.modelD}
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth={1.75}
-                                strokeDasharray="3 4"
-                                strokeLinejoin="round"
-                                strokeLinecap="round"
-                            />
-                            <path
-                                className="oc-cal-in"
-                                d={data.calD}
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth={1.75}
-                                strokeLinejoin="round"
-                                strokeLinecap="round"
-                            />
-                            {data.labs.map(({ x, y }, i) => (
+                        {data.labs.map(({ x, y }, i) => (
+                            /* ResultChart's lab marker: an 8×8 square on its
+                               corner, in that chart's own lab colour. The first
+                               real result someone enters should look like the
+                               thing they were shown here. Turned by the group:
+                               on the square itself, the pop's CSS transform
+                               replaced the turn and it landed flat. */
+                            <g key={x} transform={`rotate(45 ${x} ${y})`}>
                                 <rect
-                                    key={x}
-                                    /* ResultChart's lab marker: an 8×8 square on
-                                       its corner, in that chart's own lab colour.
-                                       The first real result someone enters should
-                                       look like the thing they were shown here. */
                                     className={`oc-pop ${HOLLOW} text-[#B5664C] dark:text-[#E0A38C]`}
                                     style={{ animationDelay: `${i * 180}ms` }}
                                     x={x - 4}
                                     y={y - 4}
                                     width={8}
                                     height={8}
-                                    transform={`rotate(45 ${x} ${y})`}
                                     strokeWidth={1.75}
                                     stroke="currentColor"
                                 />
-                            ))}
-                        </>
-                    )}
-                </g>
-            )}
-        </svg>
-
-        {/* The caption comes before the legend: it says what the plane is, and
-            the legend then names the two lines on it. It is also the sentence
-            that has to be read whether or not the sequence ever plays, so it
-            sits directly under the chart rather than below a legend that only
-            arrives with the last beat. */}
-        <p className="mt-2 text-xs leading-relaxed text-muted">{caption}</p>
-
-        {/* Laid out from the first frame and only made visible in the last
-            beat, so its arrival does not shove the rows below it down the
-            page. */}
-        {data && (
-            <div
-                key={playKey}
-                className={`mt-1.5 flex items-center gap-4 text-xs text-muted ${beat === 2 ? 'oc-legend-in' : 'invisible'}`}
-            >
-                {/* One series in two states, so both swatches are the same
-                    colour and only the dashes tell them apart. */}
-                <span className="flex items-center gap-1.5">
-                    <Swatch dashed />
-                    {legend.model}
-                </span>
-                <span className="flex items-center gap-1.5">
-                    <Swatch />
-                    {legend.labs}
-                </span>
-                {action}
-            </div>
+                            </g>
+                        ))}
+                    </>
+                )}
+            </g>
         )}
-    </>
-);
-
-const Swatch: React.FC<{ dashed?: boolean }> = ({ dashed }) => (
-    <svg viewBox="0 0 14 4" width={14} height={4} aria-hidden="true" className="shrink-0 text-[var(--accent-ink)]">
-        <line
-            x1={0}
-            y1={2}
-            x2={14}
-            y2={2}
-            stroke="currentColor"
-            strokeWidth={1.75}
-            strokeLinecap="round"
-            strokeDasharray={dashed ? '3 4' : undefined}
-            opacity={dashed ? 0.28 : undefined}
-        />
     </svg>
 );
 

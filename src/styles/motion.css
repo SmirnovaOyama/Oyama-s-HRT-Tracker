@@ -596,12 +596,75 @@ path.ink-draw {
     transition: opacity 320ms var(--ease-standard);
 }
 
-/* The intro's progress rings: `r` is animatable, so the current ring grows. */
-.onb-ring {
+/* ── the intro (pages/Onboarding.tsx), told as Oyama Journal tells its own ──
+   A screen's words rise in one after another as it comes in, and its stage
+   settles from a little smaller. The update screen (UpdatePrompt) is drawn
+   the same way. */
+@keyframes ob-pop {
+    from {
+        opacity: 0;
+        transform: scale(0.92);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+.ob-pop {
+    animation: ob-pop 520ms cubic-bezier(0.22, 0.9, 0.24, 1) both;
+}
+.ob-screen .ob-rise {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
     transition:
-        r var(--duration-base) var(--ease-standard),
-        fill var(--duration-base) var(--ease-standard),
-        stroke var(--duration-base) var(--ease-standard);
+        opacity 420ms ease,
+        transform 560ms cubic-bezier(0.22, 0.9, 0.24, 1);
+    transition-delay: calc(140ms + var(--i, 0) * 70ms);
+}
+.ob-screen[data-active="true"] .ob-rise {
+    opacity: 1;
+    transform: none;
+}
+.ob-screen .ob-stage {
+    transform: scale(0.95);
+    opacity: 0.55;
+    transition:
+        transform 640ms cubic-bezier(0.22, 0.9, 0.24, 1),
+        opacity 420ms ease;
+}
+.ob-screen[data-active="true"] .ob-stage {
+    transform: none;
+    opacity: 1;
+}
+/* A stage's caption changing with what it shows (the chart's beats): the old
+   one drifts up and is gone before the new one rises into its place. Flat, with
+   no blur on the way, so the two never stand over each other. */
+@keyframes ob-leave {
+    from {
+        opacity: 1;
+        transform: none;
+    }
+    to {
+        opacity: 0;
+        transform: translate3d(0, -10px, 0);
+    }
+}
+@keyframes ob-enter {
+    from {
+        opacity: 0;
+        transform: translate3d(0, 14px, 0);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+.ob-leave {
+    pointer-events: none;
+    animation: ob-leave 240ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+.ob-enter {
+    animation: ob-enter 640ms cubic-bezier(0.16, 1, 0.3, 1) 200ms both;
 }
 
 /* The intro chart (OnboardingCurve) plays three beats: doses land, the curve
@@ -641,7 +704,7 @@ path.ink-draw {
 }
 .oc-frame-in {
     opacity: 1;
-    animation: fade-in 800ms linear 1600ms both;
+    animation: fade-in 500ms var(--ease-standard) both;
 }
 .oc-model-draw {
     stroke-dasharray: 1;
@@ -658,10 +721,6 @@ path.ink-draw {
 .oc-cal-in {
     opacity: 1;
     animation: fade-in 1000ms var(--ease-standard) 800ms both;
-}
-.oc-legend-in {
-    opacity: 1;
-    animation: fade-in 500ms linear 1800ms both;
 }
 
 /* UpdateDoodle: the cat peeks up out of its parcel when a new version arrives
@@ -1019,8 +1078,18 @@ path.ink-draw {
     .oc-model-out,
     .oc-ghost-in,
     .oc-cal-in,
-    .oc-legend-in {
+    .ob-pop,
+    .ob-enter {
         animation: none;
+    }
+    .ob-leave {
+        display: none;
+    }
+    .ob-screen .ob-rise,
+    .ob-screen .ob-stage {
+        transition: none;
+        opacity: 1;
+        transform: none;
     }
     .ink-draw path,
     path.ink-draw {
@@ -1077,7 +1146,6 @@ path.ink-draw {
     .rail-label,
     .cal-mark,
     .cal-trail,
-    .onb-ring,
     .tick-draw,
     .tick-draw path,
     .tick-draw[data-on="true"] path,

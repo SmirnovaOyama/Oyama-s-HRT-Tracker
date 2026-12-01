@@ -141,15 +141,6 @@ svg.ink-icon {
     }
 }
 
-/* Onboarding's step area. `safe center`: on a phone the step is usually taller
-   than the space for it, so plain `center` would clip its top; `safe` falls
-   back to start-aligned (and scrollable) whenever the content doesn't fit.
-   A plain rule because Tailwind's bracket syntax left the underscore in
-   `items-[safe_center]` untranslated. */
-.onboarding-steps {
-    align-items: safe center;
-}
-
 /* A doodle (Doodle) whose turn has not come, or that can't be chosen. */
 .dd-asleep {
     filter: grayscale(1) opacity(0.45);
