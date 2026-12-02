@@ -169,7 +169,18 @@ describe('HRT guide', () => {
     it.each(WRITTEN)('%s covers the reactions and the emergencies it was written for', async lang => {
         const content = await loadHrtGuideContent(lang);
         const ids = content.sections.map(section => section.id);
-        for (const id of ['gel', 'breast-lumps', 'mood', 'tiredness', 'red-flags', 'sources']) {
+        for (const id of [
+            'gel',
+            'breast-lumps',
+            'mood',
+            'tiredness',
+            'liver-gallbladder',
+            'bleeding',
+            'interactions-surgery',
+            'sexual-fertility',
+            'red-flags',
+            'sources',
+        ]) {
             expect(ids).toContain(id);
         }
         // Every paper in the list carries its PubMed id, so a reader can check it.
@@ -177,7 +188,26 @@ describe('HRT guide', () => {
         const papers = (sources?.blocks ?? [])
             .flatMap(block => (block.type === 'ul' ? block.items : []))
             .filter(item => /\b(19|20)\d\d;/.test(item));
-        expect(papers.length).toBeGreaterThan(25);
+        expect(papers.length).toBeGreaterThan(40);
         for (const paper of papers) expect(paper).toMatch(/PMID \d{7,8}\.$/);
+    });
+
+    // The safety sections were added in a deliberate order, the same in every
+    // language, so a reader looking for bleeding or fertility advice finds it
+    // where the contents list promises.
+    it('places the added safety sections in the agreed order', async () => {
+        const content = await loadHrtGuideContent('en');
+        const ids = content.sections.map(section => section.id);
+        const order = [
+            'tiredness',
+            'liver-gallbladder',
+            'bleeding',
+            'interactions-surgery',
+            'sexual-fertility',
+            'red-flags',
+        ];
+        const positions = order.map(id => ids.indexOf(id));
+        for (const position of positions) expect(position).toBeGreaterThanOrEqual(0);
+        expect(positions).toEqual([...positions].sort((a, b) => a - b));
     });
 });

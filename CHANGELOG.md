@@ -37,6 +37,14 @@ Notable changes to this project. Full release notes for each version are on the
 - The article renderer moved from the security guide's page into a shared
   component so both guides use one layout; the security guide is unchanged.
   文章渲染器从安全指南页面抽成共享组件，两份指南共用同一版式；安全指南本身不变。
+- The guide gained four short sections (liver and gallbladder, bleeding,
+  interactions and surgery, sexual health and fertility) and folded the
+  missing site, patch, tablet, blocker, progesterone and lab-timing cautions
+  into the existing sections. English, Russian and Simplified Chinese stay
+  identical section by section.
+  指南新增四个小节（肝脏与胆囊、出血、药物相互作用与手术、性健康与生育），
+  并把缺漏的皮肤部位、贴片、片剂、抗雄、黄体酮与抽血时点提示补入原有章节。
+  英文、俄文与简体中文逐节保持一致。
 
 ## 1.6.0-rc.5.5 — rc checkpoint (`release/1.6-rc5.5` → `release/1.6-rc`)
 
