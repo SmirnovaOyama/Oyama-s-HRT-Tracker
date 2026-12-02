@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import katex from 'katex';
 import { loadHrtGuideContent } from '../src/content/hrt-guide';
 
 const DISCLAIMER_NEEDLES = {
@@ -19,6 +20,35 @@ const ADVANCED_2 = [
     'bleeding',
     'labs',
     'interactions-surgery',
+];
+
+const ALL_SECTIONS = [
+    'before-you-start',
+    'forms-overview',
+    'gel',
+    'oral-sublingual',
+    'patches',
+    'injections',
+    'anti-androgens',
+    'progesterone',
+    'testosterone',
+    'missed-overdose',
+    'breast',
+    'mood',
+    'mania-psychosis-sleep',
+    'vte',
+    'liver-gallbladder',
+    'prolactin-meningioma',
+    'cardio-metabolic-bone',
+    'skin-sites',
+    'sexual-fertility',
+    'bleeding',
+    'labs',
+    'interactions-surgery',
+    'pharmacokinetics',
+    'evidence',
+    'emergency',
+    'references',
 ];
 
 describe('HRT guide content', () => {
@@ -122,6 +152,66 @@ describe('HRT guide content', () => {
         const text = JSON.stringify(content.sections.find(section => section.id === 'labs')).toLowerCase();
         for (const needle of lang === 'zh' ? ['雌二醇', '睾酮', '血常规', '肝'] : ['estradiol', 'testosterone', 'cbc', 'liver']) {
             expect(text).toContain(needle);
+        }
+    });
+
+    it.each(['zh', 'en'] as const)('%s has all 26 sections in order with matching levels', async lang => {
+        const content = await loadHrtGuideContent(lang);
+        expect(content.sections.map(section => section.id)).toEqual(ALL_SECTIONS);
+        const levels = content.sections.map(section => section.level);
+        expect(levels.lastIndexOf('basic')).toBeLessThan(levels.indexOf('advanced'));
+        expect(levels.lastIndexOf('advanced')).toBeLessThan(levels.indexOf('extended'));
+    });
+
+    it.each(['zh', 'en'] as const)('%s has no empty strings or forbidden punctuation', async lang => {
+        const content = await loadHrtGuideContent(lang);
+        const strings = [
+            content.title,
+            content.contentsLabel,
+            content.disclaimerTitle,
+            ...content.disclaimer,
+            content.intro,
+            content.basicHeading,
+            content.advancedHeading,
+            content.advancedNote,
+            content.extendedHeading,
+            content.extendedNote,
+            ...content.sections.flatMap(section => [
+                section.title,
+                ...section.blocks.flatMap(block => {
+                    if (block.type === 'ul' || block.type === 'ol') return block.items;
+                    if (block.type === 'math') return block.caption ? [block.caption] : [];
+                    if (block.type === 'mermaid') return block.caption ? [block.code, block.caption] : [block.code];
+                    return [block.text];
+                }),
+            ]),
+        ];
+        for (const text of strings) {
+            expect(text.trim().length).toBeGreaterThan(0);
+            expect(text).not.toMatch(/—|→/);
+        }
+    });
+
+    it.each(['zh', 'en'] as const)('%s closes every cited PMID in the references', async lang => {
+        const content = await loadHrtGuideContent(lang);
+        const body = JSON.stringify(content.sections.filter(section => section.id !== 'references'));
+        const cited = new Set([...body.matchAll(/PMID\s*(\d{7,8})/g)].map(match => match[1]));
+        const references = content.sections.find(section => section.id === 'references');
+        const refsText = JSON.stringify(references);
+        for (const pmid of cited) {
+            expect(refsText).toContain(pmid);
+        }
+        expect(cited.size).toBeGreaterThanOrEqual(20);
+    });
+
+    it.each(['zh', 'en'] as const)('%s has renderable display math', async lang => {
+        const content = await loadHrtGuideContent(lang);
+        const math = content.sections.flatMap(section => section.blocks).filter(block => block.type === 'math');
+        expect(math.length).toBeGreaterThan(0);
+        for (const block of math) {
+            expect(() =>
+                katex.renderToString(block.text, { displayMode: true, throwOnError: true, strict: 'ignore' }),
+            ).not.toThrow();
         }
     });
 });

@@ -653,6 +653,171 @@ const ZH: GuideContent = {
                 },
             ],
         },
+        {
+            id: 'pharmacokinetics',
+            title: '药代动力学：为什么时间点重要',
+            level: 'extended',
+            blocks: [
+                {
+                    type: 'p',
+                    text: '药代动力学描述药物进入身体后发生了什么：吸收、分布、代谢和排出。口服药先经过胃肠道，再经门静脉进入肝脏，一部分在到达全身循环前就被代谢掉，这叫首过效应；经皮凝胶和贴片绕过大部分首过效应；注射则先进入肌肉或皮下，再吸收入血。给药方式不同，血药浓度的峰谷形状也就不同（PMID 27916515、PMID 34081614）。',
+                },
+                {
+                    type: 'ul',
+                    items: [
+                        '口服：吸收较快，服药后几小时达到峰值，然后下降，一天内的波动比较明显。',
+                        '舌下或颊含：通过口腔黏膜吸收，峰值来得更快，持续时间通常更短；吞下去的部分仍会经过肝脏首过。',
+                        '凝胶：每天涂一次，吸收受皮肤部位、涂抹量和是否被洗掉影响，浓度通常比口服平稳，但人与人之间差异很大。',
+                        '贴片：设计成在数天内持续释放，浓度相对稳定；受热可能让释放变快。',
+                        '注射：尤其是长效酯类，注射后形成一个储库，峰值较高，随后在数天到数周内缓慢下降，峰谷最明显（PMID 30307546）。',
+                    ],
+                },
+                {
+                    type: 'p',
+                    text: '半衰期与稳态：半衰期是血药浓度下降一半所需的时间。按固定间隔重复用药时，浓度会逐渐累积，大约经过 4 到 5 个半衰期达到稳态；此后每次用药后的峰和下次用药前的谷大致重复。多数激素在治疗剂量下按一级动力学消除，也就是单位时间清除固定比例，而不是固定量（PMID 30307546）。',
+                },
+                {
+                    type: 'math',
+                    text: 'C(t) = C_0\\,e^{-kt} \\qquad t_{1/2} = \\frac{\\ln 2}{k}',
+                    caption: '一阶消除的直观形式：浓度按比例下降，半衰期是浓度减半所需的时间。这不是剂量计算器。',
+                },
+                {
+                    type: 'p',
+                    text: '采血时间：化验结果只有在知道采血时间的前提下才有意义。谷值通常在下次用药前采，峰值时间则取决于剂型和给药方式；口服、凝胶、贴片和注射的峰值时间都不一样。按处方者要求的时间抽血，不要拿不同时间点的结果互相比较，也不要用一次结果推断全天水平（PMID 28945902、PMID 34081614）。',
+                },
+                {
+                    type: 'warn',
+                    kind: 'caution',
+                    text: '这一节解释概念，不是剂量计算器。半衰期、峰谷和稳态不能用来自己推算起始量、加量或补服；肝功能、肾功能、体重、皮肤吸收和药物相互作用都会改变实际浓度。漏服按标签处理，不要用「补一点」的方式追浓度；任何剂量调整都由处方者决定。',
+                },
+            ],
+        },
+        {
+            id: 'evidence',
+            title: '证据与争议',
+            level: 'extended',
+            blocks: [
+                {
+                    type: 'p',
+                    text: '读医学证据时，先看研究设计。随机对照试验能把干预和对照分开，因果证据最强；队列和病例对照研究观察真实世界中的人，能提示关联但容易受混杂影响；横断面研究、个案报道和专家意见只能提供线索。跨性别人群的 HRT 研究里随机对照试验很少，多数建议来自观察性研究、临床指南和对顺性别研究的合理外推（PMID 33644622、PMID 28945902）。',
+                },
+                {
+                    type: 'ul',
+                    items: [
+                        '孕激素与乳房发育：目前只有一项随机对照试验的方案发表，研究仍在进行；观察性数据样本小、结局测量不统一，所以「孕激素能丰胸」仍是未证实的说法（PMID 38124194、PMID 36007714）。',
+                        '乳腺癌风险：荷兰全国队列显示，跨性别女性使用激素后乳腺癌风险仍低于顺性别女性，但随雌激素使用年限增加而上升；筛查方式和频率的证据还不充分（PMID 31088823、PMID 36792271、PMID 38262089）。',
+                        '情绪：系统综述发现激素治疗平均与生活质量改善、抑郁和焦虑下降相关，但确定性低、偏倚风险高、样本小，不能据此说激素能治疗抑郁（PMID 33644622）。',
+                        'VTE 与给药途径：口服雌激素和经皮雌激素的差异主要来自观察性研究；经皮可能风险较低，但不是零，也没有大型随机试验证明「经皮就安全」（PMID 33819637、PMID 37816389）。',
+                        '脑膜瘤：高剂量、长期使用醋酸环丙孕酮与脑膜瘤的关联来自队列和病例对照研究，属于观察性证据，不能直接推给所有孕激素（PMID 33536184、PMID 34187864、PMID 38537944）。',
+                    ],
+                },
+                {
+                    type: 'p',
+                    text: '相关性不等于因果。用药的人往往在年龄、体重、吸烟、基础疾病和监测频率上就和别人不同，观察性研究很难完全校正这些差异。个案报道能提醒一个可能的风险，但不能说明发生率，也不能证明药物就是原因。看到「某药与某结局相关」时，先问：和谁比、随访多久、结局怎么定义、有没有剂量关系。',
+                },
+                {
+                    type: 'p',
+                    text: '怎么读摘要：先看研究类型、样本量、对照和随访时间，再看主要结局和置信区间，最后看作者自己写的局限。摘要里的结论常常比正文更强；如果摘要说「可能相关」，不要把它读成「已经证明」。有条件时读全文和同行评议，预印本要标明未经同行评议；单篇研究通常不足以改变治疗，指南和系统综述会综合多篇证据（PMID 33644622）。',
+                },
+                {
+                    type: 'warn',
+                    kind: 'important',
+                    text: '证据有限时，保守比冒险好。不要因为一篇论文、一个帖子或一个个案就自行开始、加量、换药或停药；也不要因为「没有随机试验」就认为所有说法都一样可信。把研究拿给处方者一起看，由他结合指南、你的情况和监测结果决定。',
+                },
+            ],
+        },
+        {
+            id: 'emergency',
+            title: '急症一页',
+            level: 'extended',
+            blocks: [
+                {
+                    type: 'p',
+                    text: '这一页只讲行动。出现下面任何一项，立即拨打当地急救电话，或让人立刻送你去急诊；不要等下一次复诊，不要先上网查，也不要独自开车去医院。如果你觉得自己可能伤害自己或别人，同样按急症处理（PMID 28945902）。',
+                },
+                {
+                    type: 'ul',
+                    items: [
+                        '血栓或肺栓塞：一条腿突然肿胀、疼痛、发红或发热；突发气短、胸痛、咯血或晕厥。不要按摩或热敷那条腿（PMID 37816389、PMID 33819637）。',
+                        '卒中：脸歪、一侧手臂或腿无力、说话含糊、突然看不见或视野缺失、突发剧烈头痛。记下症状开始的时间，这对治疗很关键。',
+                        '严重过敏：荨麻疹、嘴唇、舌头或喉咙肿胀、呼吸困难、头晕或昏厥。可能需要肾上腺素，立即呼叫急救。',
+                        '肝衰竭：皮肤或眼白发黄、尿色很深、大便颜色变浅、右上腹持续疼痛、意识模糊或异常嗜睡。',
+                        '躁狂或精神病：睡得极少却精力旺盛、思维奔逸、夸大、冲动或危险行为、幻觉或妄想。',
+                        '自杀念头：想死、想伤害自己，或已经做了伤害自己的事。不要独处，立即联系急救、危机热线，或让可信任的人陪你去急诊。',
+                        '严重感染：高热寒战、注射部位红肿迅速扩大、流脓、跳痛，或意识改变。',
+                        '胸痛或剧烈腹痛：持续胸痛、大汗、疼痛放射到手臂或下颌；剧烈或持续的腹痛、腹部僵硬、反复呕吐或便血。',
+                    ],
+                },
+                {
+                    type: 'p',
+                    text: '到急诊时，带上药物清单或药盒：激素、抗雄药、孕激素、抗凝药，以及所有处方药、非处方药、草药和补充剂；写清最近的剂量和时间、过敏史、既往血栓、肝病、精神科病史，以及最后一次月经或妊娠可能。告诉接诊医生你正在接受 GAHT，不要因为尴尬而省略。',
+                },
+                {
+                    type: 'p',
+                    text: '不要自行停药，除非急救人员或医生明确指示。急症处理优先于激素安排；如果被要求暂停某种药，记下是哪一种、为什么、停多久，并在情况稳定后尽快联系处方者。突然停药可能带来症状反弹，但这不应该阻止你先处理急症。',
+                },
+                {
+                    type: 'warn',
+                    kind: 'caution',
+                    text: '再强调一次：VTE、卒中、严重过敏、肝衰竭、躁狂或精神病、自杀念头、严重感染、胸痛和剧烈腹痛都属于急症。立即呼叫急救或去急诊，不要独自驾车，带上药物清单；不要自行停药，除非急救人员或医生让你停。',
+                },
+            ],
+        },
+        {
+            id: 'references',
+            title: '参考文献',
+            level: 'extended',
+            blocks: [
+                {
+                    type: 'p',
+                    text: '下面按主题列出正文引用过的文献。每条包含第一作者、期刊、年份、标题和 PMID；产品说明书不是 PubMed 收录的文献，单独列在最后，不给 PMID。标题保留 PubMed 记录的原意，只对大小写和标点做了整理。',
+                },
+                {
+                    type: 'ul',
+                    items: [
+                        '指南与综述：Hembree 等, J Clin Endocrinol Metab, 2017. Endocrine Treatment of Gender-Dysphoric/Gender-Incongruent Persons: An Endocrine Society Clinical Practice Guideline. PMID 28945902',
+                        '指南与综述：Glintborg 等, Eur J Endocrinol, 2021. Management of endocrine disease: optimal feminizing hormone treatment in transgender people. PMID 34081614',
+                        '指南与综述：Tangpricha 等, Lancet Diabetes Endocrinol, 2017. Oestrogen and anti-androgen therapy for transgender women. PMID 27916515',
+                        '指南与综述：T\'Sjoen 等, Endocr Rev, 2019. Endocrinology of Transgender Medicine. PMID 30307546',
+                        '指南与综述：Patel 等, Endocr Pract, 2022. Progestogen Use in Gender-Affirming Hormone Therapy: A Systematic Review. PMID 36007714',
+                        '乳房与肿瘤：Alcon 等, Ann Plast Surg, 2021. The Breast Response to Estrogenic Stimulation in Transwomen Classification: Evaluation of Breast Response to Estrogenic Stimulation in Transwomen. PMID 33559998',
+                        '乳房与肿瘤：Boogers 等, J Clin Endocrinol Metab, 2025. Variations in Volume: Breast Size in Trans Women in Relation to Timing of Testosterone Suppression. PMID 39150977',
+                        '乳房与肿瘤：de Blok 等, BMJ, 2019. Breast cancer risk in transgender people receiving hormone treatment: nationwide cohort study in the Netherlands. PMID 31088823',
+                        '乳房与肿瘤：Hayward 等, Semin Ultrasound CT MR, 2023. Updates in Transgender Breast Imaging. PMID 36792271',
+                        '乳房与肿瘤：Cathcart-Rake 等, Maturitas, 2024. Breast cancer and gender-affirming hormone therapy for transgender and gender-diverse (TGD) individuals. PMID 38262089',
+                        '乳房与肿瘤：Dijkman 等, BMC Pharmacol Toxicol, 2023. Addition of progesterone to feminizing gender-affirming hormone therapy in transgender individuals for breast development: a randomized controlled trial. PMID 38124194',
+                        '乳房与肿瘤：Kanakis 等, Andrology, 2019. EAA clinical practice guidelines-gynecomastia evaluation and management. PMID 31099174',
+                        '血栓与心血管：Zucker 等, Endocr Pract, 2021. Minimizing Venous Thromboembolism in Feminizing Hormone Therapy: Applying Lessons From Cisgender Women and Previous Data. PMID 33819637',
+                        '血栓与心血管：Dix 等, Thromb Haemost, 2024. Venous Thromboembolism and Estrogen-Containing Gender-Affirming Hormone Therapy. PMID 37816389',
+                        '血栓与心血管：Arrington-Sanders 等, Endocr Pract, 2023. Assessing and Addressing the Risk of Venous Thromboembolism Across the Spectrum of Gender Affirming Care: A Review. PMID 36539066',
+                        '血栓与心血管：Mullins 等, J Thromb Haemost, 2024. Thrombotic risk associated with gender-affirming hormone therapy. PMID 38795871',
+                        '血栓与心血管：Chan Swe 等, Metabol Open, 2022. The effects of gender-affirming hormone therapy on cardiovascular and skeletal health: A literature review. PMID 35282421',
+                        '血栓与心血管：Ford 等, J Hum Nutr Diet, 2022. Characterising body composition and bone health in transgender individuals receiving gender-affirming hormone therapy. PMID 35509260',
+                        '血栓与心血管：Velho 等, Andrology, 2017. Effects of testosterone therapy on BMI, blood pressure, and laboratory profile of transgender men: a systematic review. PMID 28709177',
+                        '血栓与心血管：Liu 等, Blood Adv, 2025. Diagnosis, management, and outcomes of drug-induced erythrocytosis: a systematic review. PMID 39913688',
+                        '抗雄与脑膜瘤：Weill 等, BMJ, 2021. Use of high dose cyproterone acetate and risk of intracranial meningioma in women: cohort study. PMID 33536184',
+                        '抗雄与脑膜瘤：Mikkelsen 等, J Neurol Neurosurg Psychiatry, 2022. Cyproterone acetate and risk of meningioma: a nationwide cohort study. PMID 34187864',
+                        '抗雄与脑膜瘤：Roland 等, BMJ, 2024. Use of progestogens and the risk of intracranial meningioma: national case-control study. PMID 38537944',
+                        '抗雄与脑膜瘤：Bisson 等, Endocr Pract, 2018. Prolactin levels do not rise among transgender women treated with estradiol and spironolactone. PMID 29708436',
+                        '情绪与精神健康：Baker 等, J Endocr Soc, 2021. Hormone Therapy, Mental Health, and Quality of Life Among Transgender People: A Systematic Review. PMID 33644622',
+                        '情绪与精神健康：Young 等, Am J Geriatr Psychiatry, 1997. Hormone replacement therapy and late-life mania. PMID 9106383',
+                        '情绪与精神健康：Hanyu 等, Front Psychiatry, 2025. Case Report: Menstrual cycle-related psychosis in bipolar I disorder, remitting with a combined oral contraceptive. PMID 41425818',
+                        '情绪与精神健康：Draper 等, Case Rep Psychiatry, 2024. Electroconvulsive Therapy in Transgender and Gender Diverse Population: A Case Report and Review of Literature. PMID 38746078',
+                        '出血与生育：Lai 等, J Adolesc Health, 2020. Fertility Counseling for Transgender Adolescents: A Review. PMID 32115323',
+                        '出血与生育：Chen 等, J Adolesc Health, 2017. Fertility Preservation for Transgender Adolescents. PMID 28363716',
+                        '出血与生育：da Silva 等, J Endocrinol Invest, 2024. Persistent vaginal bleeding during gender-affirming hormone therapy in transgender men. PMID 38300501',
+                        '出血与生育：Grimstad 等, Am J Obstet Gynecol, 2024. Management of breakthrough bleeding in transgender and gender diverse individuals on testosterone. PMID 38876414',
+                        '出血与生育：Schwartz 等, Obstet Gynecol, 2019. Approaches to Vaginal Bleeding and Contraceptive Counseling in Transgender and Gender Nonbinary Patients. PMID 31188325',
+                        '产品说明书：雌二醇凝胶 0.06% 说明书（中国）：1 g 含 0.6 mg 雌二醇，半卡尺约 1.25 g 含 0.75 mg，整卡尺 2.5 g 含 1.5 mg。不是 PubMed 文献，无 PMID。',
+                        '产品说明书：EstroGel 0.06% 泵式说明书：1 泵 = 1.25 g = 0.75 mg 雌二醇。不是 PubMed 文献，无 PMID。',
+                    ],
+                },
+                {
+                    type: 'p',
+                    text: '说明：摘要不等于全文。这里的分类只帮助你定位文献，具体结论、适用人群和局限要以全文为准；指南和系统综述通常比单篇观察性研究更适合用来讨论治疗。产品说明书上的浓度、卡尺和泵的数值以你手中的包装为准。',
+                },
+            ],
+        },
     ],
 };
 

@@ -653,6 +653,171 @@ const EN: GuideContent = {
                 },
             ],
         },
+        {
+            id: 'pharmacokinetics',
+            title: 'Pharmacokinetics: why timing matters',
+            level: 'extended',
+            blocks: [
+                {
+                    type: 'p',
+                    text: 'Pharmacokinetics describes what happens to a medicine once it is in your body: absorption, distribution, metabolism and elimination. An oral tablet passes through the gut and then the portal vein to the liver, where part of it is broken down before it reaches the rest of the body; this is the first-pass effect. Transdermal gel and patches bypass most of that first pass, while an injection goes into muscle or fat and is absorbed from there. That is why routes differ in the shape of their peaks and troughs (PMID 27916515, PMID 34081614).',
+                },
+                {
+                    type: 'ul',
+                    items: [
+                        'Oral: absorbed fairly quickly, peaks a few hours after the dose and then falls, with clear ups and downs over the day.',
+                        'Sublingual or buccal: absorbed through the lining of the mouth, peaks sooner and usually lasts a shorter time; whatever you swallow still goes through the liver first.',
+                        'Gel: applied once a day; absorption depends on the site, how much you apply and whether it gets washed off. Levels are usually steadier than oral, but they vary a lot between people.',
+                        'Patches: designed to release over several days, so levels stay fairly steady; heat can make release faster.',
+                        'Injections: long-acting esters in particular form a depot, peak higher and then decline slowly over days to weeks, with the widest peaks and troughs (PMID 30307546).',
+                    ],
+                },
+                {
+                    type: 'p',
+                    text: 'Half-life and steady state: the half-life is the time it takes for the blood level to fall by half. When you take a medicine at a fixed interval, levels build up and reach steady state after about 4 to 5 half-lives; after that, the peak after each dose and the trough before the next one repeat in roughly the same pattern. At treatment doses, most hormones are cleared by first-order kinetics, meaning a fixed proportion is cleared per unit of time rather than a fixed amount (PMID 30307546).',
+                },
+                {
+                    type: 'math',
+                    text: 'C(t) = C_0\\,e^{-kt} \\qquad t_{1/2} = \\frac{\\ln 2}{k}',
+                    caption: 'First-order elimination in plain form: the level falls by a proportion, and the half-life is the time to fall by half. This is not a dose calculator.',
+                },
+                {
+                    type: 'p',
+                    text: 'Timing of blood tests: a lab result only means something if the time of the draw is known. A trough is usually drawn before the next dose, while peak timing depends on the form and route; oral, gel, patch and injection forms all peak at different times. Have blood drawn when your prescriber asks, do not compare results drawn at different times, and do not use one result to guess your level for the whole day (PMID 28945902, PMID 34081614).',
+                },
+                {
+                    type: 'warn',
+                    kind: 'caution',
+                    text: 'This section explains concepts; it is not a dose calculator. Half-life, peaks, troughs and steady state cannot tell you how to start, raise or catch up a dose on your own. Liver and kidney function, body weight, skin absorption and drug interactions all change the real level. Follow your label after a missed dose instead of trying to top up, and let your prescriber make every dose decision.',
+                },
+            ],
+        },
+        {
+            id: 'evidence',
+            title: 'Evidence and disagreements',
+            level: 'extended',
+            blocks: [
+                {
+                    type: 'p',
+                    text: 'When you read medical evidence, start with the study design. A randomized controlled trial can separate the treatment from the comparison, so it gives the strongest causal evidence; cohort and case-control studies follow people in the real world and can suggest a link but are easily distorted by confounding; cross-sectional studies, case reports and expert opinion only offer clues. Randomized trials in transgender HRT are scarce, and most advice comes from observational studies, clinical guidelines and careful extrapolation from cisgender research (PMID 33644622, PMID 28945902).',
+                },
+                {
+                    type: 'ul',
+                    items: [
+                        'Progesterone and breast growth: only the protocol of one randomized trial has been published and the study is still running; observational data are small and measure outcomes differently, so the idea that progesterone grows breasts remains unproven (PMID 38124194, PMID 36007714).',
+                        'Breast cancer risk: a Dutch national cohort found that trans women on hormones still had a lower breast cancer risk than cisgender women, but the risk rose with more years of estrogen use; the evidence on screening method and frequency is still thin (PMID 31088823, PMID 36792271, PMID 38262089).',
+                        'Mood: a systematic review found hormone therapy was on average associated with better quality of life and less depression and anxiety, but certainty was low, bias risk high and samples small, so this does not show that hormones treat depression (PMID 33644622).',
+                        'VTE and route: the difference between oral and transdermal estrogen comes mainly from observational studies; transdermal may be lower risk, but it is not zero, and no large randomized trial proves that transdermal is safe (PMID 33819637, PMID 37816389).',
+                        'Meningioma: the link between high-dose, long-term cyproterone acetate and meningioma comes from cohort and case-control studies, which is observational evidence, and it should not be extended to every progestogen (PMID 33536184, PMID 34187864, PMID 38537944).',
+                    ],
+                },
+                {
+                    type: 'p',
+                    text: 'Correlation is not causation. People who take a medicine often differ from those who do not in age, weight, smoking, other conditions and how closely they are monitored, and observational studies cannot fully adjust for all of that. A case report can flag a possible risk, but it cannot tell you how often it happens or prove that the medicine caused it. When you see that a medicine is linked to an outcome, ask: compared with whom, followed for how long, how was the outcome defined, and was there a dose relationship?',
+                },
+                {
+                    type: 'p',
+                    text: 'How to read an abstract: check the study type, sample size, comparison group and follow-up, then the main outcome and confidence interval, and finally the limitations the authors admit. Conclusions in an abstract are often stronger than the full text supports; if the abstract says something may be linked, do not read it as proven. Read the full paper and peer review when you can, label preprints as not peer reviewed, and remember that one study rarely changes treatment, while guidelines and systematic reviews combine many studies (PMID 33644622).',
+                },
+                {
+                    type: 'warn',
+                    kind: 'important',
+                    text: 'When evidence is limited, caution beats adventure. Do not start, raise, switch or stop treatment because of one paper, one post or one case report; and do not assume every claim is equally trustworthy just because randomized trials are scarce. Take the research to your prescriber and let them weigh it against guidelines, your situation and your monitoring results.',
+                },
+            ],
+        },
+        {
+            id: 'emergency',
+            title: 'Emergencies: one page',
+            level: 'extended',
+            blocks: [
+                {
+                    type: 'p',
+                    text: 'This page is only about action. If any item below applies to you, call your local emergency number now, or have someone take you to an emergency department immediately. Do not wait for your next appointment, do not search online first, and do not drive yourself. If you might harm yourself or someone else, treat that as an emergency too (PMID 28945902).',
+                },
+                {
+                    type: 'ul',
+                    items: [
+                        'Clot or pulmonary embolism: sudden swelling, pain, redness or warmth in one leg; sudden shortness of breath, chest pain, coughing up blood or fainting. Do not massage or apply heat to the leg (PMID 37816389, PMID 33819637).',
+                        'Stroke: a drooping face, weakness in one arm or leg, slurred speech, sudden loss of vision or part of the visual field, or a sudden severe headache. Note the time symptoms began; it matters for treatment.',
+                        'Severe allergy: hives, swelling of the lips, tongue or throat, trouble breathing, dizziness or fainting. This may need adrenaline; call emergency services immediately.',
+                        'Liver failure: yellowing of the skin or eyes, very dark urine, pale stools, lasting pain in the upper right of the belly, confusion or unusual drowsiness.',
+                        'Mania or psychosis: sleeping very little but feeling full of energy, racing thoughts, grandiosity, impulsive or dangerous behavior, hallucinations or delusions.',
+                        'Thoughts of suicide: wanting to die, wanting to hurt yourself, or having already hurt yourself. Do not stay alone; call emergency services or a crisis line, or have someone you trust go with you to the emergency department.',
+                        'Severe infection: high fever with chills, redness around an injection site that spreads quickly, pus, throbbing pain, or a change in alertness.',
+                        'Chest pain or severe abdominal pain: lasting chest pain with sweating or pain spreading to the arm or jaw; severe or lasting belly pain, a rigid belly, repeated vomiting or blood in the stool.',
+                    ],
+                },
+                {
+                    type: 'p',
+                    text: 'At the emergency department, bring your medicine list or your boxes: hormones, anti-androgens, progesterone, anticoagulants, and every prescription drug, over-the-counter medicine, herb and supplement. Write down your recent doses and times, allergies, past clots, liver disease, mental health history, and when your last period was or whether pregnancy is possible. Tell the clinician you are on GAHT; do not leave it out because it feels awkward.',
+                },
+                {
+                    type: 'p',
+                    text: 'Do not stop your medicines on your own unless emergency staff or a doctor tells you to. Treating the emergency comes before any hormone plan. If you are told to pause something, write down which medicine, why and for how long, and contact your prescriber as soon as you are stable. Stopping suddenly can cause rebound symptoms, but that should never stop you from getting emergency care first.',
+                },
+                {
+                    type: 'warn',
+                    kind: 'caution',
+                    text: 'Again: VTE, stroke, severe allergy, liver failure, mania or psychosis, thoughts of suicide, severe infection, chest pain and severe abdominal pain are emergencies. Call emergency services or go to an emergency department, do not drive yourself, and bring your medicine list. Do not stop your medicines on your own unless emergency staff or a doctor tells you to.',
+                },
+            ],
+        },
+        {
+            id: 'references',
+            title: 'References',
+            level: 'extended',
+            blocks: [
+                {
+                    type: 'p',
+                    text: 'The sources cited in the body of this guide are listed by topic below. Each entry gives the first author, journal, year, title and PMID. Product labels are not PubMed records, so they are listed separately at the end without a PMID. Titles keep the meaning of the PubMed record; only capitalization and punctuation have been normalized.',
+                },
+                {
+                    type: 'ul',
+                    items: [
+                        'Guidelines and reviews: Hembree et al., J Clin Endocrinol Metab, 2017. Endocrine Treatment of Gender-Dysphoric/Gender-Incongruent Persons: An Endocrine Society Clinical Practice Guideline. PMID 28945902',
+                        'Guidelines and reviews: Glintborg et al., Eur J Endocrinol, 2021. Management of endocrine disease: optimal feminizing hormone treatment in transgender people. PMID 34081614',
+                        'Guidelines and reviews: Tangpricha et al., Lancet Diabetes Endocrinol, 2017. Oestrogen and anti-androgen therapy for transgender women. PMID 27916515',
+                        'Guidelines and reviews: T\'Sjoen et al., Endocr Rev, 2019. Endocrinology of Transgender Medicine. PMID 30307546',
+                        'Guidelines and reviews: Patel et al., Endocr Pract, 2022. Progestogen Use in Gender-Affirming Hormone Therapy: A Systematic Review. PMID 36007714',
+                        'Breasts and cancer: Alcon et al., Ann Plast Surg, 2021. The Breast Response to Estrogenic Stimulation in Transwomen Classification: Evaluation of Breast Response to Estrogenic Stimulation in Transwomen. PMID 33559998',
+                        'Breasts and cancer: Boogers et al., J Clin Endocrinol Metab, 2025. Variations in Volume: Breast Size in Trans Women in Relation to Timing of Testosterone Suppression. PMID 39150977',
+                        'Breasts and cancer: de Blok et al., BMJ, 2019. Breast cancer risk in transgender people receiving hormone treatment: nationwide cohort study in the Netherlands. PMID 31088823',
+                        'Breasts and cancer: Hayward et al., Semin Ultrasound CT MR, 2023. Updates in Transgender Breast Imaging. PMID 36792271',
+                        'Breasts and cancer: Cathcart-Rake et al., Maturitas, 2024. Breast cancer and gender-affirming hormone therapy for transgender and gender-diverse (TGD) individuals. PMID 38262089',
+                        'Breasts and cancer: Dijkman et al., BMC Pharmacol Toxicol, 2023. Addition of progesterone to feminizing gender-affirming hormone therapy in transgender individuals for breast development: a randomized controlled trial. PMID 38124194',
+                        'Breasts and cancer: Kanakis et al., Andrology, 2019. EAA clinical practice guidelines-gynecomastia evaluation and management. PMID 31099174',
+                        'Clot and cardiovascular: Zucker et al., Endocr Pract, 2021. Minimizing Venous Thromboembolism in Feminizing Hormone Therapy: Applying Lessons From Cisgender Women and Previous Data. PMID 33819637',
+                        'Clot and cardiovascular: Dix et al., Thromb Haemost, 2024. Venous Thromboembolism and Estrogen-Containing Gender-Affirming Hormone Therapy. PMID 37816389',
+                        'Clot and cardiovascular: Arrington-Sanders et al., Endocr Pract, 2023. Assessing and Addressing the Risk of Venous Thromboembolism Across the Spectrum of Gender Affirming Care: A Review. PMID 36539066',
+                        'Clot and cardiovascular: Mullins et al., J Thromb Haemost, 2024. Thrombotic risk associated with gender-affirming hormone therapy. PMID 38795871',
+                        'Clot and cardiovascular: Chan Swe et al., Metabol Open, 2022. The effects of gender-affirming hormone therapy on cardiovascular and skeletal health: A literature review. PMID 35282421',
+                        'Clot and cardiovascular: Ford et al., J Hum Nutr Diet, 2022. Characterising body composition and bone health in transgender individuals receiving gender-affirming hormone therapy. PMID 35509260',
+                        'Clot and cardiovascular: Velho et al., Andrology, 2017. Effects of testosterone therapy on BMI, blood pressure, and laboratory profile of transgender men: a systematic review. PMID 28709177',
+                        'Clot and cardiovascular: Liu et al., Blood Adv, 2025. Diagnosis, management, and outcomes of drug-induced erythrocytosis: a systematic review. PMID 39913688',
+                        'Anti-androgens and meningioma: Weill et al., BMJ, 2021. Use of high dose cyproterone acetate and risk of intracranial meningioma in women: cohort study. PMID 33536184',
+                        'Anti-androgens and meningioma: Mikkelsen et al., J Neurol Neurosurg Psychiatry, 2022. Cyproterone acetate and risk of meningioma: a nationwide cohort study. PMID 34187864',
+                        'Anti-androgens and meningioma: Roland et al., BMJ, 2024. Use of progestogens and the risk of intracranial meningioma: national case-control study. PMID 38537944',
+                        'Anti-androgens and meningioma: Bisson et al., Endocr Pract, 2018. Prolactin levels do not rise among transgender women treated with estradiol and spironolactone. PMID 29708436',
+                        'Mood and mental health: Baker et al., J Endocr Soc, 2021. Hormone Therapy, Mental Health, and Quality of Life Among Transgender People: A Systematic Review. PMID 33644622',
+                        'Mood and mental health: Young et al., Am J Geriatr Psychiatry, 1997. Hormone replacement therapy and late-life mania. PMID 9106383',
+                        'Mood and mental health: Hanyu et al., Front Psychiatry, 2025. Case Report: Menstrual cycle-related psychosis in bipolar I disorder, remitting with a combined oral contraceptive. PMID 41425818',
+                        'Mood and mental health: Draper et al., Case Rep Psychiatry, 2024. Electroconvulsive Therapy in Transgender and Gender Diverse Population: A Case Report and Review of Literature. PMID 38746078',
+                        'Bleeding and fertility: Lai et al., J Adolesc Health, 2020. Fertility Counseling for Transgender Adolescents: A Review. PMID 32115323',
+                        'Bleeding and fertility: Chen et al., J Adolesc Health, 2017. Fertility Preservation for Transgender Adolescents. PMID 28363716',
+                        'Bleeding and fertility: da Silva et al., J Endocrinol Invest, 2024. Persistent vaginal bleeding during gender-affirming hormone therapy in transgender men. PMID 38300501',
+                        'Bleeding and fertility: Grimstad et al., Am J Obstet Gynecol, 2024. Management of breakthrough bleeding in transgender and gender diverse individuals on testosterone. PMID 38876414',
+                        'Bleeding and fertility: Schwartz et al., Obstet Gynecol, 2019. Approaches to Vaginal Bleeding and Contraceptive Counseling in Transgender and Gender Nonbinary Patients. PMID 31188325',
+                        'Product labels: estradiol gel 0.06% label (China): 1 g contains 0.6 mg estradiol, half a ruler is about 1.25 g (0.75 mg) and a full ruler is 2.5 g (1.5 mg). Not a PubMed record; no PMID.',
+                        'Product labels: EstroGel 0.06% pump label: 1 pump = 1.25 g = 0.75 mg estradiol. Not a PubMed record; no PMID.',
+                    ],
+                },
+                {
+                    type: 'p',
+                    text: 'A note on abstracts: an abstract is not the full paper. The topic groups here only help you find a source; the actual conclusions, the people studied and the limitations belong to the full text. Guidelines and systematic reviews are usually a better starting point for a treatment question than a single observational study. For product labels, the strength, ruler and pump numbers that count are the ones on the package in your hands.',
+                },
+            ],
+        },
     ],
 };
 
