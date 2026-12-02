@@ -496,6 +496,163 @@ const EN: GuideContent = {
                 },
             ],
         },
+        {
+            id: 'cardio-metabolic-bone',
+            title: 'Heart, metabolism and bone',
+            level: 'advanced',
+            blocks: [
+                {
+                    type: 'p',
+                    text: 'Hormone therapy changes some cardiovascular and metabolic markers, and it affects bone. The things to watch are blood pressure, weight, swelling, lipids and blood glucose, not a single lab result. Most changes are modest, the studies are mostly observational, and individual variation is wide (PMID 35282421, PMID 28709177).',
+                },
+                {
+                    type: 'p',
+                    text: 'Testosterone may raise hematocrit and lower HDL (the good cholesterol); estrogen may raise blood pressure or triglycerides. These associations do not mean the change will happen to you, and they do not prove that hormones cause a cardiovascular event, but the trend is worth reviewing with your prescriber (PMID 28709177, PMID 39913688, PMID 35282421).',
+                },
+                {
+                    type: 'ul',
+                    items: [
+                        'Check your blood pressure at home now and then, and keep track of weight and swelling in the ankles or lower legs; tell your prescriber if either gets clearly worse in a short time.',
+                        'How often you need lipids, glucose or HbA1c checks is for your prescriber to arrange, based on your age, weight, family history and treatment.',
+                        'Bone needs enough sex hormone, calcium and vitamin D, plus weight-bearing activity such as walking, stairs and strength training. If you are on a low dose for a long time, have had your gonads removed or have other fracture risks, your doctor may arrange a DEXA bone density scan (PMID 35509260, PMID 35282421).',
+                        'Do not stop your hormones on your own because you are worried about cardiovascular risk: stopping suddenly can also reduce bone density and bring back symptoms and mood problems. Any change should be discussed with your prescriber (PMID 28945902).',
+                    ],
+                },
+                {
+                    type: 'warn',
+                    kind: 'important',
+                    text: 'Chest pain, sudden shortness of breath, swelling or pain in one leg, or fainting means calling emergency services right away; do not wait for a routine visit. The cardiovascular and bone effects of hormone therapy need long-term follow-up. Whether to adjust your dose, add tests or use other medicines is for your prescriber to decide, and you should not stop or add medicines on your own.',
+                },
+            ],
+        },
+        {
+            id: 'skin-sites',
+            title: 'Skin and application sites',
+            level: 'advanced',
+            blocks: [
+                {
+                    type: 'p',
+                    text: 'Skin and injection site reactions are common, and most are local and manageable. Gel can cause redness, dryness, stinging or allergy where it is applied; patches can leave redness, itching or mild burning; injections can cause pain, bruising or a firm lump, and a few become infected or form an abscess. Follow your product label for how to apply and care for the site (PMID 34081614).',
+                },
+                {
+                    type: 'ul',
+                    items: [
+                        'Rotate sites as your label says, and do not keep using the same spot. When you move a patch, avoid skin that is still red or has just had a patch on it.',
+                        'Apply gel to clean, dry skin, wash your hands afterwards, and let it dry fully before dressing. If your skin is dry or sensitive, a fragrance-free moisturizer can help, but do not put it on the application site where it can affect absorption.',
+                        'For injections, clean the skin, use a new needle and follow the technique you were taught; do not keep using the same spot, and avoid an area once a firm lump appears.',
+                        'If you form scars easily, tell your prescriber; repeated injections over time can leave dark marks or scars.',
+                    ],
+                },
+                {
+                    type: 'warn',
+                    kind: 'important',
+                    text: 'If redness around an injection site spreads quickly, feels hot, throbs, drains pus or comes with fever, it may be an infection or abscess; get medical help promptly and do not squeeze it. Hives, swelling of the lips or throat, or trouble breathing are signs of a severe allergic reaction; call emergency services immediately.',
+                },
+            ],
+        },
+        {
+            id: 'sexual-fertility',
+            title: 'Sexual health and fertility',
+            level: 'advanced',
+            blocks: [
+                {
+                    type: 'p',
+                    text: 'Libido varies: some people notice more desire, some less, and some no change. Feminizing hormone therapy can make erections less frequent or less firm and reduce ejaculate and semen volume; testosterone therapy can cause vaginal dryness, pain with penetration or bleeding. These changes are not always reversible, and they say nothing about your worth or attractiveness (PMID 34081614, PMID 28945902).',
+                },
+                {
+                    type: 'p',
+                    text: 'For vaginal dryness and pain with sex, water-based or silicone-based lubricant and moisturizers can help. If dryness or pain persists or is severe, talk with a clinician about the cause and options, and avoid washes or products with irritants.',
+                },
+                {
+                    type: 'p',
+                    text: 'Fertility: estrogen and testosterone can suppress fertility, but they do not reliably make anyone sterile. If you might want children, or are not sure, get fertility counseling before starting treatment and ask about sperm, egg or embryo freezing. Fertility may recover after stopping, but it may not fully recover (PMID 32115323, PMID 28363716).',
+                },
+                {
+                    type: 'warn',
+                    kind: 'caution',
+                    text: 'Testosterone is not contraception, and estrogen is not contraception. Even if periods stop, semen volume falls or desire changes, pregnancy is still possible; discuss reliable contraception with a clinician if you need it. Fertility preservation is best arranged before hormone treatment starts, not after you wish you had done it.',
+                },
+            ],
+        },
+        {
+            id: 'bleeding',
+            title: 'Bleeding and period changes',
+            level: 'advanced',
+            blocks: [
+                {
+                    type: 'p',
+                    text: 'In trans men on testosterone, periods usually stop within a few months, but breakthrough bleeding is not rare; one review reports it in up to about one third of people, especially early in treatment. Light, occasional bleeding that settles can be noted and discussed at follow-up (PMID 38300501, PMID 38876414).',
+                },
+                {
+                    type: 'ul',
+                    items: [
+                        'Bleeding that lasts more than a few months, gets heavier, comes with marked pain, happens after sex, or starts again after a year without periods needs to be assessed.',
+                        'When you bleed, first rule out pregnancy: testosterone is not contraception, and no periods does not mean you cannot get pregnant. A pregnancy test may be needed (PMID 31188325, PMID 28945902).',
+                        'Your doctor may look for causes such as endometrial problems, cervical changes, vaginal atrophy or infection. Do not raise or stop your dose on your own to try to stop the bleeding.',
+                        'In trans women, unusual bleeding such as blood in the urine or stool, vaginal-like bleeding or unexplained bruising needs its source checked; do not assume it is a normal effect of hormones.',
+                    ],
+                },
+                {
+                    type: 'warn',
+                    kind: 'caution',
+                    text: 'Heavy bleeding, such as soaking a pad in an hour or passing large clots, with dizziness, a racing heart, pale skin or fainting, is an emergency; get emergency care or call emergency services. Testosterone is not contraception. Persistent, painful or new bleeding after a year without periods needs a doctor to assess it, and you should not adjust your dose yourself.',
+                },
+            ],
+        },
+        {
+            id: 'labs',
+            title: 'Lab tests and monitoring',
+            level: 'advanced',
+            blocks: [
+                {
+                    type: 'p',
+                    text: 'Lab tests are part of follow-up, not a score. A common schedule is a baseline before starting, a check 3 to 6 months after starting or changing treatment, then once a year when stable; the exact tests and timing depend on your treatment, age and risks (PMID 28945902, PMID 34081614).',
+                },
+                {
+                    type: 'ul',
+                    items: [
+                        'Estradiol and testosterone: these show whether your levels are in the target range, and the target differs by treatment direction and guideline. Testosterone treatment usually follows total testosterone, while feminizing treatment may follow both estradiol and testosterone.',
+                        'CBC: a complete blood count shows hemoglobin and hematocrit, which testosterone may raise; a lasting rise needs assessment (PMID 39913688).',
+                        'Liver tests, lipids and HbA1c: estrogen, anti-androgens and testosterone can all affect these markers, so people with metabolic or liver risks need their checks on schedule.',
+                        'Prolactin: your doctor may monitor it while you take medicines such as cyproterone acetate (CPA). Bone density: people with risk factors may need a DEXA scan (PMID 29708436).',
+                    ],
+                },
+                {
+                    type: 'p',
+                    text: 'Trough and peak: oral and injected forms rise and fall more, so the timing of the blood draw changes the result, while transdermal gel or patches tend to be steadier. Have your blood drawn when your prescriber asks, not at a time you pick yourself.',
+                },
+                {
+                    type: 'warn',
+                    kind: 'important',
+                    text: 'Do not chase a number by raising, lowering or stopping your dose on your own. Lab results need to be read with your symptoms, the timing of your dose and the reference range; bring them to your prescriber, who will explain them and decide the next step. If you have emergency signs such as chest pain, shortness of breath, jaundice or swelling in one leg, do not wait for lab results; get medical help right away.',
+                },
+            ],
+        },
+        {
+            id: 'interactions-surgery',
+            title: 'Drug interactions and surgery',
+            level: 'advanced',
+            blocks: [
+                {
+                    type: 'p',
+                    text: 'Many medicines change how hormones are metabolized. CYP3A4 inducers such as carbamazepine, phenytoin, rifampicin and St John\'s wort can speed the clearance of estrogen or progestogen, while inhibitors such as ketoconazole, itraconazole, some HIV medicines and grapefruit can raise hormone levels. Most evidence comes from pharmacokinetic studies, and the real effect varies from person to person (PMID 28945902).',
+                },
+                {
+                    type: 'ul',
+                    items: [
+                        'Tell your prescriber and pharmacist about every prescription medicine, over-the-counter drug, herbal product and supplement, including anti-seizure medicines, antifungals, HIV medicines, anticoagulants and St John\'s wort.',
+                        'Grapefruit and grapefruit juice can affect how some medicines are metabolized; check your label or ask a pharmacist whether you need to avoid them.',
+                        'Smoking and alcohol: smoking raises the risk of blood clots, and alcohol adds load to the liver; both can amplify the risks of hormone therapy.',
+                        'Before surgery, a hospital stay or a dental procedure, tell the surgeon, anesthesiologist and nurses about all the hormones, anti-androgens, progestogens and anticoagulants you take. Whether to pause estrogen or testosterone is for the surgical and anesthesia team to decide; do not stop on your own (PMID 33819637, PMID 34081614).',
+                    ],
+                },
+                {
+                    type: 'warn',
+                    kind: 'caution',
+                    text: 'Do not stop or add a medicine that may interact with your hormones on your own, and do not stop your hormones just because you are having surgery. Clot risk is higher around surgery, and the medical team will arrange prevention. If you have chest pain, shortness of breath, swelling in one leg or unusual bleeding, get medical help right away.',
+                },
+            ],
+        },
     ],
 };
 
