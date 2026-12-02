@@ -704,7 +704,7 @@ const EN: GuideContent = {
                 {
                     type: 'ul',
                     items: [
-                        'Progesterone and breast growth: only the protocol of one randomized trial has been published and the study is still running; observational data are small and measure outcomes differently, so the idea that progesterone grows breasts remains unproven (PMID 38124194, PMID 36007714).',
+                        'Progesterone and breast growth: only the protocol of one randomized trial has been published and the study is still running; observational data are small and measure outcomes differently, so the idea that progesterone grows breasts remains unproven (PMID 38124194, PMID 36007714). Breast growth itself is often limited and varies between people, with most ending up smaller than an A cup (PMID 39150977); the BREST classification was developed because Tanner staging does not describe the breast response of trans women well (PMID 33559998).',
                         'Breast cancer risk: a Dutch national cohort found that trans women on hormones still had a lower breast cancer risk than cisgender women, but the risk rose with more years of estrogen use; the evidence on screening method and frequency is still thin (PMID 31088823, PMID 36792271, PMID 38262089).',
                         'Mood: a systematic review found hormone therapy was on average associated with better quality of life and less depression and anxiety, but certainty was low, bias risk high and samples small, so this does not show that hormones treat depression (PMID 33644622).',
                         'VTE and route: the difference between oral and transdermal estrogen comes mainly from observational studies; transdermal may be lower risk, but it is not zero, and no large randomized trial proves that transdermal is safe (PMID 33819637, PMID 37816389).',
@@ -815,6 +815,11 @@ const EN: GuideContent = {
                 {
                     type: 'p',
                     text: 'A note on abstracts: an abstract is not the full paper. The topic groups here only help you find a source; the actual conclusions, the people studied and the limitations belong to the full text. Guidelines and systematic reviews are usually a better starting point for a treatment question than a single observational study. For product labels, the strength, ruler and pump numbers that count are the ones on the package in your hands.',
+                },
+                {
+                    type: 'warn',
+                    kind: 'caution',
+                    text: 'An abstract is not the full text, and a single reference is not a reason to change treatment. Do not start, stop or change treatment because of one paper; dose decisions belong to your prescriber. If you need to judge whether the evidence applies to you, bring the full text and your own situation to your prescriber.',
                 },
             ],
         },
