@@ -690,6 +690,7 @@ export const EN_BASE = {
     'time.days': '{n}d ago',
 
     'disclaimer.title': 'Disclaimer',
+    'hrt_guide.title': 'HRT guide',
     'opsec.title': 'Everyday security',
     'pk_demo.title': 'Model demos',
     'model_doc.lead':

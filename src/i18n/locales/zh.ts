@@ -675,6 +675,7 @@ export const ZH = {
     'disclaimer.text.point2': '即使内容准确无误，也可能不适用于你的健康状况。',
     'disclaimer.text.point3': '若有任何健康疑虑，请咨询具备资质的医务人员。',
     'drawer.disclaimer': '免责声明',
+    'hrt_guide.title': 'HRT 用药指南',
     'opsec.title': '日常操作与安全',
     'pk_demo.title': '模型演示',
     'model_doc.lead': '概览上的曲线是按你记下的每一次用药算出来的估计值，不是测量值。下面的图用的是同一套计算。',

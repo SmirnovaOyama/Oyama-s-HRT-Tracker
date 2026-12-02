@@ -451,6 +451,7 @@ export const YUE = {
     'disclaimer.text.point2': '即使內容準確，都未必啱你嘅健康狀況。',
     'disclaimer.text.point3': '如果有任何健康疑慮，請諮詢合資格嘅醫護人員。',
     'drawer.disclaimer': '免責聲明',
+    'hrt_guide.title': 'HRT 用藥指南',
     'opsec.title': '日常操作與安全',
 
     'lab.title': '檢驗結果',
