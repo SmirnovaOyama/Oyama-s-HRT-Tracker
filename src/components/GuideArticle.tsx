@@ -5,15 +5,16 @@ import PageHeader, { PAGE_COLUMN } from './PageHeader';
 import { useTranslation } from '../contexts/LanguageContext';
 import type { OpSecBlock, OpSecCalloutKind, OpSecContent, OpSecSection } from '../content/opsec';
 import { scrollParent } from '../utils/scrollParent';
-import { Info, Warning } from './icons';
+import { Alert, Info } from './icons';
 import '../styles/opsec.css';
 
 /** The reading column stays at the app's width on a phone and grows just
  *  enough for the contents rail on a wide desktop. */
 export const GUIDE_COLUMN = `${PAGE_COLUMN} min-[1200px]:max-w-[57rem]`;
 
-/** Which callouts ask the reader to be careful. Those carry the app's warning
- *  mark; the rest are a quiet note with an info mark. */
+/** Which callouts ask the reader to be careful. Those carry the mark the
+ *  app's dose advisory uses, an exclamation in a circle, in the warning
+ *  colour; the rest are a quiet note with the matching info circle. */
 const CAREFUL: ReadonlySet<OpSecCalloutKind> = new Set(['important', 'warning', 'caution']);
 
 /** A Markdown alert drawn as the app's quiet filled note: a small mark and the
@@ -22,12 +23,12 @@ const CAREFUL: ReadonlySet<OpSecCalloutKind> = new Set(['important', 'warning', 
 const Callout: React.FC<{ kind: OpSecCalloutKind; text: string }> = ({ kind, text }) => {
     const { t } = useTranslation();
     const careful = CAREFUL.has(kind);
-    const Icon = careful ? Warning : Info;
+    const Icon = careful ? Alert : Info;
     return (
         <aside className="opsec-callout" role="note">
             <span className="icon-line">
                 <Icon
-                    size={13}
+                    size={15}
                     aria-hidden="true"
                     className={careful ? 'text-[var(--warning)]' : 'text-[var(--text-muted)]'}
                 />
