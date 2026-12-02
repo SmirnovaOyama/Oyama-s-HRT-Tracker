@@ -323,6 +323,179 @@ const EN: GuideContent = {
                 },
             ],
         },
+        {
+            id: 'breast',
+            title: 'Breast growth and breast safety',
+            level: 'advanced',
+            blocks: [
+                {
+                    type: 'p',
+                    text: 'Breast growth is one of the most anticipated changes of feminizing HRT. The earliest change is a breast bud under the areola, which may appear before other changes and often comes with tenderness or soreness. As tissue grows you may feel a firm, lump-like nodule, sometimes like a firm disc or small plate, and the two sides may grow at different speeds or to different sizes. These are usually normal parts of the process (PMID 39150977).',
+                },
+                {
+                    type: 'p',
+                    text: 'Tanner stages were written for cisgender girls in puberty and do not describe the breasts of trans women well; the BREST scale (Breast Response to Estrogenic Stimulation in Transwomen) was made specifically for trans women (PMID 33559998). Growth is limited: most people end up smaller than an A cup, the range is wide, and most still feel satisfied with the result (PMID 39150977).',
+                },
+                {
+                    type: 'ul',
+                    items: [
+                        'Do not massage or rub the breasts hard: there is no evidence this helps them grow, and it can cause pain or injury.',
+                        'Tenderness, one side growing ahead of the other, and a firm nodule are common early on and usually settle with time; but if a lump feels fixed, hard, stuck to the skin or keeps growing, have it checked (PMID 31099174).',
+                        'Keep track of changes in size, symmetry, tenderness and lumps; this helps you and your prescriber follow progress.',
+                        'The evidence that progesterone promotes breast growth is still insufficient, so it is not a proven finding (PMID 38124194).',
+                    ],
+                },
+                {
+                    type: 'p',
+                    text: 'Imaging: whether you need an ultrasound or a mammogram depends on your age, how long you have used hormones and your risk factors, not simply on being on hormones. The absolute risk of breast cancer in trans women is still low but not zero; with more years of estrogen use the risk moves closer to that of cisgender women (PMID 31088823, PMID 36792271, PMID 38262089).',
+                },
+                {
+                    type: 'warn',
+                    kind: 'important',
+                    text: 'The absolute risk of breast cancer is low, but a lump, nipple discharge, skin dimpling or pain that does not settle is not something to judge on your own; a doctor should assess it. Whether and how often you need an ultrasound or mammogram is for your prescriber or doctor to decide, based on your age, years of hormone use and family history.',
+                },
+            ],
+        },
+        {
+            id: 'mood',
+            title: 'Mood and depression',
+            level: 'advanced',
+            blocks: [
+                {
+                    type: 'p',
+                    text: 'The link between hormones and mental health is complicated. A systematic review found that, on average, hormone therapy was associated with better quality of life and lower depression and anxiety, but the certainty is limited, the risk of bias is high, samples are small, and it is often mixed with other support; it is not a treatment for depression (PMID 33644622).',
+                },
+                {
+                    type: 'p',
+                    text: 'In the first months after starting, mood can swing noticeably: some people feel calmer, while others may briefly feel more sensitive or low. Write these changes down and tell your prescriber, especially if you already have a history of mood or mental health problems (PMID 34081614, PMID 28945902).',
+                },
+                {
+                    type: 'ul',
+                    items: [
+                        'Keep track of changes in mood, sleep, energy and interest, and when they start and how long they last.',
+                        'If feeling low lasts more than two weeks, clearly affects your life or work, or brings hopelessness or thoughts of hurting yourself, ask for help; do not carry it alone.',
+                        'Thoughts of suicide are an emergency; do not wait for your next visit. Call emergency services or a helpline, or have someone go with you to the emergency department.',
+                        'Do not stop or change your dose on your own because of mood swings; talk through any change with your prescriber.',
+                    ],
+                },
+                {
+                    type: 'warn',
+                    kind: 'important',
+                    text: 'Thoughts of suicide are not something to think yourself out of; get help right away. Hormone therapy is not a treatment for depression; whether to continue, adjust or add psychiatric help is for your prescriber and a mental health clinician to decide together.',
+                },
+            ],
+        },
+        {
+            id: 'mania-psychosis-sleep',
+            title: 'Mania, psychosis and sleep',
+            level: 'advanced',
+            blocks: [
+                {
+                    type: 'p',
+                    text: 'Mania or psychosis triggered by hormones is rare and mostly comes from case reports, so it is not a common side effect. People with a personal or family history of bipolar disorder may be more easily tipped into it, so watch closely around the time you start or change treatment (PMID 9106383, PMID 41425818, PMID 38746078).',
+                },
+                {
+                    type: 'p',
+                    text: 'Signs of mania or psychosis include needing far less sleep yet feeling full of energy, racing thoughts, an unusually inflated sense of yourself, impulsive or reckless behavior, and hallucinations or delusions. These are not just a bad mood; go to a psychiatric service or an emergency department right away (PMID 28945902).',
+                },
+                {
+                    type: 'ul',
+                    items: [
+                        'Sleeping much less but feeling full of energy, talking non-stop, or plans that are unrealistically grand, reckless spending or dangerous acts mean you should get help at once.',
+                        'Hearing or seeing things others do not (hallucinations) or firmly believing things that are not real (delusions) are emergency signs.',
+                        'Drowsiness is more common, and it may come from progesterone, some anti-androgens, or sleep apnea that has been made worse.',
+                        'Do not drive or use machines when drowsy; write down when the drowsiness happens and tell your prescriber.',
+                    ],
+                },
+                {
+                    type: 'warn',
+                    kind: 'caution',
+                    text: 'Mania and psychosis are emergencies: if you sleep far less but feel full of energy, or have racing thoughts, grandiosity, impulsive behavior, hallucinations or delusions, go to a psychiatric service or emergency department right away; do not stop your medicine or wait for it to pass. For drowsiness, avoid driving while sleepy and talk to your prescriber about the cause.',
+                },
+            ],
+        },
+        {
+            id: 'vte',
+            title: 'Blood clots in the veins (VTE)',
+            level: 'advanced',
+            blocks: [
+                {
+                    type: 'p',
+                    text: 'Deep vein thrombosis (DVT) and pulmonary embolism (PE) together are called venous thromboembolism (VTE), and they are a risk of feminizing HRT that deserves real attention. Possible signs are sudden swelling, pain, redness or warmth in one leg (DVT), and sudden shortness of breath, chest pain, coughing up blood or fainting (PE) (PMID 37816389, PMID 36539066).',
+                },
+                {
+                    type: 'p',
+                    text: 'Risk factors include smoking, obesity, recent surgery or a broken bone, long travel, long periods in bed or not moving, a past clot or family history of clots, age and certain other conditions. Transdermal estrogen (gel or patches) may carry a lower clot risk than oral estrogen, but it is not zero, so it is not risk-free (PMID 33819637, PMID 38795871, PMID 28945902).',
+                },
+                {
+                    type: 'ul',
+                    items: [
+                        'If one leg suddenly swells, hurts, turns red or feels warm, do not massage or rub it; call emergency services or go to a hospital right away.',
+                        'Sudden shortness of breath, chest pain, coughing up blood or fainting can be life-threatening; call emergency services immediately.',
+                        'Smoking raises the risk a lot, and quitting is one of the most effective things you can do.',
+                        'Around surgery, long travel or long periods in bed the risk is higher, so discuss prevention with your prescriber or doctor ahead of time.',
+                    ],
+                },
+                {
+                    type: 'warn',
+                    kind: 'caution',
+                    text: 'VTE is an emergency: if one leg swells with pain and warmth, or you have sudden shortness of breath, chest pain, coughing up blood or fainting, call emergency services or get medical help right away. Do not massage or apply heat to the leg, and do not wait for your next visit. Transdermal estrogen may be lower risk, but it is not zero.',
+                },
+            ],
+        },
+        {
+            id: 'liver-gallbladder',
+            title: 'Liver and gallbladder',
+            level: 'advanced',
+            blocks: [
+                {
+                    type: 'p',
+                    text: 'Estrogen and some anti-androgens are processed mainly through the liver, so the liver is an organ to monitor. Early liver problems often cause no symptoms; when symptoms do appear they can include yellowing of the skin or eyes (jaundice), dark urine, pale stools, pain in the upper right of the belly, nausea, tiredness or itchy skin (PMID 27916515, PMID 34081614).',
+                },
+                {
+                    type: 'ul',
+                    items: [
+                        'Jaundice, dark urine, pale stools or lasting pain in the upper right of the belly should be checked by a doctor with liver tests.',
+                        'Alcohol adds load to the liver; talk with your prescriber about how much is safe for you while on treatment, and be extra careful if you have liver disease.',
+                        'Gallbladder: estrogen may raise the risk of gallstones; if you get pain in the upper right or upper middle of the belly (especially after eating), nausea or fever, get medical help.',
+                        'Cyproterone acetate (CPA) and bicalutamide ask more of the liver, so people on these need closer liver monitoring as their prescriber orders (PMID 28945902).',
+                    ],
+                },
+                {
+                    type: 'warn',
+                    kind: 'important',
+                    text: 'Jaundice, dark urine, pale stools, pain in the upper right of the belly, nausea, tiredness or itchy skin should be checked with liver tests, not shrugged off. How often and which liver tests you need is for your prescriber to arrange, and your alcohol intake is worth discussing with them too.',
+                },
+            ],
+        },
+        {
+            id: 'prolactin-meningioma',
+            title: 'Prolactin and meningioma',
+            level: 'advanced',
+            blocks: [
+                {
+                    type: 'p',
+                    text: 'High-dose, long-term use of cyproterone acetate (CPA) has been linked to a higher risk of intracranial meningioma. This link comes mainly from observational and cohort studies, so the evidence is limited; whether other progestogens carry a similar link is also being studied (PMID 33536184, PMID 34187864, PMID 38537944).',
+                },
+                {
+                    type: 'p',
+                    text: 'Early signs of a meningioma can be neurological: a new headache, changes to your vision, seizures or hearing loss should be checked by a doctor promptly rather than watched and waited on (PMID 28945902).',
+                },
+                {
+                    type: 'ul',
+                    items: [
+                        'A headache together with vision changes, a seizure or hearing loss needs a neurological assessment soon; do not treat it as an ordinary headache.',
+                        'Prolactin: your doctor may monitor prolactin while you are on medicines like CPA; one study found prolactin did not rise in trans women treated with estradiol and spironolactone, so not everyone needs to worry (PMID 29708436).',
+                        'Do not stop your medicine or panic on your own; talk to your prescriber about whether to adjust, consider alternatives or arrange imaging.',
+                    ],
+                },
+                {
+                    type: 'warn',
+                    kind: 'important',
+                    text: 'The evidence on meningioma is limited, but a headache with vision changes, a seizure or hearing loss is a neurological sign that needs prompt medical review. Whether to keep taking CPA, switch medicines or get imaging is for your prescriber to decide from your dose, how long you have taken it and your symptoms; do not stop on your own.',
+                },
+            ],
+        },
     ],
 };
 
