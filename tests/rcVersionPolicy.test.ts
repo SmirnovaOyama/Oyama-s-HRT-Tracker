@@ -33,6 +33,7 @@ describe('RC version policy', () => {
         }
         expect(read('docs/AI-GUIDE.md')).toMatch(/current stage rc6/i);
         expect(read('wiki/AI-Contributors.md')).toMatch(/current stage rc6/i);
+        expect(read('wiki/AI-Contributors.md')).not.toMatch(/current stage rc5\b/i);
         expect(read('docs/superpowers/2026-11-27-1.6-rc1-audit.md')).toMatch(/current stage rc6/i);
         expect(read('docs/superpowers/2026-11-27-1.6-rc1-audit.md')).toMatch(/rc10 final review deferred/i);
     });

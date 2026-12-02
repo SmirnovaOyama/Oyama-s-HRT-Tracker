@@ -197,7 +197,7 @@ const EN: GuideContent = {
                 },
                 {
                     type: 'p',
-                    text: 'If the injection site becomes red, swollen, hot, painful, hard or turns into an abscess, get medical help. If you get hives, trouble breathing or facial swelling, these can be life-threatening, so call emergency services or get medical help right away. For a missed injection, follow your label catch-up advice and never double up.',
+                    text: 'If the injection site becomes red, swollen, hot, painful, hard or turns into an abscess, seek same-day urgent care. If you get hives, trouble breathing or facial swelling, these can be life-threatening, so call emergency services or get medical help right away. For a missed injection, follow your label catch-up advice and never double up.',
                 },
                 {
                     type: 'warn',
@@ -218,7 +218,7 @@ const EN: GuideContent = {
                 {
                     type: 'ul',
                     items: [
-                        'Spironolactone is a diuretic and affects potassium and blood pressure, and it asks a lot of your kidneys; be careful when dehydrated or sweating heavily. Avoid extra potassium and low-sodium salt that contains potassium.',
+                        'Spironolactone is a diuretic and affects potassium and blood pressure, and it puts extra load on the kidneys; be careful when dehydrated or sweating heavily. Avoid extra potassium and low-sodium salt that contains potassium.',
                         'Cyproterone acetate (CPA) needs watching for the liver, for meningioma and for raised prolactin, and it can affect mood; the risk grows with a high total dose over time (PMID 33536184, PMID 34187864).',
                         'Bicalutamide: the main concern is the liver, so liver function needs monitoring (PMID 34081614).',
                         'GnRH medicines can briefly raise hormone levels at first (a flare) before they fall; they are injections, so watch the injection site, and long-term use may affect bone density (PMID 35509260).',
@@ -314,7 +314,7 @@ const EN: GuideContent = {
                 },
                 {
                     type: 'p',
-                    text: 'Signs of overdose differ by medicine and can include nausea, vomiting, dizziness, drowsiness, a racing heart or worse hormone-related symptoms. If you take clearly too much, or a child or pet comes into contact with the medicine, call a poison center or get medical help right away, and bring the box or packaging (PMID 28945902).',
+                    text: 'Signs of overdose differ by medicine and can include nausea, vomiting, dizziness, drowsiness, a racing heart or worse hormone-related symptoms. If you take clearly too much, or a child or pet comes into contact with the medicine, call a poison center or get medical help right away, and bring the box or packaging.',
                 },
                 {
                     type: 'warn',
@@ -581,7 +581,7 @@ const EN: GuideContent = {
             blocks: [
                 {
                     type: 'p',
-                    text: 'In trans men on testosterone, periods usually stop within a few months, but breakthrough bleeding is not rare; one review reports it in up to about one third of people, especially early in treatment. Light, occasional bleeding that settles can be noted and discussed at follow-up (PMID 38300501, PMID 38876414).',
+                    text: 'In trans men on testosterone, periods usually stop within a few months, but breakthrough bleeding is not rare; studies report it in up to about one third of people with longer-term testosterone use. Light, occasional bleeding that settles can be noted and discussed at follow-up (PMID 38300501, PMID 38876414).',
                 },
                 {
                     type: 'ul',
@@ -614,7 +614,7 @@ const EN: GuideContent = {
                         'Estradiol and testosterone: these show whether your levels are in the target range, and the target differs by treatment direction and guideline. Testosterone treatment usually follows total testosterone, while feminizing treatment may follow both estradiol and testosterone.',
                         'CBC: a complete blood count shows hemoglobin and hematocrit, which testosterone may raise; a lasting rise needs assessment (PMID 39913688).',
                         'Liver tests, lipids and HbA1c: estrogen, anti-androgens and testosterone can all affect these markers, so people with metabolic or liver risks need their checks on schedule.',
-                        'Prolactin: your doctor may monitor it while you take medicines such as cyproterone acetate (CPA) (PMID 29708436). Bone density: people with risk factors may need a DEXA scan (PMID 35509260).',
+                        'Prolactin: your doctor may monitor it while you take medicines such as cyproterone acetate (CPA) (PMID 28945902). Bone density: people with risk factors may need a DEXA scan (PMID 35509260).',
                     ],
                 },
                 {
@@ -705,7 +705,7 @@ const EN: GuideContent = {
                 {
                     type: 'ul',
                     items: [
-                        'Progesterone and breast growth: only the protocol of one randomized trial has been published, and that paper reports the design rather than results; observational data are small and measure outcomes differently, so the idea that progesterone grows breasts remains unproven (PMID 38124194, PMID 36007714). Breast growth itself is often limited and varies between people; in the cited study the median cup size was below an A (PMID 39150977); the BREST classification was developed because Tanner staging does not describe the breast response of trans women well (PMID 33559998).',
+                        'Progesterone and breast growth: no randomized trial has published results yet; the published protocols report the design rather than results; observational data are small and measure outcomes differently, so the idea that progesterone grows breasts remains unproven (PMID 38124194, PMID 36007714). Breast growth itself is often limited and varies between people; in the cited study the median cup size was below an A (PMID 39150977); the BREST classification was developed because Tanner staging does not describe the breast response of trans women well (PMID 33559998).',
                         'Breast cancer risk: a Dutch national cohort found that trans women on hormones still had a lower breast cancer risk than cisgender women, but the risk rose with more years of estrogen use; the evidence on screening method and frequency is still thin (PMID 31088823, PMID 36792271, PMID 38262089).',
                         'Mood: a systematic review found hormone therapy was on average associated with better quality of life and less depression and anxiety, but certainty was low, bias risk high and samples small, so this does not show that hormones treat depression (PMID 33644622).',
                         'VTE and route: the difference between oral and transdermal estrogen comes mainly from observational studies; transdermal may be lower risk, but it is not zero, and no large randomized trial proves that transdermal is safe (PMID 33819637, PMID 37816389).',
@@ -723,7 +723,7 @@ const EN: GuideContent = {
                 {
                     type: 'warn',
                     kind: 'important',
-                    text: 'When evidence is limited, caution beats adventure. Do not start, raise, switch or stop treatment because of one paper, one post or one case report; and do not assume every claim is equally trustworthy just because randomized trials are scarce. Take the research to your prescriber and let them weigh it against guidelines, your situation and your monitoring results.',
+                    text: 'When evidence is limited, it is better to be cautious. Do not start, raise, switch or stop treatment because of one paper, one post or one case report; and do not assume every claim is equally trustworthy just because randomized trials are scarce. Take the research to your prescriber and let them weigh it against guidelines, your situation and your monitoring results.',
                 },
             ],
         },

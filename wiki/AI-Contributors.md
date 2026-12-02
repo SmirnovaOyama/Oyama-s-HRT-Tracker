@@ -104,10 +104,9 @@ claim it passed.
 - rc1 is audit-only: produce evidence and a ranked findings file at
   `docs/superpowers/2026-11-27-1.6-rc1-audit.md`; fix nothing in rc1.
 - rc2 – rc5 are the fix windows for technical debt, AI-generated cruft, and
-  security findings. Current stage rc5 means those fixes are recorded; rc6 –
-  rc9 slow down and leave room for a cooperating maintainer's new feature
-  work. rc10 is the final review before release, deferred until that work
-  lands.
+  security findings. Current stage rc6 adds the HRT guide; rc7 – rc9 remain
+  reserved for a cooperating maintainer's later features. rc10 is the final
+  review before release, deferred until that work lands.
 - Never deploy the rc branch to a production instance.
 - The maintainer's untracked `.planning/`, `.playwright-mcp/`, and
   `docs/superpowers/plans|specs/` files are off limits; a root checkout with
