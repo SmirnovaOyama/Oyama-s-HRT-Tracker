@@ -347,7 +347,7 @@ const EN: GuideContent = {
                 },
                 {
                     type: 'p',
-                    text: 'Imaging: whether you need an ultrasound or a mammogram depends on your age, how long you have used hormones and your risk factors, not simply on being on hormones. The absolute risk of breast cancer in trans women is still low but not zero; with more years of estrogen use the risk moves closer to that of cisgender women (PMID 31088823, PMID 36792271, PMID 38262089).',
+                    text: 'Imaging: whether you need an ultrasound or a mammogram depends on your age, how long you have used hormones and your risk factors, not simply on being on hormones. The absolute risk of breast cancer in trans women is still low but not zero; risk rises with years of estrogen use but remains lower than in cisgender women, while higher than in cisgender men (PMID 31088823, PMID 36792271, PMID 38262089).',
                 },
                 {
                     type: 'warn',
