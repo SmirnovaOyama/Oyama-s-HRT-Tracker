@@ -402,7 +402,7 @@ const EN: OpSecContent = {
                         'One side often starts first or grows faster. Uneven growth is common.',
                         'The tenderness belongs to the early, growing stage. It eases as the tissue matures, and the bud softens and spreads as more tissue forms around it.',
                         'Leave it alone. Do not squeeze it, massage it hard or try to break it up. A soft top or light padding helps if clothing hurts.',
-                        'Expect modest growth. In the study of 229 trans women the chest measurement over the breast grew by an average of 7.9 cm in the first year, and about half had less than an AAA cup at that point. Most of that growth came in the first 6 months. WPATH puts full development at 2 to 5 years.',
+                        'Expect modest growth. In the study of 229 trans women, the difference between the chest measured over the breasts and the chest measured under them averaged 7.9 cm after the first year, and about half had less than an AAA cup at that point. Most of the growth came in the first 6 months. WPATH puts full development at 2 to 5 years.',
                         'More estradiol does not make them larger. In that study the women with the highest estradiol levels grew no more than those with the lowest.',
                     ],
                 },
