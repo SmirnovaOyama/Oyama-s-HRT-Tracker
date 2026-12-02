@@ -27,7 +27,7 @@ const EN: GuideContent = {
             blocks: [
                 {
                     type: 'p',
-                    text: 'HRT starts with a prescription and a baseline assessment. Your prescriber will review your health history and family history, and may order a complete blood count, liver and kidney function, lipids and hormone levels before you begin. This guide is for education only; it is not a prescription (PMID 28945902).',
+                    text: 'HRT starts with a prescription and a baseline assessment. Your prescriber will review your health history and family history, and may order a complete blood count, liver and kidney function, lipids and hormone levels before you begin. This guide is for education only; it is not a prescription (PMID 28945902, PMID 27916515).',
                 },
                 {
                     type: 'ul',
