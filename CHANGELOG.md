@@ -8,6 +8,16 @@ Notable changes to this project. Full release notes for each version are on the
 
 ---
 
+## 1.6.0-rc.6 — HRT guide (`release/1.6-rc`)
+
+- Adds a bilingual Chinese/English HRT medicines, effects and safety guide in
+  Settings → About, beside Everyday security. It covers gel ruler math,
+  administration, expected and adverse effects, monitoring, emergencies and
+  references. No PK or dosing logic changed.
+  在 Settings → About 中新增中英双语 HRT 用药、反应与安全指南，紧邻
+  「日常操作与安全」。内容涵盖凝胶卡尺换算、给药方式、预期与不良反应、
+  监测、急症与参考文献。未修改 PK 或剂量逻辑。
+
 ## 1.6.0-rc.5.5 — rc checkpoint (`release/1.6-rc5.5` → `release/1.6-rc`)
 
 - Current stage rc5.5 (`1.6.0-rc.5.5`). This is a checkpoint on the rc line:
