@@ -8,6 +8,8 @@ const DISCLAIMER_NEEDLES = {
 
 const BASIC_1 = ['before-you-start', 'forms-overview', 'gel', 'oral-sublingual', 'patches'];
 
+const BASIC_2 = ['injections', 'anti-androgens', 'progesterone', 'testosterone', 'missed-overdose'];
+
 describe('HRT guide content', () => {
     it.each(['zh', 'en'] as const)('%s has a title, intro and disclaimer', async lang => {
         const content = await loadHrtGuideContent(lang);
@@ -55,5 +57,21 @@ describe('HRT guide content', () => {
             expect(text).toContain(needle);
         }
         expect(text).toMatch(/包装|标签|说明书|label|pack/i);
+    });
+
+    it.each(['zh', 'en'] as const)('%s has the second basic sections in order', async lang => {
+        const content = await loadHrtGuideContent(lang);
+        expect(content.sections.map(section => section.id)).toEqual(expect.arrayContaining(BASIC_2));
+        for (const id of BASIC_2) {
+            const section = content.sections.find(item => item.id === id);
+            expect(section?.level).toBe('basic');
+            expect(section?.blocks.length).toBeGreaterThan(0);
+        }
+    });
+
+    it.each(['zh', 'en'] as const)('%s says testosterone is not contraception', async lang => {
+        const content = await loadHrtGuideContent(lang);
+        const text = JSON.stringify(content.sections.find(section => section.id === 'testosterone'));
+        expect(text).toMatch(lang === 'zh' ? /不是避孕|不能避孕/ : /not (a )?contraception|not birth control/i);
     });
 });

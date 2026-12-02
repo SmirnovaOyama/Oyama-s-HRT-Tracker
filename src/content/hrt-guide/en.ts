@@ -175,6 +175,154 @@ const EN: GuideContent = {
                 },
             ],
         },
+        {
+            id: 'injections',
+            title: 'Injections',
+            level: 'basic',
+            blocks: [
+                {
+                    type: 'p',
+                    text: 'Injections are a form of HRT with longer gaps between doses and clearer peaks and troughs. They must be taught by a health professional; if you have not been trained, do not inject yourself, and have a doctor or nurse do it (PMID 34081614).',
+                },
+                {
+                    type: 'ul',
+                    items: [
+                        'Check the strength, volume and needle: products come in different strengths and volumes, so check your prescription and label before each injection.',
+                        'Know the difference between intramuscular (IM) and subcutaneous (SubQ): they go in at different depths and sites; do not mix them up, and follow your label and training.',
+                        'Stay sterile: wash your hands, clean the skin with alcohol, and never reuse a needle or syringe.',
+                        'Rotate sites so you are not always injecting the same spot, which reduces lumps and soreness.',
+                        'Aspiration is usually not needed; follow the technique your trainer taught you.',
+                        'Put used needles in a sharps box; do not leave them lying around or recap them.',
+                    ],
+                },
+                {
+                    type: 'p',
+                    text: 'If the injection site becomes red, swollen, hot, painful, hard or turns into an abscess, or if you get hives, trouble breathing or facial swelling, get medical help. For a missed injection, follow your label catch-up advice and never double up (PMID 39913688).',
+                },
+                {
+                    type: 'warn',
+                    kind: 'important',
+                    text: 'Do not inject yourself unless you have been trained. Check strength and volume, keep things sterile, never reuse needles, rotate sites and use a sharps box, all following your prescription, label and training.',
+                },
+            ],
+        },
+        {
+            id: 'anti-androgens',
+            title: 'Anti-androgens',
+            level: 'basic',
+            blocks: [
+                {
+                    type: 'p',
+                    text: 'Anti-androgens lower the effect or level of androgens. Common ones are spironolactone, cyproterone acetate, bicalutamide and GnRH medicines. They carry different risks and monitoring needs; whether to use one, which one and how much are for your prescriber to decide (PMID 28945902).',
+                },
+                {
+                    type: 'ul',
+                    items: [
+                        'Spironolactone is a diuretic and affects potassium and blood pressure, and it asks a lot of your kidneys; be careful when dehydrated or sweating heavily. Avoid extra potassium and low-sodium salt that contains potassium.',
+                        'Cyproterone acetate (CPA) needs watching for the liver, for meningioma and for raised prolactin, and it can affect mood; the risk grows with a high total dose over time (PMID 33536184, PMID 34187864).',
+                        'Bicalutamide: the main concern is the liver, so liver function needs monitoring (PMID 38537944).',
+                        'GnRH medicines can briefly raise hormone levels at first (a flare) before they fall; they are injections, so watch the injection site, and long-term use may affect bone density (PMID 29708436).',
+                    ],
+                },
+                {
+                    type: 'p',
+                    text: 'The link between CPA and meningioma is reported in case reports and observational studies, so the evidence is limited, and it relates to dose and how long you take it; get medical help for symptoms like headaches or vision changes. Do not stack several anti-androgens on your own or treat them as something you can freely raise (PMID 33819637).',
+                },
+                {
+                    type: 'warn',
+                    kind: 'warning',
+                    text: 'Do not stack or raise anti-androgens on your own. Watch potassium and dehydration with spironolactone, the liver and meningioma with CPA, the liver with bicalutamide, and bone density with GnRH; your prescriber arranges the monitoring.',
+                },
+            ],
+        },
+        {
+            id: 'progesterone',
+            title: 'Progesterone',
+            level: 'basic',
+            blocks: [
+                {
+                    type: 'p',
+                    text: 'Progesterone is optional in feminizing HRT. Whether to use it, which kind and how much are for your prescriber to decide. Some people hope it will help mood or sleep, or encourage breast growth, but the evidence for these benefits is limited (PMID 28945902).',
+                },
+                {
+                    type: 'p',
+                    text: 'The evidence that progesterone reliably grows breasts is thin. A protocol for a randomized controlled trial has been published, but the study is still underway, so this is not a proven finding (PMID 38124194, PMID 36007714).',
+                },
+                {
+                    type: 'ul',
+                    items: [
+                        'Drowsiness is common, so many people take it at bedtime; if it makes you sleepy during the day, talk to your prescriber about timing, and do not drive or use machines when drowsy.',
+                        'Some people notice a strong effect on mood, including feeling low or swinging; write down the changes and tell your prescriber.',
+                        'Progesterone can affect liver function, so people with liver disease need extra care and the monitoring your prescriber orders.',
+                        'Different progestins (natural progesterone, cyproterone acetate and others) have different risks and side effects, so they cannot be swapped directly.',
+                    ],
+                },
+                {
+                    type: 'warn',
+                    kind: 'important',
+                    text: 'Progesterone is not contraception. It is not a proven breast-growth medicine and is not a substitute for treatment of mood problems; whether to use it, which kind and how much are for your prescriber to decide.',
+                },
+            ],
+        },
+        {
+            id: 'testosterone',
+            title: 'Testosterone',
+            level: 'basic',
+            blocks: [
+                {
+                    type: 'p',
+                    text: 'Testosterone is used for masculinizing treatment. Common forms are gel, patches and injections. The form, dose and frequency are for your prescriber to decide, and different products cannot be swapped directly (PMID 28709177, PMID 28945902).',
+                },
+                {
+                    type: 'ul',
+                    items: [
+                        'Masculinizing changes are gradual: oilier skin, more body hair, a lower voice and periods stopping usually take months to a year, and people differ a lot.',
+                        'A lower voice is usually permanent; once it happens it rarely returns to how it was, while some changes like muscle and hair shift slowly over time.',
+                        'Gel can transfer: keep the treated skin away from other people, especially children and partners, and wash your hands after applying.',
+                        'It can raise your red blood cell count (making blood thicker), which needs regular blood tests, and can affect blood pressure, blood fats and the liver, and may worsen acne or sleep apnea.',
+                        'Periods stopping does not mean you cannot get pregnant: testosterone is not a contraceptive.',
+                    ],
+                },
+                {
+                    type: 'p',
+                    text: 'Testosterone can raise your hematocrit, so your blood count is checked regularly; talk to your prescriber about acne or sleep apnea. Get medical help right away for chest pain, shortness of breath or swelling in one leg (PMID 39913688, PMID 38300501).',
+                },
+                {
+                    type: 'warn',
+                    kind: 'important',
+                    text: 'Testosterone is not contraception; your periods stopping does not mean you cannot get pregnant. Watch for gel transfer, know that voice changes are usually permanent, keep an eye on your red blood cell count, and let your prescriber set the form and dose.',
+                },
+            ],
+        },
+        {
+            id: 'missed-overdose',
+            title: 'Missed doses and overdose',
+            level: 'basic',
+            blocks: [
+                {
+                    type: 'p',
+                    text: 'Missing a dose is common; do not panic and do not take double the next time. The basic rule is to take it as soon as you remember, but if it is close to your next dose, skip the missed one and carry on.',
+                },
+                {
+                    type: 'ul',
+                    items: [
+                        'Do not double up: taking two at once does not make up for the missed one and can push your levels too high and worsen side effects.',
+                        'Skip when close: if it is nearly time for the next dose, it is safer to skip the missed one.',
+                        'Check your label: different medicines and forms have different catch-up rules, written on your label.',
+                        'Ask a pharmacist when unsure: ask rather than guess.',
+                    ],
+                },
+                {
+                    type: 'p',
+                    text: 'Signs of overdose differ by medicine and can include nausea, vomiting, dizziness, drowsiness, a racing heart or worse hormone-related symptoms. If you take clearly too much, or a child or pet comes into contact with the medicine, call a poison center or get medical help right away, and bring the box or packaging (PMID 28945902).',
+                },
+                {
+                    type: 'warn',
+                    kind: 'warning',
+                    text: 'After a missed dose, do not double up; if it is close to the next dose, skip it, and ask a pharmacist when unsure. If you take too much or a child touches it, bring the packaging and get medical help or call emergency services right away.',
+                },
+            ],
+        },
     ],
 };
 
