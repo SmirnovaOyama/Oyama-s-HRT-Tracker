@@ -151,6 +151,9 @@ export const ZH_TW = {
 
     'timeline.title': '用藥紀錄',
     'chart.title': '激素濃度變化曲線',
+    'picture.save': '儲存為圖片',
+    'picture.saved': '圖片已儲存',
+    'picture.failed': '無法產生圖片',
     'chart.cal_factor': '校準倍率 ×{n}',
     'chart.range_7d': '7天',
     'chart.range_30d': '30天',

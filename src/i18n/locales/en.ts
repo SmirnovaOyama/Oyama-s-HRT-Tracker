@@ -163,6 +163,9 @@ export const EN_BASE = {
     'status.level.t_high': 'Above reference range',
 
     'chart.title': 'Hormone level timeline',
+    'picture.save': 'Save as image',
+    'picture.saved': 'Image saved',
+    'picture.failed': 'Couldn’t create the image',
     'chart.cal_factor': 'Calibration ×{n}',
     'chart.range_7d': '7d',
     'chart.range_30d': '30d',

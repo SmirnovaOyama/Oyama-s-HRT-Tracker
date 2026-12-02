@@ -162,6 +162,9 @@ export const JA = {
 
     'timeline.title': '投薬記録',
     'chart.title': 'ホルモン濃度の推移',
+    'picture.save': '画像として保存',
+    'picture.saved': '画像を保存しました',
+    'picture.failed': '画像を作成できませんでした',
     'chart.range_7d': '7日',
     'chart.range_30d': '30日',
     'chart.range_all': '全期間',

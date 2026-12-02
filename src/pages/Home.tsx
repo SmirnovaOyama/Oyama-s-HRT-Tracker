@@ -31,6 +31,9 @@ import { Regimen, Supply, supplyStatus } from '../utils/regimen';
 import { PlanItem, planStatus, matchesItem } from '../utils/plan';
 import { planItemLabel, supplyLabel, dueLabel, fill, fillNodes } from '../utils/regimenText';
 import PageHeader, { PAGE_COLUMN, headerAction, headerActionAccent } from '../components/PageHeader';
+import SavePicture from '../components/SavePicture';
+import { LOCALE_MAP } from '../utils/helpers';
+import type { LevelPicture } from '../utils/levelPicture';
 
 interface HomeProps {
     t: (key: string) => string;
@@ -329,13 +332,47 @@ const Home: React.FC<HomeProps> = ({
         </button>
     ) : undefined;
 
+    // The Overview kept as a picture, as the journal keeps a night: the
+    // reading and the chart as they are drawn here (utils/levelPicture.ts).
+    const makePicture = (): LevelPicture | null => {
+        const chart = document.querySelector<HTMLElement>('.main-view [data-picture="chart"]');
+        if (!chart) return null;
+        const now = new Date();
+        return {
+            chart,
+            hormone: primary.label,
+            value: primary.value.toFixed(primary.decimals),
+            unit: primary.unit,
+            when: now.toLocaleString(LOCALE_MAP[lang] || 'en-US', {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+                hour12: false,
+            }),
+            name: ['Oyama', 'Tracker'],
+            host: window.location.hostname,
+            file: `oyama-tracker-${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`,
+        };
+    };
+    const headerActions = hasReading ? (
+        <>
+            <SavePicture
+                make={makePicture}
+                signature={`${events.length}:${labResults.length}:${primary.value.toFixed(primary.decimals)}:${theme}:${lang}`}
+            />
+            {shareAction}
+        </>
+    ) : undefined;
+
     return (
         <div className={chartFirst ? 'touch-short:flex touch-short:flex-col' : undefined}>
             {/* The page's name at its top, as every tab of Oyama Journal has
                 one: the Overview was the one page here without. */}
             <PageHeader
                 title={t('nav.home')}
-                actions={shareAction}
+                actions={headerActions}
                 columnClassName={`${PAGE_COLUMN} ${overviewColumn}`}
             />
             {sideStatus}

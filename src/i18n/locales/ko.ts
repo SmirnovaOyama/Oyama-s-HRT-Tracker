@@ -145,6 +145,9 @@ export const KO = {
 
     'timeline.title': '복용 기록',
     'chart.title': '호르몬 수치 변화',
+    'picture.save': '이미지로 저장',
+    'picture.saved': '이미지를 저장했습니다',
+    'picture.failed': '이미지를 만들 수 없습니다',
     'chart.range_7d': '7일',
     'chart.range_30d': '30일',
     'chart.range_all': '전체',

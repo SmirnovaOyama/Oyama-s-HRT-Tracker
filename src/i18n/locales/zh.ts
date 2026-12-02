@@ -155,6 +155,9 @@ export const ZH = {
     'status.level.t_high': '高于参考范围',
 
     'chart.title': '激素浓度变化曲线',
+    'picture.save': '保存为图片',
+    'picture.saved': '图片已保存',
+    'picture.failed': '无法生成图片',
     'chart.cal_factor': '校准倍率 ×{n}',
     'chart.range_7d': '7天',
     'chart.range_30d': '30天',

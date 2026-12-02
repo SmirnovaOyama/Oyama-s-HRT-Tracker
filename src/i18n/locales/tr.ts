@@ -170,6 +170,9 @@ export const TR = {
 
     'timeline.title': 'Doz geçmişi',
     'chart.title': 'Hormon düzeyi grafiği',
+    'picture.save': 'Görsel olarak kaydet',
+    'picture.saved': 'Görsel kaydedildi',
+    'picture.failed': 'Görsel oluşturulamadı',
     'chart.range_7d': '7g',
     'chart.range_30d': '30g',
     'chart.range_all': 'Tümü',

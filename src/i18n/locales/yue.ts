@@ -179,6 +179,9 @@ export const YUE = {
 
     'timeline.title': '用藥記錄',
     'chart.title': '激素濃度變化曲線',
+    'picture.save': '儲存做圖片',
+    'picture.saved': '圖片已經儲存咗',
+    'picture.failed': '整唔到圖片',
     'chart.cal_factor': '校準倍率 ×{n}',
     'chart.range_7d': '7日',
     'chart.range_30d': '30日',
