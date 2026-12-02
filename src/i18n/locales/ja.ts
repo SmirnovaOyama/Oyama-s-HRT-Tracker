@@ -470,6 +470,7 @@ export const JA = {
     'disclaimer.text.point2': '内容が正確であっても、お客様の健康状態に当てはまるとは限りません。',
     'disclaimer.text.point3': '健康上の懸念がある場合は、資格のある医療従事者にご相談ください。',
     'drawer.disclaimer': '免責事項',
+    'hrt_guide.title': 'HRTガイド',
     'opsec.title': '日常のセキュリティ',
     'pk_demo.title': 'モデルのデモ',
     'model_doc.lead':
