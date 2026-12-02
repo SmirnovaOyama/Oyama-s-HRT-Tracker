@@ -246,6 +246,7 @@ export const TR = {
     'drawer.model_confirm': 'Üçüncü taraf web sitesini (mahiro.uk) ziyaret edeceksiniz. Devam edilsin mi?',
     'drawer.github_confirm': 'Üçüncü taraf web sitesini (github.com) ziyaret edeceksiniz. Devam edilsin mi?',
     'drawer.disclaimer': 'Sorumluluk reddi',
+    'hrt_guide.title': 'HRT rehberi',
     'opsec.title': 'Günlük güvenlik',
     'pk_demo.title': 'Model gösterimleri',
     'model_doc.lead':

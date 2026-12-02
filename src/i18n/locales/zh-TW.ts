@@ -458,6 +458,7 @@ export const ZH_TW = {
     'disclaimer.text.point2': '即使內容準確無誤，也可能不適用於你的健康狀況。',
     'disclaimer.text.point3': '若有任何健康疑慮，請諮詢具備資質的醫務人員。',
     'drawer.disclaimer': '免責聲明',
+    'hrt_guide.title': 'HRT 用藥指南',
     'opsec.title': '日常操作與安全',
     'pk_demo.title': '模型示範',
     'model_doc.lead': '概覽上的曲線是依你記下的每一次用藥算出來的估計值，不是測量值。下面的圖用的是同一套計算。',

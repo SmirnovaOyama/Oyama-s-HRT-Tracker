@@ -667,6 +667,7 @@ export const RU = {
     'time.hours': '{n} ч назад',
     'time.days': '{n} дн. назад',
     'disclaimer.title': 'Отказ от ответственности',
+    'hrt_guide.title': 'Справочник по ЗГТ',
     'opsec.title': 'Личная безопасность',
     'pk_demo.title': 'Демонстрации модели',
     'model_doc.lead':

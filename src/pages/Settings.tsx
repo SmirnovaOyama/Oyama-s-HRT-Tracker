@@ -22,6 +22,7 @@ interface SettingsProps {
     events: DoseEvent[];
     showDialog: (type: 'alert' | 'confirm', message: string, onConfirm?: () => void) => void;
     onNavigateToDisclaimer: () => void;
+    onNavigateToHrtGuide: () => void;
     onNavigateToOpSec: () => void;
     onNavigateToPKDemos?: () => void;
     onNavigateToModelGuide: () => void;
@@ -160,6 +161,7 @@ const Settings: React.FC<SettingsProps> = ({
     events,
     showDialog,
     onNavigateToDisclaimer,
+    onNavigateToHrtGuide,
     onNavigateToOpSec,
     onNavigateToPKDemos,
     onNavigateToModelGuide,
@@ -483,6 +485,7 @@ const Settings: React.FC<SettingsProps> = ({
                 <NavRow label={t('transparency.title')} onClick={() => navTo(onNavigateToTransparency, 'about')} />
                 <NavRow label="Credits" onClick={() => navTo(onNavigateToCredits, 'about')} />
                 <NavRow label={t('drawer.disclaimer')} onClick={() => navTo(onNavigateToDisclaimer, 'about')} />
+                <NavRow label={t('hrt_guide.title')} onClick={() => navTo(onNavigateToHrtGuide, 'about')} />
                 <NavRow label={t('opsec.title')} onClick={() => navTo(onNavigateToOpSec, 'about')} />
                 {/* The intro only ever shows itself once, so this is the only way back
                     to it — and the only way anyone who skipped it can read it. */}
