@@ -691,7 +691,7 @@ const TwoFactorPage: React.FC<TwoFactorPageProps> = ({ token, enabled, onStatusC
                                                 <button
                                                     type="button"
                                                     onClick={() => setStep('scan')}
-                                                    className={`flex-1 py-2.5 text-sm font-medium ${muted} border-(length:--hairline) border-[var(--border)] rounded-md`}
+                                                    className="btn-secondary flex-1"
                                                 >
                                                     ← {t('account.2fa_step_scan')}
                                                 </button>

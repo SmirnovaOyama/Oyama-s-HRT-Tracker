@@ -5,6 +5,7 @@ import { DoseEvent, Ester, Route } from '../../logic';
 import { AddCancelLabel } from '../components/StableLabel';
 import PageHeader, { PAGE_COLUMN, headerAction, headerActionAccent } from '../components/PageHeader';
 import CustomSelect from '../components/CustomSelect';
+import ChipChoice from '../components/ChipChoice';
 import Segmented from '../components/Segmented';
 import { settingsSection } from '../components/SettingsListItem';
 import { useTranslation } from '../contexts/LanguageContext';
@@ -25,8 +26,6 @@ const muted = 'text-[var(--text-muted)]';
 const inputCls = 'input-base tabular-nums';
 const labelCls = `block text-xs font-medium mb-1.5 ${on}`;
 // The same pair the lab form closes with.
-const cancelBtn = 'min-w-[88px] px-4 py-2 text-sm text-[var(--text-muted)] hover:bg-[var(--surface-hover)] rounded-md';
-const confirmBtn = 'btn-primary min-w-[88px]';
 
 /** Everything that can be stocked, per mode: the forms the dose form can log. */
 const STOCKABLE: Record<'transfem' | 'transmasc', [Route, Ester][]> = {
@@ -317,8 +316,19 @@ const Supplies: React.FC<SuppliesProps> = ({
                     <div className={`${PAGE_COLUMN} mt-3 mb-6`}>
                         {/* What, how it comes, what one holds, how many: the count last, on a row of its own. */}
                         <div className="grid grid-cols-2 gap-3">
-                            <CustomSelect label={t('supplies.drug')} value={pick} onChange={choose} options={options} />
-                            <CustomSelect
+                            {/* The drug and how it comes each have a row: side by
+                                side the name was cut short and the chips wrapped
+                                in half a column. */}
+                            <div className="col-span-2">
+                                <CustomSelect
+                                    label={t('supplies.drug')}
+                                    value={pick}
+                                    onChange={choose}
+                                    options={options}
+                                />
+                            </div>
+                            <ChipChoice
+                                className="col-span-2"
                                 label={t('supplies.pack')}
                                 value={pack.kind}
                                 onChange={k => setPack(packFor(k as PackKind, pickRoute, pickEster))}
@@ -344,12 +354,18 @@ const Supplies: React.FC<SuppliesProps> = ({
                                 />
                             </label>
                         </div>
-                        <div className="mt-4 flex justify-end gap-2">
-                            <button type="button" onClick={() => setAdding(false)} className={cancelBtn}>
-                                {t('btn.cancel')}
-                            </button>
-                            <button type="button" onClick={add} disabled={!canAdd} className={confirmBtn}>
+                        {/* As the journal's forms end: the button that adds, then Cancel. */}
+                        <div className="mt-5 flex items-center gap-3">
+                            <button
+                                type="button"
+                                onClick={add}
+                                disabled={!canAdd}
+                                className="btn-primary min-w-[5.5rem] disabled:opacity-50"
+                            >
                                 {t('supplies.confirm_add')}
+                            </button>
+                            <button type="button" onClick={() => setAdding(false)} className="btn-secondary">
+                                {t('btn.cancel')}
                             </button>
                         </div>
                     </div>

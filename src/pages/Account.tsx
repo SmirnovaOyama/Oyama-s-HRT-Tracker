@@ -1485,7 +1485,7 @@ const Account: React.FC<AccountProps> = ({
                                                             handlePasskeyLogin(acceptedPasswordRef.current ?? undefined)
                                                         }
                                                         disabled={passkeyLoading}
-                                                        className="w-full py-2.5 text-sm font-medium border-(length:--hairline) border-[var(--border)] rounded-md hover:bg-[var(--surface-hover)] text-[var(--text)] disabled:opacity-50 flex items-center justify-center gap-2"
+                                                        className="btn-secondary w-full disabled:opacity-50"
                                                     >
                                                         <BusyLabel busy={passkeyLoading}>
                                                             {t('auth.passkey_as_2fa')}

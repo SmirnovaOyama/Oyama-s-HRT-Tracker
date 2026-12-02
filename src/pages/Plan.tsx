@@ -3,6 +3,7 @@ import { Calendar, ChevronDown, Download, Plus } from '../components/icons';
 import { ExtraKey, GEL_SITE_ORDER, Route, SL_TIER_ORDER, SublingualTierParams } from '../../logic';
 import PageHeader, { PAGE_COLUMN, headerAction, headerActionAccent } from '../components/PageHeader';
 import CustomSelect from '../components/CustomSelect';
+import ChipChoice from '../components/ChipChoice';
 import Doodle from '../components/Doodle';
 import PlanWizard from '../components/PlanWizard';
 import { SettingsListItem, settingsSection } from '../components/SettingsListItem';
@@ -83,7 +84,7 @@ const AmountFields: React.FC<{
             )}
             {draft.route === Route.gel && (
                 <div className="col-span-2">
-                    <CustomSelect
+                    <ChipChoice
                         label={t('field.gel_site')}
                         value={String(draft.gelSite)}
                         onChange={v => onChange({ gelSite: Number(v) })}
@@ -93,14 +94,14 @@ const AmountFields: React.FC<{
             )}
             {draft.route === Route.sublingual && (
                 <div className="col-span-2">
-                    <CustomSelect
+                    <ChipChoice
                         label={t('field.sl_absorption')}
                         value={String(draft.slTier)}
                         onChange={v => onChange({ slTier: Number(v) })}
                         options={SL_TIER_ORDER.map((tier, i) => ({
                             value: String(i),
                             label: t(`sl.tier.${tier}`),
-                            description: `${SublingualTierParams[tier].hold} min`,
+                            hint: `${SublingualTierParams[tier].hold} min`,
                         }))}
                     />
                 </div>

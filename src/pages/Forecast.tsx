@@ -14,6 +14,7 @@ import {
 } from '../../logic';
 import PageHeader, { PAGE_COLUMN, headerAction, headerActionAccent } from '../components/PageHeader';
 import CustomSelect from '../components/CustomSelect';
+import ChipChoice from '../components/ChipChoice';
 import Switch from '../components/Switch';
 import Tabs from '../components/Tabs';
 import Segmented from '../components/Segmented';
@@ -399,7 +400,8 @@ const Forecast: React.FC<ForecastProps> = ({
                         )}
                     </div>
                     <div className="grid grid-cols-2 gap-3">
-                        <CustomSelect
+                        <ChipChoice
+                            className="col-span-2"
                             label={t('forecast.route')}
                             value={active.route}
                             onChange={v => pickRoute(v as Route)}
@@ -437,11 +439,16 @@ const Forecast: React.FC<ForecastProps> = ({
                             options={intervalOptions.map(h => ({ value: String(h), label: intervalLabel(h, t) }))}
                         />
                         {active.route === Route.sublingual && (
-                            <CustomSelect
+                            <ChipChoice
+                                className="col-span-2"
                                 label={t('field.sl_absorption')}
                                 value={String(active.slTier)}
                                 onChange={v => update({ slTier: Number(v) })}
-                                options={tierOptions}
+                                options={tierOptions.map(o => ({
+                                    value: o.value,
+                                    label: o.label,
+                                    hint: o.description,
+                                }))}
                             />
                         )}
                         {active.route === Route.patchApply && (
