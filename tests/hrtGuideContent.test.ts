@@ -6,6 +6,8 @@ const DISCLAIMER_NEEDLES = {
     en: ['not medical advice', 'label', 'emergency'],
 } as const;
 
+const BASIC_1 = ['before-you-start', 'forms-overview', 'gel', 'oral-sublingual', 'patches'];
+
 describe('HRT guide content', () => {
     it.each(['zh', 'en'] as const)('%s has a title, intro and disclaimer', async lang => {
         const content = await loadHrtGuideContent(lang);
@@ -32,5 +34,26 @@ describe('HRT guide content', () => {
         expect(zhTw).toBe(zh);
         expect(yue).toBe(zh);
         expect(ja).toBe(en);
+    });
+
+    it.each(['zh', 'en'] as const)('%s has the first basic sections in order', async lang => {
+        const content = await loadHrtGuideContent(lang);
+        expect(content.sections.map(section => section.id)).toEqual(expect.arrayContaining(BASIC_1));
+        for (const id of BASIC_1) {
+            const section = content.sections.find(item => item.id === id);
+            expect(section?.level).toBe('basic');
+            expect(section?.title.trim().length).toBeGreaterThan(0);
+            expect(section?.blocks.length).toBeGreaterThan(0);
+        }
+    });
+
+    it.each(['zh', 'en'] as const)('%s explains the gel ruler in grams and milligrams', async lang => {
+        const content = await loadHrtGuideContent(lang);
+        const gel = content.sections.find(section => section.id === 'gel');
+        const text = JSON.stringify(gel);
+        for (const needle of ['0.06%', '0.6 mg', '1.25 g', '0.75 mg', '2.5 g', '1.5 mg']) {
+            expect(text).toContain(needle);
+        }
+        expect(text).toMatch(/包装|标签|说明书|label|pack/i);
     });
 });

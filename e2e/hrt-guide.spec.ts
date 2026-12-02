@@ -31,5 +31,11 @@ for (const testCase of CASES) {
 
         await expect(page.getByText(testCase.title, { exact: true })).toBeVisible();
         await expect(page.getByRole('heading', { name: testCase.disclaimer })).toBeVisible();
+
+        const gel = page.locator('#gel');
+        await gel.scrollIntoViewIfNeeded();
+        await expect(gel).toContainText('0.06%');
+        await expect(gel).toContainText('1.25 g');
+        await expect(gel).toContainText('0.75 mg');
     });
 }
