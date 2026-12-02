@@ -8,12 +8,42 @@ Notable changes to this project. Full release notes for each version are on the
 
 ---
 
+## 1.6.0-rc.6 — HRT guide (`release/1.6-rc`)
+
+- Current stage rc6 (`1.6.0-rc.6`), the first feature stage on the rc line.
+  Nothing here lands on `main`.
+  当前阶段为 rc6（`1.6.0-rc.6`），rc 线上的第一个功能阶段，不会进入 `main`。
+- New **HRT guide** under Settings → About, next to Everyday security and in
+  the same reading layout. It opens with a disclaimer, then covers what
+  hormone therapy does and how each form is taken (tablets swallowed or under
+  the tongue, gel with what one ruler, pump or sachet holds, patches,
+  injections and how to read a vial, testosterone blockers, progesterone,
+  testosterone, missed doses, blood tests), the reactions newcomers ask about
+  (the hard sore lump under the nipple, low mood, mania, sleepiness), the
+  signs that need emergency care, and the evidence with its sources: WPATH
+  SOC8, the Endocrine Society guideline, product labels and 31 papers, each
+  with its PubMed id. Written in English, Russian and Simplified Chinese. The
+  Chinese text is in an academic register, with author-year citations in the
+  running text. Traditional Chinese and Cantonese readers get the Simplified
+  Chinese text for now; other languages show the English one.
+  新增 **HRT 用药指南**，位于 设置 → 关于，在“日常操作与安全”旁边，版式一致。
+  开头是免责声明，随后讲清激素治疗能做什么、每种剂型怎么用（口服与舌下含服、
+  凝胶一尺/一泵/一袋各含多少、贴片、注射与如何读懂药瓶浓度、抗雄、黄体酮、
+  睾酮、漏服、抽血化验），新手最常问的反应（乳头下的硬块与胀痛、情绪低落、
+  躁狂、嗜睡），需要立刻就医的信号，以及证据与出处：WPATH SOC8、内分泌学会
+  指南、药品说明书和 31 篇论文（均附 PubMed 编号）。目前有英文、俄文和简体中文；
+  中文版采用学术语体，正文内以“作者，年份”标注出处。繁体中文与粤语暂时显示
+  简体中文，其他语言暂时显示英文。
+- The article renderer moved from the security guide's page into a shared
+  component so both guides use one layout; the security guide is unchanged.
+  文章渲染器从安全指南页面抽成共享组件，两份指南共用同一版式；安全指南本身不变。
+
 ## 1.6.0-rc.5.5 — rc checkpoint (`release/1.6-rc5.5` → `release/1.6-rc`)
 
-- Current stage rc5.5 (`1.6.0-rc.5.5`). This is a checkpoint on the rc line:
+- rc5.5 (`1.6.0-rc.5.5`). This is a checkpoint on the rc line:
   rc5 stabilization stays intact and the remaining literature-gap fixes
   continue gradually on the rc line. Nothing here lands on `main`.
-  当前阶段为 rc5.5（`1.6.0-rc.5.5`）。这是 rc 线上的检查点：保留 rc5 的
+  rc5.5 阶段（`1.6.0-rc.5.5`）。这是 rc 线上的检查点：保留 rc5 的
   稳定化成果，其余文献缺口在 rc 线上逐步完善，不会进入 `main`。
 
 ## 1.6.0-rc.5 — stabilization checkpoint (`release/1.6-rc`)

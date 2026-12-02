@@ -30,6 +30,7 @@ import {
     Forecast,
     History,
     HRTModeSettings,
+    HrtGuide,
     HrtSecurityPage,
     ImportSettings,
     Lab,
@@ -384,6 +385,7 @@ const AppViews = ({ shell }: { shell: AppShell }) => {
                                 events={events}
                                 showDialog={showDialog}
                                 onNavigateToDisclaimer={() => handleViewChange('settings-disclaimer')}
+                                onNavigateToHrtGuide={() => handleViewChange('settings-hrt-guide')}
                                 onNavigateToOpSec={() => handleViewChange('settings-opsec')}
                                 onShowIntro={() => setShowOnboarding(true)}
                                 onNavigateToTransparency={() => handleViewChange('settings-transparency')}
@@ -555,6 +557,9 @@ const AppViews = ({ shell }: { shell: AppShell }) => {
                             />
                         )}
 
+                        {currentView === 'settings-hrt-guide' && (
+                            <HrtGuide onBack={() => handleViewChange('settings')} />
+                        )}
                         {currentView === 'settings-opsec' && <OpSec onBack={() => handleViewChange('settings')} />}
 
                         {currentView === 'settings-pk-viz' && <PKDemos onBack={() => handleViewChange('settings')} />}

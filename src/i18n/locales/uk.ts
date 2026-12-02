@@ -662,6 +662,7 @@ export const UK = {
     'time.hours': '{n} год тому',
     'time.days': '{n} дн. тому',
     'disclaimer.title': 'Відмова від відповідальності',
+    'hrt_guide.title': 'Довідник із ЗГТ',
     'opsec.title': 'Повсякденна безпека',
     'pk_demo.title': 'Демонстрації моделі',
     'model_doc.lead':
