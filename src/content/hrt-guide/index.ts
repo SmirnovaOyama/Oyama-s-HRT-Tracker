@@ -11,8 +11,7 @@ const LOADERS: Record<HrtGuideLang, () => Promise<{ default: GuideContent }>> = 
 
 const loaded = new Map<HrtGuideLang, GuideContent>();
 
-const keyFor = (lang: string): HrtGuideLang =>
-    lang === 'zh' || lang === 'zh-TW' || lang === 'yue' ? 'zh' : 'en';
+const keyFor = (lang: string): HrtGuideLang => (lang === 'zh' || lang === 'zh-TW' || lang === 'yue' ? 'zh' : 'en');
 
 export function peekHrtGuideContent(lang: string): GuideContent | null {
     return loaded.get(keyFor(lang)) ?? null;

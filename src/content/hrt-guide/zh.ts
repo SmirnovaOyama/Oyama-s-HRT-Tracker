@@ -10,15 +10,13 @@ const ZH: GuideContent = {
         '如果出现胸痛、呼吸困难、单侧腿肿、严重头痛或视力变化、黄疸、自杀念头、幻觉或躁狂表现，请立即联系当地急救或就医。',
         '跨性别人群的 HRT 研究仍然有限，很多建议来自临床指南、观察性研究和个案报道。文中会尽量标明证据强弱；有疑问时，请问你的处方者。',
     ],
-    intro:
-        '这份指南想帮你在开始或继续 HRT 时少走弯路：先知道手里的是什么药、怎么用，再知道身体可能出现什么反应，最后知道哪些情况不能等。它不替你作医疗决定，但可以帮你把问题问得更清楚。',
+    intro: '这份指南想帮你在开始或继续 HRT 时少走弯路：先知道手里的是什么药、怎么用，再知道身体可能出现什么反应，最后知道哪些情况不能等。它不替你作医疗决定，但可以帮你把问题问得更清楚。',
     basicHeading: '基础：先安全，再用药',
     advancedHeading: '进阶：身体反应与监测',
     advancedNote:
         '下面这些内容更细，适合已经用药、正在观察反应或准备做检查的人。大多数反应可以观察和处理，但急症信号不能等。',
     extendedHeading: '扩展：证据、药代与急症',
-    extendedNote:
-        '最后一部分讲为什么、证据有多强，以及急症时怎么做。你不需要记住所有细节，需要时回来查即可。',
+    extendedNote: '最后一部分讲为什么、证据有多强，以及急症时怎么做。你不需要记住所有细节，需要时回来查即可。',
     sections: [
         {
             id: 'before-you-start',
@@ -778,7 +776,7 @@ const ZH: GuideContent = {
                         '指南与综述：Hembree 等, J Clin Endocrinol Metab, 2017. Endocrine Treatment of Gender-Dysphoric/Gender-Incongruent Persons: An Endocrine Society Clinical Practice Guideline. PMID 28945902',
                         '指南与综述：Glintborg 等, Eur J Endocrinol, 2021. Management of endocrine disease: optimal feminizing hormone treatment in transgender people. PMID 34081614',
                         '指南与综述：Tangpricha 等, Lancet Diabetes Endocrinol, 2017. Oestrogen and anti-androgen therapy for transgender women. PMID 27916515',
-                        '指南与综述：T\'Sjoen 等, Endocr Rev, 2019. Endocrinology of Transgender Medicine. PMID 30307546',
+                        "指南与综述：T'Sjoen 等, Endocr Rev, 2019. Endocrinology of Transgender Medicine. PMID 30307546",
                         '指南与综述：Patel 等, Endocr Pract, 2022. Progestogen Use in Gender-Affirming Hormone Therapy: A Systematic Review. PMID 36007714',
                         '乳房与肿瘤：Alcon 等, Ann Plast Surg, 2021. The Breast Response to Estrogenic Stimulation in Transwomen Classification: Evaluation of Breast Response to Estrogenic Stimulation in Transwomen. PMID 33559998',
                         '乳房与肿瘤：Boogers 等, J Clin Endocrinol Metab, 2025. Variations in Volume: Breast Size in Trans Women in Relation to Timing of Testosterone Suppression. PMID 39150977',

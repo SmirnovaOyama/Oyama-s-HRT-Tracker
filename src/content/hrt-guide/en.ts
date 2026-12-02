@@ -10,8 +10,7 @@ const EN: GuideContent = {
         'If you have chest pain, trouble breathing, swelling in one leg, a severe headache or changes to your vision, yellowing of the skin, thoughts of suicide, or hallucinations or mania, call your local emergency services or get medical help right away.',
         'Research on HRT for transgender people is still limited, and much of the advice comes from clinical guidelines, observational studies and case reports. The text tries to say how strong the evidence is; when in doubt, ask the person who prescribed it.',
     ],
-    intro:
-        'This guide is here to save you some wrong turns when you start or continue HRT: first, what the medicine in your hand actually is and how to use it; then, how your body may respond; and last, which situations cannot wait. It does not make medical decisions for you, but it can help you ask clearer questions.',
+    intro: 'This guide is here to save you some wrong turns when you start or continue HRT: first, what the medicine in your hand actually is and how to use it; then, how your body may respond; and last, which situations cannot wait. It does not make medical decisions for you, but it can help you ask clearer questions.',
     basicHeading: 'Basics: be safe first, then take the medicine',
     advancedHeading: 'Going further: how your body responds and what to monitor',
     advancedNote:
@@ -92,7 +91,8 @@ const EN: GuideContent = {
                 {
                     type: 'math',
                     text: '0.06\\% = 0.6\\,\\text{mg/g} \\qquad 1.25\\,\\text{g} = 0.75\\,\\text{mg} \\qquad 2.5\\,\\text{g} = 1.5\\,\\text{mg}',
-                    caption: 'Label math: strength, ruler and milligrams. This is not a prescription; your product may differ.',
+                    caption:
+                        'Label math: strength, ruler and milligrams. This is not a prescription; your product may differ.',
                 },
                 {
                     type: 'ul',
@@ -635,12 +635,12 @@ const EN: GuideContent = {
             blocks: [
                 {
                     type: 'p',
-                    text: 'Many medicines change how hormones are metabolized. CYP3A4 inducers such as carbamazepine, phenytoin, rifampicin and St John\'s wort can speed the clearance of estrogen or progestogen, while inhibitors such as ketoconazole, itraconazole, some HIV medicines and grapefruit can raise hormone levels. Most evidence comes from pharmacokinetic studies, and the real effect varies from person to person (PMID 28945902).',
+                    text: "Many medicines change how hormones are metabolized. CYP3A4 inducers such as carbamazepine, phenytoin, rifampicin and St John's wort can speed the clearance of estrogen or progestogen, while inhibitors such as ketoconazole, itraconazole, some HIV medicines and grapefruit can raise hormone levels. Most evidence comes from pharmacokinetic studies, and the real effect varies from person to person (PMID 28945902).",
                 },
                 {
                     type: 'ul',
                     items: [
-                        'Tell your prescriber and pharmacist about every prescription medicine, over-the-counter drug, herbal product and supplement, including anti-seizure medicines, antifungals, HIV medicines, anticoagulants and St John\'s wort.',
+                        "Tell your prescriber and pharmacist about every prescription medicine, over-the-counter drug, herbal product and supplement, including anti-seizure medicines, antifungals, HIV medicines, anticoagulants and St John's wort.",
                         'Grapefruit and grapefruit juice can affect how some medicines are metabolized; check your label or ask a pharmacist whether you need to avoid them.',
                         'Smoking and alcohol: smoking raises the risk of blood clots, and alcohol adds load to the liver; both can amplify the risks of hormone therapy.',
                         'Before surgery, a hospital stay or a dental procedure, tell the surgeon, anesthesiologist and nurses about all the hormones, anti-androgens, progestogens and anticoagulants you take. Whether to pause estrogen or testosterone is for the surgical and anesthesia team to decide; do not stop on your own (PMID 33819637, PMID 34081614).',
@@ -679,7 +679,8 @@ const EN: GuideContent = {
                 {
                     type: 'math',
                     text: 'C(t) = C_0\\,e^{-kt} \\qquad t_{1/2} = \\frac{\\ln 2}{k}',
-                    caption: 'First-order elimination in plain form: the level falls by a proportion, and the half-life is the time to fall by half. This is not a dose calculator.',
+                    caption:
+                        'First-order elimination in plain form: the level falls by a proportion, and the half-life is the time to fall by half. This is not a dose calculator.',
                 },
                 {
                     type: 'p',
@@ -778,7 +779,7 @@ const EN: GuideContent = {
                         'Guidelines and reviews: Hembree et al., J Clin Endocrinol Metab, 2017. Endocrine Treatment of Gender-Dysphoric/Gender-Incongruent Persons: An Endocrine Society Clinical Practice Guideline. PMID 28945902',
                         'Guidelines and reviews: Glintborg et al., Eur J Endocrinol, 2021. Management of endocrine disease: optimal feminizing hormone treatment in transgender people. PMID 34081614',
                         'Guidelines and reviews: Tangpricha et al., Lancet Diabetes Endocrinol, 2017. Oestrogen and anti-androgen therapy for transgender women. PMID 27916515',
-                        'Guidelines and reviews: T\'Sjoen et al., Endocr Rev, 2019. Endocrinology of Transgender Medicine. PMID 30307546',
+                        "Guidelines and reviews: T'Sjoen et al., Endocr Rev, 2019. Endocrinology of Transgender Medicine. PMID 30307546",
                         'Guidelines and reviews: Patel et al., Endocr Pract, 2022. Progestogen Use in Gender-Affirming Hormone Therapy: A Systematic Review. PMID 36007714',
                         'Breasts and cancer: Alcon et al., Ann Plast Surg, 2021. The Breast Response to Estrogenic Stimulation in Transwomen Classification: Evaluation of Breast Response to Estrogenic Stimulation in Transwomen. PMID 33559998',
                         'Breasts and cancer: Boogers et al., J Clin Endocrinol Metab, 2025. Variations in Volume: Breast Size in Trans Women in Relation to Timing of Testosterone Suppression. PMID 39150977',

@@ -2,11 +2,7 @@ import React from 'react';
 import PageHeader from '../components/PageHeader';
 import GuideArticle, { GUIDE_COLUMN } from '../components/GuideArticle';
 import { useTranslation } from '../contexts/LanguageContext';
-import {
-    loadHrtGuideContent,
-    peekHrtGuideContent,
-    type HrtGuideContent,
-} from '../content/hrt-guide';
+import { loadHrtGuideContent, peekHrtGuideContent, type HrtGuideContent } from '../content/hrt-guide';
 import '../styles/opsec.css';
 
 function useHrtGuideContent(lang: string): HrtGuideContent | null {

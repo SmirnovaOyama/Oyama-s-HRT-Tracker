@@ -559,7 +559,9 @@ const AppViews = ({ shell }: { shell: AppShell }) => {
 
                         {currentView === 'settings-opsec' && <OpSec onBack={() => handleViewChange('settings')} />}
 
-                        {currentView === 'settings-hrt-guide' && <HrtGuide onBack={() => handleViewChange('settings')} />}
+                        {currentView === 'settings-hrt-guide' && (
+                            <HrtGuide onBack={() => handleViewChange('settings')} />
+                        )}
 
                         {currentView === 'settings-pk-viz' && <PKDemos onBack={() => handleViewChange('settings')} />}
 

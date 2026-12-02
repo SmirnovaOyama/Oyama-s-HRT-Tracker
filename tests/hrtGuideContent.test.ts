@@ -150,7 +150,9 @@ describe('HRT guide content', () => {
     it.each(['zh', 'en'] as const)('%s lists the core monitoring labs', async lang => {
         const content = await loadHrtGuideContent(lang);
         const text = JSON.stringify(content.sections.find(section => section.id === 'labs')).toLowerCase();
-        for (const needle of lang === 'zh' ? ['雌二醇', '睾酮', '血常规', '肝'] : ['estradiol', 'testosterone', 'cbc', 'liver']) {
+        for (const needle of lang === 'zh'
+            ? ['雌二醇', '睾酮', '血常规', '肝']
+            : ['estradiol', 'testosterone', 'cbc', 'liver']) {
             expect(text).toContain(needle);
         }
     });
