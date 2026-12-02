@@ -688,6 +688,7 @@ export const EN_BASE = {
 
     'disclaimer.title': 'Disclaimer',
     'opsec.title': 'Everyday security',
+    'hrt_guide.title': 'HRT guide',
     'pk_demo.title': 'Model demos',
     'model_doc.lead':
         'The curve on the Overview is an estimate worked out from every dose you log, not a measurement. The charts below use the same calculation.',
