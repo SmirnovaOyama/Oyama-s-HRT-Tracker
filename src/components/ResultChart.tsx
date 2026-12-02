@@ -982,15 +982,20 @@ const ResultChart = ({
     })();
 
     return (
-        <div className="w-full">
+        // data-picture: where the Overview's Save as image finds the chart, its
+        // heading and the range chosen, to draw them as they are here.
+        <div className="w-full" data-picture="chart">
             {/* Header: title + range chips — flat, matching the page */}
             <div className="flex items-center justify-between gap-3 mb-1">
-                <h2 className="text-sm font-medium text-[var(--text)] truncate">{title ?? t('chart.title')}</h2>
+                <h2 data-picture="title" className="text-sm font-medium text-[var(--text)] truncate">
+                    {title ?? t('chart.title')}
+                </h2>
                 <Segmented
                     options={rangeOpts.map(o => ({ id: o.key, label: o.label }))}
                     value={range}
                     onChange={selectRange}
                     aria-label={title ?? t('chart.title')}
+                    className="shrink-0"
                 />
             </div>
 
@@ -998,6 +1003,7 @@ const ResultChart = ({
             {/* Taller when split, so neither plot is squeezed thinner than a glance can read. */}
             <div
                 ref={setPlotEl}
+                data-picture="plot"
                 className={`relative ${hasSecondary ? 'h-[22rem] md:h-[28rem]' : 'h-72 md:h-96'} ${fillShort ? 'touch-short:h-[max(14rem,calc(100dvh-7rem))]' : ''} -mx-4 md:-mx-6 select-none touch-pan-y`}
             >
                 {width > 0 && (

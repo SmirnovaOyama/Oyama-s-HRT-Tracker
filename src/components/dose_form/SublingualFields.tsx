@@ -1,7 +1,6 @@
 import React from 'react';
 import { useTranslation } from '../../contexts/LanguageContext';
 import { Route, Ester, SL_TIER_ORDER, SublingualTierParams } from '../../../logic';
-import CustomSelect from '../CustomSelect';
 import { refusedFieldProps } from './refusedField';
 
 interface SublingualFieldsProps {
@@ -82,12 +81,21 @@ const SublingualFields: React.FC<SublingualFieldsProps> = ({
                 </div>
 
                 {!useCustomTheta ? (
-                    <CustomSelect
-                        labelledBy={tierLabelId}
-                        value={String(slTier)}
-                        onChange={val => setSlTier(parseInt(val, 10))}
-                        options={tierOptions}
-                    />
+                    // Four short answers, as chips, each with its hold time.
+                    <div className="flex flex-wrap gap-2" role="group" aria-labelledby={tierLabelId}>
+                        {tierOptions.map(({ value, label, description }) => (
+                            <button
+                                type="button"
+                                key={value}
+                                className={`chip gap-1.5 ${String(slTier) === value ? 'chip-on' : 'chip-static'}`}
+                                aria-pressed={String(slTier) === value}
+                                onClick={() => setSlTier(parseInt(value, 10))}
+                            >
+                                {label}
+                                <span className="font-normal opacity-70 tabular-nums">{description}</span>
+                            </button>
+                        ))}
+                    </div>
                 ) : (
                     <div className="pt-2 pb-1 space-y-2">
                         <label

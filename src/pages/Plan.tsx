@@ -3,6 +3,7 @@ import { Calendar, ChevronDown, Download, Plus } from '../components/icons';
 import { ExtraKey, GEL_SITE_ORDER, Route, SL_TIER_ORDER, SublingualTierParams } from '../../logic';
 import PageHeader, { PAGE_COLUMN, headerAction, headerActionAccent } from '../components/PageHeader';
 import CustomSelect from '../components/CustomSelect';
+import ChipChoice from '../components/ChipChoice';
 import Doodle from '../components/Doodle';
 import PlanWizard from '../components/PlanWizard';
 import { SettingsListItem, settingsSection } from '../components/SettingsListItem';
@@ -24,6 +25,7 @@ import {
 } from '../utils/plan';
 import { asTitle, regimenLabel, frequencyLabel, gelSiteName } from '../utils/regimenText';
 import { inertWhen } from '../utils/inert';
+import { useUpdateHeld } from '../utils/swUpdate';
 
 const on = 'text-[var(--text)]';
 const muted = 'text-[var(--text-muted)]';
@@ -82,7 +84,7 @@ const AmountFields: React.FC<{
             )}
             {draft.route === Route.gel && (
                 <div className="col-span-2">
-                    <CustomSelect
+                    <ChipChoice
                         label={t('field.gel_site')}
                         value={String(draft.gelSite)}
                         onChange={v => onChange({ gelSite: Number(v) })}
@@ -92,14 +94,14 @@ const AmountFields: React.FC<{
             )}
             {draft.route === Route.sublingual && (
                 <div className="col-span-2">
-                    <CustomSelect
+                    <ChipChoice
                         label={t('field.sl_absorption')}
                         value={String(draft.slTier)}
                         onChange={v => onChange({ slTier: Number(v) })}
                         options={SL_TIER_ORDER.map((tier, i) => ({
                             value: String(i),
                             label: t(`sl.tier.${tier}`),
-                            description: `${SublingualTierParams[tier].hold} min`,
+                            hint: `${SublingualTierParams[tier].hold} min`,
                         }))}
                     />
                 </div>
@@ -132,6 +134,9 @@ const Plan: React.FC<PlanProps> = ({ onBack, plan, onSave, onDelete, events }) =
     const [cameInEmpty, setCameInEmpty] = useState(plan.length === 0);
     const [openId, setOpenId] = useState<string | null>(null);
     const [edit, setEdit] = useState<PlanDraft | null>(null);
+    // A drug being changed isn't cut short by the update screen (the
+    // questions for a new one hold it themselves).
+    useUpdateHeld(edit !== null);
 
     const openRow = (item: PlanItem) => {
         if (openId === item.id) {

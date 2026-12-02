@@ -17,6 +17,8 @@ import type { DoseTemplate } from '../components/DoseForm';
 import { QuickDose } from '../components/dose_form/QuickDoseButtons';
 import { DoseDayGroup } from '../hooks/useAppData';
 import { inertWhen } from '../utils/inert';
+import { useUpdateHeld } from '../utils/swUpdate';
+import { useNavHeldAway } from '../components/BottomNav';
 
 const MAX_BATCH_COUNT = 365;
 
@@ -134,6 +136,12 @@ const History: React.FC<HistoryProps> = ({
 }) => {
     const { showDialog } = useDialog();
     const [editingId, setEditingId] = useState<string | null>(openEditId ?? null);
+    // A dose being written isn't cut short by the update screen, and the
+    // phone's bar steps aside so its Save isn't under it, as the journal's
+    // does. The add form stays mounted folded away, so both hold only while
+    // it's open.
+    useUpdateHeld(isQuickAddOpen || editingId !== null);
+    useNavHeldAway(isQuickAddOpen || editingId !== null);
 
     // Batch add: repeat the quick-add dose at a fixed interval.
     const [batchOn, setBatchOn] = useState(false);
@@ -602,42 +610,6 @@ const History: React.FC<HistoryProps> = ({
             <div className="disclosure mt-4" data-open={isQuickAddOpen} {...inertWhen(!isQuickAddOpen)}>
                 <div className="disclosure-inner">
                     <div className={`${PAGE_COLUMN} mb-6`}>
-                        <div className="flex items-center justify-between py-3">
-                            <div>
-                                <p className={`text-sm font-medium ${on}`}>{t('timeline.batch')}</p>
-                                <p className={`text-xs ${muted} mt-0.5`}>{t('timeline.batch_desc')}</p>
-                            </div>
-                            <Switch checked={batchOn} onChange={setBatchOn} label={t('timeline.batch')} />
-                        </div>
-                        {batchOn && (
-                            <div className="pb-4 pt-1 animate-[fade-in_var(--duration-base)_var(--ease-standard)] motion-reduce:animate-none">
-                                <div className="grid grid-cols-2 gap-3">
-                                    <Stepper
-                                        label={t('timeline.batch_interval')}
-                                        value={batchIntervalDays}
-                                        onChange={setBatchIntervalDays}
-                                        min={0.25}
-                                        step={intervalStep}
-                                        inputStep="0.25"
-                                    />
-                                    <Stepper
-                                        label={t('timeline.batch_count')}
-                                        value={batchCount}
-                                        onChange={setBatchCount}
-                                        min={2}
-                                        max={MAX_BATCH_COUNT}
-                                        step={() => 1}
-                                        inputStep="1"
-                                    />
-                                </div>
-                                <p className={`mt-3 flex items-start gap-2 text-xs ${muted}`}>
-                                    <span className="icon-line">
-                                        <Repeat size={14} />
-                                    </span>
-                                    <span>{batchHint}</span>
-                                </p>
-                            </div>
-                        )}
                         <DoseForm
                             // Force remount on open so the default date resets to "now" (this row never unmounts, only collapses via CSS).
                             key={isQuickAddOpen ? 'open' : 'closed'}
@@ -653,6 +625,49 @@ const History: React.FC<HistoryProps> = ({
                             quickDoses={quickDoses}
                             onAddQuickDose={onAddQuickDose}
                             onDeleteQuickDose={onDeleteQuickDose}
+                            // Repeating a dose hangs on when it was taken, so it
+                            // is asked under the time, as the journal asks
+                            // whether a dose starts a new session.
+                            afterTime={
+                                <div className="mt-4">
+                                    <div className="flex items-center justify-between py-3">
+                                        <div>
+                                            <p className={`text-sm font-medium ${on}`}>{t('timeline.batch')}</p>
+                                            <p className={`text-xs ${muted} mt-0.5`}>{t('timeline.batch_desc')}</p>
+                                        </div>
+                                        <Switch checked={batchOn} onChange={setBatchOn} label={t('timeline.batch')} />
+                                    </div>
+                                    {batchOn && (
+                                        <div className="pb-4 pt-1 animate-[fade-in_var(--duration-base)_var(--ease-standard)] motion-reduce:animate-none">
+                                            <div className="grid grid-cols-2 gap-3">
+                                                <Stepper
+                                                    label={t('timeline.batch_interval')}
+                                                    value={batchIntervalDays}
+                                                    onChange={setBatchIntervalDays}
+                                                    min={0.25}
+                                                    step={intervalStep}
+                                                    inputStep="0.25"
+                                                />
+                                                <Stepper
+                                                    label={t('timeline.batch_count')}
+                                                    value={batchCount}
+                                                    onChange={setBatchCount}
+                                                    min={2}
+                                                    max={MAX_BATCH_COUNT}
+                                                    step={() => 1}
+                                                    inputStep="1"
+                                                />
+                                            </div>
+                                            <p className={`mt-3 flex items-start gap-2 text-xs ${muted}`}>
+                                                <span className="icon-line">
+                                                    <Repeat size={14} />
+                                                </span>
+                                                <span>{batchHint}</span>
+                                            </p>
+                                        </div>
+                                    )}
+                                </div>
+                            }
                         />
                     </div>
                 </div>

@@ -3,9 +3,10 @@ import { v4 as uuidv4 } from 'uuid';
 import { Ester, GEL_SITE_ORDER, GNRH_AGONISTS, Route, SL_TIER_ORDER, SublingualTierParams } from '../../logic';
 import Tick from './Tick';
 import Doodle from './Doodle';
-import DoseRings from './DoseRings';
+import StepFoot from './StepFoot';
 import { useTranslation } from '../contexts/LanguageContext';
 import { useHRTMode } from '../contexts/HRTModeContext';
+import { useUpdateHeld } from '../utils/swUpdate';
 import CustomRhythm from './CustomRhythm';
 import GelDoseConverter from './dose_form/GelDoseConverter';
 import {
@@ -78,9 +79,9 @@ interface PlanWizardProps {
 }
 
 /**
- * Adding a drug to the plan, one question a screen, in the intro's shell: a
- * heading, rows to choose from, and the same back / rings / next along the
- * bottom. It is the Plan page's own content while it runs, not a layer over
+ * Adding a drug to the plan, one question a screen: a heading, rows to choose
+ * from, and the intro's foot along the bottom (StepFoot: a bar per question,
+ * the back arrow, the button that goes on). It is the Plan page's own content while it runs, not a layer over
  * the app, so the sidebar and the way back stay where they always are.
  *
  * Choosing a route fills in everything after it with what is usual for that
@@ -90,6 +91,8 @@ interface PlanWizardProps {
 const PlanWizard: React.FC<PlanWizardProps> = ({ plan, onAdd, onCancel, aboveNav = true }) => {
     const { t } = useTranslation();
     const { mode } = useHRTMode();
+    // Half-answered questions aren't cut short by the update screen.
+    useUpdateHeld();
 
     const routes = Object.keys(PLAN_DRUGS[mode]) as Route[];
     // A drug by a route is in the plan once; what is already there can't be picked again.
@@ -346,22 +349,16 @@ const PlanWizard: React.FC<PlanWizardProps> = ({ plan, onAdd, onCancel, aboveNav
             <div
                 className={`sticky bottom-0 shrink-0 border-t-(length:--hairline) border-[var(--border)] glass glass-bar px-6 pt-4 ${aboveNav ? 'pb-4 max-md:bottom-[calc(5.75rem+env(safe-area-inset-bottom,0px))]' : 'pb-[calc(1rem+env(safe-area-inset-bottom,0px))]'}`}
             >
-                <div className="mx-auto grid w-full max-w-md grid-cols-[1fr_auto_1fr] items-center gap-4">
-                    <div className="justify-self-start">
-                        {at > 0 && (
-                            <button type="button" onClick={() => go(at - 1)} className="btn-secondary">
-                                {t('onboarding.back')}
-                            </button>
-                        )}
-                    </div>
-
-                    <DoseRings count={steps.length} at={at} />
-
-                    <div className="justify-self-end">
-                        <button type="button" onClick={forward} disabled={!ready} className="btn-primary">
-                            {t(isLast ? 'plan.confirm_add' : 'onboarding.next')}
-                        </button>
-                    </div>
+                <div className="mx-auto w-full max-w-md">
+                    <StepFoot
+                        count={steps.length}
+                        at={at}
+                        onBack={() => go(at - 1)}
+                        backLabel={t('onboarding.back')}
+                        label={t(isLast ? 'plan.confirm_add' : 'onboarding.next')}
+                        onNext={forward}
+                        disabled={!ready}
+                    />
                 </div>
             </div>
         </section>

@@ -2,7 +2,6 @@ import React from 'react';
 import { useTranslation } from '../../contexts/LanguageContext';
 import { Ester, GEL_SITE_ORDER } from '../../../logic';
 import { useHRTMode } from '../../contexts/HRTModeContext';
-import CustomSelect from '../CustomSelect';
 import GelDoseConverter from './GelDoseConverter';
 import { refusedFieldProps } from './refusedField';
 
@@ -48,15 +47,20 @@ const GelFields: React.FC<GelFieldsProps> = ({
                 <label id={siteLabelId} className="field-label">
                     {t('field.gel_site')}
                 </label>
-                <CustomSelect
-                    labelledBy={siteLabelId}
-                    value={String(gelSite)}
-                    onChange={val => setGelSite(parseInt(val, 10))}
-                    options={GEL_SITE_ORDER.map((siteKey, idx) => ({
-                        value: String(idx),
-                        label: t(`gel.site.${siteKey}`),
-                    }))}
-                />
+                {/* Three short answers, as chips: one tap, all in sight. */}
+                <div className="flex flex-wrap gap-2" role="group" aria-labelledby={siteLabelId}>
+                    {GEL_SITE_ORDER.map((siteKey, idx) => (
+                        <button
+                            type="button"
+                            key={siteKey}
+                            className={`chip ${gelSite === idx ? 'chip-on' : 'chip-static'}`}
+                            aria-pressed={gelSite === idx}
+                            onClick={() => setGelSite(idx)}
+                        >
+                            {t(`gel.site.${siteKey}`)}
+                        </button>
+                    ))}
+                </div>
             </div>
 
             {/* Applied dose */}

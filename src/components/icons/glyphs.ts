@@ -94,8 +94,9 @@ export const GLYPHS = {
     plus: ['M12.15 5.1c.05 2.35-.1 9.4-.2 13.85', 'M5.2 12.25c2.5-.15 9.6-.25 13.6-.05'],
     minus: ['M5.2 12.15c2.5-.12 9.6-.2 13.6-.02'],
     close: ['M6.4 6.3c3.8 3.7 7.5 7.6 11.3 11.5', 'M17.6 6.5c-3.8 3.7-7.5 7.5-11.2 11.3'],
-    // Starts at the left tip, so it is written short leg first (.tick-draw).
-    check: ['M5.3 12.7c1.5 1.3 2.9 2.8 4.2 4.4 2.9-3.7 6-7.2 9.3-10.5'],
+    // Two straight legs at a right angle. Starts at the left tip, so it is
+    // written short leg first (.tick-draw).
+    check: ['M5 12.5 9.5 17 19 7.5'],
     trash: [
         'M4.6 7.2c4.9-.3 9.9-.3 14.8.1',
         'M9.5 6.9c0-1 .3-1.9 1.1-2.1.9-.15 1.8-.15 2.7 0 .7.2 1.1 1 1.1 2.1',
@@ -144,11 +145,11 @@ export const GLYPHS = {
         'M10.4 12.1c3.1-.1 6.1-.05 9.2.1',
         'M16.4 8.8c1.1 1.1 2.2 2.2 3.2 3.4-1.1 1.1-2.2 2.2-3.2 3.3',
     ],
-    // Hand it on: a tray with an arrow leaving it.
+    // Hand it on: a paper plane, washed faintly inside, as Oyama Journal draws sharing.
     share: [
-        'M12.05 14.7c-.05-3.3.05-6.6-.05-9.9',
-        'M8.6 8.1c1.2-1.1 2.3-2.3 3.4-3.5 1.1 1.2 2.3 2.4 3.4 3.5',
-        'M9.1 10.2c-1.1 0-2.3 0-3.4.1-.3 3.1-.3 6.3 0 9.4 4.2.3 8.4.3 12.6 0 .3-3.1.3-6.3 0-9.4-1.1-.1-2.3-.1-3.4-.1',
+        { d: 'M3.2 11.4 21 3.3l-4.2 17.1-5.4-4.6-2.9 3.4-.6-5.4z', tint: true },
+        'M3.2 11.4 21 3.3l-4.2 17.1-5.4-4.6-2.9 3.4-.6-5.4z',
+        'M21 3.3 7.9 14.3M11.4 15.8 21 3.3',
     ],
     // Two links of a chain, one through the other.
     link: [
@@ -205,7 +206,7 @@ export const GLYPHS = {
     alert: [circle, 'M12.05 7.9c.1 1.6.05 3.1-.05 4.7', { d: 'M12 16.2h.05', dot: true }],
     warning: [triangle, 'M12.05 9.7c.1 1.45.05 2.9-.05 4.35', { d: 'M12 16.75h.05', dot: true }],
     info: [circle, 'M12.05 11.2c.05 1.8.05 3.55-.05 5.3', { d: 'M12 7.9h.05', dot: true }],
-    'check-circle': [circle, 'M8.5 12.4c1 .9 1.9 1.85 2.75 2.85 1.4-1.9 2.85-3.6 4.45-5.3'],
+    'check-circle': [circle, 'M8.25 12.25 10.75 14.75 15.75 9.75'],
     // Off, or none: a ring struck through.
     off: [circle, 'M6.3 6.2c3.8 3.9 7.6 7.7 11.5 11.6'],
     // Waiting: three quarters of a ring, turned by .animate-spin.
