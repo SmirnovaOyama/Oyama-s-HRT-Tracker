@@ -4,9 +4,24 @@ import { hrtGuideLangFor, loadHrtGuideContent } from '../src/content/hrtGuide';
 import type { OpSecBlock, OpSecContent } from '../src/content/opsec';
 import { GEL_PRESETS } from '../src/utils/gelUnits';
 
-/** The languages the guide is written in; every other one reads English. */
-const WRITTEN = ['en', 'ru'] as const;
-const FALLBACK = ['zh', 'zh-TW', 'yue', 'ja', 'ko', 'tr', 'uk'] as const;
+/** The languages the guide is written in, and what the others read. */
+const WRITTEN = ['en', 'ru', 'zh'] as const;
+const FALLBACK = [
+    ['zh-TW', 'zh'],
+    ['yue', 'zh'],
+    ['ja', 'en'],
+    ['ko', 'en'],
+    ['tr', 'en'],
+    ['uk', 'en'],
+] as const;
+
+/** Text in the guide's own script, and its disclaimer's key sentence. */
+const SCRIPT = { en: /[a-z]/i, ru: /[а-яё]/i, zh: /[\u4e00-\u9fff]/ } as const;
+const NOT_ADVICE = {
+    en: /not medical advice/,
+    ru: /не медицинская консультация/,
+    zh: /不构成医疗建议/,
+} as const;
 
 /** Everything about a block except its words. */
 const shape = (content: OpSecContent) =>
@@ -70,7 +85,7 @@ describe('HRT guide', () => {
         expect(content.disclaimerTitle.trim().length).toBeGreaterThan(0);
         expect(content.disclaimer.length).toBeGreaterThanOrEqual(3);
         const disclaimer = content.disclaimer.join(' ');
-        expect(disclaimer).toMatch(lang === 'ru' ? /не медицинская консультация/ : /not medical advice/);
+        expect(disclaimer).toMatch(NOT_ADVICE[lang]);
     });
 
     it.each(WRITTEN)('%s matches the English guide block for block', async lang => {
@@ -86,17 +101,31 @@ describe('HRT guide', () => {
         }
     });
 
-    it('Russian is written in Russian, apart from the citations', async () => {
-        const [ru, en] = await Promise.all([loadHrtGuideContent('ru'), loadHrtGuideContent('en')]);
+    it.each(['ru', 'zh'] as const)('%s is written in its own language, apart from the citations', async lang => {
+        const [content, en] = await Promise.all([loadHrtGuideContent(lang), loadHrtGuideContent('en')]);
         const english = new Set(strings(en, 'sources'));
-        const copied = strings(ru, 'sources').filter(text => english.has(text));
+        const copied = strings(content, 'sources').filter(text => english.has(text));
         expect(copied).toEqual([]);
-        for (const text of strings(ru, 'sources')) expect(text).toMatch(/[а-яё]/i);
+        for (const text of strings(content, 'sources')) expect(text).toMatch(SCRIPT[lang]);
     });
 
-    it.each(FALLBACK)('%s reads the English text until it is translated', async lang => {
-        expect(hrtGuideLangFor(lang)).toBe('en');
-        expect(await loadHrtGuideContent(lang)).toBe(await loadHrtGuideContent('en'));
+    it.each(FALLBACK)('%s reads the %s text until it is translated', async (lang, nearest) => {
+        expect(hrtGuideLangFor(lang)).toBe(nearest);
+        expect(await loadHrtGuideContent(lang)).toBe(await loadHrtGuideContent(nearest));
+    });
+
+    // The Chinese text is written in an academic register: its claims carry
+    // author-year citations, and each one must be a paper in its reference list.
+    it('zh cites its claims by author and year, and only papers it lists', async () => {
+        const content = await loadHrtGuideContent('zh');
+        const references = sectionText(content, 'sources');
+        const body = strings(content, 'sources').join('\n');
+        const cited = [...body.matchAll(/([A-Z][A-Za-z' ]+?)(?: 等| 和 Cheung|、Liang 和 Cheung)?，(\d{4})/g)];
+        expect(cited.length).toBeGreaterThan(30);
+        for (const [, author, year] of cited) {
+            const surname = author.trim().split(' ').pop() as string;
+            expect(references, `${author} ${year}`).toMatch(new RegExp(`${surname}[^\\n]*?\\b${year};`));
+        }
     });
 
     it.each(WRITTEN)('%s has formulas that render', async lang => {

@@ -26,11 +26,33 @@ const CASES = [
         textLang: null,
     },
     {
-        // Not translated yet: the row is labelled in Chinese, the text is English.
         lang: 'zh',
         settings: '设置',
         about: '关于',
         guide: 'HRT 用药指南',
+        disclaimer: '免责声明',
+        notAdvice: '本指南不构成医疗建议',
+        ruler: '一整尺为 2.5 g 凝胶，含雌二醇 1.5 mg',
+        textLang: null,
+    },
+    {
+        // No Traditional Chinese text yet: the row is labelled in Traditional
+        // Chinese and the article is the Simplified one, marked as such.
+        lang: 'zh-TW',
+        settings: '設定',
+        about: '關於',
+        guide: 'HRT 用藥指南',
+        disclaimer: '免责声明',
+        notAdvice: '本指南不构成医疗建议',
+        ruler: '一整尺为 2.5 g 凝胶，含雌二醇 1.5 mg',
+        textLang: 'zh',
+    },
+    {
+        // Not translated yet: the row is labelled in Japanese, the text is English.
+        lang: 'ja',
+        settings: '設定',
+        about: 'このアプリについて',
+        guide: 'HRTガイド',
         disclaimer: 'Read this first',
         notAdvice: 'It is not medical advice',
         ruler: 'one full ruler is 2.5 g of gel, which holds 1.5 mg of estradiol',
