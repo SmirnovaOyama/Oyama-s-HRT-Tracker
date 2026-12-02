@@ -545,16 +545,16 @@ const EN: OpSecContent = {
                 {
                     type: 'ul',
                     items: [
-                        'Yellowing of the skin or eyes, dark urine, pale stools, or pain in the upper right of the belly that does not pass should be checked with liver tests.',
+                        'Yellowing of the skin or eyes, dark urine, pale stools, or pain in the upper right of the belly that does not pass needs emergency assessment. These can be signs of liver injury: go to an emergency department or call your local emergency number, and do not wait for a routine appointment or a liver test.',
                         'Alcohol adds to the work the liver has to do. Ask your prescriber what is safe for you while you are on treatment, and take extra care if you already have liver disease.',
-                        'Gallbladder: estrogen may raise the risk of gallstones. Pain in the upper right or the upper middle of the belly, especially after eating, with nausea or fever, is a reason to get medical help.',
+                        'Gallbladder: oral estrogen may raise the risk of gallstones. Pain in the upper right or the upper middle of the belly, especially after eating, with nausea or fever, is a reason to get medical help.',
                         'Cyproterone and bicalutamide ask more of the liver, so people taking them need the closer liver tests their prescriber orders.',
                     ],
                 },
                 {
                     type: 'warn',
                     kind: 'important',
-                    text: 'Yellowing of the skin or eyes, dark urine, pale stools, pain in the upper right of the belly, nausea, tiredness or itchy skin is a reason to have liver tests, not something to shrug off. How often you need them is for your prescriber to arrange, and your drinking is worth discussing there too.',
+                    text: 'Yellowing of the skin or eyes, dark urine, pale stools or pain in the upper right of the belly is an emergency: go to an emergency department or call your local emergency number, and do not wait for a routine appointment. Routine liver tests are arranged separately by your prescriber, and your drinking is worth discussing there too.',
                 },
             ],
         },
@@ -628,13 +628,13 @@ const EN: OpSecContent = {
             blocks: [
                 {
                     type: 'p',
-                    text: "Many medicines change how the body handles hormones. CYP3A4 inducers such as carbamazepine, phenytoin, rifampicin and St John's wort can make the body clear estradiol or a progestogen faster, and inhibitors such as ketoconazole, itraconazole, some HIV medicines and grapefruit can raise the level. Most of this evidence comes from pharmacokinetic studies, and the real effect differs from person to person.",
+                    text: "Many medicines change how the body handles hormones. CYP3A4 inducers such as carbamazepine, phenytoin, rifampicin and St John's wort can make the body clear estradiol or a progestogen faster. Other medicines, among them ketoconazole, itraconazole and some HIV medicines, can push the level up or down depending on the medicine. Most of this evidence comes from pharmacokinetic studies, and the real effect differs from person to person.",
                 },
                 {
                     type: 'ul',
                     items: [
                         "Tell your prescriber and pharmacist about every prescription medicine, over-the-counter drug, herbal product and supplement you take, including anti-seizure medicines, antifungals, HIV medicines, anticoagulants and St John's wort.",
-                        'Grapefruit and grapefruit juice can change how some medicines are handled. Check your label or ask a pharmacist whether you need to avoid them.',
+                        'Grapefruit can change how some oral medicines are handled. Check your label or ask a pharmacist whether you need to avoid it.',
                         'Smoking raises the risk of clots, and alcohol adds work to the liver. Both add to the risks of hormone therapy.',
                         'Before an operation, a hospital stay or a dental procedure, tell the surgeon, the anaesthetist and the nurses about every hormone, blocker, progestogen and anticoagulant you take. Whether to pause estradiol or testosterone is for the surgical and anaesthetic team to decide. Do not stop on your own.',
                     ],

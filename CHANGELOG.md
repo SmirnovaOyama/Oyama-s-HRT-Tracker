@@ -20,9 +20,9 @@ Notable changes to this project. Full release notes for each version are on the
   injections and how to read a vial, testosterone blockers, progesterone,
   testosterone, missed doses, blood tests), the reactions newcomers ask about
   (the hard sore lump under the nipple, low mood, mania, sleepiness), the
-  signs that need emergency care, and the evidence with its sources: WPATH
-  SOC8, the Endocrine Society guideline, product labels and 31 papers, each
-  with its PubMed id. Written in English, Russian and Simplified Chinese. The
+  signs that need emergency care, and the evidence with its sources: 2
+  guidelines (WPATH SOC8 and the Endocrine Society), product labels and 40
+  papers, each paper with its PubMed id. Written in English, Russian and Simplified Chinese. The
   Chinese text is in an academic register, with author-year citations in the
   running text. Traditional Chinese and Cantonese readers get the Simplified
   Chinese text for now; other languages show the English one.
@@ -30,8 +30,8 @@ Notable changes to this project. Full release notes for each version are on the
   开头是免责声明，随后讲清激素治疗能做什么、每种剂型怎么用（口服与舌下含服、
   凝胶一尺/一泵/一袋各含多少、贴片、注射与如何读懂药瓶浓度、抗雄、黄体酮、
   睾酮、漏服、抽血化验），新手最常问的反应（乳头下的硬块与胀痛、情绪低落、
-  躁狂、嗜睡），需要立刻就医的信号，以及证据与出处：WPATH SOC8、内分泌学会
-  指南、药品说明书和 31 篇论文（均附 PubMed 编号）。目前有英文、俄文和简体中文；
+  躁狂、嗜睡），需要立刻就医的信号，以及证据与出处：2 份指南（WPATH SOC8 与内分泌学会）、
+  药品说明书和 40 篇论文（论文均附 PubMed 编号）。目前有英文、俄文和简体中文；
   中文版采用学术语体，正文内以“作者，年份”标注出处。繁体中文与粤语暂时显示
   简体中文，其他语言暂时显示英文。
 - The article renderer moved from the security guide's page into a shared
