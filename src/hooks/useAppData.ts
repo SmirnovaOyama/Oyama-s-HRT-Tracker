@@ -21,6 +21,7 @@ import { createDayLabelFormatter, toDayKey } from '../utils/helpers';
 import { detectRegimens, dosesAhead, normalizeSupply, Supply } from '../utils/regimen';
 import { PlanItem, normalizePlanItem, legacyCpaItem, regimensFromPlan } from '../utils/plan';
 import {
+    AppliedSyncedState,
     DoseTemplate,
     LEGACY_AGE_BETA_KEY,
     ModelSettings,
@@ -32,6 +33,7 @@ import {
     readTombstonesFromStorage,
     writeTombstonesToStorage,
 } from '../utils/backupState';
+import { mergeLocalDataIntoAccount, summarizeLocalData, type LocalImportResult } from '../utils/localDataMigration';
 import { ImportActiveRecords, mergeImportedDataToStorage, processImportedDataToStorage } from '../utils/backupImport';
 import {
     buildCompleteBackupBundleReportFromStorage,
@@ -851,11 +853,7 @@ export const useAppData = (showDialog: ShowDialog, { withPrediction = false }: {
      * import limits (entry ceiling, field validation, timestamp range) are the
      * reason a malformed one can't wedge the simulation.
      */
-    const applySyncedState = (state: SyncState): void => {
-        // The helper sanitises both modes before writing. It can still leave
-        // partial localStorage writes if a later setItem throws; the helper
-        // returns only after all writes succeed, and no transaction is claimed.
-        const applied = applySyncedStateToStorage(localStorage, owner, mode, state);
+    const adoptAppliedState = (applied: AppliedSyncedState): void => {
         setEvents(applied.active.events);
         setLabResults(applied.active.labResults);
         setDoseTemplates(applied.active.doseTemplates);
@@ -870,11 +868,47 @@ export const useAppData = (showDialog: ShowDialog, { withPrediction = false }: {
         }
     };
 
+    const applySyncedState = (state: SyncState): void => {
+        // The helper sanitises both modes before writing. It can still leave
+        // partial localStorage writes if a later setItem throws; the helper
+        // returns only after all writes succeed, and no transaction is claimed.
+        adoptAppliedState(applySyncedStateToStorage(localStorage, owner, mode, state));
+    };
+
+    /**
+     * Never automatic. The signed-out namespace is a separate person on a
+     * shared device, so only an explicit action may copy it into this account.
+     * The signed-out copy is left in place; the merge is idempotent.
+     */
+    const importLocalData = (): LocalImportResult | null => {
+        if (!user) return null;
+        try {
+            const result = mergeLocalDataIntoAccount(localStorage, owner, mode);
+            if (!result || result.totalAdded === 0) {
+                showDialog('alert', t('account.local_import_nothing'));
+                return result;
+            }
+            adoptAppliedState(result.applied);
+            setQuickDoses(result.quickDoses);
+            setSupplies(result.supplies);
+            showDialog('alert', t('account.local_import_success'));
+            return result;
+        } catch {
+            showDialog('alert', t('account.local_import_failed'));
+            return null;
+        }
+    };
+
     // A change of any of the three, for cloud sync to schedule a push on.
     const modelSettings = useMemo<ModelSettings>(
         () => ({ calibrationMethod, calibrationHistoryMode, ageBeta }),
         [calibrationMethod, calibrationHistoryMode, ageBeta],
     );
+
+    // The signed-out namespace cannot change while this account is signed in,
+    // so the summary only needs to follow auth/mode scope changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    const localImportSummary = useMemo(() => summarizeLocalData(localStorage), [scope]);
 
     return {
         events,
@@ -935,6 +969,8 @@ export const useAppData = (showDialog: ShowDialog, { withPrediction = false }: {
         applyCompleteBackupBundle,
         replaceCompleteBackupBundle,
         applySyncedState,
+        localImportSummary,
+        importLocalData,
         // (account, mode) currently selected vs. the one whose data is actually
         // in state. Cloud sync waits for the two to agree — see readyScope.
         scope,

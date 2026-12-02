@@ -893,6 +893,16 @@ export const ZH = {
         '你的记录会随账户保留在这台设备上，再次登录后就会回来。退出期间，这里只显示退出后记下的内容。',
     'account.sign_out_confirm_clear':
         '退出登录会从这台设备删除本地健康记录；云端的加密备份仍保留在你的账户中，重新登录后可以恢复。',
+    'account.local_import_title': '导入未登录时保存的记录',
+    'account.local_import_desc':
+        '这台设备上有 {n} 项未登录时保存的内容。如果这些记录属于你，导入后会合并到当前账号；未登录的副本仍保留在这台设备上。',
+    'account.local_import_empty': '这台设备上没有未登录的记录。',
+    'account.local_import_prompt':
+        '这台设备上有 {n} 项未登录时保存的内容。如果这些记录属于你，可以导入当前账号；它们会和账号里已有的记录合并。',
+    'account.local_import_confirm': '导入',
+    'account.local_import_success': '已把未登录时的记录导入当前账号。未登录的副本仍保留在这台设备上。',
+    'account.local_import_nothing': '没有需要导入的新记录。',
+    'account.local_import_failed': '无法导入未登录的记录。',
     'auth.sign_in': '登录',
     'auth.sign_up': '注册',
     'auth.username': '用户名',

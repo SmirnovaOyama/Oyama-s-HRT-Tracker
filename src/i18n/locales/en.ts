@@ -926,6 +926,17 @@ export const EN_BASE = {
         "Your records stay on this device with your account, and come back when you sign in again. While you're signed out, the app shows only what you record after signing out.",
     'account.sign_out_confirm_clear':
         'Signing out removes this account\u2019s local health records from this device. Encrypted cloud backups stay in your account and can be restored after you sign in again.',
+    'account.local_import_title': 'Import records saved while signed out',
+    'account.local_import_desc':
+        'This device has {n} items saved while you were signed out. If they are yours, importing merges them into this account; the signed-out copy stays on this device.',
+    'account.local_import_empty': 'No signed-out records found on this device.',
+    'account.local_import_prompt':
+        'This device has {n} items saved while you were signed out. If they are yours, import them into this account. They will be merged with what you already have here.',
+    'account.local_import_confirm': 'Import',
+    'account.local_import_success':
+        'Imported the signed-out records into this account. The signed-out copy is still on this device.',
+    'account.local_import_nothing': 'Nothing new to import.',
+    'account.local_import_failed': 'Could not import the signed-out records.',
     'auth.sign_in': 'Sign in',
     'auth.sign_up': 'Sign up',
     'auth.username': 'Username',
