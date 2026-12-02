@@ -163,6 +163,18 @@ describe('HRT guide content', () => {
         expect(levels.lastIndexOf('advanced')).toBeLessThan(levels.indexOf('extended'));
     });
 
+    it('keeps the planned block shape in every section in both languages', async () => {
+        const [zh, en] = await Promise.all([loadHrtGuideContent('zh'), loadHrtGuideContent('en')]);
+        for (const section of zh.sections) {
+            expect(section.blocks.length).toBeGreaterThanOrEqual(3);
+            expect(section.blocks.length).toBeLessThanOrEqual(6);
+            expect(section.blocks.some(block => block.type === 'warn' || block.type === 'callout')).toBe(true);
+            const enSection = en.sections.find(item => item.id === section.id);
+            expect(enSection).toBeDefined();
+            expect(enSection?.blocks.map(block => block.type)).toEqual(section.blocks.map(block => block.type));
+        }
+    });
+
     it.each(['zh', 'en'] as const)('%s has no empty strings or forbidden punctuation', async lang => {
         const content = await loadHrtGuideContent(lang);
         const strings = [

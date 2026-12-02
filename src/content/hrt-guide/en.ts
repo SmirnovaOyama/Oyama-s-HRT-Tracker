@@ -197,7 +197,7 @@ const EN: GuideContent = {
                 },
                 {
                     type: 'p',
-                    text: 'If the injection site becomes red, swollen, hot, painful, hard or turns into an abscess, get medical help. If you get hives, trouble breathing or facial swelling, these can be life-threatening, so call emergency services or get medical help right away. For a missed injection, follow your label catch-up advice and never double up (PMID 39913688).',
+                    text: 'If the injection site becomes red, swollen, hot, painful, hard or turns into an abscess, get medical help. If you get hives, trouble breathing or facial swelling, these can be life-threatening, so call emergency services or get medical help right away. For a missed injection, follow your label catch-up advice and never double up.',
                 },
                 {
                     type: 'warn',
@@ -220,13 +220,13 @@ const EN: GuideContent = {
                     items: [
                         'Spironolactone is a diuretic and affects potassium and blood pressure, and it asks a lot of your kidneys; be careful when dehydrated or sweating heavily. Avoid extra potassium and low-sodium salt that contains potassium.',
                         'Cyproterone acetate (CPA) needs watching for the liver, for meningioma and for raised prolactin, and it can affect mood; the risk grows with a high total dose over time (PMID 33536184, PMID 34187864).',
-                        'Bicalutamide: the main concern is the liver, so liver function needs monitoring (PMID 38537944).',
-                        'GnRH medicines can briefly raise hormone levels at first (a flare) before they fall; they are injections, so watch the injection site, and long-term use may affect bone density (PMID 29708436).',
+                        'Bicalutamide: the main concern is the liver, so liver function needs monitoring (PMID 34081614).',
+                        'GnRH medicines can briefly raise hormone levels at first (a flare) before they fall; they are injections, so watch the injection site, and long-term use may affect bone density (PMID 35509260).',
                     ],
                 },
                 {
                     type: 'p',
-                    text: 'The link between CPA and meningioma is reported in case reports and observational studies, so the evidence is limited, and it relates to dose and how long you take it; get medical help for symptoms like headaches or vision changes. Do not stack several anti-androgens on your own or treat them as something you can freely raise (PMID 33819637).',
+                    text: 'The link between CPA and meningioma is reported in case reports and observational studies, so the evidence is limited, and it relates to dose and how long you take it; get medical help for symptoms like headaches or vision changes. Do not stack several anti-androgens on your own or treat them as something you can freely raise (PMID 33536184).',
                 },
                 {
                     type: 'warn',
@@ -246,7 +246,7 @@ const EN: GuideContent = {
                 },
                 {
                     type: 'p',
-                    text: 'The evidence that progesterone reliably grows breasts is thin. A protocol for a randomized controlled trial has been published, but the study is still underway, so this is not a proven finding (PMID 38124194, PMID 36007714).',
+                    text: 'The evidence that progesterone reliably grows breasts is thin. A protocol for a randomized controlled trial has been published, but that paper reports the trial design only and the results have not been published, so this is not a proven finding (PMID 38124194, PMID 36007714).',
                 },
                 {
                     type: 'ul',
@@ -285,7 +285,7 @@ const EN: GuideContent = {
                 },
                 {
                     type: 'p',
-                    text: 'Testosterone can raise your hematocrit, so your blood count is checked regularly; talk to your prescriber about acne or sleep apnea. Get medical help right away for chest pain, shortness of breath or swelling in one leg (PMID 39913688, PMID 38300501).',
+                    text: 'Testosterone can raise your hematocrit, so your blood count is checked regularly (PMID 39913688); talk to your prescriber about acne or sleep apnea. Get medical help right away for chest pain, shortness of breath or swelling in one leg.',
                 },
                 {
                     type: 'warn',
@@ -330,11 +330,11 @@ const EN: GuideContent = {
             blocks: [
                 {
                     type: 'p',
-                    text: 'Breast growth is one of the most anticipated changes of feminizing HRT. The earliest change is a breast bud under the areola, which may appear before other changes and often comes with tenderness or soreness. As tissue grows you may feel a firm, lump-like nodule, sometimes like a firm disc or small plate, and the two sides may grow at different speeds or to different sizes. These are usually normal parts of the process (PMID 39150977).',
+                    text: 'Breast growth is one of the most anticipated changes of feminizing HRT. The earliest change is a breast bud under the areola, which may appear before other changes and often comes with tenderness or soreness. As tissue grows you may feel a firm, lump-like nodule, sometimes like a firm disc or small plate, and the two sides may grow at different speeds or to different sizes. These are usually part of the development process, but a lump that persists or changes still needs checking.',
                 },
                 {
                     type: 'p',
-                    text: 'Tanner stages were written for cisgender girls in puberty and do not describe the breasts of trans women well; the BREST scale (Breast Response to Estrogenic Stimulation in Transwomen) was made specifically for trans women (PMID 33559998). Growth is limited: most people end up smaller than an A cup, the range is wide, and most still feel satisfied with the result (PMID 39150977).',
+                    text: 'Tanner stages were written for cisgender girls in puberty and do not describe the breasts of trans women well; the BREST scale (Breast Response to Estrogenic Stimulation in Transwomen) was made specifically for trans women (PMID 33559998). Growth is usually limited: the median cup size in the study was below an A, the range is wide, and many people still feel satisfied with the result (PMID 39150977).',
                 },
                 {
                     type: 'ul',
@@ -479,13 +479,13 @@ const EN: GuideContent = {
                 },
                 {
                     type: 'p',
-                    text: 'Early signs of a meningioma can be neurological: a new headache, changes to your vision, seizures or hearing loss should be checked by a doctor promptly rather than watched and waited on (PMID 28945902).',
+                    text: 'Early signs of a meningioma can be neurological: a new headache, changes to your vision, seizures or hearing loss should be checked by a doctor promptly rather than watched and waited on.',
                 },
                 {
                     type: 'ul',
                     items: [
                         'A headache together with vision changes, a seizure or hearing loss needs a neurological assessment soon; do not treat it as an ordinary headache.',
-                        'Prolactin: your doctor may monitor prolactin while you are on medicines like CPA; one study found prolactin did not rise in trans women treated with estradiol and spironolactone, so not everyone needs to worry (PMID 29708436).',
+                        'Prolactin: your doctor may monitor prolactin while you are on medicines like CPA. One study found no rise in trans women treated with estradiol plus spironolactone; that finding applies to that regimen, not to every medicine or every person (PMID 29708436).',
                         'Do not stop your medicine or panic on your own; talk to your prescriber about whether to adjust, consider alternatives or arrange imaging.',
                     ],
                 },
@@ -507,7 +507,7 @@ const EN: GuideContent = {
                 },
                 {
                     type: 'p',
-                    text: 'Testosterone may raise hematocrit and lower HDL (the good cholesterol); estrogen may raise blood pressure or triglycerides. These associations do not mean the change will happen to you, and they do not prove that hormones cause a cardiovascular event, but the trend is worth reviewing with your prescriber (PMID 28709177, PMID 39913688, PMID 35282421).',
+                    text: 'Testosterone may raise hematocrit (PMID 39913688) and lower HDL (the good cholesterol); estrogen may raise blood pressure or triglycerides. These associations do not mean the change will happen to you, and they do not prove that hormones cause a cardiovascular event, but the trend is worth reviewing with your prescriber (PMID 28709177, PMID 35282421).',
                 },
                 {
                     type: 'ul',
@@ -546,7 +546,7 @@ const EN: GuideContent = {
                 {
                     type: 'warn',
                     kind: 'important',
-                    text: 'If redness around an injection site spreads quickly, feels hot, throbs, drains pus or comes with fever, it may be an infection or abscess; get medical help promptly and do not squeeze it. Hives, swelling of the lips or throat, or trouble breathing are signs of a severe allergic reaction; call emergency services immediately.',
+                    text: 'If redness around an injection site spreads quickly, feels hot, throbs, drains pus or comes with fever, it may be an infection or abscess; seek same-day urgent care and do not squeeze it. Hives, swelling of the lips or throat, or trouble breathing are signs of a severe allergic reaction; call emergency services immediately.',
                 },
             ],
         },
@@ -570,7 +570,7 @@ const EN: GuideContent = {
                 {
                     type: 'warn',
                     kind: 'caution',
-                    text: 'Testosterone is not contraception, and estrogen is not contraception. Even if periods stop, semen volume falls or desire changes, pregnancy is still possible; discuss reliable contraception with a clinician if you need it. Fertility preservation is best arranged before hormone treatment starts, not after you wish you had done it.',
+                    text: 'Testosterone is not contraception, and estrogen is not contraception. Even if periods stop, semen volume falls or desire changes, pregnancy is still possible; discuss reliable contraception with a clinician if you need it. Fertility preservation is best arranged before hormone treatment starts, while more options are usually available.',
                 },
             ],
         },
@@ -614,7 +614,7 @@ const EN: GuideContent = {
                         'Estradiol and testosterone: these show whether your levels are in the target range, and the target differs by treatment direction and guideline. Testosterone treatment usually follows total testosterone, while feminizing treatment may follow both estradiol and testosterone.',
                         'CBC: a complete blood count shows hemoglobin and hematocrit, which testosterone may raise; a lasting rise needs assessment (PMID 39913688).',
                         'Liver tests, lipids and HbA1c: estrogen, anti-androgens and testosterone can all affect these markers, so people with metabolic or liver risks need their checks on schedule.',
-                        'Prolactin: your doctor may monitor it while you take medicines such as cyproterone acetate (CPA). Bone density: people with risk factors may need a DEXA scan (PMID 29708436).',
+                        'Prolactin: your doctor may monitor it while you take medicines such as cyproterone acetate (CPA) (PMID 29708436). Bone density: people with risk factors may need a DEXA scan (PMID 35509260).',
                     ],
                 },
                 {
@@ -704,7 +704,7 @@ const EN: GuideContent = {
                 {
                     type: 'ul',
                     items: [
-                        'Progesterone and breast growth: only the protocol of one randomized trial has been published and the study is still running; observational data are small and measure outcomes differently, so the idea that progesterone grows breasts remains unproven (PMID 38124194, PMID 36007714). Breast growth itself is often limited and varies between people, with most ending up smaller than an A cup (PMID 39150977); the BREST classification was developed because Tanner staging does not describe the breast response of trans women well (PMID 33559998).',
+                        'Progesterone and breast growth: only the protocol of one randomized trial has been published, and that paper reports the design rather than results; observational data are small and measure outcomes differently, so the idea that progesterone grows breasts remains unproven (PMID 38124194, PMID 36007714). Breast growth itself is often limited and varies between people; in the cited study the median cup size was below an A (PMID 39150977); the BREST classification was developed because Tanner staging does not describe the breast response of trans women well (PMID 33559998).',
                         'Breast cancer risk: a Dutch national cohort found that trans women on hormones still had a lower breast cancer risk than cisgender women, but the risk rose with more years of estrogen use; the evidence on screening method and frequency is still thin (PMID 31088823, PMID 36792271, PMID 38262089).',
                         'Mood: a systematic review found hormone therapy was on average associated with better quality of life and less depression and anxiety, but certainty was low, bias risk high and samples small, so this does not show that hormones treat depression (PMID 33644622).',
                         'VTE and route: the difference between oral and transdermal estrogen comes mainly from observational studies; transdermal may be lower risk, but it is not zero, and no large randomized trial proves that transdermal is safe (PMID 33819637, PMID 37816389).',
@@ -819,7 +819,7 @@ const EN: GuideContent = {
                 {
                     type: 'warn',
                     kind: 'caution',
-                    text: 'An abstract is not the full text, and a single reference is not a reason to change treatment. Do not start, stop or change treatment because of one paper; dose decisions belong to your prescriber. If you need to judge whether the evidence applies to you, bring the full text and your own situation to your prescriber.',
+                    text: 'A single reference is not a reason to change treatment. Do not start, stop or change treatment because of one paper; dose decisions belong to your prescriber. If you need to judge whether the evidence applies to you, bring the full text and your own situation to your prescriber.',
                 },
             ],
         },
