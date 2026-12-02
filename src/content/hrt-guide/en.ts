@@ -197,7 +197,7 @@ const EN: GuideContent = {
                 },
                 {
                     type: 'p',
-                    text: 'If the injection site becomes red, swollen, hot, painful, hard or turns into an abscess, or if you get hives, trouble breathing or facial swelling, get medical help. For a missed injection, follow your label catch-up advice and never double up (PMID 39913688).',
+                    text: 'If the injection site becomes red, swollen, hot, painful, hard or turns into an abscess, get medical help. If you get hives, trouble breathing or facial swelling, these can be life-threatening, so call emergency services or get medical help right away. For a missed injection, follow your label catch-up advice and never double up (PMID 39913688).',
                 },
                 {
                     type: 'warn',
