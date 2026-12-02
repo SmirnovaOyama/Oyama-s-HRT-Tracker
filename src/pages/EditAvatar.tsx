@@ -1,7 +1,7 @@
 import React, { useState, useRef, useCallback } from 'react';
 import PageHeader, { PAGE_COLUMN } from '../components/PageHeader';
 import Cropper from 'react-easy-crop';
-import { ImagePlus, Check, Busy, Trash } from '../components/icons';
+import { ImagePlus, Busy, Trash } from '../components/icons';
 import getCroppedImg from '../utils/cropImage';
 import { useTranslation } from '../contexts/LanguageContext';
 import { apiEndpoint, apiErrorFrom, apiFetch } from '../services/apiClient';
@@ -175,21 +175,13 @@ const EditAvatar: React.FC<{ username: string; token: string; onBack: () => void
                             />
                         </div>
 
-                        <div className="flex gap-2">
-                            <button
-                                onClick={resetPicker}
-                                className="flex-1 py-3 rounded-lg font-medium text-sm text-[var(--text-muted)] hover:bg-[var(--surface-hover)] transition-colors"
-                            >
-                                {t('btn.cancel')}
-                            </button>
+                        {/* As the journal's forms end: Save, then Cancel. */}
+                        <div className="flex gap-3">
                             <button onClick={handleUpload} disabled={isUploading} className="btn-primary flex-1">
-                                {isUploading ? (
-                                    '…'
-                                ) : (
-                                    <>
-                                        <Check size={16} /> {t('btn.save')}
-                                    </>
-                                )}
+                                {isUploading ? '…' : t('btn.save')}
+                            </button>
+                            <button onClick={resetPicker} className="btn-secondary flex-1">
+                                {t('btn.cancel')}
                             </button>
                         </div>
                     </>
