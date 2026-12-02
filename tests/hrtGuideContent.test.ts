@@ -106,7 +106,10 @@ describe('HRT guide content', () => {
 
     it.each(['zh', 'en'] as const)('%s has the second advanced sections in order', async lang => {
         const content = await loadHrtGuideContent(lang);
-        expect(content.sections.map(section => section.id)).toEqual(expect.arrayContaining(ADVANCED_2));
+        const ids = content.sections.map(section => section.id);
+        const advanced2 = ids.filter(id => ADVANCED_2.includes(id));
+        expect(advanced2).toEqual(ADVANCED_2);
+        expect(ids[ids.indexOf('prolactin-meningioma') + 1]).toBe('cardio-metabolic-bone');
         for (const id of ADVANCED_2) {
             const section = content.sections.find(item => item.id === id);
             expect(section?.level).toBe('advanced');
