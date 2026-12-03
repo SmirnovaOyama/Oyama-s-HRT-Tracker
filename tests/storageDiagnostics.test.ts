@@ -56,6 +56,17 @@ describe('storage diagnostics', () => {
         expect(diagnostics.otherAccounts).toEqual([]);
     });
 
+    it('never writes while collecting or exporting', () => {
+        const storage = new MemoryStorage();
+        storage.setItem('hrt-events', JSON.stringify([event('local-1')]));
+        const before = storage.snapshot();
+
+        collectStorageDiagnostics(storage, '42');
+        buildStorageDiagnosticsExport(storage, '42', { origin: 'https://example.test', userAgent: 'test' });
+
+        expect(storage.snapshot()).toBe(before);
+    });
+
     it('exports only hrt keys and keeps the raw values', () => {
         const storage = new MemoryStorage();
         storage.setItem('hrt-events', JSON.stringify([event('local-1')]));
