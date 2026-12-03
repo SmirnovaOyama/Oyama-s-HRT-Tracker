@@ -119,6 +119,7 @@ export const EN_BASE = {
     'settings.cat_style.pink': 'Pink',
     'settings.christmas': 'Christmas decorations',
     'settings.christmas_desc': 'Hats on the cats, pixel lights and a little snow, until 6 January',
+    'updates.title': 'Update log',
     'settings.pixel_cats': 'Pixel cats',
     'settings.pixel_cats_desc': 'Show pixel cats on the overview and empty pages',
     'settings.prediction': 'Prediction curve',

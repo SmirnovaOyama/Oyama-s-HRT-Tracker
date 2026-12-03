@@ -6,6 +6,7 @@ import { DoseEvent, PKCustomParams } from '../../logic';
 import { useHRTMode } from '../contexts/HRTModeContext';
 import { usePixelCats, CatStyle } from '../contexts/PixelCatContext';
 import { useChristmas } from '../lib/season';
+import { latestUpdate } from '../data/updates';
 import Switch from '../components/Switch';
 import { settingsSection, rowBleed } from '../components/SettingsListItem';
 import PageHeader, { PAGE_COLUMN } from '../components/PageHeader';
@@ -30,6 +31,7 @@ interface SettingsProps {
     onShowIntro: () => void;
     onNavigateToTransparency: () => void;
     onNavigateToCredits: () => void;
+    onNavigateToUpdates: () => void;
     onNavigateToCommunity: () => void;
     weight: number;
     birthYear: number | null;
@@ -169,6 +171,7 @@ const Settings: React.FC<SettingsProps> = ({
     onShowIntro,
     onNavigateToTransparency,
     onNavigateToCredits,
+    onNavigateToUpdates,
     onNavigateToCommunity,
     weight,
     birthYear,
@@ -484,6 +487,11 @@ const Settings: React.FC<SettingsProps> = ({
         <div className="space-y-8">
             <SectionHeading title={t('settings.section.about')} />
             <div className={section}>
+                <NavRow
+                    label={t('updates.title')}
+                    value={latestUpdate(lang)}
+                    onClick={() => navTo(onNavigateToUpdates, 'about')}
+                />
                 <NavRow label={t('drawer.model_title')} onClick={() => navTo(onNavigateToModelGuide, 'about')} />
                 <NavRow
                     label={t('drawer.github')}

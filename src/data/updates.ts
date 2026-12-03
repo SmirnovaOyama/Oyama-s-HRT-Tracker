@@ -1,0 +1,300 @@
+import type { Lang } from '../i18n/translations';
+import { LOCALE_MAP } from '../utils/helpers';
+
+/*
+ * What has changed in the app, day by day, newest first: opened from
+ * Settings, About, as Oyama Journal's update log is. Written by hand, in the
+ * reader's words and not the commit log's, and only what a reader would
+ * notice goes in. A new day is a new entry at the top.
+ *
+ * Each line is written in English, Simplified and Traditional Chinese.
+ * Cantonese reads the Traditional line; the other languages read the English
+ * one, as the Credits page does, until someone writes theirs. A line may carry
+ * any other language too, and it is used when present.
+ */
+
+export type UpdateLine = { en: string; zh: string; 'zh-TW': string } & Partial<Record<Lang, string>>;
+
+export interface UpdateDay {
+    /** The day, as 2026-12-03. */
+    date: string;
+    lines: UpdateLine[];
+}
+
+export const UPDATES: UpdateDay[] = [
+    {
+        date: '2026-12-03',
+        lines: [
+            {
+                en: 'Until 6 January the pixel cats wear Christmas hats with a sprig of holly, and each page’s title bar has a string of pixel lights and a little falling snow. It can be turned off in Settings, General.',
+                zh: '到 1 月 6 日为止，像素猫戴上了插着冬青的圣诞帽，每页的标题栏也挂起一串像素彩灯，飘着一点雪。可以在“设置”的“常规设置”里关掉。',
+                'zh-TW':
+                    '到 1 月 6 日為止，像素貓戴上了插著冬青的聖誕帽，每頁的標題列也掛起一串像素彩燈，飄著一點雪。可以在「設定」的「一般設定」裡關掉。',
+            },
+            {
+                en: 'This update log.',
+                zh: '这份更新记录。',
+                'zh-TW': '這份更新記錄。',
+            },
+        ],
+    },
+    {
+        date: '2026-12-02',
+        lines: [
+            {
+                en: 'An HRT guide sits in Settings, About, beside Everyday security, in English, Russian and Simplified Chinese.',
+                zh: '“设置”的“关于”里新增“HRT 用药指南”，就在“日常操作与安全”旁边，有英文、俄文和简体中文。',
+                'zh-TW': '「設定」的「關於」裡新增「HRT 用藥指南」，就在「日常操作與安全」旁邊，有英文、俄文和簡體中文。',
+            },
+        ],
+    },
+    {
+        date: '2026-12-01',
+        lines: [
+            {
+                en: 'Picking a row in a list closes it, so a choice is one tap, and only one list or date picker is open at a time.',
+                zh: '在列表里点一行就会收起，一次点击就能选好；同一时间只会展开一个列表或日期选择器。',
+                'zh-TW': '在列表裡點一行就會收起，一次點擊就能選好；同一時間只會展開一個列表或日期選擇器。',
+            },
+            {
+                en: 'With a list open, typing the first letters of an option jumps to it.',
+                zh: '列表展开时，输入选项开头的几个字母就会跳到它。',
+                'zh-TW': '列表展開時，輸入選項開頭的幾個字母就會跳到它。',
+            },
+            {
+                en: 'Signing out asks first.',
+                zh: '退出登录前会先确认一次。',
+                'zh-TW': '登出前會先確認一次。',
+            },
+            {
+                en: 'The estradiol route menu no longer offers testosterone’s routes, and nasal, subcutaneous and pellet have names in every language.',
+                zh: '雌二醇的给药途径菜单不再出现睾酮的途径，鼻喷、皮下和埋植在每种语言里都有了名字。',
+                'zh-TW': '雌二醇的給藥途徑選單不再出現睪固酮的途徑，鼻噴、皮下和埋植在每種語言裡都有了名字。',
+            },
+        ],
+    },
+    {
+        date: '2026-11-30',
+        lines: [
+            {
+                en: 'The desktop app moves to Tauri 2, closing two security advisories in what it is built on.',
+                zh: '桌面版升级到 Tauri 2，修掉了依赖里的两个安全公告。',
+                'zh-TW': '桌面版升級到 Tauri 2，修掉了依賴裡的兩個安全公告。',
+            },
+        ],
+    },
+    {
+        date: '2026-11-25',
+        lines: [
+            {
+                en: 'Installing the app downloads only what it needs to open; each page is kept for offline use the first time it is visited.',
+                zh: '安装应用时只下载打开所需的部分，其他页面在第一次打开后才缓存下来供离线使用。',
+                'zh-TW': '安裝應用時只下載開啟所需的部分，其他頁面在第一次開啟後才快取下來供離線使用。',
+            },
+        ],
+    },
+    {
+        date: '2026-11-19',
+        lines: [
+            {
+                en: 'The readings on the Overview roll softly to their new values when they change.',
+                zh: '总览上的读数变化时，会轻轻滚动到新的数值。',
+                'zh-TW': '總覽上的讀數變化時，會輕輕滾動到新的數值。',
+            },
+            {
+                en: 'The Transparency page lays out properly again and shows registration times correctly.',
+                zh: '透明度中心的排版恢复正常，注册时间也显示正确了。',
+                'zh-TW': '透明度中心的排版恢復正常，註冊時間也顯示正確了。',
+            },
+        ],
+    },
+    {
+        date: '2026-11-18',
+        lines: [
+            {
+                en: 'The app opens faster: each page loads when it is first opened.',
+                zh: '应用打开更快了：每个页面在第一次打开时才加载。',
+                'zh-TW': '應用開啟更快了：每個頁面在第一次開啟時才載入。',
+            },
+            {
+                en: 'Shared links are always encrypted in the browser, and deleting an account that has a second factor asks for it.',
+                zh: '分享链接一律在浏览器里加密；删除设置了第二因素的账号时，会要求先验证它。',
+                'zh-TW': '分享連結一律在瀏覽器裡加密；刪除設定了第二因素的帳號時，會要求先驗證它。',
+            },
+        ],
+    },
+    {
+        date: '2026-11-17',
+        lines: [
+            {
+                en: 'Body weight now changes how fast estradiol is cleared, scaled the way it is for other drugs.',
+                zh: '体重现在会影响雌二醇的清除速度，按照其他药物通用的方式缩放。',
+                'zh-TW': '體重現在會影響雌二醇的清除速度，按照其他藥物通用的方式縮放。',
+            },
+            {
+                en: 'The age adjustment uses age bands and a gradual change through puberty in place of a hard cut-off at 19, and says which band applies.',
+                zh: '年龄校正改用年龄段，并在青春期内逐步过渡，不再在 19 岁处一刀切，还会说明用的是哪个年龄段。',
+                'zh-TW': '年齡校正改用年齡段，並在青春期內逐步過渡，不再在 19 歲處一刀切，還會說明用的是哪個年齡段。',
+            },
+        ],
+    },
+    {
+        date: '2026-11-15',
+        lines: [
+            {
+                en: 'Sign-in fields keep their lines when the browser fills them in.',
+                zh: '浏览器自动填写后，登录输入框的下划线不会再消失。',
+                'zh-TW': '瀏覽器自動填寫後，登入輸入框的底線不會再消失。',
+            },
+        ],
+    },
+    {
+        date: '2026-11-14',
+        lines: [
+            {
+                en: 'The project can be supported with Monero, and other coins are swapped to it through Trocador. Support this project is in Settings, General.',
+                zh: '现在可以用门罗币支持这个项目，其他币种会通过 Trocador 换成门罗币。“支持这个项目”在“设置”的“常规设置”里。',
+                'zh-TW': '現在可以用門羅幣支持這個專案，其他幣種會透過 Trocador 換成門羅幣。「支持這個專案」在「設定」的「一般設定」裡。',
+            },
+            {
+                en: 'Everyday security has a new scenario on guilt traps, and how to step out of them instead of proving yourself.',
+                zh: '“日常操作与安全”新增一个关于内疚陷阱的情境，讲怎样抽身，而不是去证明自己。',
+                'zh-TW': '「日常操作與安全」新增一個關於內疚陷阱的情境，講怎樣抽身，而不是去證明自己。',
+            },
+        ],
+    },
+    {
+        date: '2026-11-12',
+        lines: [
+            {
+                en: 'Sublingual estradiol peaks sooner and falls faster, as studies measure it: 1 mg now peaks at about 40 minutes instead of an hour.',
+                zh: '舌下雌二醇的峰值来得更早、降得更快，与研究测得的一致：1 mg 的峰值现在约在 40 分钟，而不是 1 小时。',
+                'zh-TW': '舌下雌二醇的峰值來得更早、降得更快，與研究測得的一致：1 mg 的峰值現在約在 40 分鐘，而不是 1 小時。',
+            },
+        ],
+    },
+    {
+        date: '2026-11-11',
+        lines: [
+            {
+                en: 'Personal calibration, a new way to fit the model to your own labs, with a guide to how it works.',
+                zh: '新增个人校准，用你自己的化验结果拟合模型，并附上一页说明它如何运作的指南。',
+                'zh-TW': '新增個人校準，用你自己的化驗結果擬合模型，並附上一頁說明它如何運作的指南。',
+            },
+            {
+                en: 'A lab’s test method is picked from a list.',
+                zh: '化验的检测方法改为从列表里选择。',
+                'zh-TW': '化驗的檢測方法改為從列表裡選擇。',
+            },
+            {
+                en: 'On a phone the bottom bar slides away while you read down a page and comes back when you scroll up.',
+                zh: '在手机上往下阅读时，底部导航栏会滑开，往上滚动时再回来。',
+                'zh-TW': '在手機上往下閱讀時，底部導覽列會滑開，往上捲動時再回來。',
+            },
+            {
+                en: 'The calibration method and the age adjustment sync between devices.',
+                zh: '校准方法和年龄校正会在设备之间同步。',
+                'zh-TW': '校準方法和年齡校正會在裝置之間同步。',
+            },
+        ],
+    },
+    {
+        date: '2026-11-09',
+        lines: [
+            {
+                en: 'Everyday security is in every language, with more on high-threat situations, body safety, transmasculine people and safer networks.',
+                zh: '“日常操作与安全”有了所有语言的版本，并补充了高威胁情境、身体安全、跨性别男性以及更安全网络的内容。',
+                'zh-TW': '「日常操作與安全」有了所有語言的版本，並補充了高威脅情境、身體安全、跨性別男性以及更安全網路的內容。',
+            },
+            {
+                en: 'Backups keep working while a server is waiting on an update.',
+                zh: '服务器还没更新完时，备份也能照常进行。',
+                'zh-TW': '伺服器還沒更新完時，備份也能照常進行。',
+            },
+        ],
+    },
+    {
+        date: '2026-11-08',
+        lines: [
+            {
+                en: 'The app speaks Russian and Ukrainian.',
+                zh: '应用支持俄语和乌克兰语了。',
+                'zh-TW': '應用支援俄語和烏克蘭語了。',
+            },
+            {
+                en: 'The model explanation opens inside the app, and its charts glide between steps.',
+                zh: '模型说明在应用内打开，图表在各步骤之间平滑过渡。',
+                'zh-TW': '模型說明在應用內開啟，圖表在各步驟之間平滑過渡。',
+            },
+            {
+                en: 'On a phone turned sideways or a touch laptop, the readings sit beside the chart.',
+                zh: '手机横放或使用触屏笔记本时，读数会显示在图表旁边。',
+                'zh-TW': '手機橫放或使用觸控筆電時，讀數會顯示在圖表旁邊。',
+            },
+            {
+                en: 'Wrong numbers in the model demos are fixed.',
+                zh: '修正了模型演示里错误的数字。',
+                'zh-TW': '修正了模型演示裡錯誤的數字。',
+            },
+        ],
+    },
+    {
+        date: '2026-11-07',
+        lines: [
+            {
+                en: 'Chemiluminescence can be chosen as a lab’s test method.',
+                zh: '化验的检测方法可以选择化学发光法。',
+                'zh-TW': '化驗的檢測方法可以選擇化學發光法。',
+            },
+        ],
+    },
+    {
+        date: '2026-11-06',
+        lines: [
+            {
+                en: 'A browser with JavaScript off, or Tor Browser on its safest setting, is told why the app can’t run.',
+                zh: '关闭了 JavaScript 的浏览器，或调到最安全级别的 Tor 浏览器，会看到应用为什么无法运行的说明。',
+                'zh-TW': '關閉了 JavaScript 的瀏覽器，或調到最安全等級的 Tor 瀏覽器，會看到應用為什麼無法執行的說明。',
+            },
+        ],
+    },
+    {
+        date: '2026-11-05',
+        lines: [
+            {
+                en: 'Everyday security and the model pages match the rest of the app, and its Traditional Chinese is complete.',
+                zh: '“日常操作与安全”和模型页面的样式与应用其他部分统一了，正体中文版也补全了。',
+                'zh-TW': '「日常操作與安全」和模型頁面的樣式與應用其他部分統一了，正體中文版也補全了。',
+            },
+            {
+                en: 'The single dose working is typeset as formulas.',
+                zh: '单次剂量的计算过程改用公式排版。',
+                'zh-TW': '單次劑量的計算過程改用公式排版。',
+            },
+            {
+                en: 'A switch’s knob stops at the same place at every screen size.',
+                zh: '开关的圆钮在任何屏幕尺寸下都停在同一个位置。',
+                'zh-TW': '開關的圓鈕在任何螢幕尺寸下都停在同一個位置。',
+            },
+        ],
+    },
+];
+
+/** A line in the reader's language: their own, else Cantonese reads Traditional, else English. */
+export const updateText = (line: UpdateLine, lang: Lang): string =>
+    line[lang] ?? (lang === 'yue' ? line['zh-TW'] : line.en);
+
+/** The language a line actually came out in, for the element's lang attribute. */
+export const updateLang = (line: UpdateLine, lang: Lang): Lang =>
+    line[lang] ? lang : lang === 'yue' ? 'zh-TW' : 'en';
+
+/** A day as the reader's language writes it: 3 December 2026, 2026年12月3日. */
+export const updateDay = (date: string, lang: Lang) =>
+    new Date(`${date}T00:00:00`).toLocaleDateString(LOCALE_MAP[lang] || 'en-US', {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+    });
+
+/** The newest day in the log, for the row in Settings that opens it. */
+export const latestUpdate = (lang: Lang) => updateDay(UPDATES[0].date, lang);

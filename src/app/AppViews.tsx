@@ -21,6 +21,7 @@ import {
     ChangePasswordPage,
     CommunityVote,
     Credits,
+    Updates,
     DeleteAccountPage,
     Disclaimer,
     EditAvatarPage,
@@ -397,6 +398,7 @@ const AppViews = ({ shell }: { shell: AppShell }) => {
                                 onShowIntro={() => setShowOnboarding(true)}
                                 onNavigateToTransparency={() => handleViewChange('settings-transparency')}
                                 onNavigateToCredits={() => handleViewChange('settings-credits')}
+                                onNavigateToUpdates={() => handleViewChange('settings-updates')}
                                 onNavigateToCommunity={() => openCommunityVote('settings')}
                                 weight={weight}
                                 birthYear={birthYear}
@@ -563,6 +565,8 @@ const AppViews = ({ shell }: { shell: AppShell }) => {
                         )}
 
                         {currentView === 'settings-credits' && <Credits onBack={() => handleViewChange('settings')} />}
+
+                        {currentView === 'settings-updates' && <Updates onBack={() => handleViewChange('settings')} />}
 
                         {currentView === 'settings-community' && (
                             <CommunityVote
