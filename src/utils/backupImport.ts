@@ -28,17 +28,24 @@ import {
 import {
     DoseTemplate,
     MAX_IMPORT_ENTRIES,
+    ModelSettings,
     StorageLike,
     loadJSONFromStorage,
     modeKeyFor,
+    nsFor,
+    readModelSettingsFromStorage,
+    readPlanFromStorage,
+    readPlanStamp,
     readTombstonesFromStorage,
     sanitizeImportedEvents,
     sanitizeImportedLabResults,
     sanitizeImportedTemplates,
+    sanitizeModelSettings,
     writeTombstonesToStorage,
 } from './backupState';
 import { MODE_KEYS, ModeKey, RecordKind } from './syncMerge';
 import { readMergeAndWriteRecords } from './recordMerge';
+import { PlanItem, normalizePlanItem } from './plan';
 
 export interface ImportActiveRecords {
     events: DoseEvent[];
@@ -61,8 +68,10 @@ export interface ProcessImportedDataResult {
     labResults?: LabResult[];
     doseTemplates?: DoseTemplate[];
     weight?: number;
-    birthYear?: number;
-    pkParams?: PKCustomParams;
+    birthYear?: number | null;
+    plan?: PlanItem[];
+    pkParams?: PKCustomParams | null;
+    modelSettings?: ModelSettings;
 }
 
 export interface MergeImportedDataResult {
@@ -71,7 +80,10 @@ export interface MergeImportedDataResult {
     labResults: LabResult[];
     doseTemplates: DoseTemplate[];
     weight?: number;
-    birthYear?: number;
+    birthYear?: number | null;
+    plan?: PlanItem[];
+    pkParams?: PKCustomParams | null;
+    modelSettings?: ModelSettings;
     mergedCount: number;
 }
 
@@ -138,6 +150,40 @@ const validateTemplates = (raw: unknown[], label: string): void => {
     }
 };
 
+const stampOf = (raw: unknown): number => {
+    const value = finiteNumber(raw);
+    return value !== null && value > 0 ? value : 0;
+};
+
+/** A plan is a record array too: same id, route, ester and dose checks before any write. */
+const normalizeImportedPlan = (raw: unknown[], label: string): PlanItem[] => {
+    if (raw.length > MAX_IMPORT_ENTRIES) throw new Error('Too many entries');
+    const seen = new Set<string>();
+    return raw.map(item => {
+        if (!item || typeof item !== 'object') throw new Error(`Invalid plan item in ${label}`);
+        const id = (item as any).id;
+        if (typeof id !== 'string' || !id.trim()) throw new Error(`Missing id in plan (${label})`);
+        if (seen.has(id)) throw new Error(`Duplicate id in plan: ${id}`);
+        seen.add(id);
+        const normalized = normalizePlanItem(item);
+        if (!normalized) throw new Error(`Invalid plan item in ${label}`);
+        return normalized;
+    });
+};
+
+const requireModelSettings = (raw: unknown, label: string): ModelSettings => {
+    const value = sanitizeModelSettings(raw);
+    if (!value) throw new Error(`Invalid model settings in ${label}`);
+    return value;
+};
+
+const requirePkParams = (raw: unknown, label: string): PKCustomParams | null => {
+    if (raw === null) return null;
+    const value = sanitizePKParams(raw);
+    if (!value) throw new Error(`Invalid PK parameters in ${label}`);
+    return value;
+};
+
 /** Reject a payload before any write, so silent sanitising cannot rewrite meaning. */
 const validateImportedPayload = (parsed: any): void => {
     if (Array.isArray(parsed)) {
@@ -157,13 +203,29 @@ const validateImportedPayload = (parsed: any): void => {
             if (Array.isArray(block.events)) validateEvents(block.events, `${mode} events`);
             if (Array.isArray(block.labResults)) validateLabs(block.labResults, `${mode} lab results`);
             if (Array.isArray(block.doseTemplates)) validateTemplates(block.doseTemplates, `${mode} dose templates`);
+            if (block.plan !== undefined) {
+                if (!Array.isArray(block.plan)) throw new Error(`Invalid plan in ${mode}`);
+                normalizeImportedPlan(block.plan, `${mode} plan`);
+            }
         }
+        if (parsed.plan !== undefined) {
+            if (!Array.isArray(parsed.plan)) throw new Error('Invalid plan');
+            normalizeImportedPlan(parsed.plan, 'plan');
+        }
+        if (parsed.modelSettings !== undefined) requireModelSettings(parsed.modelSettings, 'model settings');
+        if (parsed.pkParams !== undefined) requirePkParams(parsed.pkParams, 'PK parameters');
         return;
     }
 
     if (Array.isArray(parsed.events)) validateEvents(parsed.events, 'events');
     if (Array.isArray(parsed.labResults)) validateLabs(parsed.labResults, 'lab results');
     if (Array.isArray(parsed.doseTemplates)) validateTemplates(parsed.doseTemplates, 'dose templates');
+    if (parsed.plan !== undefined) {
+        if (!Array.isArray(parsed.plan)) throw new Error('Invalid plan');
+        normalizeImportedPlan(parsed.plan, 'plan');
+    }
+    if (parsed.modelSettings !== undefined) requireModelSettings(parsed.modelSettings, 'model settings');
+    if (parsed.pkParams !== undefined) requirePkParams(parsed.pkParams, 'PK parameters');
 };
 
 /**
@@ -275,6 +337,131 @@ const clampImportedWeight = (raw: unknown): number | undefined => {
 const readRecords = <T>(storage: StorageLike, owner: string, mode: ModeKey, suffix: string): T[] =>
     loadJSONFromStorage<T[]>(storage, modeKeyFor(owner, mode, suffix), []);
 
+const writePlan = (
+    storage: StorageLike,
+    owner: string,
+    mode: ModeKey,
+    plan: PlanItem[],
+    at: number,
+    now: number,
+): void => {
+    storage.setItem(modeKeyFor(owner, mode, 'plan'), JSON.stringify(plan));
+    storage.setItem(modeKeyFor(owner, mode, 'plan-at'), String(at || now));
+    if (mode === 'transfem') storage.removeItem(nsFor(owner, 'cpa-plan'));
+};
+
+const writeModelSettings = (
+    storage: StorageLike,
+    owner: string,
+    value: ModelSettings,
+    at: number,
+    now: number,
+): void => {
+    storage.setItem(nsFor(owner, 'cal-method'), value.calibrationMethod);
+    storage.setItem(nsFor(owner, 'cal-history-mode'), value.calibrationHistoryMode);
+    storage.setItem(nsFor(owner, 'age-beta'), String(value.ageBeta));
+    storage.setItem(nsFor(owner, 'model-settings-at'), String(at || now));
+};
+
+const writePkParams = (
+    storage: StorageLike,
+    owner: string,
+    value: PKCustomParams | null,
+    at: number,
+    now: number,
+): void => {
+    if (value) storage.setItem(nsFor(owner, 'pk-params'), JSON.stringify(value));
+    else storage.removeItem(nsFor(owner, 'pk-params'));
+    storage.setItem(nsFor(owner, 'pk-params-at'), String(at || now));
+};
+
+const writeWeight = (storage: StorageLike, owner: string, value: number, at: number, now: number): void => {
+    storage.setItem(nsFor(owner, 'weight'), String(value));
+    storage.setItem(nsFor(owner, 'weight-at'), String(at || now));
+};
+
+const writeBirthYear = (storage: StorageLike, owner: string, value: number | null, at: number, now: number): void => {
+    if (value !== null) storage.setItem(nsFor(owner, 'birth-year'), String(value));
+    else storage.removeItem(nsFor(owner, 'birth-year'));
+    storage.setItem(nsFor(owner, 'birth-year-at'), String(at || now));
+};
+
+/** Adopt an incoming plan only when it is the newer statement, or local has none. */
+const mergePlan = (
+    storage: StorageLike,
+    owner: string,
+    mode: ModeKey,
+    plan: PlanItem[],
+    at: number,
+    now: number,
+): boolean => {
+    const localAt = readPlanStamp(storage, owner, mode);
+    const localPlan = readPlanFromStorage(storage, owner, mode) ?? [];
+    const shouldApply = at > localAt || (localAt === 0 && localPlan.length === 0 && plan.length > 0);
+    if (!shouldApply) return false;
+    writePlan(storage, owner, mode, plan, at, now);
+    return true;
+};
+
+const mergeModelSettings = (
+    storage: StorageLike,
+    owner: string,
+    value: ModelSettings,
+    at: number,
+    now: number,
+): boolean => {
+    const local = readModelSettingsFromStorage(storage, owner);
+    if (local && at <= local.at) return false;
+    writeModelSettings(storage, owner, value, at, now);
+    return true;
+};
+
+const mergePkParams = (
+    storage: StorageLike,
+    owner: string,
+    value: PKCustomParams | null,
+    at: number,
+    now: number,
+): boolean => {
+    const localRaw = storage.getItem(nsFor(owner, 'pk-params'));
+    const localAt = stampOf(storage.getItem(nsFor(owner, 'pk-params-at')));
+    if ((localRaw !== null || localAt > 0) && at <= localAt) return false;
+    writePkParams(storage, owner, value, at, now);
+    return true;
+};
+
+const mergeWeight = (
+    storage: StorageLike,
+    owner: string,
+    value: number,
+    at: number,
+    fallback: number,
+    now: number,
+): boolean => {
+    const localRaw = storage.getItem(nsFor(owner, 'weight'));
+    const localAt = stampOf(storage.getItem(nsFor(owner, 'weight-at')));
+    const localValue = localRaw !== null ? Number(localRaw) : fallback;
+    const shouldApply = localRaw === null || at > localAt || (at === localAt && value > localValue);
+    if (!shouldApply) return false;
+    writeWeight(storage, owner, value, at, now);
+    return true;
+};
+
+const mergeBirthYear = (
+    storage: StorageLike,
+    owner: string,
+    value: number | null,
+    at: number,
+    now: number,
+): boolean => {
+    const localRaw = storage.getItem(nsFor(owner, 'birth-year'));
+    const localAt = stampOf(storage.getItem(nsFor(owner, 'birth-year-at')));
+    const localExists = localRaw !== null || localAt > 0;
+    if (localExists && at <= localAt) return false;
+    writeBirthYear(storage, owner, value, at, now);
+    return true;
+};
+
 const appendOtherModeRecords = (
     storage: StorageLike,
     owner: string,
@@ -329,15 +516,19 @@ export function processImportedDataToStorage(
     const otherModeWrites: (() => void)[] = [];
     let newEvents: DoseEvent[] = [];
     let newWeight: number | undefined = undefined;
-    let newBirthYear: number | undefined = undefined;
+    let newBirthYear: number | null | undefined = undefined;
     let newLabs: LabResult[] = [];
     let newTemplates: DoseTemplate[] = [];
-    let newPkParams: PKCustomParams | undefined = undefined;
+    let newPlan: PlanItem[] | undefined = undefined;
+    let newPlanAt = 0;
+    let newPkParams: PKCustomParams | null | undefined = undefined;
+    let newModelSettings: ModelSettings | undefined = undefined;
+    let pkMentioned = false;
     let importedOtherMode = false;
     // Which kinds the payload actually speaks about, tracked one by one. A
     // present-but-empty array still means "none"; only an absent key is
     // silence.
-    const replaced = { events: false, labResults: false, doseTemplates: false };
+    const replaced = { events: false, labResults: false, doseTemplates: false, plan: false };
 
     // New multi-mode payload: { modes: { transfem: {...}, transmasc: {...} } }
     if (parsed && typeof parsed === 'object' && parsed.modes && typeof parsed.modes === 'object') {
@@ -360,6 +551,11 @@ export function processImportedDataToStorage(
                 if (Array.isArray(block.doseTemplates)) {
                     newTemplates = tmps;
                     replaced.doseTemplates = true;
+                }
+                if (Array.isArray(block.plan)) {
+                    newPlan = normalizeImportedPlan(block.plan, `${m} plan`);
+                    newPlanAt = stampOf(block.planUpdatedAt);
+                    replaced.plan = true;
                 }
             } else {
                 // Write the other mode's data straight to storage.
@@ -408,12 +604,28 @@ export function processImportedDataToStorage(
                     });
                     importedOtherMode = true;
                 }
+                if (Array.isArray(block.plan)) {
+                    const plan = normalizeImportedPlan(block.plan, `${m} plan`);
+                    const at = stampOf(block.planUpdatedAt);
+                    otherModeWrites.push(() => writePlan(storage, owner, m, plan, at, clock()));
+                    importedOtherMode = true;
+                }
             }
         }
         newWeight = clampImportedWeight(parsed.weight);
         if (isPlausibleBirthYear(parsed.birthYear)) newBirthYear = parsed.birthYear;
-        if (parsed.pkParams && typeof parsed.pkParams === 'object') {
-            newPkParams = sanitizePKParams(parsed.pkParams) ?? undefined;
+        else if (parsed.birthYear === null) newBirthYear = null;
+        if ('pkParams' in parsed) {
+            pkMentioned = true;
+            newPkParams = requirePkParams(parsed.pkParams, 'PK parameters');
+        }
+        if (parsed.modelSettings !== undefined) {
+            newModelSettings = requireModelSettings(parsed.modelSettings, 'model settings');
+        }
+        if (parsed.plan !== undefined && !replaced.plan) {
+            newPlan = normalizeImportedPlan(parsed.plan, 'plan');
+            newPlanAt = stampOf(parsed.planUpdatedAt);
+            replaced.plan = true;
         }
     } else if (Array.isArray(parsed)) {
         newEvents = sanitizeImportedEvents(parsed);
@@ -425,6 +637,7 @@ export function processImportedDataToStorage(
         }
         newWeight = clampImportedWeight(parsed.weight);
         if (isPlausibleBirthYear(parsed.birthYear)) newBirthYear = parsed.birthYear;
+        else if (parsed.birthYear === null) newBirthYear = null;
         if (Array.isArray(parsed.labResults)) {
             newLabs = sanitizeImportedLabResults(parsed.labResults);
             replaced.labResults = true;
@@ -433,8 +646,17 @@ export function processImportedDataToStorage(
             newTemplates = sanitizeImportedTemplates(parsed.doseTemplates);
             replaced.doseTemplates = true;
         }
-        if (parsed.pkParams && typeof parsed.pkParams === 'object') {
-            newPkParams = sanitizePKParams(parsed.pkParams) ?? undefined;
+        if (parsed.plan !== undefined) {
+            newPlan = normalizeImportedPlan(parsed.plan, 'plan');
+            newPlanAt = stampOf(parsed.planUpdatedAt);
+            replaced.plan = true;
+        }
+        if ('pkParams' in parsed) {
+            pkMentioned = true;
+            newPkParams = requirePkParams(parsed.pkParams, 'PK parameters');
+        }
+        if (parsed.modelSettings !== undefined) {
+            newModelSettings = requireModelSettings(parsed.modelSettings, 'model settings');
         }
     }
 
@@ -496,11 +718,13 @@ export function processImportedDataToStorage(
     if (
         !importedOtherMode &&
         !newEvents.length &&
-        !newWeight &&
+        newWeight === undefined &&
         newBirthYear === undefined &&
         !newLabs.length &&
         !newTemplates.length &&
-        !newPkParams
+        !replaced.plan &&
+        !pkMentioned &&
+        newModelSettings === undefined
     )
         throw new Error('No valid entries');
     if (check) return {};
@@ -534,9 +758,31 @@ export function processImportedDataToStorage(
         storage.setItem(modeKeyFor(owner, mode, 'dose-templates'), JSON.stringify(newTemplates));
         result.doseTemplates = newTemplates;
     }
-    if (newWeight !== undefined) result.weight = newWeight;
-    if (newBirthYear !== undefined) result.birthYear = newBirthYear;
-    if (newPkParams !== undefined) result.pkParams = newPkParams;
+    if (replaced.plan) {
+        const plan = newPlan ?? [];
+        writePlan(storage, owner, mode, plan, newPlanAt, clock());
+        result.plan = plan;
+    }
+    if (newWeight !== undefined) {
+        const at = stampOf(parsed.weightUpdatedAt);
+        writeWeight(storage, owner, newWeight, at, clock());
+        result.weight = newWeight;
+    }
+    if (newBirthYear !== undefined) {
+        const at = stampOf(parsed.birthYearUpdatedAt);
+        writeBirthYear(storage, owner, newBirthYear, at, clock());
+        result.birthYear = newBirthYear;
+    }
+    if (pkMentioned) {
+        const at = stampOf(parsed.pkParamsUpdatedAt);
+        writePkParams(storage, owner, newPkParams ?? null, at, clock());
+        result.pkParams = newPkParams ?? null;
+    }
+    if (newModelSettings !== undefined) {
+        const at = stampOf(parsed.modelSettingsUpdatedAt);
+        writeModelSettings(storage, owner, newModelSettings, at, clock());
+        result.modelSettings = newModelSettings;
+    }
     storage.commit();
     return result;
 }
@@ -559,9 +805,15 @@ export function mergeImportedDataToStorage(
     const otherMode = otherModeFor(mode);
     let incomingEvents: DoseEvent[] = [];
     let incomingWeight: number | undefined = undefined;
-    let incomingBirthYear: number | undefined = undefined;
+    let incomingBirthYear: number | null | undefined = undefined;
     let incomingLabs: LabResult[] = [];
     let incomingTemplates: DoseTemplate[] = [];
+    let incomingPlan: PlanItem[] | undefined = undefined;
+    let incomingPlanAt = 0;
+    let incomingPkParams: PKCustomParams | null | undefined = undefined;
+    let incomingModelSettings: ModelSettings | undefined = undefined;
+    let pkMentioned = false;
+    let birthYearMentioned = false;
     let mergedOther = 0;
 
     if (parsed && typeof parsed === 'object' && parsed.modes && typeof parsed.modes === 'object') {
@@ -576,6 +828,10 @@ export function mergeImportedDataToStorage(
                 incomingEvents = evs;
                 incomingLabs = ls;
                 incomingTemplates = tmps;
+                if (Array.isArray(block.plan)) {
+                    incomingPlan = normalizeImportedPlan(block.plan, `${m} plan`);
+                    incomingPlanAt = stampOf(block.planUpdatedAt);
+                }
             } else {
                 // Merge into the other mode's storage directly. The historical
                 // order was: compute all three id sets, clear all three kinds'
@@ -624,6 +880,11 @@ export function mergeImportedDataToStorage(
                         modeKeyFor(owner, m, 'dose-templates'),
                         JSON.stringify([...existingTmps, ...newTmps]),
                     );
+                if (Array.isArray(block.plan)) {
+                    const plan = normalizeImportedPlan(block.plan, `${m} plan`);
+                    const at = stampOf(block.planUpdatedAt);
+                    mergePlan(storage, owner, m, plan, at, clock());
+                }
                 // Templates are restored, but historically were not counted in
                 // the merge total. Preserve that reporting behavior.
                 mergedOther += newEvs.length + newLs.length;
@@ -632,15 +893,45 @@ export function mergeImportedDataToStorage(
         // No finite/upper-bound checks here: the historical merge path accepted
         // any positive numeric weight. Preserved deliberately.
         if (typeof parsed.weight === 'number' && parsed.weight > 0) incomingWeight = parsed.weight;
-        if (isPlausibleBirthYear(parsed.birthYear)) incomingBirthYear = parsed.birthYear;
+        if ('birthYear' in parsed) {
+            birthYearMentioned = true;
+            if (isPlausibleBirthYear(parsed.birthYear)) incomingBirthYear = parsed.birthYear;
+            else if (parsed.birthYear === null) incomingBirthYear = null;
+        }
+        if ('pkParams' in parsed) {
+            pkMentioned = true;
+            incomingPkParams = requirePkParams(parsed.pkParams, 'PK parameters');
+        }
+        if (parsed.modelSettings !== undefined) {
+            incomingModelSettings = requireModelSettings(parsed.modelSettings, 'model settings');
+        }
+        if (parsed.plan !== undefined && incomingPlan === undefined) {
+            incomingPlan = normalizeImportedPlan(parsed.plan, 'plan');
+            incomingPlanAt = stampOf(parsed.planUpdatedAt);
+        }
     } else if (Array.isArray(parsed)) {
         incomingEvents = sanitizeImportedEvents(parsed);
     } else if (typeof parsed === 'object' && parsed !== null) {
         if (Array.isArray(parsed.events)) incomingEvents = sanitizeImportedEvents(parsed.events);
         if (typeof parsed.weight === 'number' && parsed.weight > 0) incomingWeight = parsed.weight;
-        if (isPlausibleBirthYear(parsed.birthYear)) incomingBirthYear = parsed.birthYear;
+        if ('birthYear' in parsed) {
+            birthYearMentioned = true;
+            if (isPlausibleBirthYear(parsed.birthYear)) incomingBirthYear = parsed.birthYear;
+            else if (parsed.birthYear === null) incomingBirthYear = null;
+        }
         if (Array.isArray(parsed.labResults)) incomingLabs = sanitizeImportedLabResults(parsed.labResults);
         if (Array.isArray(parsed.doseTemplates)) incomingTemplates = sanitizeImportedTemplates(parsed.doseTemplates);
+        if (parsed.plan !== undefined) {
+            incomingPlan = normalizeImportedPlan(parsed.plan, 'plan');
+            incomingPlanAt = stampOf(parsed.planUpdatedAt);
+        }
+        if ('pkParams' in parsed) {
+            pkMentioned = true;
+            incomingPkParams = requirePkParams(parsed.pkParams, 'PK parameters');
+        }
+        if (parsed.modelSettings !== undefined) {
+            incomingModelSettings = requireModelSettings(parsed.modelSettings, 'model settings');
+        }
     }
 
     // v1 flat-format safety (merge): siphon wrong-mode events *and labs* into
@@ -677,10 +968,13 @@ export function mergeImportedDataToStorage(
     if (
         !mergedOther &&
         !incomingEvents.length &&
-        !incomingWeight &&
-        incomingBirthYear === undefined &&
+        incomingWeight === undefined &&
+        !birthYearMentioned &&
         !incomingLabs.length &&
-        !incomingTemplates.length
+        !incomingTemplates.length &&
+        incomingPlan === undefined &&
+        !pkMentioned &&
+        incomingModelSettings === undefined
     )
         throw new Error('No valid entries');
 
@@ -706,11 +1000,34 @@ export function mergeImportedDataToStorage(
         result.events = newOnes;
     }
 
-    if (incomingWeight !== undefined && incomingWeight > active.weight) {
+    const weightAt = stampOf(parsed.weightUpdatedAt);
+    if (incomingWeight !== undefined && mergeWeight(storage, owner, incomingWeight, weightAt, active.weight, clock())) {
         result.weight = incomingWeight;
     }
-    // A merge adds what is missing, so it fills in a year of birth but never changes one.
-    if (incomingBirthYear !== undefined && active.birthYear === null) result.birthYear = incomingBirthYear;
+    if (
+        birthYearMentioned &&
+        incomingBirthYear !== undefined &&
+        mergeBirthYear(storage, owner, incomingBirthYear, stampOf(parsed.birthYearUpdatedAt), clock())
+    ) {
+        result.birthYear = incomingBirthYear;
+    }
+    if (pkMentioned && incomingPkParams !== undefined) {
+        if (mergePkParams(storage, owner, incomingPkParams, stampOf(parsed.pkParamsUpdatedAt), clock())) {
+            result.pkParams = incomingPkParams;
+        }
+    }
+    if (incomingModelSettings !== undefined) {
+        if (
+            mergeModelSettings(storage, owner, incomingModelSettings, stampOf(parsed.modelSettingsUpdatedAt), clock())
+        ) {
+            result.modelSettings = incomingModelSettings;
+        }
+    }
+    if (incomingPlan !== undefined) {
+        if (mergePlan(storage, owner, mode, incomingPlan, incomingPlanAt, clock())) {
+            result.plan = incomingPlan;
+        }
+    }
 
     if (incomingLabs.length > 0) {
         const existingIds = new Set(active.labResults.map(r => r.id));

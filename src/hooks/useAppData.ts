@@ -713,9 +713,17 @@ export const useAppData = (showDialog: ShowDialog, { withPrediction = false }: {
             if (result.events !== undefined) setEvents(result.events);
             if (result.labResults !== undefined) setLabResults(result.labResults);
             if (result.doseTemplates !== undefined) setDoseTemplates(result.doseTemplates);
-            if (result.weight !== undefined) setWeight(result.weight);
-            if (result.birthYear !== undefined) setBirthYear(result.birthYear);
-            if (result.pkParams !== undefined) setPkParams(result.pkParams);
+            if (result.plan !== undefined) setPlan(result.plan);
+            // The helper already wrote the imported values and their timestamps
+            // inside the import transaction; raw setters keep those stamps.
+            if (result.weight !== undefined) setWeightState(result.weight);
+            if (result.birthYear !== undefined) setBirthYearState(result.birthYear);
+            if (result.pkParams !== undefined) setPkParamsState(result.pkParams);
+            if (result.modelSettings) {
+                setCalibrationMethodState(result.modelSettings.calibrationMethod);
+                setCalibrationHistoryModeState(result.modelSettings.calibrationHistoryMode);
+                setAgeBetaState(result.modelSettings.ageBeta);
+            }
 
             showDialog('alert', t('drawer.import_success'));
             return true;
@@ -736,10 +744,18 @@ export const useAppData = (showDialog: ShowDialog, { withPrediction = false }: {
             // before. Tombstone clearing and other-mode merges already happened
             // in the helper.
             if (result.events.length > 0) setEvents(prev => [...prev, ...result.events]);
-            if (result.weight !== undefined) setWeight(result.weight);
-            if (result.birthYear !== undefined) setBirthYear(result.birthYear);
             if (result.labResults.length > 0) setLabResults(prev => [...prev, ...result.labResults]);
             if (result.doseTemplates.length > 0) setDoseTemplates(prev => [...prev, ...result.doseTemplates]);
+            // These were written with their imported timestamps by the helper.
+            if (result.plan !== undefined) setPlan(result.plan);
+            if (result.weight !== undefined) setWeightState(result.weight);
+            if (result.birthYear !== undefined) setBirthYearState(result.birthYear);
+            if (result.pkParams !== undefined) setPkParamsState(result.pkParams);
+            if (result.modelSettings) {
+                setCalibrationMethodState(result.modelSettings.calibrationMethod);
+                setCalibrationHistoryModeState(result.modelSettings.calibrationHistoryMode);
+                setAgeBetaState(result.modelSettings.ageBeta);
+            }
 
             showDialog('alert', (t('account.merge_success') as string).replace('{n}', String(result.mergedCount)));
             return true;

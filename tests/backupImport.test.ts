@@ -6,7 +6,7 @@ import {
     type ImportActiveRecords,
     type ImportStorageContext,
 } from '../src/utils/backupImport';
-import { buildExportPayloadFromStorage, modeKeyFor, readTombstonesFromStorage } from '../src/utils/backupState';
+import { buildExportPayloadFromStorage, modeKeyFor, nsFor, readTombstonesFromStorage } from '../src/utils/backupState';
 import { emptyTombstones, type ModeKey, type Tombstones } from '../src/utils/syncMerge';
 import { MemoryStorage } from './memoryStorage';
 
@@ -48,6 +48,17 @@ const template = (id: string, overrides: Record<string, unknown> = {}) => ({
     doseMG: 2,
     extras: {},
     createdAt: 1_000,
+    ...overrides,
+});
+
+const planItem = (id: string, overrides: Record<string, unknown> = {}) => ({
+    id,
+    route: Route.oral,
+    ester: Ester.E2,
+    doseMG: 2,
+    extras: {},
+    everyDays: 1,
+    timesPerDay: 1,
     ...overrides,
 });
 
@@ -593,6 +604,132 @@ describe('production import reconciliation', () => {
             context(new MemoryStorage(), 'transfem'),
         );
         expect(result.events![0].doseMG).toBe(DOSE_MG_MAX);
+    });
+});
+
+describe('plan and model values in an ordinary import', () => {
+    it('restores plan, model settings, and an explicit PK clear on replace', () => {
+        const storage = new MemoryStorage();
+        const plan = [planItem('p1'), planItem('p2', { everyDays: 3.5 })];
+        const modelSettings = {
+            calibrationMethod: 'ekf' as const,
+            calibrationHistoryMode: 'forward' as const,
+            ageBeta: true,
+        };
+
+        const result = processImportedDataToStorage(
+            {
+                meta: { version: 2 },
+                modes: {
+                    transfem: { plan, planUpdatedAt: 1_700_000_000_000 },
+                    transmasc: {
+                        plan: [planItem('tm-plan', { route: Route.injection, ester: Ester.TE })],
+                        planUpdatedAt: 1_700_000_000_050,
+                    },
+                },
+                pkParams: null,
+                pkParamsUpdatedAt: 1_700_000_000_100,
+                modelSettings,
+                modelSettingsUpdatedAt: 1_700_000_000_200,
+            },
+            context(storage, 'transfem'),
+            { now: NOW },
+        );
+
+        expect(result.plan).toEqual(plan);
+        expect(JSON.parse(storage.getItem(key('transfem', 'plan'))!)).toEqual(plan);
+        expect(storage.getItem(key('transfem', 'plan-at'))).toBe('1700000000000');
+
+        expect(JSON.parse(storage.getItem(key('transmasc', 'plan'))!)).toHaveLength(1);
+        expect(storage.getItem(key('transmasc', 'plan-at'))).toBe('1700000000050');
+
+        expect(result.pkParams).toBeNull();
+        expect(storage.getItem(nsFor(OWNER, 'pk-params'))).toBeNull();
+        expect(storage.getItem(nsFor(OWNER, 'pk-params-at'))).toBe('1700000000100');
+
+        expect(result.modelSettings).toEqual(modelSettings);
+        expect(storage.getItem(nsFor(OWNER, 'cal-method'))).toBe('ekf');
+        expect(storage.getItem(nsFor(OWNER, 'cal-history-mode'))).toBe('forward');
+        expect(storage.getItem(nsFor(OWNER, 'age-beta'))).toBe('true');
+        expect(storage.getItem(nsFor(OWNER, 'model-settings-at'))).toBe('1700000000200');
+    });
+
+    it('merges plans and scalars by timestamp, so a newer lower weight and PK clear win', () => {
+        const storage = new MemoryStorage();
+        storage.setItem(key('transfem', 'plan'), JSON.stringify([planItem('old-plan')]));
+        storage.setItem(key('transfem', 'plan-at'), '1000');
+        storage.setItem(nsFor(OWNER, 'weight'), '80');
+        storage.setItem(nsFor(OWNER, 'weight-at'), '1000');
+        storage.setItem(nsFor(OWNER, 'pk-params'), JSON.stringify({ e2_kClear: 0.3 }));
+        storage.setItem(nsFor(OWNER, 'pk-params-at'), '1000');
+        storage.setItem(nsFor(OWNER, 'cal-method'), 'mipd');
+        storage.setItem(nsFor(OWNER, 'cal-history-mode'), 'retrospective');
+        storage.setItem(nsFor(OWNER, 'age-beta'), 'false');
+        storage.setItem(nsFor(OWNER, 'model-settings-at'), '1000');
+
+        const incomingPlan = [planItem('new-plan')];
+        const modelSettings = {
+            calibrationMethod: 'bayes' as const,
+            calibrationHistoryMode: 'retrospective' as const,
+            ageBeta: true,
+        };
+        const result = mergeImportedDataToStorage(
+            {
+                modes: { transfem: { plan: incomingPlan, planUpdatedAt: 2000 } },
+                weight: 70,
+                weightUpdatedAt: 2000,
+                pkParams: null,
+                pkParamsUpdatedAt: 2000,
+                modelSettings,
+                modelSettingsUpdatedAt: 2000,
+            },
+            context(storage, 'transfem', active({ weight: 80 })),
+            { now: NOW },
+        );
+
+        expect(result.plan).toEqual(incomingPlan);
+        expect(result.weight).toBe(70);
+        expect(result.pkParams).toBeNull();
+        expect(result.modelSettings).toEqual(modelSettings);
+
+        expect(JSON.parse(storage.getItem(key('transfem', 'plan'))!)).toEqual(incomingPlan);
+        expect(storage.getItem(key('transfem', 'plan-at'))).toBe('2000');
+        expect(storage.getItem(nsFor(OWNER, 'weight'))).toBe('70');
+        expect(storage.getItem(nsFor(OWNER, 'weight-at'))).toBe('2000');
+        expect(storage.getItem(nsFor(OWNER, 'pk-params'))).toBeNull();
+        expect(storage.getItem(nsFor(OWNER, 'pk-params-at'))).toBe('2000');
+        expect(storage.getItem(nsFor(OWNER, 'cal-method'))).toBe('bayes');
+        expect(storage.getItem(nsFor(OWNER, 'model-settings-at'))).toBe('2000');
+    });
+
+    it('does not let an older merge overwrite a newer plan or scalar', () => {
+        const storage = new MemoryStorage();
+        storage.setItem(key('transfem', 'plan'), JSON.stringify([planItem('current-plan')]));
+        storage.setItem(key('transfem', 'plan-at'), '2000');
+        storage.setItem(nsFor(OWNER, 'weight'), '80');
+        storage.setItem(nsFor(OWNER, 'weight-at'), '2000');
+        storage.setItem(nsFor(OWNER, 'pk-params'), JSON.stringify({ e2_kClear: 0.3 }));
+        storage.setItem(nsFor(OWNER, 'pk-params-at'), '2000');
+
+        const result = mergeImportedDataToStorage(
+            {
+                modes: { transfem: { plan: [planItem('stale-plan')], planUpdatedAt: 1000 } },
+                weight: 60,
+                weightUpdatedAt: 1000,
+                pkParams: null,
+                pkParamsUpdatedAt: 1000,
+            },
+            context(storage, 'transfem', active({ weight: 80 })),
+            { now: NOW },
+        );
+
+        expect(result.plan).toBeUndefined();
+        expect(result.weight).toBeUndefined();
+        expect(result.pkParams).toBeUndefined();
+        expect(JSON.parse(storage.getItem(key('transfem', 'plan'))!)[0].id).toBe('current-plan');
+        expect(storage.getItem(key('transfem', 'plan-at'))).toBe('2000');
+        expect(storage.getItem(nsFor(OWNER, 'weight'))).toBe('80');
+        expect(storage.getItem(nsFor(OWNER, 'pk-params'))).not.toBeNull();
     });
 });
 
