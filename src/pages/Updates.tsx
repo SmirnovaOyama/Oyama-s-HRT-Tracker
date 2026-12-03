@@ -10,7 +10,7 @@ const Updates: React.FC<{ onBack: () => void }> = ({ onBack }) => {
     return (
         <div className="md:pb-32">
             <PageHeader onBack={onBack} title={t('updates.title')} />
-            <div className={`${PAGE_COLUMN} mt-3 space-y-8 pb-8`}>
+            <div className={`${PAGE_COLUMN} mt-3 select-text space-y-8 pb-8`}>
                 {UPDATES.map(day => (
                     <section key={day.date}>
                         <h2 className="group-heading mb-2">
