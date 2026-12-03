@@ -8,6 +8,21 @@ Notable changes to this project. Full release notes for each version are on the
 
 ---
 
+## 1.6.0-rc.8 — donation card redesign (`release/1.6-rc`)
+
+- Restructures the community-vote donation card around two clear choices. The
+  Monero panel now shows a wallet-scannable QR code, the address in short
+  monospace groups with the first and last four characters emphasised, and a
+  copy button beside the label. The Trocador panel becomes a quieter secondary
+  section with a Bitcoin row and labelled coin/network fields; the fee and
+  custody notes sit under a single divider. No donation API, address, split or
+  Trocador behaviour changed.
+  将社区投票页的捐赠卡片重组为两个清晰选项。Monero 面板新增可被钱包扫描的
+  二维码、按四位分组且突出首尾各四位的地址，以及标签旁的复制按钮。Trocador
+  面板改为更安静的次级区域：Bitcoin 快捷入口、带标签的币种/网络输入，手续费
+  与托管说明统一放在分隔线下方。未修改捐赠 API、地址、分配比例或 Trocador
+  行为。
+
 ## 1.6.0-rc.7 — local data recovery (`release/1.6-rc`)
 
 - Brings the signed-out record import to the rc line: after signing in, an
