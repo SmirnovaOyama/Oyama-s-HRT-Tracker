@@ -655,6 +655,7 @@ export default {
                     const hrtResponse = await handleHrtWeb(request, env, url, {
                         userId: String(userRow.id),
                         username: String(userRow.username),
+                        jwtSecret,
                     });
                     if (hrtResponse) return withSecurityHeaders(hrtResponse);
                     return jsonError('NOT_FOUND', 'Not found', 404);
@@ -693,6 +694,7 @@ export default {
                     const f2fResponse = await handleF2fWeb(request, env, url, {
                         userId: String(userRow.id),
                         username: String(userRow.username),
+                        jwtSecret,
                     });
                     if (f2fResponse) return withSecurityHeaders(f2fResponse);
                     return jsonError('NOT_FOUND', 'Not found', 404);

@@ -522,6 +522,9 @@ export async function handleAdminRoute(ctx: RequestContext, payload: any): Promi
             env.DB.prepare('DELETE FROM sessions WHERE user_id = ?').bind(targetId),
             env.DB.prepare('DELETE FROM passkeys WHERE user_id = ?').bind(targetId),
             env.DB.prepare('DELETE FROM backup_codes WHERE user_id = ?').bind(targetId),
+            // An attacker-held F2F key would otherwise survive the reset and
+            // keep receiving cohort messages.
+            env.DB.prepare('DELETE FROM f2f_keys WHERE user_id = ?').bind(targetId),
         ]);
         return withSecurityHeaders(
             new Response(

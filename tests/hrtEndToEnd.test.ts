@@ -265,7 +265,7 @@ describe.skipIf(!hasOpenSSL)('hrt end to end', () => {
                         Authorization: `Bearer ${webToken}`,
                         'Content-Type': 'application/json',
                     },
-                    body: JSON.stringify({ code: CODE }),
+                    body: JSON.stringify({ code: CODE, password: PASSWORD }),
                 }),
                 env,
                 ctx,

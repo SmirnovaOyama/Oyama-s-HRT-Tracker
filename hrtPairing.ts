@@ -12,6 +12,7 @@ import bcrypt from 'bcryptjs';
 import { SignJWT } from 'jose';
 import { readSmallJsonBody } from './requestInput';
 import { passwordCheckAllowed } from './src/server/rateLimit';
+import { checkReauth } from './src/server/stepUp';
 import type { Env } from './worker';
 import { isMemorialAccount } from './src/server/userHelpers';
 import { b64decode, b64encode, constantTimeEqual, error, json, nowSeconds, randomHex, sha256Hex } from './workerUtil';
@@ -35,6 +36,8 @@ const encoder = new TextEncoder();
 interface PairUser {
     userId: string;
     username: string;
+    /** Present on the web-session path; the service path never approves. */
+    jwtSecret?: string;
 }
 
 interface PairRequestRow {
@@ -525,6 +528,15 @@ async function pairRequests(env: Env, user: PairUser): Promise<Response> {
 async function approveRequest(request: Request, env: Env, user: PairUser, requestId: string): Promise<Response> {
     const parsed = await readSmallJsonBody(request, 8 * 1024);
     if (!parsed.ok) return error('INVALID_REQUEST', 'invalid request body', 400);
+    if (!user.jwtSecret) return error('FORBIDDEN', 'approval requires a web session', 403);
+    const reauth = await checkReauth(env, user.userId, user.jwtSecret, parsed.value as Record<string, unknown>);
+    if (reauth !== 'ok') {
+        return error(
+            reauth === 'required' ? 'STEP_UP_REQUIRED' : 'STEP_UP_INVALID',
+            'current password and second factor are required to approve a device',
+            403,
+        );
+    }
     const code =
         typeof (parsed.value as Record<string, unknown>).code === 'string'
             ? String((parsed.value as Record<string, unknown>).code).toLowerCase()

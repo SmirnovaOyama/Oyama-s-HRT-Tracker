@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import { beforeEach, describe, expect, it } from 'vitest';
 import worker, { type Env } from '../worker';
+import { generateTOTPSecret, hotp } from '../src/server/totp';
 import { d1, migratedDatabase, type SqliteDatabase } from './sqliteD1';
 
 const JWT_SECRET = 'K7fQ2vRm9pLxT4wYzA6bC1dE8fG3hJ5n';
@@ -133,13 +134,13 @@ describe('/hrt pairing', () => {
         const requestId = started.body!.request_id as string;
         const wrong = await call(`/api/hrt/requests/${requestId}/approve`, {
             token,
-            body: { code: 'b'.repeat(128) },
+            body: { code: 'b'.repeat(128), password: PASSWORD },
         });
         expect(wrong.response.status).toBe(401);
 
         const approved = await call(`/api/hrt/requests/${requestId}/approve`, {
             token,
-            body: { code: CODE },
+            body: { code: CODE, password: PASSWORD },
         });
         expect(approved.response.status).toBe(200);
 
@@ -188,6 +189,36 @@ describe('/hrt pairing', () => {
             headers: { 'x-hrt-device-fingerprint': device.fingerprint },
         });
         expect(rawAfter.response.status).toBe(401);
+    });
+
+    it('requires the current password and second factor to approve a device', async () => {
+        const secret = generateTOTPSecret();
+        db.prepare('UPDATE users SET totp_secret = ? WHERE id = ?').run(secret, 'user-1');
+        const started = await startPairing();
+        const requestId = started.body!.request_id as string;
+
+        const missing = await call(`/api/hrt/requests/${requestId}/approve`, {
+            token,
+            body: { code: CODE },
+        });
+        expect(missing.response.status).toBe(403);
+        expect(missing.body?.code).toBe('STEP_UP_REQUIRED');
+
+        const noCode = await call(`/api/hrt/requests/${requestId}/approve`, {
+            token,
+            body: { code: CODE, password: PASSWORD },
+        });
+        expect(noCode.response.status).toBe(403);
+
+        const approved = await call(`/api/hrt/requests/${requestId}/approve`, {
+            token,
+            body: {
+                code: CODE,
+                password: PASSWORD,
+                totp_code: await hotp(secret, Math.floor(Date.now() / 30_000)),
+            },
+        });
+        expect(approved.response.status).toBe(200);
     });
 
     it('black-holes the eleventh pairing attempt and exempts a trusted IP', async () => {
@@ -246,7 +277,7 @@ describe('/hrt pairing', () => {
         );
         const approved = await call(`/api/hrt/requests/${requestId}/approve`, {
             token,
-            body: { code: CODE },
+            body: { code: CODE, password: PASSWORD },
         });
         expect(approved.response.status).toBe(404);
         const status = await service('/api/tool/v1/hrt/pair/status', {
@@ -261,7 +292,7 @@ describe('/hrt pairing', () => {
         const requestId = started.body!.request_id as string;
         const approved = await call(`/api/hrt/requests/${requestId}/approve`, {
             token,
-            body: { code: CODE },
+            body: { code: CODE, password: PASSWORD },
         });
         expect(approved.response.status).toBe(200);
 

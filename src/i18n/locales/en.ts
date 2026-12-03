@@ -1116,6 +1116,10 @@ export const EN_BASE = {
     'account.2fa_verify': 'Open your authenticator app and enter the 6-digit code shown:',
     'account.2fa_code': 'Verification code',
     'account.step_up_hint': 'Enter an authenticator code, or use a single-use backup code instead.',
+    'account.reauth_title': 'Confirm it’s you',
+    'account.reauth_desc':
+        'Enter your current password. If two-factor authentication is on, enter a current authenticator or backup code too.',
+    'account.reauth_error': 'The password or verification code was not accepted. Please try again.',
     'account.2fa_enable_btn': 'Enable 2FA',
     'account.2fa_enabled_success': 'Two-factor authentication enabled!',
     'account.2fa_disabled_success': 'Two-factor authentication disabled.',
