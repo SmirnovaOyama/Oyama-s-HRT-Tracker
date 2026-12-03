@@ -32,6 +32,11 @@ export const UPDATES: UpdateDay[] = [
                     '到 1 月 6 日為止，像素貓戴上了插著冬青的聖誕帽，每頁的標題列也掛起一串像素彩燈，飄著一點雪。可以在「設定」的「一般設定」裡關掉。',
             },
             {
+                en: 'Buttons, tabs, menus, labels and icons no longer pick up a highlight when pressed long or dragged across, as in an app. What you type, the guides and this log can still be selected and copied.',
+                zh: '按钮、标签页、菜单、标签文字和图标在长按或拖过时不会再被选中高亮，用起来更像一个 App。输入框里的内容、指南和这份更新记录仍然可以选中复制。',
+                'zh-TW': '按鈕、分頁、選單、標籤文字和圖示在長按或拖過時不會再被選取反白，用起來更像一個 App。輸入框裡的內容、指南和這份更新記錄仍然可以選取複製。',
+            },
+            {
                 en: 'This update log.',
                 zh: '这份更新记录。',
                 'zh-TW': '這份更新記錄。',

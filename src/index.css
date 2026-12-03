@@ -74,6 +74,43 @@
     --surface-glass-bar: color-mix(in oklch, var(--bg) 72%, transparent);
 }
 
+/* App chrome reads as an app, not a web page: a long press or a drag across a
+   button, tab, menu row, label or icon does not pick up its text, and on iOS a
+   long press does not open the link and image callout. The app shell is
+   select-none already (AppViews); this reaches what sits outside it too, the
+   shared page and anything portalled to <body>. Plain links are left alone so
+   a link inside text that can be copied copies with it. Anything typed into
+   is always selectable, ancestor or not, since iOS can otherwise refuse to
+   place the caret. Content worth copying opts back in with select-text
+   (the guides, the update log). Base layer, so a utility still wins. */
+@layer base {
+    button,
+    [role="button"],
+    [role="tab"],
+    [role="menuitem"],
+    [role="menuitemradio"],
+    [role="option"],
+    [role="switch"],
+    [role="checkbox"],
+    [role="radio"],
+    label,
+    nav,
+    summary,
+    svg,
+    img {
+        -webkit-user-select: none;
+        user-select: none;
+        -webkit-touch-callout: none;
+    }
+    input,
+    textarea,
+    [contenteditable]:not([contenteditable="false"]) {
+        -webkit-user-select: text;
+        user-select: text;
+        -webkit-touch-callout: default;
+    }
+}
+
 /* Prevent auto-zoom on iOS/Android when focusing small inputs.
    Excludes datetime-local/date/time/month/week which open native pickers
    and do not trigger viewport zoom on iOS. `.figure-input` is a number set
