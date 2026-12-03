@@ -124,6 +124,7 @@ export const RU = {
     'settings.cat_style.pink': 'Розовый',
     'settings.christmas': 'Рождественские украшения',
     'settings.christmas_desc': 'Шапки на котиках, пиксельная гирлянда и немного снега до 6 января',
+    'updates.title': 'Журнал изменений',
     'settings.pixel_cats': 'Пиксельные котики',
     'settings.pixel_cats_desc': 'Показывать пиксельных котиков в обзоре и на пустых страницах',
     'settings.prediction': 'Кривая прогноза',

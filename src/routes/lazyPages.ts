@@ -30,6 +30,7 @@ export const TransparencySettings = lazyWithRetry(
     'TransparencySettings',
 );
 export const Credits = lazyWithRetry(() => import('../pages/Credits'), 'Credits');
+export const Updates = lazyWithRetry(() => import('../pages/Updates'), 'Updates');
 export const CommunityVote = lazyWithRetry(() => import('../pages/CommunityVote'), 'CommunityVote');
 export const Disclaimer = lazyWithRetry(() => import('../pages/Disclaimer'), 'Disclaimer');
 export const HrtGuide = lazyWithRetry(() => import('../pages/HrtGuide'), 'HrtGuide');

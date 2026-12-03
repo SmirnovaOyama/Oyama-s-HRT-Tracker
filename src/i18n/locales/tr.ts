@@ -121,6 +121,7 @@ export const TR = {
     'settings.cat_style.pink': 'Pembe',
     'settings.christmas': 'Yılbaşı süsleri',
     'settings.christmas_desc': "Kedilerde şapka, piksel ışıklar ve biraz kar, 6 Ocak'a kadar",
+    'updates.title': 'Güncelleme günlüğü',
     'settings.pixel_cats': 'Piksel kediler',
     'settings.pixel_cats_desc': 'Genel bakışta ve boş sayfalarda piksel kedileri göster',
     'settings.prediction': 'Tahmin eğrisi',

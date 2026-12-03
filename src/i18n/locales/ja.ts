@@ -117,6 +117,7 @@ export const JA = {
     'settings.cat_style.pink': 'ピンク',
     'settings.christmas': 'クリスマスの飾り',
     'settings.christmas_desc': '猫にサンタ帽、タイトルバーにドット絵のライトと小雪。1月6日まで',
+    'updates.title': '更新履歴',
     'settings.pixel_cats': 'ドット絵の猫',
     'settings.pixel_cats_desc': '概要と空のページにドット絵の猫を表示します',
     'settings.prediction': '予測曲線',
