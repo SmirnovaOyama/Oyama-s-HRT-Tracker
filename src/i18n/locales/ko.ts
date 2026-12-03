@@ -113,6 +113,8 @@ export const KO = {
     'settings.cat_style.flag': '깃발',
     'settings.cat_style.blue': '블루',
     'settings.cat_style.pink': '핑크',
+    'settings.christmas': '크리스마스 장식',
+    'settings.christmas_desc': '고양이에게 산타 모자, 제목 표시줄에 픽셀 전구와 약간의 눈. 1월 6일까지',
     'settings.pixel_cats': '픽셀 고양이',
     'settings.pixel_cats_desc': '개요와 빈 페이지에 픽셀 고양이를 표시합니다',
     'settings.prediction': '예측 곡선',

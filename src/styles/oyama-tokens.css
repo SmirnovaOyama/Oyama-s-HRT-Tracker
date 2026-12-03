@@ -104,6 +104,22 @@
     --pixel-fish: #f2a868;
     --pixel-fish-fin: #d4813f;
     --pixel-zzz: #b7adb0;
+    /* The Christmas hat: a warm red a step off the terracotta, so it reads as
+     cloth rather than as the accent, and a trim the same white as the
+     flag's white band with the same kind of warm outline. */
+    --pixel-hat: #d9655c;
+    --pixel-hat-shade: #c2524b;
+    --pixel-hat-edge: #a8463f;
+    --pixel-trim: #ffffff;
+    --pixel-trim-edge: #d8c8c0;
+    --pixel-holly: #5f9a6e;
+    --pixel-berry: #c9403a;
+    /* Snow on a near-white page: a pale sky blue, or white would vanish. */
+    --pixel-snow: #bcd7ea;
+    /* Fairy lights: a dark pine wire, one gold among the cat and hat colours. */
+    --pixel-wire: #4d6b55;
+    --pixel-gold: #e2ae45;
+    --pixel-glint: rgba(255, 255, 255, 0.75);
 
     --space-0_5: 2px;
     --space-1: 4px;
@@ -321,6 +337,17 @@
     --pixel-fish: #e39b5c;
     --pixel-fish-fin: #b96f33;
     --pixel-zzz: #6e656a;
+    --pixel-hat: #bd5a52;
+    --pixel-hat-shade: #a44b44;
+    --pixel-hat-edge: #86403a;
+    --pixel-trim: #e6dcdc;
+    --pixel-trim-edge: #a59a9b;
+    --pixel-holly: #5b8a66;
+    --pixel-berry: #c0453e;
+    --pixel-snow: rgba(228, 219, 222, 0.55);
+    --pixel-wire: #3f5446;
+    --pixel-gold: #c9993f;
+    --pixel-glint: rgba(255, 255, 255, 0.5);
     --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.5);
     --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4), 0 2px 8px rgba(0, 0, 0, 0.3);
     --shadow-md: 0 2px 4px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.45);
