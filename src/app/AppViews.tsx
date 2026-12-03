@@ -45,6 +45,7 @@ import {
     Settings,
     ShareSettings,
     Simulator,
+    StorageDiagnostics,
     Supplies,
     TransparencySettings,
     TwoFactorPage,
@@ -505,6 +506,10 @@ const AppViews = ({ shell }: { shell: AppShell }) => {
                                 lastSyncedAt={syncState.lastSyncedAt}
                                 signInReason={signInReason}
                             />
+                        )}
+
+                        {currentView === 'account-diagnostics' && (
+                            <StorageDiagnostics user={user} onBack={() => handleViewChange('account')} />
                         )}
 
                         {currentView === 'sessions' && token && (

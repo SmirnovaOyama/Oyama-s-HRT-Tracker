@@ -8,6 +8,7 @@ export const Lab = lazyWithRetry(() => import('../pages/Lab'), 'Lab');
 export const CalibrationSettings = lazyWithRetry(() => import('../pages/CalibrationSettings'), 'CalibrationSettings');
 export const Settings = lazyWithRetry(() => import('../pages/Settings'), 'Settings');
 export const Account = lazyWithRetry(() => import('../pages/Account'), 'Account');
+export const StorageDiagnostics = lazyWithRetry(() => import('../pages/StorageDiagnostics'), 'StorageDiagnostics');
 export const Admin = lazyWithRetry(() => import('../pages/admin'), 'Admin');
 export const SessionsPage = lazyWithRetry(() => import('../pages/Sessions'), 'Sessions');
 export const HrtSecurityPage = lazyWithRetry(() => import('../pages/HrtSecurity'), 'HrtSecurity');
