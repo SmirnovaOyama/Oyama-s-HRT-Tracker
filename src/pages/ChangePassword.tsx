@@ -72,11 +72,17 @@ const ChangePassword: React.FC<{ onBack: () => void }> = ({ onBack }) => {
             const trimmed = code.trim();
             const totpCode = /^\d{6}$/.test(trimmed) ? trimmed : undefined;
             const backupCode = trimmed && !totpCode ? trimmed : undefined;
-            await changePassword(current, newPass, totpCode, backupCode);
+            const rotation = await changePassword(current, newPass, totpCode, backupCode);
             onBack();
+            const backupSafe = rotation === 'rotated' || rotation === 'empty' || rotation === 'unchanged';
             // The page just closing said nothing about whether it worked, nor
             // that every other device had been signed out by it.
-            showDialog('alert', t('account.change_password_done'), undefined, { title: t('account.change_password') });
+            showDialog(
+                'alert',
+                t(backupSafe ? 'account.change_password_done' : 'account.change_password_backup_warning'),
+                undefined,
+                { title: t('account.change_password') },
+            );
         } catch (e: any) {
             // The worker's "Incorrect password" is English; say it in the
             // reader's language.

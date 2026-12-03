@@ -610,6 +610,8 @@ export const ZH_TW = {
     'account.change_password_backups_note':
         '修改前儲存的備份只能用舊密碼開啟，下次同步會用新密碼儲存一份新的備份。其他裝置將被登出。',
     'account.change_password_done': '密碼已修改，其他裝置已登出。',
+    'account.change_password_backup_warning':
+        '密碼已修改，但雲端備份未能用新密碼重新加密。請保留舊密碼，或在所有裝置登出前先匯出資料。',
     'account.delete_account': '刪除帳戶',
     'account.delete_account_desc': '永久刪除帳戶及其在伺服器上的所有資料',
     'account.delete_warning': '此操作無法復原。',

@@ -94,13 +94,15 @@ function toEnvelope(rawData: string | unknown): any | undefined {
     }
 }
 
-/** Read a stored cloud backup, decrypting with the cached device key if needed. */
-export async function readCloudBackup(rawData: string | unknown): Promise<CloudBackupResult> {
+/** Read a stored cloud backup with an explicit key, for key rotation and tests. */
+export async function readCloudBackupWithKey(
+    rawData: string | unknown,
+    key: string | null,
+): Promise<CloudBackupResult> {
     const parsed = toEnvelope(rawData);
     if (parsed === undefined) return { status: 'corrupt' };
     if (!isCloudEncrypted(parsed)) return { status: 'ok', data: parsed };
 
-    const key = localStorage.getItem('enc_key');
     if (key) {
         const plain = await decryptCloudPayload(parsed, key);
         if (plain !== null) {
@@ -112,6 +114,11 @@ export async function readCloudBackup(rawData: string | unknown): Promise<CloudB
         }
     }
     return { status: 'locked' };
+}
+
+/** Read a stored cloud backup, decrypting with the cached device key if needed. */
+export async function readCloudBackup(rawData: string | unknown): Promise<CloudBackupResult> {
+    return readCloudBackupWithKey(rawData, localStorage.getItem('enc_key'));
 }
 
 /**

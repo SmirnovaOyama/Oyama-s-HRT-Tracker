@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { authService, User, AuthResponse, rememberDevicePass, sessionIdFromToken } from '../services/auth';
 import { cacheCloudKey, deriveAndCacheCloudKey, getCloudKey } from '../utils/cloudBackup';
+import { rotateCloudBackupKey, type CloudKeyRotationResult } from '../utils/cloudKeyRotation';
 import { clearSessionStorage } from '../utils/sessionCleanup';
 import { rewrapLiveShareKeys } from '../services/sharing';
 import { UNAUTHORIZED_EVENT } from '../services/apiClient';
@@ -21,7 +22,12 @@ interface AuthContextType {
     register: (username: string, password: string) => Promise<void>;
     logout: () => Promise<void>;
     updateProfile: (username: string) => Promise<void>;
-    changePassword: (current: string, newPass: string, totpCode?: string, backupCode?: string) => Promise<void>;
+    changePassword: (
+        current: string,
+        newPass: string,
+        totpCode?: string,
+        backupCode?: string,
+    ) => Promise<CloudKeyRotationResult>;
     deleteAccount: (password: string, code?: string, backupCode?: string) => Promise<void>;
     /** The signed-in account's password was below the strength floor at its last sign-in. */
     weakPassword: boolean;
@@ -173,8 +179,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         localStorage.setItem('auth_user', JSON.stringify(updatedUser));
     };
 
-    const changePassword = async (current: string, newPass: string, totpCode?: string, backupCode?: string) => {
-        if (!token) return;
+    const changePassword = async (
+        current: string,
+        newPass: string,
+        totpCode?: string,
+        backupCode?: string,
+    ): Promise<CloudKeyRotationResult> => {
+        if (!token) return 'missing-old-key';
         const oldCloudKey = getCloudKey();
         await authService.changePassword(token, current, newPass, totpCode, backupCode);
         markWeakPassword(false);
@@ -182,13 +193,23 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         // old password become unreadable (this is what also stops an admin who
         // resets the password from decrypting them).
         if (user) await deriveAndCacheCloudKey(newPass, user.id);
+        const newCloudKey = getCloudKey();
+
         // Live share link keys are sealed with the cloud key too. Carry them
         // over, or every live link would stop updating. Best effort: the
         // password has already changed either way.
-        const newCloudKey = getCloudKey();
         if (oldCloudKey && newCloudKey && oldCloudKey !== newCloudKey) {
             await rewrapLiveShareKeys(token, oldCloudKey, newCloudKey, newPass).catch(() => undefined);
         }
+
+        if (!oldCloudKey) return rotateCloudBackupKey(token, null).catch(() => 'unreadable');
+        if (!newCloudKey) return 'missing-new-key';
+        if (oldCloudKey === newCloudKey) return 'unchanged';
+
+        // Re-encrypt the newest cloud revision under the new key before the
+        // page reports success. Without this, a user who only remembers the
+        // new password can no longer decrypt the latest backup.
+        return rotateCloudBackupKey(token, oldCloudKey).catch(() => 'unreadable');
     };
 
     const deleteAccount = async (password: string, code?: string, backupCode?: string) => {

@@ -957,6 +957,8 @@ export const ZH = {
     'account.change_password_backups_note':
         '修改前保存的备份只能用旧密码打开，下次同步会用新密码保存一份新的备份。其他设备将被登出。',
     'account.change_password_done': '密码已修改，其他设备已被登出。',
+    'account.change_password_backup_warning':
+        '密码已修改，但云端备份未能用新密码重新加密。请保留旧密码，或在所有设备退出前先导出数据。',
     'avatar.change': '更换头像',
     'avatar.remove': '删除头像',
     'avatar.remove_confirm': '删除头像后，其他人就看不到了。确定删除吗？',

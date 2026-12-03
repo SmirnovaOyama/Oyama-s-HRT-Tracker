@@ -996,6 +996,8 @@ export const EN_BASE = {
     'account.change_password_backups_note':
         'Backups saved before the change open only with your old password; the next sync saves a fresh one under the new password. Other devices will be signed out.',
     'account.change_password_done': 'Password changed. Other devices have been signed out.',
+    'account.change_password_backup_warning':
+        'Password changed, but the cloud backup could not be re-encrypted with the new password. Keep your old password, or export your data before you sign out everywhere.',
     'avatar.change': 'Change',
     'avatar.remove': 'Remove',
     'avatar.remove_confirm': 'Remove your avatar? Nobody will be able to see it any more.',
