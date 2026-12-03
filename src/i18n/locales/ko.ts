@@ -219,6 +219,7 @@ export const KO = {
     'drawer.model_confirm': '외부 웹사이트(mahiro.uk)를 방문하려고 합니다. 계속하시겠습니까?',
     'drawer.github_confirm': '외부 웹사이트(github.com)를 방문하려고 합니다. 계속하시겠습니까?',
     'drawer.disclaimer': '면책 조항',
+    'hrt_guide.title': 'HRT 가이드',
     'opsec.title': '일상 보안',
     'pk_demo.title': '모델 데모',
     'model_doc.lead':

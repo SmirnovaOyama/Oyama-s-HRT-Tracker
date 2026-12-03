@@ -388,8 +388,8 @@ const AppViews = ({ shell }: { shell: AppShell }) => {
                                 events={events}
                                 showDialog={showDialog}
                                 onNavigateToDisclaimer={() => handleViewChange('settings-disclaimer')}
-                                onNavigateToOpSec={() => handleViewChange('settings-opsec')}
                                 onNavigateToHrtGuide={() => handleViewChange('settings-hrt-guide')}
+                                onNavigateToOpSec={() => handleViewChange('settings-opsec')}
                                 onShowIntro={() => setShowOnboarding(true)}
                                 onNavigateToTransparency={() => handleViewChange('settings-transparency')}
                                 onNavigateToCredits={() => handleViewChange('settings-credits')}
@@ -566,11 +566,10 @@ const AppViews = ({ shell }: { shell: AppShell }) => {
                             />
                         )}
 
-                        {currentView === 'settings-opsec' && <OpSec onBack={() => handleViewChange('settings')} />}
-
                         {currentView === 'settings-hrt-guide' && (
                             <HrtGuide onBack={() => handleViewChange('settings')} />
                         )}
+                        {currentView === 'settings-opsec' && <OpSec onBack={() => handleViewChange('settings')} />}
 
                         {currentView === 'settings-pk-viz' && <PKDemos onBack={() => handleViewChange('settings')} />}
 

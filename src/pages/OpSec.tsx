@@ -1,8 +1,12 @@
 import React from 'react';
+import GuideArticle, { GUIDE_COLUMN } from '../components/GuideArticle';
 import PageHeader from '../components/PageHeader';
 import { useTranslation } from '../contexts/LanguageContext';
 import { loadOpSecContent, peekOpSecContent, type OpSecContent } from '../content/opsec';
-import GuideArticle, { GUIDE_COLUMN } from '../components/GuideArticle';
+
+interface OpSecProps {
+    onBack: () => void;
+}
 
 /** The guide in the reader's language. Each language is fetched on first
  *  open, which is quick, so until it arrives the page shows only its title. */
@@ -20,7 +24,7 @@ function useOpSecContent(lang: string): OpSecContent | null {
     return peekOpSecContent(lang);
 }
 
-const OpSec: React.FC<{ onBack: () => void }> = ({ onBack }) => {
+const OpSec: React.FC<OpSecProps> = ({ onBack }) => {
     const { lang, t } = useTranslation();
     const content = useOpSecContent(lang);
     if (!content) {

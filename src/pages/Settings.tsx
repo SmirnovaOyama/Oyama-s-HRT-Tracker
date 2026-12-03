@@ -22,8 +22,8 @@ interface SettingsProps {
     events: DoseEvent[];
     showDialog: (type: 'alert' | 'confirm', message: string, onConfirm?: () => void) => void;
     onNavigateToDisclaimer: () => void;
-    onNavigateToOpSec: () => void;
     onNavigateToHrtGuide: () => void;
+    onNavigateToOpSec: () => void;
     onNavigateToPKDemos?: () => void;
     onNavigateToModelGuide: () => void;
     onShowIntro: () => void;
@@ -157,8 +157,8 @@ const Settings: React.FC<SettingsProps> = ({
     events,
     showDialog,
     onNavigateToDisclaimer,
-    onNavigateToOpSec,
     onNavigateToHrtGuide,
+    onNavigateToOpSec,
     onNavigateToPKDemos,
     onNavigateToModelGuide,
     onShowIntro,
@@ -458,8 +458,8 @@ const Settings: React.FC<SettingsProps> = ({
                 <NavRow label={t('transparency.title')} onClick={() => navTo(onNavigateToTransparency, 'about')} />
                 <NavRow label="Credits" onClick={() => navTo(onNavigateToCredits, 'about')} />
                 <NavRow label={t('drawer.disclaimer')} onClick={() => navTo(onNavigateToDisclaimer, 'about')} />
-                <NavRow label={t('opsec.title')} onClick={() => navTo(onNavigateToOpSec, 'about')} />
                 <NavRow label={t('hrt_guide.title')} onClick={() => navTo(onNavigateToHrtGuide, 'about')} />
+                <NavRow label={t('opsec.title')} onClick={() => navTo(onNavigateToOpSec, 'about')} />
                 {/* The intro only ever shows itself once, so this is the only way back
                     to it — and the only way anyone who skipped it can read it. */}
                 <NavRow label={t('settings.show_intro')} onClick={onShowIntro} />

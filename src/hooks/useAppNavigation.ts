@@ -46,8 +46,8 @@ export type ViewKey =
     | 'settings-credits'
     | 'settings-community'
     | 'settings-disclaimer'
-    | 'settings-opsec'
     | 'settings-hrt-guide'
+    | 'settings-opsec'
     | 'settings-pk-viz'
     | 'settings-model'
     | 'settings-milk-tea'
@@ -75,8 +75,8 @@ const VIEW_TAB: Partial<Record<ViewKey, ViewKey>> = {
     'settings-export': 'settings',
     'settings-import': 'settings',
     'settings-transparency': 'settings',
-    'settings-opsec': 'settings',
     'settings-hrt-guide': 'settings',
+    'settings-opsec': 'settings',
     'settings-pk-viz': 'settings',
     'settings-model': 'settings',
     'settings-credits': 'settings',
@@ -147,8 +147,8 @@ const VIEW_ORDER: ViewKey[] = [
     'settings-import',
     'settings-model',
     'settings-transparency',
-    'settings-opsec',
     'settings-hrt-guide',
+    'settings-opsec',
     'settings-pk-viz',
     'settings-credits',
     'settings-community',

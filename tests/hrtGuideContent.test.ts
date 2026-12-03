@@ -1,231 +1,213 @@
 import { describe, expect, it } from 'vitest';
 import katex from 'katex';
-import { loadHrtGuideContent } from '../src/content/hrt-guide';
+import { hrtGuideLangFor, loadHrtGuideContent } from '../src/content/hrtGuide';
+import type { OpSecBlock, OpSecContent } from '../src/content/opsec';
+import { GEL_PRESETS } from '../src/utils/gelUnits';
 
-const DISCLAIMER_NEEDLES = {
-    zh: ['不构成医疗建议', '说明书', '急救'],
-    en: ['not medical advice', 'label', 'emergency'],
+/** The languages the guide is written in, and what the others read. */
+const WRITTEN = ['en', 'ru', 'zh'] as const;
+const FALLBACK = [
+    ['zh-TW', 'zh'],
+    ['yue', 'zh'],
+    ['ja', 'en'],
+    ['ko', 'en'],
+    ['tr', 'en'],
+    ['uk', 'en'],
+] as const;
+
+/** Text in the guide's own script, and its disclaimer's key sentence. */
+const SCRIPT = { en: /[a-z]/i, ru: /[а-яё]/i, zh: /[\u4e00-\u9fff]/ } as const;
+const NOT_ADVICE = {
+    en: /not medical advice/,
+    ru: /не медицинская консультация/,
+    zh: /不构成医疗建议/,
 } as const;
 
-const BASIC_1 = ['before-you-start', 'forms-overview', 'gel', 'oral-sublingual', 'patches'];
+/** Everything about a block except its words. */
+const shape = (content: OpSecContent) =>
+    content.sections.map(section => ({
+        id: section.id,
+        level: section.level,
+        blocks: section.blocks.map((block: OpSecBlock) => {
+            switch (block.type) {
+                case 'ul':
+                case 'ol':
+                    return `${block.type}:${block.items.length}`;
+                case 'warn':
+                    return `warn:${block.kind ?? 'warning'}`;
+                case 'callout':
+                    return `callout:${block.kind}`;
+                case 'math':
+                    return `math:${block.text}:${block.caption ? 'caption' : ''}`;
+                case 'mermaid':
+                    return `mermaid:${block.caption ? 'caption' : ''}`;
+                default:
+                    return block.type;
+            }
+        }),
+    }));
 
-const BASIC_2 = ['injections', 'anti-androgens', 'progesterone', 'testosterone', 'missed-overdose'];
+const blockStrings = (block: OpSecBlock): string[] => {
+    if (block.type === 'ul' || block.type === 'ol') return block.items;
+    if (block.type === 'math') return block.caption ? [block.caption] : [];
+    if (block.type === 'mermaid') return block.caption ? [block.code, block.caption] : [block.code];
+    return [block.text];
+};
 
-const ADVANCED_1 = ['breast', 'mood', 'mania-psychosis-sleep', 'vte', 'liver-gallbladder', 'prolactin-meningioma'];
-
-const ADVANCED_2 = [
-    'cardio-metabolic-bone',
-    'skin-sites',
-    'sexual-fertility',
-    'bleeding',
-    'labs',
-    'interactions-surgery',
+const strings = (content: OpSecContent, skipSection?: string): string[] => [
+    content.title,
+    content.contentsLabel,
+    content.disclaimerTitle,
+    ...content.disclaimer,
+    content.intro,
+    content.basicHeading,
+    content.advancedHeading,
+    content.advancedNote,
+    content.extendedHeading,
+    content.extendedNote,
+    ...content.sections
+        .filter(section => section.id !== skipSection)
+        .flatMap(section => [section.title, ...section.blocks.flatMap(blockStrings)]),
 ];
 
-const ALL_SECTIONS = [
-    'before-you-start',
-    'forms-overview',
-    'gel',
-    'oral-sublingual',
-    'patches',
-    'injections',
-    'anti-androgens',
-    'progesterone',
-    'testosterone',
-    'missed-overdose',
-    'breast',
-    'mood',
-    'mania-psychosis-sleep',
-    'vte',
-    'liver-gallbladder',
-    'prolactin-meningioma',
-    'cardio-metabolic-bone',
-    'skin-sites',
-    'sexual-fertility',
-    'bleeding',
-    'labs',
-    'interactions-surgery',
-    'pharmacokinetics',
-    'evidence',
-    'emergency',
-    'references',
-];
+const sectionText = (content: OpSecContent, id: string): string => {
+    const section = content.sections.find(s => s.id === id);
+    if (!section) throw new Error(`no section ${id}`);
+    return section.blocks.flatMap(blockStrings).join('\n');
+};
 
-describe('HRT guide content', () => {
-    it.each(['zh', 'en'] as const)('%s has a title, intro and disclaimer', async lang => {
+/** Numbers as the language writes them: a decimal comma in Russian. */
+const num = (lang: string, n: number) => (lang === 'ru' ? String(n).replace('.', ',') : String(n));
+
+describe('HRT guide', () => {
+    it.each(WRITTEN)('%s opens with a disclaimer that says what the guide is not', async lang => {
         const content = await loadHrtGuideContent(lang);
-        expect(content.title.trim().length).toBeGreaterThan(0);
-        expect(content.intro.trim().length).toBeGreaterThan(0);
+        expect(content.disclaimerTitle.trim().length).toBeGreaterThan(0);
         expect(content.disclaimer.length).toBeGreaterThanOrEqual(3);
-        const text = content.disclaimer.join(' ').toLowerCase();
-        for (const needle of DISCLAIMER_NEEDLES[lang]) {
-            expect(text).toContain(needle.toLowerCase());
-        }
-        expect(content.basicHeading.trim().length).toBeGreaterThan(0);
-        expect(content.advancedHeading.trim().length).toBeGreaterThan(0);
-        expect(content.extendedHeading.trim().length).toBeGreaterThan(0);
+        const disclaimer = content.disclaimer.join(' ');
+        expect(disclaimer).toMatch(NOT_ADVICE[lang]);
     });
 
-    it('falls back to Chinese for zh-TW and yue, and to English for other languages', async () => {
-        const [zh, en, zhTw, yue, ja] = await Promise.all([
-            loadHrtGuideContent('zh'),
-            loadHrtGuideContent('en'),
-            loadHrtGuideContent('zh-TW'),
-            loadHrtGuideContent('yue'),
-            loadHrtGuideContent('ja'),
-        ]);
-        expect(zhTw).toBe(zh);
-        expect(yue).toBe(zh);
-        expect(ja).toBe(en);
+    it.each(WRITTEN)('%s matches the English guide block for block', async lang => {
+        const [content, en] = await Promise.all([loadHrtGuideContent(lang), loadHrtGuideContent('en')]);
+        expect(shape(content)).toEqual(shape(en));
     });
 
-    it.each(['zh', 'en'] as const)('%s has the first basic sections in order', async lang => {
+    it.each(WRITTEN)('%s has no empty text, dashes or arrows', async lang => {
         const content = await loadHrtGuideContent(lang);
-        expect(content.sections.map(section => section.id)).toEqual(expect.arrayContaining(BASIC_1));
-        for (const id of BASIC_1) {
-            const section = content.sections.find(item => item.id === id);
-            expect(section?.level).toBe('basic');
-            expect(section?.title.trim().length).toBeGreaterThan(0);
-            expect(section?.blocks.length).toBeGreaterThan(0);
-        }
-    });
-
-    it.each(['zh', 'en'] as const)('%s explains the gel ruler in grams and milligrams', async lang => {
-        const content = await loadHrtGuideContent(lang);
-        const gel = content.sections.find(section => section.id === 'gel');
-        const text = JSON.stringify(gel);
-        for (const needle of ['0.06%', '0.6 mg', '1.25 g', '0.75 mg', '2.5 g', '1.5 mg']) {
-            expect(text).toContain(needle);
-        }
-        expect(text).toMatch(/包装|标签|说明书|label|pack/i);
-    });
-
-    it.each(['zh', 'en'] as const)('%s has the second basic sections in order', async lang => {
-        const content = await loadHrtGuideContent(lang);
-        expect(content.sections.map(section => section.id)).toEqual(expect.arrayContaining(BASIC_2));
-        for (const id of BASIC_2) {
-            const section = content.sections.find(item => item.id === id);
-            expect(section?.level).toBe('basic');
-            expect(section?.blocks.length).toBeGreaterThan(0);
-        }
-    });
-
-    it.each(['zh', 'en'] as const)('%s says testosterone is not contraception', async lang => {
-        const content = await loadHrtGuideContent(lang);
-        const text = JSON.stringify(content.sections.find(section => section.id === 'testosterone'));
-        expect(text).toMatch(lang === 'zh' ? /不是避孕|不能避孕/ : /not (a )?contraception|not birth control/i);
-    });
-
-    it.each(['zh', 'en'] as const)('%s has the first advanced sections in order', async lang => {
-        const content = await loadHrtGuideContent(lang);
-        expect(content.sections.map(section => section.id)).toEqual(expect.arrayContaining(ADVANCED_1));
-        for (const id of ADVANCED_1) {
-            const section = content.sections.find(item => item.id === id);
-            expect(section?.level).toBe('advanced');
-            expect(section?.blocks.length).toBeGreaterThan(0);
-        }
-    });
-
-    it.each(['zh', 'en'] as const)('%s makes VTE and mania urgent', async lang => {
-        const content = await loadHrtGuideContent(lang);
-        const vte = JSON.stringify(content.sections.find(section => section.id === 'vte'));
-        const mania = JSON.stringify(content.sections.find(section => section.id === 'mania-psychosis-sleep'));
-        expect(vte).toMatch(lang === 'zh' ? /急救|立即就医/ : /emergency|urgent/i);
-        expect(mania).toMatch(lang === 'zh' ? /急救|立即|精神科/ : /emergency|urgent|psychiatric/i);
-    });
-
-    it.each(['zh', 'en'] as const)('%s has the second advanced sections in order', async lang => {
-        const content = await loadHrtGuideContent(lang);
-        const ids = content.sections.map(section => section.id);
-        const advanced2 = ids.filter(id => ADVANCED_2.includes(id));
-        expect(advanced2).toEqual(ADVANCED_2);
-        expect(ids[ids.indexOf('prolactin-meningioma') + 1]).toBe('cardio-metabolic-bone');
-        for (const id of ADVANCED_2) {
-            const section = content.sections.find(item => item.id === id);
-            expect(section?.level).toBe('advanced');
-            expect(section?.blocks.length).toBeGreaterThan(0);
-        }
-    });
-
-    it.each(['zh', 'en'] as const)('%s lists the core monitoring labs', async lang => {
-        const content = await loadHrtGuideContent(lang);
-        const text = JSON.stringify(content.sections.find(section => section.id === 'labs')).toLowerCase();
-        for (const needle of lang === 'zh'
-            ? ['雌二醇', '睾酮', '血常规', '肝']
-            : ['estradiol', 'testosterone', 'cbc', 'liver']) {
-            expect(text).toContain(needle);
-        }
-    });
-
-    it.each(['zh', 'en'] as const)('%s has all 26 sections in order with matching levels', async lang => {
-        const content = await loadHrtGuideContent(lang);
-        expect(content.sections.map(section => section.id)).toEqual(ALL_SECTIONS);
-        const levels = content.sections.map(section => section.level);
-        expect(levels.lastIndexOf('basic')).toBeLessThan(levels.indexOf('advanced'));
-        expect(levels.lastIndexOf('advanced')).toBeLessThan(levels.indexOf('extended'));
-    });
-
-    it('keeps the planned block shape in every section in both languages', async () => {
-        const [zh, en] = await Promise.all([loadHrtGuideContent('zh'), loadHrtGuideContent('en')]);
-        for (const section of zh.sections) {
-            expect(section.blocks.length).toBeGreaterThanOrEqual(3);
-            expect(section.blocks.length).toBeLessThanOrEqual(6);
-            expect(section.blocks.some(block => block.type === 'warn' || block.type === 'callout')).toBe(true);
-            const enSection = en.sections.find(item => item.id === section.id);
-            expect(enSection).toBeDefined();
-            expect(enSection?.blocks.map(block => block.type)).toEqual(section.blocks.map(block => block.type));
-        }
-    });
-
-    it.each(['zh', 'en'] as const)('%s has no empty strings or forbidden punctuation', async lang => {
-        const content = await loadHrtGuideContent(lang);
-        const strings = [
-            content.title,
-            content.contentsLabel,
-            content.disclaimerTitle,
-            ...content.disclaimer,
-            content.intro,
-            content.basicHeading,
-            content.advancedHeading,
-            content.advancedNote,
-            content.extendedHeading,
-            content.extendedNote,
-            ...content.sections.flatMap(section => [
-                section.title,
-                ...section.blocks.flatMap(block => {
-                    if (block.type === 'ul' || block.type === 'ol') return block.items;
-                    if (block.type === 'math') return block.caption ? [block.caption] : [];
-                    if (block.type === 'mermaid') return block.caption ? [block.code, block.caption] : [block.code];
-                    return [block.text];
-                }),
-            ]),
-        ];
-        for (const text of strings) {
+        for (const text of strings(content)) {
             expect(text.trim().length).toBeGreaterThan(0);
             expect(text).not.toMatch(/—|→/);
         }
     });
 
-    it.each(['zh', 'en'] as const)('%s closes every cited PMID in the references', async lang => {
-        const content = await loadHrtGuideContent(lang);
-        const body = JSON.stringify(content.sections.filter(section => section.id !== 'references'));
-        const cited = new Set([...body.matchAll(/PMID\s*(\d{7,8})/g)].map(match => match[1]));
-        const references = content.sections.find(section => section.id === 'references');
-        const refsText = JSON.stringify(references);
-        for (const pmid of cited) {
-            expect(refsText).toContain(pmid);
-        }
-        expect(cited.size).toBeGreaterThanOrEqual(20);
+    it.each(['ru', 'zh'] as const)('%s is written in its own language, apart from the citations', async lang => {
+        const [content, en] = await Promise.all([loadHrtGuideContent(lang), loadHrtGuideContent('en')]);
+        const english = new Set(strings(en, 'sources'));
+        const copied = strings(content, 'sources').filter(text => english.has(text));
+        expect(copied).toEqual([]);
+        for (const text of strings(content, 'sources')) expect(text).toMatch(SCRIPT[lang]);
     });
 
-    it.each(['zh', 'en'] as const)('%s has renderable display math', async lang => {
+    it.each(FALLBACK)('%s reads the %s text until it is translated', async (lang, nearest) => {
+        expect(hrtGuideLangFor(lang)).toBe(nearest);
+        expect(await loadHrtGuideContent(lang)).toBe(await loadHrtGuideContent(nearest));
+    });
+
+    // The Chinese text is written in an academic register: its claims carry
+    // author-year citations, and each one must be a paper in its reference list.
+    it('zh cites its claims by author and year, and only papers it lists', async () => {
+        const content = await loadHrtGuideContent('zh');
+        const references = sectionText(content, 'sources');
+        const body = strings(content, 'sources').join('\n');
+        const cited = [...body.matchAll(/([A-Z][A-Za-z' ]+?)(?: 等| 和 Cheung|、Liang 和 Cheung)?，(\d{4})/g)];
+        expect(cited.length).toBeGreaterThan(30);
+        for (const [, author, year] of cited) {
+            const surname = author.trim().split(' ').pop() as string;
+            expect(references, `${author} ${year}`).toMatch(new RegExp(`${surname}[^\\n]*?\\b${year};`));
+        }
+    });
+
+    it.each(WRITTEN)('%s has formulas that render', async lang => {
         const content = await loadHrtGuideContent(lang);
-        const math = content.sections.flatMap(section => section.blocks).filter(block => block.type === 'math');
-        expect(math.length).toBeGreaterThan(0);
-        for (const block of math) {
+        const formulas = content.sections
+            .flatMap(section => section.blocks)
+            .filter((block): block is Extract<OpSecBlock, { type: 'math' }> => block.type === 'math');
+        expect(formulas.length).toBeGreaterThan(0);
+        for (const block of formulas) {
             expect(() =>
                 katex.renderToString(block.text, { displayMode: true, throwOnError: true, strict: 'ignore' }),
             ).not.toThrow();
         }
+    });
+
+    it('keeps section ids unique and ordered by reading level', async () => {
+        const content = await loadHrtGuideContent('en');
+        const ids = content.sections.map(section => section.id);
+        expect(new Set(ids).size).toBe(ids.length);
+        for (const id of ids) expect(id).toMatch(/^[a-z][a-z0-9-]*$/);
+
+        const levels = content.sections.map(section => section.level);
+        expect(levels.lastIndexOf('basic')).toBeLessThan(levels.indexOf('advanced'));
+        expect(levels.lastIndexOf('advanced')).toBeLessThan(levels.indexOf('extended'));
+    });
+
+    // The gel section tells a newcomer what one ruler, one pump and one gram
+    // hold. Those numbers must be the ones the dose form converts with.
+    it.each(WRITTEN)('%s states the gel amounts the dose form uses', async lang => {
+        const gel = sectionText(await loadHrtGuideContent(lang), 'gel');
+        const g = lang === 'ru' ? 'г' : 'g';
+        const mg = lang === 'ru' ? 'мг' : 'mg';
+        for (const id of ['oestrogel-cn-ruler', 'oestrogel-pump', 'generic-006', 'sandrena-1']) {
+            const preset = GEL_PRESETS.find(p => p.id === id);
+            if (!preset) throw new Error(`no gel preset ${id}`);
+            expect(gel, id).toContain(`${num(lang, preset.gramsPerUnit)} ${g}`);
+            expect(gel, id).toContain(`${num(lang, preset.mgPerUnit)} ${mg}`);
+        }
+    });
+
+    it.each(WRITTEN)('%s covers the reactions and the emergencies it was written for', async lang => {
+        const content = await loadHrtGuideContent(lang);
+        const ids = content.sections.map(section => section.id);
+        for (const id of [
+            'gel',
+            'breast-lumps',
+            'mood',
+            'tiredness',
+            'liver-gallbladder',
+            'bleeding',
+            'interactions-surgery',
+            'sexual-fertility',
+            'red-flags',
+            'sources',
+        ]) {
+            expect(ids).toContain(id);
+        }
+        // Every paper in the list carries its PubMed id, so a reader can check it.
+        const sources = content.sections.find(section => section.id === 'sources');
+        const papers = (sources?.blocks ?? [])
+            .flatMap(block => (block.type === 'ul' ? block.items : []))
+            .filter(item => /\b(19|20)\d\d;/.test(item));
+        expect(papers.length).toBeGreaterThan(40);
+        for (const paper of papers) expect(paper).toMatch(/PMID \d{7,8}\.$/);
+    });
+
+    // The safety sections were added in a deliberate order, the same in every
+    // language, so a reader looking for bleeding or fertility advice finds it
+    // where the contents list promises.
+    it('places the added safety sections in the agreed order', async () => {
+        const content = await loadHrtGuideContent('en');
+        const ids = content.sections.map(section => section.id);
+        const order = [
+            'tiredness',
+            'liver-gallbladder',
+            'bleeding',
+            'interactions-surgery',
+            'sexual-fertility',
+            'red-flags',
+        ];
+        const positions = order.map(id => ids.indexOf(id));
+        for (const position of positions) expect(position).toBeGreaterThanOrEqual(0);
+        expect(positions).toEqual([...positions].sort((a, b) => a - b));
     });
 });

@@ -687,8 +687,8 @@ export const EN_BASE = {
     'time.days': '{n}d ago',
 
     'disclaimer.title': 'Disclaimer',
-    'opsec.title': 'Everyday security',
     'hrt_guide.title': 'HRT guide',
+    'opsec.title': 'Everyday security',
     'pk_demo.title': 'Model demos',
     'model_doc.lead':
         'The curve on the Overview is an estimate worked out from every dose you log, not a measurement. The charts below use the same calculation.',

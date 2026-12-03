@@ -3,31 +3,32 @@ import katex from 'katex';
 import 'katex/dist/katex.min.css';
 import PageHeader, { PAGE_COLUMN } from './PageHeader';
 import { useTranslation } from '../contexts/LanguageContext';
-import type { GuideBlock, GuideCalloutKind, GuideContent, GuideSection } from '../content/guide/types';
+import type { OpSecBlock, OpSecCalloutKind, OpSecContent, OpSecSection } from '../content/opsec';
 import { scrollParent } from '../utils/scrollParent';
-import { Info, Warning } from './icons';
+import { Alert, Info } from './icons';
 import '../styles/opsec.css';
 
 /** The reading column stays at the app's width on a phone and grows just
  *  enough for the contents rail on a wide desktop. */
 export const GUIDE_COLUMN = `${PAGE_COLUMN} min-[1200px]:max-w-[57rem]`;
 
-/** Which callouts ask the reader to be careful. Those carry the app's warning
- *  mark; the rest are a quiet note with an info mark. */
-const CAREFUL: ReadonlySet<GuideCalloutKind> = new Set(['important', 'warning', 'caution']);
+/** Which callouts ask the reader to be careful. Those carry the mark the
+ *  app's dose advisory uses, an exclamation in a circle, in the warning
+ *  colour; the rest are a quiet note with the matching info circle. */
+const CAREFUL: ReadonlySet<OpSecCalloutKind> = new Set(['important', 'warning', 'caution']);
 
 /** A Markdown alert drawn as the app's quiet filled note: a small mark and the
  *  sentence, with no label, coloured edge or tint. A screen reader still
  *  hears what kind of note it is, in the reader's language. */
-const Callout: React.FC<{ kind: GuideCalloutKind; text: string }> = ({ kind, text }) => {
+const Callout: React.FC<{ kind: OpSecCalloutKind; text: string }> = ({ kind, text }) => {
     const { t } = useTranslation();
     const careful = CAREFUL.has(kind);
-    const Icon = careful ? Warning : Info;
+    const Icon = careful ? Alert : Info;
     return (
         <aside className="opsec-callout" role="note">
             <span className="icon-line">
                 <Icon
-                    size={13}
+                    size={15}
                     aria-hidden="true"
                     className={careful ? 'text-[var(--warning)]' : 'text-[var(--text-muted)]'}
                 />
@@ -127,7 +128,7 @@ const MermaidBlock: React.FC<{ code: string; caption?: string }> = ({ code, capt
     );
 };
 
-const Block: React.FC<{ block: GuideBlock }> = ({ block }) => {
+const Block: React.FC<{ block: OpSecBlock }> = ({ block }) => {
     switch (block.type) {
         case 'p':
             return <p>{block.text}</p>;
@@ -157,7 +158,7 @@ const Block: React.FC<{ block: GuideBlock }> = ({ block }) => {
     }
 };
 
-const Section: React.FC<{ section: GuideSection }> = ({ section }) => (
+const Section: React.FC<{ section: OpSecSection }> = ({ section }) => (
     <section id={section.id} className="opsec-section scroll-mt-24">
         <h3>{section.title}</h3>
         <div className="opsec-section-body">
@@ -172,7 +173,7 @@ const Section: React.FC<{ section: GuideSection }> = ({ section }) => (
  *  plain list, the one being read in the accent's ink. It keeps that one in
  *  view when the list is taller than the window. */
 const Contents: React.FC<{
-    sections: GuideSection[];
+    sections: OpSecSection[];
     active: number;
     label: string;
     onJump: (id: string) => void;
@@ -212,12 +213,16 @@ const Contents: React.FC<{
     );
 };
 
-/** The shared renderer for every guide-style document (the operations and
- *  security guide today, the HRT guide next). It lays out the disclaimer,
- *  intro and the three reading levels, with the section contents beside the
- *  article on a wide screen. All the document-specific text arrives through
- *  `content`; the layout and the `opsec-*` styles are the same for both. */
-const GuideArticle: React.FC<{ content: GuideContent; onBack: () => void }> = ({ content, onBack }) => {
+/** A long-form guide: a disclaimer, an introduction, then three reading
+ *  levels of sections with a contents rail beside them on a wide screen. The
+ *  security guide and the HRT guide are both read through it. */
+const GuideArticle: React.FC<{
+    content: OpSecContent;
+    onBack: () => void;
+    /** The language of the text when it differs from the app's, so that the
+     *  browser hyphenates a fallback text by its own rules. */
+    textLang?: string;
+}> = ({ content, onBack, textLang }) => {
     const basic = React.useMemo(() => content.sections.filter(s => s.level === 'basic'), [content]);
     const advanced = React.useMemo(() => content.sections.filter(s => s.level === 'advanced'), [content]);
     const extended = React.useMemo(() => content.sections.filter(s => s.level === 'extended'), [content]);
@@ -274,7 +279,7 @@ const GuideArticle: React.FC<{ content: GuideContent; onBack: () => void }> = ({
             <PageHeader onBack={onBack} title={content.title} columnClassName={GUIDE_COLUMN} />
             <div className={`${GUIDE_COLUMN} pt-2`}>
                 <div className="grid grid-cols-1 gap-12 min-[1200px]:grid-cols-[minmax(0,40rem)_11rem]">
-                    <article ref={articleRef} className="opsec-prose min-w-0">
+                    <article ref={articleRef} className="opsec-prose min-w-0" lang={textLang}>
                         <section className="opsec-disclaimer">
                             <h2>{content.disclaimerTitle}</h2>
                             {content.disclaimer.map((paragraph, i) => (
