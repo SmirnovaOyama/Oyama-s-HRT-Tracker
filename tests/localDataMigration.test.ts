@@ -201,6 +201,18 @@ describe('mergeLocalDataIntoAccount', () => {
         expect(JSON.parse(storage.getItem(modeKeyFor(ACCOUNT, 'transfem', 'supplies')) ?? '[]')).toHaveLength(1);
     });
 
+    it('counts a signed-out plan that belongs to the inactive mode', () => {
+        const storage = new MemoryStorage();
+        storage.setItem(modeKeyFor(LOCAL, 'transmasc', 'plan'), JSON.stringify([planItem('m1')]));
+        storage.setItem(modeKeyFor(LOCAL, 'transmasc', 'plan-at'), '123');
+
+        const result = mergeLocalDataIntoAccount(storage, ACCOUNT, 'transfem');
+
+        expect(result?.added.plan).toBe(1);
+        expect(result?.totalAdded).toBe(1);
+        expect(JSON.parse(storage.getItem(modeKeyFor(ACCOUNT, 'transmasc', 'plan')) ?? '[]')).toHaveLength(1);
+    });
+
     it('does not overwrite a plan or quick dose the account already has', () => {
         const storage = new MemoryStorage();
         storage.setItem(modeKeyFor(LOCAL, 'transfem', 'plan'), JSON.stringify([planItem('local-plan', 2)]));

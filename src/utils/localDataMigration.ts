@@ -390,9 +390,12 @@ export const mergeLocalDataIntoAccount = (
         }
     }
 
-    const accountPlanItems = account.modes[activeMode].plan?.length ?? 0;
-    const mergedPlanItems = merged.merged.modes[activeMode].plan?.length ?? 0;
-    const planAdded = Math.max(0, mergedPlanItems - accountPlanItems);
+    let planAdded = 0;
+    for (const mode of MODE_KEYS) {
+        const accountPlanItems = account.modes[mode].plan?.length ?? 0;
+        const mergedPlanItems = merged.merged.modes[mode].plan?.length ?? 0;
+        planAdded += Math.max(0, mergedPlanItems - accountPlanItems);
+    }
 
     const added: LocalImportAdded = {
         events: 0,
