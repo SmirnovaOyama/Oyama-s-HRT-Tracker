@@ -5,6 +5,7 @@ import { AppTheme } from '../constants';
 import { DoseEvent, PKCustomParams } from '../../logic';
 import { useHRTMode } from '../contexts/HRTModeContext';
 import { usePixelCats, CatStyle } from '../contexts/PixelCatContext';
+import { useChristmas } from '../lib/season';
 import Switch from '../components/Switch';
 import { settingsSection, rowBleed } from '../components/SettingsListItem';
 import PageHeader, { PAGE_COLUMN } from '../components/PageHeader';
@@ -203,6 +204,7 @@ const Settings: React.FC<SettingsProps> = ({
 }) => {
     const { mode } = useHRTMode();
     const { showCats, setShowCats, catStyle, setCatStyle } = usePixelCats();
+    const christmas = useChristmas();
     const [cat, setCat] = useState<SettingsCat>(_savedCat);
     const [mobileView, setMobileView] = useState<MobileView>(mobileViewFromHistory);
     // A hint, not a countdown: the row is read when Settings opens. The page
@@ -379,6 +381,15 @@ const Settings: React.FC<SettingsProps> = ({
                     checked={showPrediction}
                     onChange={setShowPrediction}
                 />
+                {/* Only in the season: the rest of the year there is nothing to turn off. */}
+                {christmas.season && (
+                    <SwitchRow
+                        label={t('settings.christmas')}
+                        desc={t('settings.christmas_desc')}
+                        checked={christmas.on}
+                        onChange={christmas.set}
+                    />
+                )}
                 <SwitchRow
                     label={t('settings.pixel_cats')}
                     desc={t('settings.pixel_cats_desc')}

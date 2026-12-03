@@ -121,6 +121,8 @@ export const UK = {
     'settings.cat_style.flag': 'Прапор',
     'settings.cat_style.blue': 'Блакитний',
     'settings.cat_style.pink': 'Рожевий',
+    'settings.christmas': 'Різдвяні прикраси',
+    'settings.christmas_desc': 'Шапки на котиках, піксельна гірлянда й трохи снігу до 6 січня',
     'settings.pixel_cats': 'Піксельні котики',
     'settings.pixel_cats_desc': 'Показувати піксельних котиків в огляді та на порожніх сторінках',
     'settings.prediction': 'Крива прогнозу',

@@ -1133,6 +1133,64 @@ path.ink-draw {
     animation: px-zzz 4.6s ease-in-out infinite;
 }
 
+/* Christmas snow in the title bar (PixelSnow). It falls in 2px steps, the
+   grain of the pixels themselves, and fades out before the bar's lower edge. */
+.pixel-snow {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    container-type: size;
+    -webkit-mask-image: linear-gradient(to bottom, #000 50%, transparent);
+    mask-image: linear-gradient(to bottom, #000 50%, transparent);
+}
+.pixel-flake {
+    position: absolute;
+    top: -6px;
+    fill: var(--pixel-snow);
+    animation: pixel-fall linear infinite;
+    animation-timing-function: steps(45);
+}
+@media (max-width: 639px) {
+    .pixel-flake-wide {
+        display: none;
+    }
+}
+@keyframes pixel-fall {
+    from {
+        transform: translate(0, 0);
+    }
+    50% {
+        transform: translate(var(--drift), 50cqh);
+    }
+    to {
+        transform: translate(0, calc(100cqh + 6px));
+    }
+}
+
+/* Christmas lights along the title bar's top edge (PixelLights). Alternate
+   bulbs catch the light in turn, in whole steps. */
+.pixel-lights {
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    pointer-events: none;
+}
+.pixel-glint-a {
+    animation: pixel-glint 3.2s steps(1) infinite;
+}
+.pixel-glint-b {
+    animation: pixel-glint 3.2s steps(1) -1.6s infinite;
+}
+@keyframes pixel-glint {
+    0% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0;
+    }
+}
+
 /* ── reduced motion ─────────────────────────────────────────────────────────
    Everything still lands in the same end state; it just gets there at once.
    Collapsibles keep grid-template-rows, so they still open and close. */
@@ -1189,6 +1247,14 @@ path.ink-draw {
         animation: none;
     }
     /* Hold a single resting pose instead of flicking between frames. */
+    .pixel-flake {
+        animation: none;
+        transform: translateY(var(--rest));
+    }
+    .pixel-glint-a,
+    .pixel-glint-b {
+        animation: none;
+    }
     .px-ear-rest,
     .px-ear-twitch,
     .px-blink,

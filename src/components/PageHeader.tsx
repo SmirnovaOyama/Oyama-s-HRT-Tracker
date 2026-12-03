@@ -1,6 +1,9 @@
 import React from 'react';
 import { ArrowLeft } from './icons';
 import { useTranslation } from '../contexts/LanguageContext';
+import PixelSnow from './PixelSnow';
+import PixelLights from './PixelLights';
+import { useChristmas } from '../lib/season';
 
 /**
  * The reading column every page sits in: one width, one side padding, centred
@@ -103,6 +106,9 @@ const PageHeader: React.FC<{
     columnClassName?: string;
 }> = ({ title, subtitle, onBack, actions, columnClassName = PAGE_COLUMN }) => {
     const { t } = useTranslation();
+    // The lights hang 18px into the bar; a little more room above the title
+    // keeps the bulbs from brushing its cap height.
+    const lights = useChristmas().on;
     // A zero-height marker just above the sticky bar: once it has scrolled out
     // of view, content is passing under the bar and the hairline shows.
     const [marker, setMarker] = React.useState<HTMLDivElement | null>(null);
@@ -120,7 +126,9 @@ const PageHeader: React.FC<{
             <div
                 className={`glass glass-bar sticky top-0 z-20 transition-shadow ${scrolled ? 'shadow-[inset_0_calc(-1*var(--hairline))_0_var(--border)]' : ''}`}
             >
-                <div className={`${columnClassName} pt-4 pb-3`}>
+                <PixelSnow />
+                <PixelLights />
+                <div className={`${columnClassName} relative ${lights ? 'pt-6' : 'pt-4'} pb-3`}>
                     {/* The actions share the title's line, centred on it, as in
                         Oyama Journal: set against the whole block they floated
                         between the title and the line under it, level with

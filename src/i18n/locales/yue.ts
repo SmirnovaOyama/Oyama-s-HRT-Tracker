@@ -149,6 +149,8 @@ export const YUE = {
     'settings.cat_style.flag': '旗幟',
     'settings.cat_style.blue': '純藍',
     'settings.cat_style.pink': '純粉',
+    'settings.christmas': '聖誕裝飾',
+    'settings.christmas_desc': '貓貓戴聖誕帽，標題欄掛住像素彩燈、飄啲雪，到 1 月 6 號為止',
     'settings.pixel_cats': '像素貓貓',
     'settings.pixel_cats_desc': '喺總覽同空白頁面顯示像素貓貓',
     'settings.prediction': '預測曲線',

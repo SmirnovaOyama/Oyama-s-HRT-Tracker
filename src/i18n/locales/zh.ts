@@ -109,6 +109,8 @@ export const ZH = {
     'settings.cat_style.flag': '旗帜',
     'settings.cat_style.blue': '纯蓝',
     'settings.cat_style.pink': '纯粉',
+    'settings.christmas': '圣诞装扮',
+    'settings.christmas_desc': '猫猫戴圣诞帽，标题栏挂像素彩灯、飘一点雪，到 1 月 6 日为止',
     'settings.pixel_cats': '像素猫猫',
     'settings.pixel_cats_desc': '在概览和空白页面显示像素猫猫',
     'settings.prediction': '预测曲线',
