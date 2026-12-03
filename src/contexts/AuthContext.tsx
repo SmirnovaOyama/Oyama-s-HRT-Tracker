@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { authService, User, AuthResponse, rememberDevicePass, sessionIdFromToken } from '../services/auth';
 import { cacheCloudKey, deriveAndCacheCloudKey, getCloudKey } from '../utils/cloudBackup';
-import { clearAccountHealthData } from '../utils/backupState';
+import { clearSessionStorage } from '../utils/sessionCleanup';
 import { rewrapLiveShareKeys } from '../services/sharing';
 import { UNAUTHORIZED_EVENT } from '../services/apiClient';
 import { useDialog } from './DialogContext';
@@ -111,17 +111,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         await deriveAndCacheCloudKey(password, data.user.id);
     };
 
-    // Clear this device's copy of the session. Split out so the forced sign-out
-    // below can reuse it without trying to revoke a session the server has
-    // already destroyed. Explicit sign-out and account deletion also remove the
-    // account's unencrypted health records; a forced 401 leaves them in place so
-    // a temporary network/session problem does not destroy local data.
-    const clearLocalSession = (clearHealthData = false) => {
-        if (clearHealthData && user) clearAccountHealthData(localStorage, user.id);
+    // Clear this device's copy of the session. Health records are deliberately
+    // left in place: signing out or deleting the account must not destroy the
+    // local copy the UI and PRIVACY.md promise to keep. Split out so the forced
+    // sign-out below can reuse it without trying to revoke a session the server
+    // has already destroyed.
+    const clearLocalSession = () => {
+        clearSessionStorage(localStorage);
         setToken(null);
         setUser(null);
-        localStorage.removeItem('auth_token');
-        localStorage.removeItem('auth_user');
         markWeakPassword(false);
         cacheCloudKey(null);
     };
@@ -143,7 +141,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
                 /* revoke is best-effort */
             }
         }
-        clearLocalSession(true);
+        clearLocalSession();
     };
 
     // When the server reports the session is no longer valid, drop the stale
@@ -197,7 +195,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         if (!token) return;
         await authService.deleteAccount(token, password, code, backupCode);
         // The account delete already dropped every sessions row for this user.
-        clearLocalSession(true);
+        clearLocalSession();
     };
 
     return (
