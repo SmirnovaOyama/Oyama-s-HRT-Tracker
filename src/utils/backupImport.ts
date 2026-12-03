@@ -206,6 +206,19 @@ export function processImportedDataToStorage(
             const evs = Array.isArray(block.events) ? sanitizeImportedEvents(block.events) : [];
             const ls = Array.isArray(block.labResults) ? sanitizeImportedLabResults(block.labResults) : [];
             const tmps = Array.isArray(block.doseTemplates) ? sanitizeImportedTemplates(block.doseTemplates) : [];
+
+            // A present array with entries that all fail sanitization is not
+            // the same as an explicitly empty array. Treating it as empty would
+            // tombstone every existing record for that category, so refuse the
+            // whole import before anything is written.
+            if (
+                (Array.isArray(block.events) && block.events.length > 0 && evs.length === 0) ||
+                (Array.isArray(block.labResults) && block.labResults.length > 0 && ls.length === 0) ||
+                (Array.isArray(block.doseTemplates) && block.doseTemplates.length > 0 && tmps.length === 0)
+            ) {
+                throw new Error('No valid entries');
+            }
+
             if (m === mode) {
                 if (Array.isArray(block.events)) {
                     newEvents = evs;
@@ -324,6 +337,10 @@ export function processImportedDataToStorage(
             });
             importedOtherMode = true;
             newEvents = keepEvs;
+            // A v1 file is single-mode. If every event in it belongs to the
+            // other mode, this file says nothing about the active mode's
+            // events; do not turn the empty remainder into a delete-all.
+            if (!keepEvs.length) replaced.events = false;
         }
         const labBelongs = (l: LabResult) => (mode === 'transmasc' ? isT_LabUnit(l.unit) : !isT_LabUnit(l.unit));
         const keepLs: LabResult[] = [];
@@ -348,6 +365,9 @@ export function processImportedDataToStorage(
             });
             importedOtherMode = true;
             newLabs = keepLs;
+            // Same rule for v1 labs: T-unit records routed elsewhere must not
+            // wipe the active mode's E2 lab history.
+            if (!keepLs.length) replaced.labResults = false;
         }
     }
 
