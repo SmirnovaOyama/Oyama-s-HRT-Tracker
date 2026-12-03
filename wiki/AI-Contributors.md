@@ -82,9 +82,10 @@ claim it passed.
 - A release is built from a tag, with CI, and published. Do not retag or move a
   release.
 - During the 1.6 cycle, `main` stays at 1.5.4 and the rc worktree carries
-  `1.6.0-rc.6`. Current stage rc6: this stage is the HRT guide update, rc7 – rc9
-  are reserved for the cooperating maintainer's later features, and rc10 final
-  review is deferred. The rc stages are tags (`v1.6-rc1` … `v1.6-rc10`) on
+  `1.6.0-rc.7`. Current stage rc7: this stage adds the signed-out record import
+  and read-only local-data diagnostics, rc8 – rc9 are reserved for the
+  cooperating maintainer's later features, and rc10 final review is deferred.
+  The rc stages are tags (`v1.6-rc1` … `v1.6-rc10`) on
   `release/1.6-rc`, not ten branches; `release/1.6-rc5.5` is a checkpoint branch
   off that rc line. These tags deliberately do not match the release workflow,
   so they do not publish.
@@ -104,9 +105,10 @@ claim it passed.
 - rc1 is audit-only: produce evidence and a ranked findings file at
   `docs/superpowers/2026-11-27-1.6-rc1-audit.md`; fix nothing in rc1.
 - rc2 – rc5 are the fix windows for technical debt, AI-generated cruft, and
-  security findings. Current stage rc6 adds the HRT guide; rc7 – rc9 remain
-  reserved for a cooperating maintainer's later features. rc10 is the final
-  review before release, deferred until that work lands.
+  security findings. Current stage rc7 adds the signed-out record import and
+  read-only local-data diagnostics; rc8 – rc9 remain reserved for a cooperating
+  maintainer's later features. rc10 is the final review before release, deferred
+  until that work lands.
 - Never deploy the rc branch to a production instance.
 - The maintainer's untracked `.planning/`, `.playwright-mcp/`, and
   `docs/superpowers/plans|specs/` files are off limits; a root checkout with

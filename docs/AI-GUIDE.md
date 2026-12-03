@@ -3,8 +3,8 @@
 > **Audience:** AI coding agents and the people directing them. Read this file
 > before changing code.
 >
-> **Scope:** Oyama's HRT Tracker v1.6.0-rc.6 (release-candidate line, current
-> stage rc6), 2026-12-02. The stable line stays at 1.5.4 on `main`. If this
+> **Scope:** Oyama's HRT Tracker v1.6.0-rc.7 (release-candidate line, current
+> stage rc7), 2026-12-03. The stable line stays at 1.5.4 on `main`. If this
 > file disagrees with the code, the code wins.
 > Update this file in the same pull request when a change makes part of it
 > wrong.
@@ -608,13 +608,15 @@ The ten stages are tags on that one branch, not ten branches:
 | rc1       | Baseline and full audit only. No findings are fixed; they are written to the audit file.            |
 | rc2 – rc5 | Fix the prioritized findings: technical debt, AI-generated cruft, and security work.                |
 | rc6       | Add the bilingual HRT medicines, effects and safety guide in Settings → About.                      |
-| rc7 – rc9 | Deliberately slow. Leave room for a cooperating maintainer's later features; avoid unrelated churn. |
+| rc7       | Bring signed-out record import and read-only local storage diagnostics to the rc line.              |
+| rc8 – rc9 | Deliberately slow. Leave room for a cooperating maintainer's later features; avoid unrelated churn. |
 | rc10      | Final review only. Any merge into `main` requires explicit maintainer agreement, never auto.        |
 
-Current stage rc6 (`1.6.0-rc.6`): this stage adds the bilingual HRT guide.
-rc7 – rc9 stay reserved for the cooperating maintainer's later features; the
-rc10 final review is deferred until that work lands. Do not call this line
-final while feature work is still expected.
+Current stage rc7 (`1.6.0-rc.7`): this stage adds the signed-out record import
+and a read-only local-data diagnostics page for recovery. rc8 – rc9 stay
+reserved for the cooperating maintainer's later features; the rc10 final review
+is deferred until that work lands. Do not call this line final while feature
+work is still expected.
 
 Rules for agents working on this train:
 

@@ -8,6 +8,21 @@ Notable changes to this project. Full release notes for each version are on the
 
 ---
 
+## 1.6.0-rc.7 — local data recovery (`release/1.6-rc`)
+
+- Brings the signed-out record import to the rc line: after signing in, an
+  empty account can explicitly import records saved while signed out; the
+  signed-out copy stays on the device. Adds a read-only Account page that shows
+  local and account-namespace counts and downloads an `hrt-*` JSON snapshot for
+  recovery. Nothing is merged, uploaded, or deleted by the diagnostic page.
+  This is the 1.5.5 fix for the 1.5.4 namespace-isolation reports; stable
+  `main` remains 1.5.4.
+  将未登录记录导入功能带到 rc 线：登录后，空账号可以显式导入未登录时保存的记录，
+  未登录的副本仍保留在设备上。新增只读的账户页「本机数据诊断」，显示本地与账号
+  命名空间计数，并可下载 `hrt-*` JSON 快照用于恢复。诊断页不会合并、上传或删除
+  任何内容。这就是针对 1.5.4 命名空间隔离报告的 1.5.5 修复；稳定版 `main`
+  仍为 1.5.4。
+
 ## 1.6.0-rc.6 — HRT guide (`release/1.6-rc`)
 
 - Adds a bilingual Chinese/English HRT medicines, effects and safety guide in
