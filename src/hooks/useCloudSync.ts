@@ -329,8 +329,16 @@ export const useCloudSync = ({
                     const fingerprint = fingerprintState(local);
                     lastSeenBackupRef.current = newestId;
                     if (hasContent(local) && fingerprint !== lastPushedRef.current) {
-                        const savedId = await cloudService.save(authToken, await prepareCloudPayload(localPayload));
+                        const savedId = await cloudService.save(
+                            authToken,
+                            await prepareCloudPayload(localPayload),
+                            newestId ?? '',
+                        );
                         if (!stillCurrent(account, authToken, force)) return 'skipped';
+                        if (savedId === null) {
+                            rerunRef.current = true;
+                            return 'skipped';
+                        }
                         lastPushedRef.current = fingerprint;
                         lastSeenBackupRef.current = savedId;
                     }
@@ -350,8 +358,16 @@ export const useCloudSync = ({
                     // the cloud held something this device didn't, and uploading
                     // local would drop it again.
                     const outgoing = result.localChanged ? toPayload(localPayload, result.merged) : localPayload;
-                    const savedId = await cloudService.save(authToken, await prepareCloudPayload(outgoing));
+                    const savedId = await cloudService.save(
+                        authToken,
+                        await prepareCloudPayload(outgoing),
+                        newestId ?? '',
+                    );
                     if (!stillCurrent(account, authToken, force)) return 'skipped';
+                    if (savedId === null) {
+                        rerunRef.current = true;
+                        return 'skipped';
+                    }
                     lastSeenBackupRef.current = savedId;
                 }
                 lastPushedRef.current = mergedFingerprint;
@@ -416,8 +432,16 @@ export const useCloudSync = ({
                 return;
             }
 
-            const savedId = await cloudService.save(authToken, await prepareCloudPayload(payload));
+            const savedId = await cloudService.save(
+                authToken,
+                await prepareCloudPayload(payload),
+                lastSeenBackupRef.current ?? '',
+            );
             if (!stillCurrent(account, authToken)) return;
+            if (savedId === null) {
+                rerunRef.current = true;
+                return;
+            }
             lastPushedRef.current = fingerprint;
             lastSeenBackupRef.current = savedId;
             setState({ status: 'synced', lastSyncedAt: Date.now(), errorCode: null });

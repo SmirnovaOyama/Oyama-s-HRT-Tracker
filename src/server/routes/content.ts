@@ -36,11 +36,19 @@ export async function handleContentRoute(ctx: RequestContext, userId: string): P
                 ? jsonError('TOO_LARGE', 'Backup exceeds the 2 MiB limit', 413)
                 : jsonError('INVALID_REQUEST', 'Invalid JSON body', 400);
         }
-        const data = (parsedBody.value as { data?: unknown } | null)?.data;
+        const body = parsedBody.value as { data?: unknown; expectedBase?: unknown } | null;
+        const data = body?.data;
         if (data === undefined) {
             return jsonError('INVALID_REQUEST', 'Missing data', 400);
         }
-        const id = await storeContent(env, userId, data);
+        const expectedBase = body?.expectedBase;
+        if (expectedBase !== undefined && typeof expectedBase !== 'string') {
+            return jsonError('INVALID_REQUEST', 'Invalid expectedBase', 400);
+        }
+        const id = await storeContent(env, userId, data, expectedBase);
+        if (id === null) {
+            return jsonError('CONFLICT', 'Cloud backup changed; retry', 409);
+        }
         return withSecurityHeaders(
             new Response(JSON.stringify({ message: 'Content saved', id }), {
                 status: 201,

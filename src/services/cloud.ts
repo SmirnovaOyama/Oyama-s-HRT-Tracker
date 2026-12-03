@@ -16,13 +16,14 @@ export interface BackupMeta {
 
 export const cloudService = {
     /**
-     * Store a new backup revision. Returns its id, which sync uses to recognise
-     * its own write when it next checks whether the cloud moved under it — see
-     * useCloudSync. `null` when the server didn't say, which callers must treat
-     * as "the cloud may have moved" rather than as their own revision.
+     * Store a new backup revision. `expectedBase` is the id this client last
+     * reconciled with (empty string for an empty cloud). The server inserts
+     * only if that id is still the newest revision; `null` means another
+     * device wrote first, so the caller must refetch and merge instead of
+     * treating its own copy as authoritative.
      */
-    async save(token: string, data: any): Promise<string | null> {
-        const body = JSON.stringify({ data });
+    async save(token: string, data: any, expectedBase?: string): Promise<string | null> {
+        const body = JSON.stringify(expectedBase === undefined ? { data } : { data, expectedBase });
         // The endpoint refuses anything over MAX_CLOUD_BACKUP_BYTES with a 413.
         // Checked here first so an account that has outgrown the cap gets told
         // that, rather than retrying the same rejected upload on every edit.
@@ -37,6 +38,7 @@ export const cloudService = {
             },
             body,
         });
+        if (res.status === 409) return null;
         if (!res.ok) throw await apiErrorFrom(res);
         try {
             const body = (await res.json()) as { id?: string };

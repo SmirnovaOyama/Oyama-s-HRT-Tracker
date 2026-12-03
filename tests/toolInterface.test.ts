@@ -578,6 +578,38 @@ describe('/api/tool/v1', () => {
     });
 
     describe('/api/content compatibility', () => {
+        it('rejects a stale expectedBase without creating a revision', async () => {
+            const first = await call('/api/content', { body: { data: { v: 1 } }, token });
+            expect(first.response.status).toBe(201);
+
+            const conflict = await call('/api/content', {
+                body: { data: { v: 2 }, expectedBase: 'not-the-newest' },
+                token,
+            });
+            expect(conflict.response.status).toBe(409);
+            expect(conflict.body?.code).toBe('CONFLICT');
+
+            const list = await call('/api/content', { token });
+            expect(list.body).toHaveLength(1);
+            expect(list.body![0].id).toBe(first.body!.id);
+
+            const fresh = await call('/api/content', {
+                body: { data: { v: 3 }, expectedBase: first.body!.id },
+                token,
+            });
+            expect(fresh.response.status).toBe(201);
+            expect(fresh.body!.id).not.toBe(first.body!.id);
+        });
+
+        it('accepts an empty expectedBase only while the cloud is empty', async () => {
+            const first = await call('/api/content', { body: { data: { v: 1 }, expectedBase: '' }, token });
+            expect(first.response.status).toBe(201);
+
+            const stale = await call('/api/content', { body: { data: { v: 2 }, expectedBase: '' }, token });
+            expect(stale.response.status).toBe(409);
+            expect(stale.body?.code).toBe('CONFLICT');
+        });
+
         it('keeps the existing write and metadata responses', async () => {
             const data = { cloud: 1, iv: 'aXY=', data: 'ZGF0YQ==' };
             const saved = await call('/api/content', { body: { data }, token });
