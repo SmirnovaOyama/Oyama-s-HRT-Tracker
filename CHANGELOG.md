@@ -8,11 +8,38 @@ Notable changes to this project. Full release notes for each version are on the
 
 ---
 
+## 1.6.0-rc.8 — donation card redesign (`release/1.6-rc`)
+
+- Restructures the community-vote donation card around two clear choices. The
+  Monero panel now shows a wallet-scannable QR code, the address in short
+  monospace groups with the first and last four characters emphasised, and a
+  copy button beside the label. The Trocador panel becomes a quieter secondary
+  section with a Bitcoin row and labelled coin/network fields; the fee and
+  custody notes sit under a single divider. No donation API, address, split or
+  Trocador behaviour changed.
+  将社区投票页的捐赠卡片重组为两个清晰选项。Monero 面板新增可被钱包扫描的
+  二维码、按四位分组且突出首尾各四位的地址，以及标签旁的复制按钮。Trocador
+  面板改为更安静的次级区域：Bitcoin 快捷入口、带标签的币种/网络输入，手续费
+  与托管说明统一放在分隔线下方。未修改捐赠 API、地址、分配比例或 Trocador
+  行为。
+
+## 1.6.0-rc.7 — local data recovery (`release/1.6-rc`)
+
+- Brings the signed-out record import to the rc line: after signing in, an
+  empty account can explicitly import records saved while signed out; the
+  signed-out copy stays on the device. Adds a read-only Account page that shows
+  local and account-namespace counts and downloads an `hrt-*` JSON snapshot for
+  recovery. Nothing is merged, uploaded, or deleted by the diagnostic page.
+  This is the 1.5.5 fix for the 1.5.4 namespace-isolation reports; stable
+  `main` remains 1.5.4.
+  将未登录记录导入功能带到 rc 线：登录后，空账号可以显式导入未登录时保存的记录，
+  未登录的副本仍保留在设备上。新增只读的账户页「本机数据诊断」，显示本地与账号
+  命名空间计数，并可下载 `hrt-*` JSON 快照用于恢复。诊断页不会合并、上传或删除
+  任何内容。这就是针对 1.5.4 命名空间隔离报告的 1.5.5 修复；稳定版 `main`
+  仍为 1.5.4。
+
 ## 1.6.0-rc.6 — HRT guide (`release/1.6-rc`)
 
-- Current stage rc6 (`1.6.0-rc.6`), the first feature stage on the rc line.
-  Nothing here lands on `main`.
-  当前阶段为 rc6（`1.6.0-rc.6`），rc 线上的第一个功能阶段，不会进入 `main`。
 - New **HRT guide** under Settings → About, next to Everyday security and in
   the same reading layout. It opens with a disclaimer, then covers what
   hormone therapy does and how each form is taken (tablets swallowed or under
@@ -22,18 +49,19 @@ Notable changes to this project. Full release notes for each version are on the
   (the hard sore lump under the nipple, low mood, mania, sleepiness), the
   signs that need emergency care, and the evidence with its sources: 2
   guidelines (WPATH SOC8 and the Endocrine Society), product labels and 40
-  papers, each paper with its PubMed id. Written in English, Russian and Simplified Chinese. The
-  Chinese text is in an academic register, with author-year citations in the
-  running text. Traditional Chinese and Cantonese readers get the Simplified
-  Chinese text for now; other languages show the English one.
+  papers, each paper with its PubMed id. Written in English, Russian and
+  Simplified Chinese. The Chinese text is in an academic register, with
+  author-year citations in the running text. Traditional Chinese and Cantonese
+  readers get the Simplified Chinese text for now; other languages show the
+  English one.
   新增 **HRT 用药指南**，位于 设置 → 关于，在“日常操作与安全”旁边，版式一致。
   开头是免责声明，随后讲清激素治疗能做什么、每种剂型怎么用（口服与舌下含服、
   凝胶一尺/一泵/一袋各含多少、贴片、注射与如何读懂药瓶浓度、抗雄、黄体酮、
   睾酮、漏服、抽血化验），新手最常问的反应（乳头下的硬块与胀痛、情绪低落、
-  躁狂、嗜睡），需要立刻就医的信号，以及证据与出处：2 份指南（WPATH SOC8 与内分泌学会）、
-  药品说明书和 40 篇论文（论文均附 PubMed 编号）。目前有英文、俄文和简体中文；
-  中文版采用学术语体，正文内以“作者，年份”标注出处。繁体中文与粤语暂时显示
-  简体中文，其他语言暂时显示英文。
+  躁狂、嗜睡），需要立刻就医的信号，以及证据与出处：2 份指南（WPATH SOC8 与
+  内分泌学会）、药品说明书和 40 篇论文（论文均附 PubMed 编号）。目前有英文、
+  俄文和简体中文；中文版采用学术语体，正文内以“作者，年份”标注出处。繁体中文
+  与粤语暂时显示简体中文，其他语言暂时显示英文。
 - The article renderer moved from the security guide's page into a shared
   component so both guides use one layout; the security guide is unchanged.
   文章渲染器从安全指南页面抽成共享组件，两份指南共用同一版式；安全指南本身不变。
@@ -48,10 +76,10 @@ Notable changes to this project. Full release notes for each version are on the
 
 ## 1.6.0-rc.5.5 — rc checkpoint (`release/1.6-rc5.5` → `release/1.6-rc`)
 
-- rc5.5 (`1.6.0-rc.5.5`). This is a checkpoint on the rc line:
+- Current stage rc5.5 (`1.6.0-rc.5.5`). This is a checkpoint on the rc line:
   rc5 stabilization stays intact and the remaining literature-gap fixes
   continue gradually on the rc line. Nothing here lands on `main`.
-  rc5.5 阶段（`1.6.0-rc.5.5`）。这是 rc 线上的检查点：保留 rc5 的
+  当前阶段为 rc5.5（`1.6.0-rc.5.5`）。这是 rc 线上的检查点：保留 rc5 的
   稳定化成果，其余文献缺口在 rc 线上逐步完善，不会进入 `main`。
 
 ## 1.6.0-rc.5 — stabilization checkpoint (`release/1.6-rc`)

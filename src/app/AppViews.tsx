@@ -45,6 +45,7 @@ import {
     Settings,
     ShareSettings,
     Simulator,
+    StorageDiagnostics,
     Supplies,
     TransparencySettings,
     TwoFactorPage,
@@ -119,6 +120,8 @@ const AppViews = ({ shell }: { shell: AppShell }) => {
         addQuickDose,
         deleteQuickDose,
         quickDoses,
+        localImportSummary,
+        importLocalData,
         pkParams,
         setPkParams,
         clearPkParams,
@@ -493,6 +496,8 @@ const AppViews = ({ shell }: { shell: AppShell }) => {
                                 onCloudLoad={handleCloudLoad}
                                 onCloudMerge={handleCloudMerge}
                                 localData={{ events, labResults, doseTemplates, weight }}
+                                localImportSummary={localImportSummary}
+                                onImportLocalData={importLocalData}
                                 onNavigate={v => handleViewChange(v as ViewKey)}
                                 twoFAEnabled={twoFAEnabled}
                                 onTwoFAStatusChange={setTwoFAEnabled}
@@ -501,6 +506,10 @@ const AppViews = ({ shell }: { shell: AppShell }) => {
                                 lastSyncedAt={syncState.lastSyncedAt}
                                 signInReason={signInReason}
                             />
+                        )}
+
+                        {currentView === 'account-diagnostics' && (
+                            <StorageDiagnostics user={user} onBack={() => handleViewChange('account')} />
                         )}
 
                         {currentView === 'sessions' && token && (
