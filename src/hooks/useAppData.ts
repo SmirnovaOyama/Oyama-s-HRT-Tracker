@@ -47,6 +47,7 @@ import { useHRTMode } from '../contexts/HRTModeContext';
 import { useAuth } from '../contexts/AuthContext';
 import { RecordKind, SyncState, Tombstones } from '../utils/syncMerge';
 import { readJSONSafely } from '../utils/storageRecovery';
+import { readMergeAndWriteRecords } from '../utils/recordMerge';
 
 /** Namespace used while signed out. Its keys are the original, un-prefixed ones. */
 const LOCAL_OWNER = 'local';
@@ -251,6 +252,23 @@ export const useAppData = (showDialog: ShowDialog, { withPrediction = false }: {
     // watches the data itself).
     const loadedScopeRef = useRef<string | null>(scope);
 
+    /**
+     * Read-merge-write a record array. Another tab or desktop instance may have
+     * appended records since this one loaded; merging by id keeps those while
+     * local tombstones still win. Returns the new array only when the in-memory
+     * state needs to catch up with storage.
+     */
+    const persistMergedRecords = <T extends { id: string; updatedAt?: number }>(
+        key: string,
+        current: T[],
+        kind?: RecordKind,
+    ): T[] | null => {
+        if (loadedScopeRef.current !== scope || corruptStorageKeysRef.current.has(key)) return null;
+        const deletedIds = kind ? new Set(Object.keys(readTombstones(mode)[kind])) : new Set<string>();
+        const result = readMergeAndWriteRecords(localStorage, key, current, deletedIds);
+        return result?.changed ? result.records : null;
+    };
+
     // Reload every piece of scoped state whenever the HRT mode OR the signed-in
     // account changes. Signing out drops `owner` back to the signed-out
     // namespace, so the next person on a shared device does not see the previous
@@ -306,9 +324,8 @@ export const useAppData = (showDialog: ShowDialog, { withPrediction = false }: {
     }, [events, labResults, doseTemplates, quickDoses, supplies, plan]);
 
     useEffect(() => {
-        const key = keyFor(mode, 'events');
-        if (loadedScopeRef.current !== scope || corruptStorageKeysRef.current.has(key)) return;
-        localStorage.setItem(key, JSON.stringify(events));
+        const merged = persistMergedRecords(keyFor(mode, 'events'), events, 'events');
+        if (merged) setEvents(merged);
     }, [events, scope]);
     useEffect(() => {
         if (loadedScopeRef.current !== scope) return;
@@ -334,24 +351,20 @@ export const useAppData = (showDialog: ShowDialog, { withPrediction = false }: {
         }
     }, [pkParams, scope]);
     useEffect(() => {
-        const key = keyFor(mode, 'lab-results');
-        if (loadedScopeRef.current !== scope || corruptStorageKeysRef.current.has(key)) return;
-        localStorage.setItem(key, JSON.stringify(labResults));
+        const merged = persistMergedRecords(keyFor(mode, 'lab-results'), labResults, 'labResults');
+        if (merged) setLabResults(merged);
     }, [labResults, scope]);
     useEffect(() => {
-        const key = keyFor(mode, 'dose-templates');
-        if (loadedScopeRef.current !== scope || corruptStorageKeysRef.current.has(key)) return;
-        localStorage.setItem(key, JSON.stringify(doseTemplates));
+        const merged = persistMergedRecords(keyFor(mode, 'dose-templates'), doseTemplates, 'doseTemplates');
+        if (merged) setDoseTemplates(merged);
     }, [doseTemplates, scope]);
     useEffect(() => {
-        const key = keyFor(mode, 'quick-doses');
-        if (loadedScopeRef.current !== scope || corruptStorageKeysRef.current.has(key)) return;
-        localStorage.setItem(key, JSON.stringify(quickDoses));
+        const merged = persistMergedRecords(keyFor(mode, 'quick-doses'), quickDoses);
+        if (merged) setQuickDoses(merged);
     }, [quickDoses, scope]);
     useEffect(() => {
-        const key = keyFor(mode, 'supplies');
-        if (loadedScopeRef.current !== scope || corruptStorageKeysRef.current.has(key)) return;
-        localStorage.setItem(key, JSON.stringify(supplies));
+        const merged = persistMergedRecords(keyFor(mode, 'supplies'), supplies);
+        if (merged) setSupplies(merged);
     }, [supplies, scope]);
     useEffect(() => {
         const key = keyFor(mode, 'plan');
