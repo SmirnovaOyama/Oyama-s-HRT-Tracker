@@ -8,6 +8,12 @@ import { UNAUTHORIZED_EVENT } from '../services/apiClient';
 import { useDialog } from './DialogContext';
 import { useTranslation } from './LanguageContext';
 
+export interface PasswordChangeResult {
+    rotation: CloudKeyRotationResult;
+    /** At least one live link could not be re-sealed under the new cloud key. */
+    shareRewrapFailed: boolean;
+}
+
 interface AuthContextType {
     user: User | null;
     token: string | null;
@@ -27,7 +33,7 @@ interface AuthContextType {
         newPass: string,
         totpCode?: string,
         backupCode?: string,
-    ) => Promise<CloudKeyRotationResult>;
+    ) => Promise<PasswordChangeResult>;
     deleteAccount: (password: string, code?: string, backupCode?: string) => Promise<void>;
     /** The signed-in account's password was below the strength floor at its last sign-in. */
     weakPassword: boolean;
@@ -184,8 +190,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         newPass: string,
         totpCode?: string,
         backupCode?: string,
-    ): Promise<CloudKeyRotationResult> => {
-        if (!token) return 'missing-old-key';
+    ): Promise<PasswordChangeResult> => {
+        if (!token) return { rotation: 'missing-old-key', shareRewrapFailed: false };
         const oldCloudKey = getCloudKey();
         await authService.changePassword(token, current, newPass, totpCode, backupCode);
         markWeakPassword(false);
@@ -196,20 +202,28 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         const newCloudKey = getCloudKey();
 
         // Live share link keys are sealed with the cloud key too. Carry them
-        // over, or every live link would stop updating. Best effort: the
-        // password has already changed either way.
+        // over, or every live link would stop updating. The password has
+        // already changed either way, so report failures instead of throwing.
+        let shareRewrapFailed = false;
         if (oldCloudKey && newCloudKey && oldCloudKey !== newCloudKey) {
-            await rewrapLiveShareKeys(token, oldCloudKey, newCloudKey, newPass).catch(() => undefined);
+            try {
+                const rewrapped = await rewrapLiveShareKeys(token, oldCloudKey, newCloudKey, newPass);
+                shareRewrapFailed = rewrapped.failed > 0;
+            } catch {
+                shareRewrapFailed = true;
+            }
         }
 
-        if (!oldCloudKey) return rotateCloudBackupKey(token, null).catch(() => 'unreadable');
-        if (!newCloudKey) return 'missing-new-key';
-        if (oldCloudKey === newCloudKey) return 'unchanged';
-
+        let rotation: CloudKeyRotationResult;
+        if (!oldCloudKey) rotation = await rotateCloudBackupKey(token, null).catch(() => 'unreadable');
+        else if (!newCloudKey) rotation = 'missing-new-key';
+        else if (oldCloudKey === newCloudKey) rotation = 'unchanged';
         // Re-encrypt the newest cloud revision under the new key before the
         // page reports success. Without this, a user who only remembers the
         // new password can no longer decrypt the latest backup.
-        return rotateCloudBackupKey(token, oldCloudKey).catch(() => 'unreadable');
+        else rotation = await rotateCloudBackupKey(token, oldCloudKey).catch(() => 'unreadable');
+
+        return { rotation, shareRewrapFailed };
     };
 
     const deleteAccount = async (password: string, code?: string, backupCode?: string) => {

@@ -72,17 +72,17 @@ const ChangePassword: React.FC<{ onBack: () => void }> = ({ onBack }) => {
             const trimmed = code.trim();
             const totpCode = /^\d{6}$/.test(trimmed) ? trimmed : undefined;
             const backupCode = trimmed && !totpCode ? trimmed : undefined;
-            const rotation = await changePassword(current, newPass, totpCode, backupCode);
+            const result = await changePassword(current, newPass, totpCode, backupCode);
             onBack();
-            const backupSafe = rotation === 'rotated' || rotation === 'empty' || rotation === 'unchanged';
+            const backupSafe =
+                result.rotation === 'rotated' || result.rotation === 'empty' || result.rotation === 'unchanged';
             // The page just closing said nothing about whether it worked, nor
-            // that every other device had been signed out by it.
-            showDialog(
-                'alert',
-                t(backupSafe ? 'account.change_password_done' : 'account.change_password_backup_warning'),
-                undefined,
-                { title: t('account.change_password') },
-            );
+            // that every other device had been signed out by it. A live link
+            // that could not be re-sealed needs its own warning.
+            const message = result.shareRewrapFailed
+                ? t('account.change_password_share_warning')
+                : t(backupSafe ? 'account.change_password_done' : 'account.change_password_backup_warning');
+            showDialog('alert', message, undefined, { title: t('account.change_password') });
         } catch (e: any) {
             // The worker's "Incorrect password" is English; say it in the
             // reader's language.

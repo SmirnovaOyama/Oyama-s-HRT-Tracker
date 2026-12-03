@@ -998,6 +998,8 @@ export const EN_BASE = {
     'account.change_password_done': 'Password changed. Other devices have been signed out.',
     'account.change_password_backup_warning':
         'Password changed, but the cloud backup could not be re-encrypted with the new password. Keep your old password, or export your data before you sign out everywhere.',
+    'account.change_password_share_warning':
+        'Password changed, but some live share links could not be re-sealed with the new password. They will stop updating; open each link again or create a new one.',
     'avatar.change': 'Change',
     'avatar.remove': 'Remove',
     'avatar.remove_confirm': 'Remove your avatar? Nobody will be able to see it any more.',

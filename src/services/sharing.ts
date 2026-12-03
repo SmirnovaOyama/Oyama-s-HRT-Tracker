@@ -233,9 +233,9 @@ export const sharingService = {
     /** Push freshly sealed snapshots to the owner's encrypted live links, one per link. */
     async syncEncryptedLive(
         authToken: string,
-        updates: { id: string; encryptedSnapshot: EncryptedShareSnapshot }[],
+        updates: { id: string; encryptedSnapshot: EncryptedShareSnapshot; baseUpdatedAt: number }[],
         signal?: AbortSignal,
-    ): Promise<{ updated: number; updatedAt: number }> {
+    ): Promise<{ updated: number; updatedAt: number; conflicts: string[] }> {
         const response = await apiFetch(apiEndpoint('/api/shares/live'), {
             method: 'PUT',
             headers: {
@@ -246,7 +246,8 @@ export const sharingService = {
             signal,
         });
         if (!response.ok) throw await readError(response);
-        return (await response.json()) as { updated: number; updatedAt: number };
+        const body = (await response.json()) as { updated: number; updatedAt: number; conflicts?: string[] };
+        return { ...body, conflicts: body.conflicts ?? [] };
     },
 
     async replaceWrappedKeys(
@@ -280,23 +281,50 @@ export const notifyLiveSharesChanged = (): void => {
     if (typeof window !== 'undefined') window.dispatchEvent(new Event(LIVE_SHARES_CHANGED_EVENT));
 };
 
+export interface LiveShareRewrapResult {
+    rewrapped: number;
+    failed: number;
+}
+
+interface LiveShareRewrapDeps {
+    list: (authToken: string) => Promise<ShareSummary[]>;
+    replaceWrappedKeys: (
+        authToken: string,
+        keys: { id: string; wrappedKey: WrappedShareKey }[],
+        password: string,
+    ) => Promise<void>;
+}
+
 /**
  * After a password change, re-seal every live link key from the old cloud key
  * to the new one, so this account's devices can keep those links updated.
- * Keys this device cannot open are left as they are.
+ * Keys this device cannot open are counted as failed rather than silently
+ * leaving those links frozen under the old password.
  */
 export async function rewrapLiveShareKeys(
     authToken: string,
     oldCloudKey: string,
     newCloudKey: string,
     password: string,
-): Promise<void> {
-    const shares = await sharingService.list(authToken);
+    deps: LiveShareRewrapDeps = sharingService,
+): Promise<LiveShareRewrapResult> {
+    const shares = await deps.list(authToken);
     const keys: { id: string; wrappedKey: WrappedShareKey }[] = [];
+    let failed = 0;
     for (const share of shares) {
         if (share.expired || !share.wrappedKey) continue;
         const opened = await unwrapShareKey(share.wrappedKey, oldCloudKey);
-        if (opened) keys.push({ id: share.id, wrappedKey: await wrapShareKey(opened.key, opened.mode, newCloudKey) });
+        if (!opened) {
+            failed += 1;
+            continue;
+        }
+        keys.push({ id: share.id, wrappedKey: await wrapShareKey(opened.key, opened.mode, newCloudKey) });
     }
-    if (keys.length > 0) await sharingService.replaceWrappedKeys(authToken, keys, password);
+    if (keys.length === 0) return { rewrapped: 0, failed };
+    try {
+        await deps.replaceWrappedKeys(authToken, keys, password);
+        return { rewrapped: keys.length, failed };
+    } catch {
+        return { rewrapped: 0, failed: failed + keys.length };
+    }
 }

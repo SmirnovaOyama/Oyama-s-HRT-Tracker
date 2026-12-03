@@ -612,6 +612,8 @@ export const ZH_TW = {
     'account.change_password_done': '密碼已修改，其他裝置已登出。',
     'account.change_password_backup_warning':
         '密碼已修改，但雲端備份未能用新密碼重新加密。請保留舊密碼，或在所有裝置登出前先匯出資料。',
+    'account.change_password_share_warning':
+        '密碼已修改，但部分即時分享連結無法用新密碼重新加密，它們將停止更新；請重新開啟這些連結或建立新分享。',
     'account.delete_account': '刪除帳戶',
     'account.delete_account_desc': '永久刪除帳戶及其在伺服器上的所有資料',
     'account.delete_warning': '此操作無法復原。',

@@ -959,6 +959,8 @@ export const ZH = {
     'account.change_password_done': '密码已修改，其他设备已被登出。',
     'account.change_password_backup_warning':
         '密码已修改，但云端备份未能用新密码重新加密。请保留旧密码，或在所有设备退出前先导出数据。',
+    'account.change_password_share_warning':
+        '密码已修改，但部分实时分享链接无法用新密码重新加密，它们将停止更新；请重新打开这些链接或新建分享。',
     'avatar.change': '更换头像',
     'avatar.remove': '删除头像',
     'avatar.remove_confirm': '删除头像后，其他人就看不到了。确定删除吗？',

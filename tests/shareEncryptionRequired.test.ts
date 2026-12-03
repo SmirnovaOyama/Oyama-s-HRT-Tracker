@@ -86,6 +86,55 @@ describe.skipIf(!hasSqlite)('share encryption is mandatory', () => {
         expect(result.body?.code).toBe('ENCRYPTION_REQUIRED');
     });
 
+    it('rejects a live update based on a stale revision', async () => {
+        const envelope = { e2ee: 1, z: 0, iv: 'AAAAAAAAAAAAAAAA', data: 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA' };
+        const next = { ...envelope, data: 'BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB' };
+        const wrappedKey = { cloud: 1, iv: 'AAAAAAAAAAAAAAAA', data: 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA' };
+        const created = await call('/api/shares', {
+            token,
+            body: {
+                encryptedSnapshot: envelope,
+                live: true,
+                wrappedKey,
+                expiresAt: Date.now() + 3_600_000,
+            },
+        });
+        const id = created.body?.id as string;
+        // Pin the row to a known revision, so the test does not depend on the
+        // clock's one-second granularity.
+        db.prepare('UPDATE dosage_shares SET updated_at = 100 WHERE id = ?').run(id);
+
+        const first = await call('/api/shares/live', {
+            method: 'PUT',
+            token,
+            body: { updates: [{ id, baseUpdatedAt: 100_000, encryptedSnapshot: next }] },
+        });
+        expect(first.response.status).toBe(200);
+        expect(first.body?.updated).toBe(1);
+
+        const stale = await call('/api/shares/live', {
+            method: 'PUT',
+            token,
+            body: { updates: [{ id, baseUpdatedAt: 100_000, encryptedSnapshot: envelope }] },
+        });
+        expect(stale.response.status).toBe(200);
+        expect(stale.body?.updated).toBe(0);
+        expect(stale.body?.conflicts).toEqual([id]);
+
+        const row = db.prepare('SELECT snapshot_json FROM dosage_shares WHERE id = ?').get(id) as {
+            snapshot_json: string;
+        };
+        expect(JSON.parse(row.snapshot_json)).toEqual(next);
+
+        const missingBase = await call('/api/shares/live', {
+            method: 'PUT',
+            token,
+            body: { updates: [{ id, encryptedSnapshot: envelope }] },
+        });
+        expect(missingBase.response.status).toBe(400);
+        expect(missingBase.body?.code).toBe('INVALID_REQUEST');
+    });
+
     it('requires the owner password before rotating live-share wrapped keys', async () => {
         const envelope = { e2ee: 1, z: 0, iv: 'AAAAAAAAAAAAAAAA', data: 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA' };
         const wrappedKey = { cloud: 1, iv: 'AAAAAAAAAAAAAAAA', data: 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA' };
