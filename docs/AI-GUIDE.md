@@ -3,8 +3,8 @@
 > **Audience:** AI coding agents and the people directing them. Read this file
 > before changing code.
 >
-> **Scope:** Oyama's HRT Tracker v1.6.0-rc.8 (release-candidate line, current
-> stage rc8), 2026-12-03. The stable line stays at 1.5.4 on `main`. If this
+> **Scope:** Oyama's HRT Tracker v1.6.0-rc.8.5 (release-candidate line, current
+> stage rc8.5), 2026-12-03. The stable line stays at 1.5.4 on `main`. If this
 > file disagrees with the code, the code wins.
 > Update this file in the same pull request when a change makes part of it
 > wrong.
@@ -613,11 +613,14 @@ The ten stages are tags on that one branch, not ten branches:
 | rc9       | Deliberately slow. Leave room for a cooperating maintainer's later features; avoid unrelated churn. |
 | rc10      | Final review only. Any merge into `main` requires explicit maintainer agreement, never auto.        |
 
-Current stage rc8 (`1.6.0-rc.8`): this stage redesigns the community-vote
-donation card so the Monero address, QR code and Trocador swap flow read as two
-clear choices. rc9 stays reserved for the cooperating maintainer's later
-features; the rc10 final review is deferred until that work lands. Do not call
-this line final while feature work is still expected.
+Current stage rc8.5 (`1.6.0-rc.8.5`): this is a checkpoint on the rc line.
+rc8's community-vote donation card redesign stays intact, and the checkpoint
+carries the signed-out inactive-mode import count fix and the
+storage-diagnostics auth gating. rc9 stays reserved for the cooperating
+maintainer's later features; the rc10 final review is deferred until that work
+lands. Do not call this line final while feature work is still expected.
+`release/1.6-rc8.5` follows the `release/1.6-rc5.5` checkpoint precedent: a
+version bump with no tag or release.
 
 Rules for agents working on this train:
 

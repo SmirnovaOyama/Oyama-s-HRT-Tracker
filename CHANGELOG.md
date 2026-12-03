@@ -8,6 +8,17 @@ Notable changes to this project. Full release notes for each version are on the
 
 ---
 
+## 1.6.0-rc.8.5 — rc checkpoint (`release/1.6-rc8.5` → `release/1.6-rc`)
+
+- Current stage rc8.5 (`1.6.0-rc.8.5`). This is a checkpoint on the rc line:
+  rc8's donation-card redesign stays intact, and the checkpoint carries the
+  signed-out inactive-mode import count fix and the storage-diagnostics auth
+  gating. rc9 remains reserved for the cooperating maintainer's feature work;
+  nothing here lands on `main`, and no tag or release is triggered.
+  当前阶段为 rc8.5（`1.6.0-rc.8.5`）。这是 rc 线上的检查点：保留 rc8 的捐赠
+  卡片改版，并包含未登录非当前模式记录导入计数修复与存储诊断授权门禁。rc9 仍
+  留给合作维护者的功能工作；不会进入 `main`，也不会触发标签或发布。
+
 ## 1.6.0-rc.8 — donation card redesign (`release/1.6-rc`)
 
 - Restructures the community-vote donation card around two clear choices. The
