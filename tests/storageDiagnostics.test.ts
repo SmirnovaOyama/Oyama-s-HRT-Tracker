@@ -78,6 +78,53 @@ describe('storage diagnostics', () => {
         );
     });
 
+    it('exports only the current account and the signed-out namespace', () => {
+        const storage = new MemoryStorage();
+        storage.setItem('hrt-events', JSON.stringify([event('local-secret')]));
+        storage.setItem('hrt-u42-events', JSON.stringify([event('current-secret')]));
+        storage.setItem('hrt-u43-events', JSON.stringify([event('other-secret')]));
+        storage.setItem('hrt-u43-lab-results', JSON.stringify([lab('other-lab-secret')]));
+
+        const parsed = JSON.parse(
+            buildStorageDiagnosticsExport(storage, '42', {
+                origin: 'https://example.test',
+                userAgent: 'test',
+            }),
+        );
+
+        expect(parsed.entries.map((entry: { key: string }) => entry.key)).toEqual(['hrt-events', 'hrt-u42-events']);
+        expect(parsed.diagnostics.keys).toEqual(['hrt-events', 'hrt-u42-events']);
+        expect(parsed.diagnostics.otherAccounts).toEqual([]);
+        expect(JSON.stringify(parsed)).not.toContain('other-secret');
+        expect(JSON.stringify(parsed)).not.toContain('other-lab-secret');
+        expect(JSON.stringify(parsed)).not.toContain('hrt-u43');
+    });
+
+    it('filters other accounts out of the recovery snapshot export too', () => {
+        const storage = new MemoryStorage();
+        storage.setItem(
+            'hrt-recovery-snapshots',
+            JSON.stringify({
+                'hrt-events': { raw: 'local-corrupt', capturedAt: '2026-12-03T00:00:00.000Z' },
+                'hrt-u42-events': { raw: 'current-corrupt', capturedAt: '2026-12-03T00:00:00.000Z' },
+                'hrt-u43-events': { raw: 'other-corrupt', capturedAt: '2026-12-03T00:00:00.000Z' },
+            }),
+        );
+
+        const parsed = JSON.parse(
+            buildStorageDiagnosticsExport(storage, '42', {
+                origin: 'https://example.test',
+                userAgent: 'test',
+            }),
+        );
+        const snapshot = parsed.entries.find((entry: { key: string }) => entry.key === 'hrt-recovery-snapshots').value;
+
+        expect(snapshot).toContain('local-corrupt');
+        expect(snapshot).toContain('current-corrupt');
+        expect(snapshot).not.toContain('other-corrupt');
+        expect(JSON.stringify(parsed)).not.toContain('hrt-u43-events');
+    });
+
     it('never writes while collecting or exporting', () => {
         const storage = new MemoryStorage();
         storage.setItem('hrt-events', JSON.stringify([event('local-1')]));

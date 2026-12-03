@@ -1,6 +1,7 @@
 import { MODE_SUFFIXES, SHARED_SUFFIXES, type StorageLike } from './backupState';
 import { buildSyncStateFromStorage, summarizeLocalData, type LocalDataSummary } from './localDataMigration';
 import { MODE_KEYS } from './sync/types';
+import { RECOVERY_SNAPSHOT_KEY } from './storageRecovery';
 
 /** Storage surfaces that can enumerate their own keys, as `localStorage` can. */
 export interface EnumerableStorage extends StorageLike {
@@ -59,6 +60,34 @@ const isLocalHealthKey = (key: string): boolean => {
 };
 
 const isHealthKey = (key: string): boolean => isLocalHealthKey(key) || ownerFromAccountKey(key) !== null;
+
+/** A raw key belongs to the export only when it is signed-out data or this account's. */
+const isInExportScope = (key: string, currentUserId: string | null): boolean => {
+    if (isLocalHealthKey(key)) return true;
+    const owner = ownerFromAccountKey(key);
+    return owner !== null && owner === currentUserId;
+};
+
+/**
+ * The recovery snapshot is one local key holding raw values for several
+ * account namespaces. Filter its map with the same scope rule, so exporting
+ * for B cannot carry A's corrupt raw JSON.
+ */
+const filterRecoverySnapshot = (raw: string | null, currentUserId: string | null): string | null => {
+    if (raw === null) return null;
+    let parsed: unknown;
+    try {
+        parsed = JSON.parse(raw);
+    } catch {
+        return JSON.stringify({});
+    }
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return JSON.stringify({});
+    return JSON.stringify(
+        Object.fromEntries(
+            Object.entries(parsed as Record<string, unknown>).filter(([key]) => isInExportScope(key, currentUserId)),
+        ),
+    );
+};
 
 /** Every health-data key in this browser profile, sorted for stable output. */
 export const listHrtKeys = (storage: EnumerableStorage): string[] => {
@@ -136,7 +165,14 @@ export const buildStorageDiagnosticsExport = (
     meta: StorageDiagnosticsExportMeta,
 ): string => {
     const diagnostics = collectStorageDiagnostics(storage, currentUserId);
-    const entries = diagnostics.keys.map(key => ({ key, value: storage.getItem(key) }));
+    const keys = diagnostics.keys.filter(key => isInExportScope(key, currentUserId));
+    const entries = keys.map(key => ({
+        key,
+        value:
+            key === RECOVERY_SNAPSHOT_KEY
+                ? filterRecoverySnapshot(storage.getItem(key), currentUserId)
+                : storage.getItem(key),
+    }));
     return JSON.stringify(
         {
             meta: {
@@ -147,7 +183,9 @@ export const buildStorageDiagnosticsExport = (
                 userAgent: meta.userAgent,
                 currentUserId,
             },
-            diagnostics,
+            // Counts for other namespaces are deliberately left out of the
+            // downloadable file; the in-app view still shows them.
+            diagnostics: { ...diagnostics, keys, otherAccounts: [] },
             entries,
         },
         null,
