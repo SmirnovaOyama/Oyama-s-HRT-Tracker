@@ -207,14 +207,14 @@ export function processImportedDataToStorage(
             const ls = Array.isArray(block.labResults) ? sanitizeImportedLabResults(block.labResults) : [];
             const tmps = Array.isArray(block.doseTemplates) ? sanitizeImportedTemplates(block.doseTemplates) : [];
 
-            // A present array with entries that all fail sanitization is not
-            // the same as an explicitly empty array. Treating it as empty would
-            // tombstone every existing record for that category, so refuse the
-            // whole import before anything is written.
+            // A present array with entries that fail sanitization is not the
+            // same as an explicitly empty array. Treating a dropped record as
+            // empty would tombstone existing records for that category, so
+            // refuse the whole import before anything is written.
             if (
-                (Array.isArray(block.events) && block.events.length > 0 && evs.length === 0) ||
-                (Array.isArray(block.labResults) && block.labResults.length > 0 && ls.length === 0) ||
-                (Array.isArray(block.doseTemplates) && block.doseTemplates.length > 0 && tmps.length === 0)
+                (Array.isArray(block.events) && block.events.length !== evs.length) ||
+                (Array.isArray(block.labResults) && block.labResults.length !== ls.length) ||
+                (Array.isArray(block.doseTemplates) && block.doseTemplates.length !== tmps.length)
             ) {
                 throw new Error('No valid entries');
             }
@@ -288,20 +288,24 @@ export function processImportedDataToStorage(
         }
     } else if (Array.isArray(parsed)) {
         newEvents = sanitizeImportedEvents(parsed);
+        if (newEvents.length !== parsed.length) throw new Error('No valid entries');
         replaced.events = true;
     } else if (typeof parsed === 'object' && parsed !== null) {
         if (Array.isArray(parsed.events)) {
             newEvents = sanitizeImportedEvents(parsed.events);
+            if (newEvents.length !== parsed.events.length) throw new Error('No valid entries');
             replaced.events = true;
         }
         newWeight = clampImportedWeight(parsed.weight);
         if (isPlausibleBirthYear(parsed.birthYear)) newBirthYear = parsed.birthYear;
         if (Array.isArray(parsed.labResults)) {
             newLabs = sanitizeImportedLabResults(parsed.labResults);
+            if (newLabs.length !== parsed.labResults.length) throw new Error('No valid entries');
             replaced.labResults = true;
         }
         if (Array.isArray(parsed.doseTemplates)) {
             newTemplates = sanitizeImportedTemplates(parsed.doseTemplates);
+            if (newTemplates.length !== parsed.doseTemplates.length) throw new Error('No valid entries');
             replaced.doseTemplates = true;
         }
         if (parsed.pkParams && typeof parsed.pkParams === 'object') {

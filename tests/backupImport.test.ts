@@ -234,6 +234,22 @@ describe('production import reconciliation', () => {
         expect(ids(JSON.parse(storage.getItem(key('transmasc', 'lab-results'))!))).toEqual(['t-lab-only']);
     });
 
+    it('refuses a flat v1 file whose only event is invalid', () => {
+        const storage = new MemoryStorage();
+        seedMode(storage, 'transfem', { events: [event('keep-me')] });
+
+        expect(() =>
+            processImportedDataToStorage(
+                { events: [{ nonsense: true }], weight: 80 },
+                context(storage, 'transfem', active({ events: [event('keep-me')] })),
+                { now: NOW },
+            ),
+        ).toThrow('No valid entries');
+
+        expect(ids(JSON.parse(storage.getItem(key('transfem', 'events'))!))).toEqual(['keep-me']);
+        expect(readTombstonesFromStorage(storage, OWNER, 'transfem').events).toEqual({});
+    });
+
     it('imports a bare v1 event array', () => {
         const storage = new MemoryStorage();
         const result = processImportedDataToStorage([event('bare')], context(storage, 'transfem'), { now: NOW });
@@ -539,17 +555,35 @@ describe('production import reconciliation', () => {
                     },
                     weight: 80,
                 },
-                context(
-                    storage,
-                    'transfem',
-                    active({ events: [event('keep-me')], labResults: [lab('keep-lab')] }),
-                ),
+                context(storage, 'transfem', active({ events: [event('keep-me')], labResults: [lab('keep-lab')] })),
                 { now: NOW },
             ),
         ).toThrow('No valid entries');
 
         expect(ids(JSON.parse(storage.getItem(key('transfem', 'events'))!))).toEqual(['keep-me']);
         expect(ids(JSON.parse(storage.getItem(key('transfem', 'lab-results'))!))).toEqual(['keep-lab']);
+        expect(readTombstonesFromStorage(storage, OWNER, 'transfem').events).toEqual({});
+    });
+
+    it('refuses a v2 active array with any invalid record', () => {
+        const storage = new MemoryStorage();
+        seedMode(storage, 'transfem', { events: [event('keep-me')] });
+
+        expect(() =>
+            processImportedDataToStorage(
+                {
+                    modes: {
+                        transfem: { events: [event('new-valid'), { nonsense: true }] },
+                        transmasc: { events: [tEvent('other-mode')] },
+                    },
+                    weight: 80,
+                },
+                context(storage, 'transfem', active({ events: [event('keep-me')] })),
+                { now: NOW },
+            ),
+        ).toThrow('No valid entries');
+
+        expect(ids(JSON.parse(storage.getItem(key('transfem', 'events'))!))).toEqual(['keep-me']);
         expect(readTombstonesFromStorage(storage, OWNER, 'transfem').events).toEqual({});
     });
 
