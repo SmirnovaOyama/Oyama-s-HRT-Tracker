@@ -14,8 +14,12 @@ import {
     BODY_WEIGHT_KG_MAX,
     BODY_WEIGHT_KG_MIN,
     DoseEvent,
+    EVENT_TIME_H_MAX,
+    EVENT_TIME_H_MIN,
     LabResult,
     PKCustomParams,
+    Route,
+    isDrugCode,
     isT_LabUnit,
     isPlausibleBirthYear,
     isTestosteroneEster,
@@ -23,6 +27,7 @@ import {
 } from '../../logic';
 import {
     DoseTemplate,
+    MAX_IMPORT_ENTRIES,
     StorageLike,
     loadJSONFromStorage,
     modeKeyFor,
@@ -33,6 +38,7 @@ import {
     writeTombstonesToStorage,
 } from './backupState';
 import { MODE_KEYS, ModeKey, RecordKind } from './syncMerge';
+import { readMergeAndWriteRecords } from './recordMerge';
 
 export interface ImportActiveRecords {
     events: DoseEvent[];
@@ -70,6 +76,140 @@ export interface MergeImportedDataResult {
 }
 
 const otherModeFor = (mode: ModeKey): ModeKey => (mode === 'transmasc' ? 'transfem' : 'transmasc');
+
+const VALID_LAB_UNITS = new Set(['pg/ml', 'pmol/l', 'ng/dl', 'nmol/l']);
+
+const finiteNumber = (raw: unknown): number | null => {
+    if (typeof raw === 'number') return Number.isFinite(raw) ? raw : null;
+    if (typeof raw === 'string' && raw.trim()) {
+        const value = Number(raw);
+        return Number.isFinite(value) ? value : null;
+    }
+    return null;
+};
+
+const assertRecordId = (item: any, kind: string, seen: Set<string>, label: string): void => {
+    if (!item || typeof item !== 'object') throw new Error(`Invalid ${kind} record in ${label}`);
+    if (typeof item.id !== 'string' || !item.id.trim()) throw new Error(`Missing id in ${kind} (${label})`);
+    if (seen.has(item.id)) throw new Error(`Duplicate id in ${kind}: ${item.id}`);
+    seen.add(item.id);
+};
+
+const validateEvents = (raw: unknown[], label: string): void => {
+    if (raw.length > MAX_IMPORT_ENTRIES) throw new Error('Too many entries');
+    const seen = new Set<string>();
+    for (const item of raw as any[]) {
+        assertRecordId(item, 'events', seen, label);
+        if (!Object.values(Route).includes(item.route)) throw new Error(`Invalid event route in ${label}`);
+        const time = finiteNumber(item.timeH);
+        if (time === null || time < EVENT_TIME_H_MIN || time > EVENT_TIME_H_MAX)
+            throw new Error(`Invalid event time in ${label}`);
+        const dose = finiteNumber(item.doseMG);
+        if (dose === null || dose < 0) throw new Error(`Invalid event dose in ${label}`);
+        if (!isDrugCode(item.ester)) throw new Error(`Invalid event ester in ${label}`);
+    }
+};
+
+const validateLabs = (raw: unknown[], label: string): void => {
+    if (raw.length > MAX_IMPORT_ENTRIES) throw new Error('Too many entries');
+    const seen = new Set<string>();
+    for (const item of raw as any[]) {
+        assertRecordId(item, 'lab results', seen, label);
+        const time = finiteNumber(item.timeH);
+        if (time === null || time < EVENT_TIME_H_MIN || time > EVENT_TIME_H_MAX)
+            throw new Error(`Invalid lab time in ${label}`);
+        if (finiteNumber(item.concValue) === null) throw new Error(`Invalid lab value in ${label}`);
+        if (typeof item.unit !== 'string' || !VALID_LAB_UNITS.has(item.unit))
+            throw new Error(`Invalid lab unit in ${label}: ${String(item.unit)}`);
+    }
+};
+
+const validateTemplates = (raw: unknown[], label: string): void => {
+    if (raw.length > MAX_IMPORT_ENTRIES) throw new Error('Too many entries');
+    const seen = new Set<string>();
+    for (const item of raw as any[]) {
+        assertRecordId(item, 'dose templates', seen, label);
+        if (!Object.values(Route).includes(item.route)) throw new Error(`Invalid template route in ${label}`);
+        if (!isDrugCode(item.ester)) throw new Error(`Invalid template ester in ${label}`);
+        const dose = finiteNumber(item.doseMG);
+        if (dose === null || dose < 0) throw new Error(`Invalid template dose in ${label}`);
+        if (item.createdAt !== undefined && finiteNumber(item.createdAt) === null)
+            throw new Error(`Invalid template createdAt in ${label}`);
+    }
+};
+
+/** Reject a payload before any write, so silent sanitising cannot rewrite meaning. */
+const validateImportedPayload = (parsed: any): void => {
+    if (Array.isArray(parsed)) {
+        validateEvents(parsed, 'events');
+        return;
+    }
+    if (!parsed || typeof parsed !== 'object') return;
+
+    const version = parsed.meta?.version;
+    if (version !== undefined && version !== null && version !== 1 && version !== 2)
+        throw new Error(`Unsupported backup version: ${String(version)}`);
+
+    if (parsed.modes && typeof parsed.modes === 'object') {
+        for (const mode of MODE_KEYS) {
+            const block = parsed.modes[mode];
+            if (!block || typeof block !== 'object') continue;
+            if (Array.isArray(block.events)) validateEvents(block.events, `${mode} events`);
+            if (Array.isArray(block.labResults)) validateLabs(block.labResults, `${mode} lab results`);
+            if (Array.isArray(block.doseTemplates)) validateTemplates(block.doseTemplates, `${mode} dose templates`);
+        }
+        return;
+    }
+
+    if (Array.isArray(parsed.events)) validateEvents(parsed.events, 'events');
+    if (Array.isArray(parsed.labResults)) validateLabs(parsed.labResults, 'lab results');
+    if (Array.isArray(parsed.doseTemplates)) validateTemplates(parsed.doseTemplates, 'dose templates');
+};
+
+/**
+ * Writes are buffered and committed together. If any underlying write fails,
+ * every key already touched is restored to its pre-import value.
+ */
+class BufferedStorage implements StorageLike {
+    private readonly pending = new Map<string, string | null>();
+
+    constructor(private readonly base: StorageLike) {}
+
+    getItem(key: string): string | null {
+        const value = this.pending.get(key);
+        return value === undefined ? this.base.getItem(key) : value;
+    }
+
+    setItem(key: string, value: string): void {
+        this.pending.set(key, value);
+    }
+
+    removeItem(key: string): void {
+        this.pending.set(key, null);
+    }
+
+    commit(): void {
+        const applied: { key: string; before: string | null }[] = [];
+        try {
+            for (const [key, value] of this.pending) {
+                const before = this.base.getItem(key);
+                applied.push({ key, before });
+                if (value === null) this.base.removeItem(key);
+                else this.base.setItem(key, value);
+            }
+        } catch (error) {
+            for (const { key, before } of applied.reverse()) {
+                try {
+                    if (before === null) this.base.removeItem(key);
+                    else this.base.setItem(key, before);
+                } catch {
+                    // Best effort: keep the original failure as the signal.
+                }
+            }
+            throw error;
+        }
+    }
+}
 
 /** Mirrors the hook's historical `forgetDeletions`, with storage injected. */
 const forgetTombstones = (
@@ -176,7 +316,9 @@ export function processImportedDataToStorage(
     context: ImportStorageContext,
     { check = false, now }: { check?: boolean; now?: number } = {},
 ): ProcessImportedDataResult {
-    const { storage, owner, mode, active } = context;
+    validateImportedPayload(parsed);
+    const { storage: baseStorage, owner, mode, active } = context;
+    const storage = new BufferedStorage(baseStorage);
     // Only the injected clock is fixed; otherwise each write is stamped when
     // it happens, as the inline code did.
     const clock = () => now ?? Date.now();
@@ -371,10 +513,12 @@ export function processImportedDataToStorage(
     // sync from pulling the dropped records straight back out of the cloud.
     if (replaced.events) {
         reconcileReplacementInStorage(storage, owner, mode, 'events', active.events, newEvents, clock());
+        storage.setItem(modeKeyFor(owner, mode, 'events'), JSON.stringify(newEvents));
         result.events = newEvents;
     }
     if (replaced.labResults) {
         reconcileReplacementInStorage(storage, owner, mode, 'labResults', active.labResults, newLabs, clock());
+        storage.setItem(modeKeyFor(owner, mode, 'lab-results'), JSON.stringify(newLabs));
         result.labResults = newLabs;
     }
     if (replaced.doseTemplates) {
@@ -387,11 +531,13 @@ export function processImportedDataToStorage(
             newTemplates,
             clock(),
         );
+        storage.setItem(modeKeyFor(owner, mode, 'dose-templates'), JSON.stringify(newTemplates));
         result.doseTemplates = newTemplates;
     }
     if (newWeight !== undefined) result.weight = newWeight;
     if (newBirthYear !== undefined) result.birthYear = newBirthYear;
     if (newPkParams !== undefined) result.pkParams = newPkParams;
+    storage.commit();
     return result;
 }
 
@@ -406,7 +552,9 @@ export function mergeImportedDataToStorage(
     context: ImportStorageContext,
     { now }: { now?: number } = {},
 ): MergeImportedDataResult {
-    const { storage, owner, mode, active } = context;
+    validateImportedPayload(parsed);
+    const { storage: baseStorage, owner, mode, active } = context;
+    const storage = new BufferedStorage(baseStorage);
     const clock = () => now ?? Date.now();
     const otherMode = otherModeFor(mode);
     let incomingEvents: DoseEvent[] = [];
@@ -594,5 +742,36 @@ export function mergeImportedDataToStorage(
         result.doseTemplates = newOnes;
     }
 
+    // Persist the active mode inside the same transaction too. React still
+    // receives the new records above and will reconcile its state afterwards;
+    // writing here means a quota failure cannot leave the other mode or the
+    // tombstones committed without the records they describe.
+    const tombstones = readTombstonesFromStorage(storage, owner, mode);
+    if (incomingEvents.length > 0) {
+        readMergeAndWriteRecords(
+            storage,
+            modeKeyFor(owner, mode, 'events'),
+            [...active.events, ...result.events],
+            new Set(Object.keys(tombstones.events)),
+        );
+    }
+    if (incomingLabs.length > 0) {
+        readMergeAndWriteRecords(
+            storage,
+            modeKeyFor(owner, mode, 'lab-results'),
+            [...active.labResults, ...result.labResults],
+            new Set(Object.keys(tombstones.labResults)),
+        );
+    }
+    if (incomingTemplates.length > 0) {
+        readMergeAndWriteRecords(
+            storage,
+            modeKeyFor(owner, mode, 'dose-templates'),
+            [...active.doseTemplates, ...result.doseTemplates],
+            new Set(Object.keys(tombstones.doseTemplates)),
+        );
+    }
+
+    storage.commit();
     return result;
 }

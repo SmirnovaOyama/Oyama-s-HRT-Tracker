@@ -68,6 +68,15 @@ const context = (
 
 const ids = (records: { id: string }[]) => records.map(record => record.id);
 
+class FailingStorage extends MemoryStorage {
+    failKey: string | null = null;
+
+    override setItem(key: string, value: string): void {
+        if (this.failKey === key) throw new Error('QuotaExceededError');
+        super.setItem(key, value);
+    }
+}
+
 const seedMode = (storage: MemoryStorage, mode: ModeKey, records: Record<string, unknown[]>) => {
     for (const [suffix, value] of Object.entries(records)) {
         storage.setItem(key(mode, suffix), JSON.stringify(value));
@@ -134,8 +143,10 @@ describe('production import reconciliation', () => {
         // Process import output is capped like the existing hook did.
         expect(result.weight).toBe(400);
 
-        // Active-mode storage is written by the hook's state effect, not this
-        // helper; tombstones are written here.
+        // Active-mode storage is part of the same transaction as the other
+        // mode, so a quota failure cannot leave tombstones without records.
+        expect(ids(JSON.parse(storage.getItem(key('transfem', 'events'))!))).toEqual(['tf-revived', 'tf-new']);
+        expect(JSON.parse(storage.getItem(key('transfem', 'lab-results'))!)).toEqual([]);
         const tfTombstones = readTombstonesFromStorage(storage, OWNER, 'transfem');
         expect(tfTombstones.events).toEqual({ 'tf-old': NOW });
         expect(tfTombstones.events['tf-revived']).toBeUndefined();
@@ -259,6 +270,9 @@ describe('production import reconciliation', () => {
         expect(ids(JSON.parse(storage.getItem(key('transmasc', 'events'))!))).toEqual(['tm-old', 'tm-new']);
         expect(ids(JSON.parse(storage.getItem(key('transmasc', 'lab-results'))!))).toEqual(['tml-old', 'tml-new']);
         expect(ids(JSON.parse(storage.getItem(key('transmasc', 'dose-templates'))!))).toEqual(['tmt-old', 'tmt-new']);
+        expect(ids(JSON.parse(storage.getItem(key('transfem', 'events'))!))).toEqual(['a', 'b']);
+        expect(ids(JSON.parse(storage.getItem(key('transfem', 'lab-results'))!))).toEqual(['l1', 'l2']);
+        expect(ids(JSON.parse(storage.getItem(key('transfem', 'dose-templates'))!))).toEqual(['t1', 't2']);
         const tmTombstones = readTombstonesFromStorage(storage, OWNER, 'transmasc');
         expect(tmTombstones.events).toEqual({});
         expect(tmTombstones.labResults).toEqual({});
@@ -316,31 +330,117 @@ describe('production import reconciliation', () => {
         expect(storage.snapshot()).toBe(afterFirst);
     });
 
-    it('does not deduplicate duplicate ids inside a payload (current behavior)', () => {
-        // Characterization: current sanitizers and import paths preserve
-        // duplicates. This is a known limitation, not a desired invariant.
+    it('rejects duplicate ids instead of importing ambiguous records', () => {
         const storage = new MemoryStorage();
+        const before = storage.snapshot();
         const duplicated = event('dup');
-        const result = processImportedDataToStorage(
-            {
-                modes: {
-                    transfem: { events: [duplicated, duplicated] },
-                },
-            },
-            context(storage, 'transfem'),
-            { now: NOW },
-        );
-        expect(result.events).toHaveLength(2);
-        expect(result.events!.map(record => record.id)).toEqual(['dup', 'dup']);
 
-        const mergeStorage = new MemoryStorage();
-        const merged = mergeImportedDataToStorage(
-            { modes: { transfem: { events: [duplicated, duplicated] } } },
-            context(mergeStorage, 'transfem'),
-            { now: NOW },
-        );
-        expect(merged.events).toHaveLength(2);
-        expect(merged.mergedCount).toBe(2);
+        expect(() =>
+            processImportedDataToStorage(
+                { modes: { transfem: { events: [duplicated, duplicated] } } },
+                context(storage, 'transfem'),
+                { now: NOW },
+            ),
+        ).toThrow(/Duplicate id/);
+        expect(storage.snapshot()).toBe(before);
+
+        expect(() =>
+            mergeImportedDataToStorage(
+                { modes: { transfem: { events: [duplicated, duplicated] } } },
+                context(storage, 'transfem'),
+                { now: NOW },
+            ),
+        ).toThrow(/Duplicate id/);
+        expect(storage.snapshot()).toBe(before);
+    });
+
+    it('rejects an unsupported backup version before writing', () => {
+        const storage = new MemoryStorage();
+        seedMode(storage, 'transfem', { events: [event('old')] });
+        const before = storage.snapshot();
+
+        expect(() =>
+            processImportedDataToStorage(
+                { meta: { version: 999 }, events: [event('new')] },
+                context(storage, 'transfem', active({ events: [event('old')] })),
+                { now: NOW },
+            ),
+        ).toThrow(/Unsupported backup version/);
+        expect(storage.snapshot()).toBe(before);
+    });
+
+    it('rejects unknown lab units, unknown esters, and empty ids instead of coercing them', () => {
+        const cases: { payload: Record<string, unknown>; error: RegExp }[] = [
+            {
+                payload: { modes: { transfem: { labResults: [lab('l', { unit: 'mg/dl' })] } } },
+                error: /Invalid lab unit/,
+            },
+            {
+                payload: { modes: { transfem: { events: [event('e', { ester: 'not-an-ester!' })] } } },
+                error: /Invalid event ester/,
+            },
+            {
+                payload: { modes: { transfem: { events: [event('   ')] } } },
+                error: /Missing id/,
+            },
+        ];
+
+        for (const { payload, error } of cases) {
+            const storage = new MemoryStorage();
+            const before = storage.snapshot();
+            expect(() => processImportedDataToStorage(payload, context(storage, 'transfem'), { now: NOW })).toThrow(
+                error,
+            );
+            expect(storage.snapshot()).toBe(before);
+        }
+    });
+
+    it('rolls back every write when storage fails during a replace import', () => {
+        const storage = new FailingStorage();
+        seedMode(storage, 'transfem', { events: [event('tf-old')] });
+        seedMode(storage, 'transmasc', { events: [tEvent('tm-old')] });
+        seedTombstones(storage, 'transfem', { ...emptyTombstones(), events: { 'tf-old': 1 } });
+        storage.failKey = key('transfem', 'events');
+        const before = storage.snapshot();
+
+        expect(() =>
+            processImportedDataToStorage(
+                {
+                    meta: { version: 2 },
+                    modes: {
+                        transfem: { events: [event('tf-new')], labResults: [lab('tf-lab')] },
+                        transmasc: { events: [tEvent('tm-new')] },
+                    },
+                },
+                context(storage, 'transfem', active({ events: [event('tf-old')] })),
+                { now: NOW },
+            ),
+        ).toThrow('QuotaExceededError');
+        expect(storage.snapshot()).toBe(before);
+    });
+
+    it('rolls back every write when storage fails during a merge import', () => {
+        const storage = new FailingStorage();
+        seedMode(storage, 'transfem', { events: [event('tf-old')] });
+        seedMode(storage, 'transmasc', { events: [tEvent('tm-old')] });
+        seedTombstones(storage, 'transfem', { ...emptyTombstones(), events: { 'tf-old': 1 } });
+        storage.failKey = key('transfem', 'events');
+        const before = storage.snapshot();
+
+        expect(() =>
+            mergeImportedDataToStorage(
+                {
+                    meta: { version: 2 },
+                    modes: {
+                        transfem: { events: [event('tf-new')], labResults: [lab('tf-lab')] },
+                        transmasc: { events: [tEvent('tm-new')] },
+                    },
+                },
+                context(storage, 'transfem', active({ events: [event('tf-old')] })),
+                { now: NOW },
+            ),
+        ).toThrow('QuotaExceededError');
+        expect(storage.snapshot()).toBe(before);
     });
 
     it('rejects malformed and oversized input before any write; check mode never writes', () => {
@@ -359,7 +459,7 @@ describe('production import reconciliation', () => {
                 ctx,
                 { now: NOW },
             ),
-        ).toThrow('No valid entries');
+        ).toThrow(/Invalid event route/);
         expect(storage.snapshot()).toBe(before);
 
         const oversized = {
@@ -422,14 +522,14 @@ describe('production import reconciliation', () => {
         }
         const keys = [...storage.map.keys()];
         expect(keys).toEqual(expect.arrayContaining(Object.keys(credentials)));
-        expect(keys.sort()).toEqual(Object.keys(credentials).sort());
+        expect(keys.filter(name => !name.startsWith('hrt-')).sort()).toEqual(Object.keys(credentials).sort());
     });
 
     it('ignores unknown top-level and unknown record fields, and unknown modes', () => {
         const storage = new MemoryStorage();
         const result = processImportedDataToStorage(
             {
-                meta: { version: 999, exportedAt: 'synthetic' },
+                meta: { version: 2, exportedAt: 'synthetic' },
                 futureCriticalField: { anything: true },
                 modes: {
                     transfem: { events: [{ ...event('known'), mystery: 'drop-me' }] },
@@ -442,7 +542,7 @@ describe('production import reconciliation', () => {
 
         expect(ids(result.events!)).toEqual(['known']);
         expect(result.events![0]).not.toHaveProperty('mystery');
-        expect(storage.getItem(key('transfem', 'events'))).toBeNull();
+        expect(ids(JSON.parse(storage.getItem(key('transfem', 'events'))!))).toEqual(['known']);
         expect(storage.getItem('hrt-usynthetic-user-other-events')).toBeNull();
     });
 
