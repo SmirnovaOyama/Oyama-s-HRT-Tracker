@@ -31,7 +31,7 @@ export interface StorageDiagnostics {
  * The health-data suffixes. App preferences such as `hrt-lang` and encryption
  * material are deliberately not part of this namespace.
  */
-const HEALTH_SUFFIXES: readonly string[] = [...MODE_SUFFIXES, ...SHARED_SUFFIXES, 'cpa-plan'];
+const HEALTH_SUFFIXES: readonly string[] = [...MODE_SUFFIXES, ...SHARED_SUFFIXES, 'cpa-plan', 'recovery-snapshots'];
 
 /** Account namespaces also carry the one-time local-import prompt marker. */
 const ACCOUNT_SUFFIXES: readonly string[] = [...HEALTH_SUFFIXES, 'local-import-prompted'];

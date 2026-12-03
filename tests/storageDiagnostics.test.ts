@@ -56,6 +56,28 @@ describe('storage diagnostics', () => {
         expect(diagnostics.otherAccounts).toEqual([]);
     });
 
+    it('includes recovery snapshots so corrupt raw JSON can be exported', () => {
+        const storage = new MemoryStorage();
+        storage.setItem(
+            'hrt-recovery-snapshots',
+            JSON.stringify({ 'hrt-events': { raw: '{not valid json', capturedAt: '2026-12-03T00:00:00.000Z' } }),
+        );
+
+        const diagnostics = collectStorageDiagnostics(storage, null);
+        expect(diagnostics.keys).toContain('hrt-recovery-snapshots');
+
+        const parsed = JSON.parse(
+            buildStorageDiagnosticsExport(storage, null, {
+                origin: 'https://example.test',
+                userAgent: 'test',
+            }),
+        );
+        expect(parsed.entries.map((entry: { key: string }) => entry.key)).toContain('hrt-recovery-snapshots');
+        expect(parsed.entries.find((entry: { key: string }) => entry.key === 'hrt-recovery-snapshots').value).toContain(
+            'not valid json',
+        );
+    });
+
     it('never writes while collecting or exporting', () => {
         const storage = new MemoryStorage();
         storage.setItem('hrt-events', JSON.stringify([event('local-1')]));

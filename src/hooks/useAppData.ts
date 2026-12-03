@@ -46,6 +46,7 @@ import { useTranslation } from '../contexts/LanguageContext';
 import { useHRTMode } from '../contexts/HRTModeContext';
 import { useAuth } from '../contexts/AuthContext';
 import { RecordKind, SyncState, Tombstones } from '../utils/syncMerge';
+import { readJSONSafely } from '../utils/storageRecovery';
 
 /** Namespace used while signed out. Its keys are the original, un-prefixed ones. */
 const LOCAL_OWNER = 'local';
@@ -76,13 +77,16 @@ export const useAppData = (showDialog: ShowDialog, { withPrediction = false }: {
     const keyFor = (m: 'transfem' | 'transmasc', suffix: string) => modeKeyFor(owner, m, suffix);
     const sharedKey = (suffix: string) => nsFor(owner, suffix);
 
+    // Keys whose stored JSON was unreadable. Persist effects must leave the raw
+    // value alone until the user has exported or repaired it; the preserved
+    // snapshot lives under RECOVERY_SNAPSHOT_KEY.
+    const corruptStorageKeysRef = useRef<Set<string>>(new Set());
+
     const loadJSON = <T>(key: string, fallback: T): T => {
-        try {
-            const s = localStorage.getItem(key);
-            return s ? (JSON.parse(s) as T) : fallback;
-        } catch {
-            return fallback;
-        }
+        const result = readJSONSafely(localStorage, key, fallback);
+        if (result.corrupt) corruptStorageKeysRef.current.add(key);
+        else corruptStorageKeysRef.current.delete(key);
+        return result.value;
     };
 
     // --- Deletion log ------------------------------------------------------
@@ -255,6 +259,7 @@ export const useAppData = (showDialog: ShowDialog, { withPrediction = false }: {
     //
     useEffect(() => {
         loadedScopeRef.current = null;
+        corruptStorageKeysRef.current.clear();
         setEvents(loadJSON(keyFor(mode, 'events'), [] as DoseEvent[]));
         setLabResults(loadJSON(keyFor(mode, 'lab-results'), [] as LabResult[]));
         setDoseTemplates(loadJSON(keyFor(mode, 'dose-templates'), [] as DoseTemplate[]));
@@ -301,8 +306,9 @@ export const useAppData = (showDialog: ShowDialog, { withPrediction = false }: {
     }, [events, labResults, doseTemplates, quickDoses, supplies, plan]);
 
     useEffect(() => {
-        if (loadedScopeRef.current !== scope) return;
-        localStorage.setItem(keyFor(mode, 'events'), JSON.stringify(events));
+        const key = keyFor(mode, 'events');
+        if (loadedScopeRef.current !== scope || corruptStorageKeysRef.current.has(key)) return;
+        localStorage.setItem(key, JSON.stringify(events));
     }, [events, scope]);
     useEffect(() => {
         if (loadedScopeRef.current !== scope) return;
@@ -319,32 +325,38 @@ export const useAppData = (showDialog: ShowDialog, { withPrediction = false }: {
         // handshake, so a mid-switch commit can't persist the previous account's
         // parameters into this one's namespace.
         applyPKOverrides(pkParams);
-        if (loadedScopeRef.current !== scope) return;
+        const key = sharedKey('pk-params');
+        if (loadedScopeRef.current !== scope || corruptStorageKeysRef.current.has(key)) return;
         if (pkParams) {
-            localStorage.setItem(sharedKey('pk-params'), JSON.stringify(pkParams));
+            localStorage.setItem(key, JSON.stringify(pkParams));
         } else {
-            localStorage.removeItem(sharedKey('pk-params'));
+            localStorage.removeItem(key);
         }
     }, [pkParams, scope]);
     useEffect(() => {
-        if (loadedScopeRef.current !== scope) return;
-        localStorage.setItem(keyFor(mode, 'lab-results'), JSON.stringify(labResults));
+        const key = keyFor(mode, 'lab-results');
+        if (loadedScopeRef.current !== scope || corruptStorageKeysRef.current.has(key)) return;
+        localStorage.setItem(key, JSON.stringify(labResults));
     }, [labResults, scope]);
     useEffect(() => {
-        if (loadedScopeRef.current !== scope) return;
-        localStorage.setItem(keyFor(mode, 'dose-templates'), JSON.stringify(doseTemplates));
+        const key = keyFor(mode, 'dose-templates');
+        if (loadedScopeRef.current !== scope || corruptStorageKeysRef.current.has(key)) return;
+        localStorage.setItem(key, JSON.stringify(doseTemplates));
     }, [doseTemplates, scope]);
     useEffect(() => {
-        if (loadedScopeRef.current !== scope) return;
-        localStorage.setItem(keyFor(mode, 'quick-doses'), JSON.stringify(quickDoses));
+        const key = keyFor(mode, 'quick-doses');
+        if (loadedScopeRef.current !== scope || corruptStorageKeysRef.current.has(key)) return;
+        localStorage.setItem(key, JSON.stringify(quickDoses));
     }, [quickDoses, scope]);
     useEffect(() => {
-        if (loadedScopeRef.current !== scope) return;
-        localStorage.setItem(keyFor(mode, 'supplies'), JSON.stringify(supplies));
+        const key = keyFor(mode, 'supplies');
+        if (loadedScopeRef.current !== scope || corruptStorageKeysRef.current.has(key)) return;
+        localStorage.setItem(key, JSON.stringify(supplies));
     }, [supplies, scope]);
     useEffect(() => {
-        if (loadedScopeRef.current !== scope) return;
-        localStorage.setItem(keyFor(mode, 'plan'), JSON.stringify(plan));
+        const key = keyFor(mode, 'plan');
+        if (loadedScopeRef.current !== scope || corruptStorageKeysRef.current.has(key)) return;
+        localStorage.setItem(key, JSON.stringify(plan));
         // The plan now carries what the standalone cyproterone choice used to.
         localStorage.removeItem(sharedKey('cpa-plan'));
     }, [plan, scope]);
