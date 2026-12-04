@@ -26,10 +26,10 @@ export const UPDATES: UpdateDay[] = [
         date: '2026-12-04',
         lines: [
             {
-                en: 'Save as image on the Overview draws a clearer picture. A tall injection peak no longer squashes the rest of the chart: when a peak would crush everything else, the chart switches to a logarithmic scale, so the whole curve and the target range stay readable. The picture shows the past 7 days up to now, with CPA’s current level beside estradiol’s, doses as small ticks under each chart, and shorter dates.',
-                zh: '“概览”里的“保存为图片”画得更清楚了。注射后的高峰不会再把整张图压扁：峰值会把其他部分压扁时，纵轴会改用对数刻度，整条曲线和目标范围都看得清楚。图片显示到现在为止的过去 7 天，醋酸环丙孕酮的当前浓度和雌二醇并排显示，用药记为每张图下方的小刻度，日期也更简短。',
+                en: 'Save as image on the Overview draws a clearer picture. The picture shows the past 7 days up to now, with CPA’s current level beside estradiol’s, doses as small ticks under each chart, and shorter dates. The target range’s name sits beside the chart instead of over the curve.',
+                zh: '“概览”里的“保存为图片”画得更清楚了。图片显示到现在为止的过去 7 天，醋酸环丙孕酮的当前浓度和雌二醇并排显示，用药记为每张图下方的小刻度，日期也更简短，“目标范围”几个字挪到了图的右侧，不再压在曲线上。',
                 'zh-TW':
-                    '「總覽」裡的「儲存為圖片」畫得更清楚了。注射後的高峰不會再把整張圖壓扁：峰值會把其他部分壓扁時，縱軸會改用對數刻度，整條曲線和目標範圍都看得清楚。圖片顯示到現在為止的過去 7 天，醋酸環丙孕酮的目前濃度和雌二醇並排顯示，用藥記為每張圖下方的小刻度，日期也更簡短。',
+                    '「總覽」裡的「儲存為圖片」畫得更清楚了。圖片顯示到現在為止的過去 7 天，醋酸環丙孕酮的目前濃度和雌二醇並排顯示，用藥記為每張圖下方的小刻度，日期也更簡短，「目標範圍」幾個字挪到了圖的右側，不再壓在曲線上。',
             },
         ],
     },

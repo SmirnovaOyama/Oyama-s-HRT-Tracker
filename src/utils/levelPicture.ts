@@ -9,10 +9,6 @@
      a range button on a still picture looks like one that does nothing.
    - Each plot under a small caption, no legend. Three quiet gridlines each
      (zero, the middle, the top). The days as short numbers along the bottom.
-   - An injection's peak no longer sets a linear axis for the whole plot: a
-     peak of 1900 pg/mL on a 0 to 2500 axis left the reading that matters and
-     the target range in the bottom few pixels. Where a peak would do that,
-     the plot turns logarithmic (see plotScale), so the whole curve still shows.
    - The target range's name sits outside the plot at the band's right end,
      clear of the curve. Doses are small ticks under each plot's baseline,
      not rings on the curve that read as readings.
@@ -101,36 +97,10 @@ export function niceTop(v: number): number {
     return 10 * mag;
 }
 
-export type PlotScale = { log: boolean; lo: number; top: number; ticks: number[] };
-
-/**
- * A plot's vertical scale.
- *
- * Linear from zero, with gridlines at zero, the middle and the top, unless a
- * peak would squash everything else. With a target range, the levels that
- * matter sit around it: if the peak is more than a third past two and a half
- * times the target's top (or past the reading now, or a lab, a quarter up),
- * the scale turns logarithmic, from a decade under the target to just over
- * the peak, with a gridline at each power of ten. The whole curve is drawn,
- * the peak included, and the target range keeps a readable height.
- */
-export function plotScale(
-    peak: number,
-    now: number | null,
-    target: { low: number; high: number } | null,
-    labs: number[] = [],
-): PlotScale {
-    const whole = niceTop(Math.max(peak, target ? target.high * 1.1 : 0) * 1.05);
-    const linear = { log: false, lo: 0, top: whole, ticks: [0, whole / 2, whole] };
-    if (!target) return linear;
-    const usual = niceTop(Math.max(target.high * 2.5, (now ?? 0) * 1.25, ...labs.map(v => v * 1.15)));
-    if (peak <= usual * 1.3) return linear;
-    const lo = Math.pow(10, Math.floor(Math.log10(target.low)) - 1);
-    const mag = Math.pow(10, Math.floor(Math.log10(peak * 1.1)));
-    const top = [1, 2, 5, 10].map(m => m * mag).find(v => v >= peak * 1.1) ?? 10 * mag;
-    const ticks: number[] = [];
-    for (let v = lo; v <= top * 1.0001; v *= 10) ticks.push(v);
-    return { log: true, lo, top, ticks };
+/** The top of a plot's axis: the whole curve, the peak included, and the
+ *  target range when there is one. */
+export function axisTop(peak: number, target: { low: number; high: number } | null): number {
+    return niceTop(Math.max(peak, target ? target.high * 1.1 : 0) * 1.05);
 }
 
 const fmtAxis = (v: number) => (v >= 100 || v % 1 === 0 ? String(Math.round(v)) : v < 1 ? v.toFixed(2) : v.toFixed(1));
@@ -190,15 +160,15 @@ export async function drawLevelPicture(p: LevelPicture): Promise<Blob> {
         peak = Math.max(peak, ...labs);
         const target = key === 'p' ? c.target : null;
         // Cyproterone's axis never spans less than 1 ng/mL, as on the page.
-        const scale = plotScale(key === 's' ? Math.max(peak, 1) : peak, series.now, target, labs);
-        return { key, series, height, top: scale.top, scale, target };
+        const top = axisTop(key === 's' ? Math.max(peak, 1) : peak, target);
+        return { key, series, height, top, target };
     };
     const two = !!c.secondary;
     const plots = [plotOf('p', c.primary, two ? 170 : 200), ...(c.secondary ? [plotOf('s', c.secondary, 84)] : [])];
 
     // The gutters: the axis numbers on the left, the target's name on the right.
     const AXIS = 11;
-    const yLabelW = Math.max(...plots.flatMap(pl => pl.scale.ticks.map(v => measure(fmtAxis(v), 400, AXIS))));
+    const yLabelW = Math.max(...plots.flatMap(pl => [0, pl.top / 2, pl.top].map(v => measure(fmtAxis(v), 400, AXIS))));
     const targetLines = (() => {
         const w = measure(p.target, 400, AXIS);
         const words = p.target.split(' ');
@@ -299,9 +269,7 @@ export async function drawLevelPicture(p: LevelPicture): Promise<Blob> {
             y += 12 + 12;
             const top = y;
             const base = y + pl.height;
-            const { log, lo: vLo } = pl.scale;
-            const span = log ? Math.log10(pl.top / vLo) : pl.top;
-            const Y = (v: number) => base - ((log ? Math.log10(Math.max(v, vLo) / vLo) : v) / span) * pl.height;
+            const Y = (v: number) => base - (v / pl.top) * pl.height;
 
             if (draw) {
                 // The target band: a wash, its name beside its right end.
@@ -328,14 +296,14 @@ export async function drawLevelPicture(p: LevelPicture): Promise<Blob> {
                     }
                 }
 
-                // A few gridlines, quiet, with their numbers.
+                // Three gridlines, quiet, with their numbers.
                 ctx.globalAlpha = 0.75;
                 ctx.fillStyle = c.colours.grid;
-                for (const v of pl.scale.ticks) {
+                for (const v of [0, pl.top / 2, pl.top]) {
                     ctx.fillRect(plotL * S, Math.round(Y(v) * S - S / 2), (plotR - plotL) * S, S);
                 }
                 ctx.globalAlpha = 1;
-                for (const v of pl.scale.ticks) {
+                for (const v of [0, pl.top / 2, pl.top]) {
                     text(fmtAxis(v), plotL - 8, Y(v) + 4, 400, AXIS, c.colours.axis, 'right');
                 }
 
