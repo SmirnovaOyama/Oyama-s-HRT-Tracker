@@ -93,7 +93,7 @@ function loadImage(src: string): Promise<HTMLImageElement> {
 export function niceTop(v: number): number {
     if (!(v > 0)) return 1;
     const mag = Math.pow(10, Math.floor(Math.log10(v)));
-    for (const m of [1, 2, 2.5, 3, 4, 5, 6, 8, 10]) if (m * mag >= v - 1e-9) return m * mag;
+    for (const m of [1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10]) if (m * mag >= v - 1e-9) return m * mag;
     return 10 * mag;
 }
 
@@ -297,7 +297,7 @@ export async function drawLevelPicture(p: LevelPicture): Promise<Blob> {
                 }
 
                 // Three gridlines, quiet, with their numbers.
-                ctx.globalAlpha = 0.75;
+                ctx.globalAlpha = 0.55;
                 ctx.fillStyle = c.colours.grid;
                 for (const v of [0, pl.top / 2, pl.top]) {
                     ctx.fillRect(plotL * S, Math.round(Y(v) * S - S / 2), (plotR - plotL) * S, S);
@@ -338,7 +338,7 @@ export async function drawLevelPicture(p: LevelPicture): Promise<Blob> {
                 ctx.rect(plotL * S, (top - 1) * S, (plotR - plotL) * S, (pl.height + 2) * S);
                 ctx.clip();
                 ctx.strokeStyle = pl.series.colour;
-                ctx.lineWidth = (pl.key === 'p' ? 2 : 1.5) * S;
+                ctx.lineWidth = (pl.key === 'p' ? 2.5 : 1.75) * S;
                 ctx.lineJoin = 'round';
                 ctx.lineCap = 'round';
                 ctx.setLineDash(pl.series.dotted ? [2 * S, 5 * S] : []);
