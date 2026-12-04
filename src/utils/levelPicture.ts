@@ -2,9 +2,9 @@
    drawn on this device on a canvas, so nothing leaves it, at three times the
    page's size, in the theme the app is in.
 
-   - At the top, the readings: estradiol's estimated level as the big figure,
-     and cyproterone's beside it when it is logged too, so the lower chart has
-     a number of its own. The time below, without the year.
+   - At the top, the readings as the Overview shows them: estradiol on the
+     left and, when it is logged too, cyproterone on the right, so the lower
+     chart has a number of its own. The time below, without the year.
    - The chart's heading, with the range it covers folded in ("past 7 days"):
      a range button on a still picture looks like one that does nothing.
    - Each plot under a small caption, no legend. Three quiet gridlines each
@@ -240,67 +240,43 @@ export async function drawLevelPicture(p: LevelPicture): Promise<Blob> {
         ctx.textBaseline = 'alphabetic';
         ctx.fillText(str, x * S, y * S);
     };
-    const swatch = (x: number, y: number, ink: string) => {
-        ctx.fillStyle = ink;
-        ctx.beginPath();
-        ctx.arc(x * S, y * S, 3.5 * S, 0, Math.PI * 2);
-        ctx.fill();
-    };
 
     // Measured first at a throwaway size, then drawn.
     const layout = (draw: boolean) => {
         let y = PAD;
 
-        // The readings. Named in their own colours when there are two, so each
-        // is tied to its plot below.
-        const nameX = two ? PAD + 11 : PAD;
-        const valueW = measure(p.value, 300, 44, T.display);
-        const unitW = measure(p.unit, 400, 14);
-        const leftW = Math.max(valueW + 8 + unitW, (two ? 11 : 0) + measure(p.hormone, 500, 13));
+        // The readings, laid out as the Overview lays them out: estradiol on
+        // the left, cyproterone on the right, each figure with its unit, at
+        // one size, shrunk together only if the two would meet.
         const sec = c.secondary;
         const secValue = sec?.now != null ? fmtValue(sec.now, sec.decimals) : null;
-        const secX = PAD + leftW + 32;
-        const secFits =
-            sec != null &&
-            secValue != null &&
-            secX +
-                Math.max(
-                    11 + measure(sec.label, 500, 13),
-                    measure(secValue, 300, 26, T.display) + 6 + measure(sec.unit, 400, 12),
-                ) <=
-                W - PAD;
+        const pair = (size: number) => {
+            const pw = measure(p.value, 300, size, T.display) + 6 + measure(p.unit, 400, 14);
+            const sw = secValue && sec ? measure(secValue, 300, size, T.display) + 6 + measure(sec.unit, 400, 14) : 0;
+            return { pw, sw, fits: !sw || pw + 24 + sw <= W - PAD * 2 };
+        };
+        let size = secValue ? 36 : 44;
+        while (size > 24 && !pair(size).fits) size -= 2;
+        const { sw } = pair(size);
         if (draw) {
-            if (two) swatch(PAD + 3.5, y + 8.5, c.primary.colour);
-            text(p.hormone, nameX, y + 13, 500, 13, T.muted);
-            if (secFits && sec) {
-                swatch(secX + 3.5, y + 8.5, sec.colour);
-                text(sec.label, secX + 11, y + 13, 500, 13, T.muted);
+            text(p.hormone, PAD, y + 13, 400, 13, T.muted);
+            if (sec && secValue) text(sec.label, W - PAD, y + 13, 400, 13, T.muted, 'right');
+        }
+        y += 13 + 8;
+        if (draw) {
+            const vw = measure(p.value, 300, size, T.display);
+            text(p.value, PAD, y + size, 300, size, T.text, 'left', T.display);
+            text(p.unit, PAD + vw + 6, y + size, 400, 14, T.muted);
+            if (sec && secValue) {
+                const x = W - PAD - sw;
+                const w = measure(secValue, 300, size, T.display);
+                text(secValue, x, y + size, 300, size, T.text, 'left', T.display);
+                text(sec.unit, x + w + 6, y + size, 400, 14, T.muted);
             }
         }
-        y += 13 + 10;
-        if (draw) {
-            text(p.value, PAD, y + 44, 300, 44, T.text, 'left', T.display);
-            text(p.unit, PAD + valueW + 8, y + 44, 400, 14, T.muted);
-            if (secFits && sec && secValue) {
-                const w = measure(secValue, 300, 26, T.display);
-                text(secValue, secX, y + 44, 300, 26, T.text, 'left', T.display);
-                text(sec.unit, secX + w + 6, y + 44, 400, 12, T.muted);
-            }
-        }
-        y += 44 + 12;
+        y += size + 10;
         if (draw) text(p.when, PAD, y + 12, 400, 12, T.muted);
-        y += 12;
-        // No room beside it: cyproterone on a line of its own under the time.
-        if (sec && secValue && !secFits) {
-            y += 10;
-            if (draw) {
-                swatch(PAD + 3.5, y + 8.5, sec.colour);
-                const line = `${sec.label} ${secValue} ${sec.unit}`;
-                text(line, PAD + 11, y + 13, 400, 13, T.muted);
-            }
-            y += 13;
-        }
-        y += 28;
+        y += 12 + 24;
 
         // The heading, the range folded in.
         if (draw) text(p.titles[c.range], PAD, y + 14, 500, 14, T.text);
@@ -478,7 +454,7 @@ export async function drawLevelPicture(p: LevelPicture): Promise<Blob> {
                 text(tk.label, x, y + AXIS, 400, AXIS, c.colours.axis, 'center');
             }
         }
-        y += AXIS + 28;
+        y += AXIS + 20;
 
         // A hairline, then the app's icon, name and address.
         if (draw) {
