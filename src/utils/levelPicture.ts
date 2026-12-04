@@ -401,32 +401,52 @@ export async function drawLevelPicture(p: LevelPicture): Promise<Blob> {
                     ctx.stroke();
                 }
 
-                // A peak cut at the top: its height written just above it.
+                // A peak cut at the top: the curve carries on along the top
+                // edge, dashed, from where it leaves the plot to where it comes
+                // back, so the cut reads as one line; the peak's height is
+                // written above the middle of it.
                 if (pl.capped) {
-                    let runMax = -Infinity;
-                    let runT = 0;
+                    const cross = (a: { t: number; v: number }, b: { t: number; v: number }) =>
+                        a.t + ((pl.top - a.v) / (b.v - a.v || 1)) * (b.t - a.t);
+                    let run: { from: number; max: number } | null = null;
+                    let prev: { t: number; v: number } | null = null;
                     let lastRight = -Infinity;
-                    const label = () => {
-                        if (runMax === -Infinity) return;
-                        const str = fmtValue(runMax, 0);
+                    const close = (to: number) => {
+                        if (!run) return;
+                        const x0 = Math.max(plotL, X(run.from));
+                        const x1 = Math.min(plotR, X(to));
+                        ctx.strokeStyle = pl.series.colour;
+                        ctx.lineWidth = 2 * S;
+                        ctx.lineCap = 'round';
+                        ctx.setLineDash([3 * S, 4 * S]);
+                        ctx.beginPath();
+                        ctx.moveTo(x0 * S, top * S);
+                        ctx.lineTo(x1 * S, top * S);
+                        ctx.stroke();
+                        ctx.setLineDash([]);
+                        const str = fmtValue(run.max, 0);
                         const w = measure(str, 500, AXIS);
-                        const x = Math.min(plotR - w / 2, Math.max(plotL + w / 2, X(runT)));
+                        const x = Math.min(plotR - w / 2, Math.max(plotL + w / 2, (x0 + x1) / 2));
                         if (x - w / 2 > lastRight + 6) {
-                            text(str, x, top - 5, 500, AXIS, pl.series.colour, 'center');
+                            text(str, x, top - 6, 500, AXIS, pl.series.colour, 'center');
                             lastRight = x + w / 2;
                         }
-                        runMax = -Infinity;
+                        run = null;
                     };
                     for (const d of c.data) {
                         const v = d[pl.key];
-                        if (inWindow(d.t) && v != null && v > pl.top) {
-                            if (v > runMax) {
-                                runMax = v;
-                                runT = d.t;
-                            }
-                        } else label();
+                        if (v == null || !Number.isFinite(v)) continue;
+                        const cur = { t: d.t, v };
+                        if (v > pl.top) {
+                            if (!run) run = { from: prev && prev.v <= pl.top ? cross(prev, cur) : d.t, max: v };
+                            if (inWindow(d.t)) run.max = Math.max(run.max, v);
+                        } else if (run) {
+                            close(prev ? cross(prev, cur) : d.t);
+                        }
+                        prev = cur;
+                        if (d.t > hi && !run) break;
                     }
-                    label();
+                    if (run) close(hi);
                 }
 
                 // Doses: short ticks under the baseline, in the compound's colour.
