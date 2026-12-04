@@ -343,14 +343,21 @@ const Home: React.FC<HomeProps> = ({
             hormone: primary.label,
             value: primary.value.toFixed(primary.decimals),
             unit: primary.unit,
+            // The year goes without saying on a picture taken today.
             when: now.toLocaleString(LOCALE_MAP[lang] || 'en-US', {
-                year: 'numeric',
                 month: 'short',
                 day: 'numeric',
                 hour: '2-digit',
                 minute: '2-digit',
                 hour12: false,
             }),
+            titles: {
+                '7d': t('picture.title_7d'),
+                '30d': t('picture.title_30d'),
+                all: t('picture.title_all'),
+            },
+            target: t('chart.target'),
+            locale: LOCALE_MAP[lang] || 'en-US',
             name: ['Oyama', 'Tracker'],
             host: window.location.hostname,
             file: `oyama-tracker-${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`,
