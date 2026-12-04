@@ -14,8 +14,8 @@
      not rings on the curve that read as readings.
    - At the foot, the app's icon and name, and the address it was read on.
 
-   The window ends at "now": the picture is a record of the days just past,
-   and the reading at the top is the curve's last point. Flat throughout: no
+   The window is the days just past up to "now", then a short stretch after
+   it drawn dashed, as the page draws what the model expects next. Flat throughout: no
    gradient, glow or shadow. The page hands over its words already in the
    reader's language; nothing here translates. */
 
@@ -142,9 +142,12 @@ export async function drawLevelPicture(p: LevelPicture): Promise<Blob> {
     // The window: the range chosen, ending now.
     const first = c.data[0].t;
     const last = c.data[c.data.length - 1].t;
-    const hi = Math.min(Math.max(c.now, first), last);
-    let lo = Math.max(first, hi - SPAN[c.range]);
-    if (hi - lo < HOUR) lo = hi - DAY;
+    // The days before now, then a short stretch after it (a fifth as long),
+    // drawn dashed: what the model expects next.
+    const nowT = Math.min(Math.max(c.now, first), last);
+    let lo = Math.max(first, nowT - SPAN[c.range]);
+    if (nowT - lo < HOUR) lo = nowT - DAY;
+    const hi = Math.min(last, nowT + (nowT - lo) * 0.2);
     const inWindow = (t: number) => t >= lo && t <= hi;
 
     // Each plot's axis, from the samples in the window and its edges.
@@ -333,16 +336,28 @@ export async function drawLevelPicture(p: LevelPicture): Promise<Blob> {
                     ys.push(Y(v));
                 });
                 flush();
+                // Solid up to now; after it dashed and a step back, as on the page.
+                const xNow = X(nowT);
+                for (const after of [false, true]) {
+                    ctx.save();
+                    ctx.beginPath();
+                    const x0 = after ? xNow : plotL - 4;
+                    const x1 = after ? plotR + 4 : xNow;
+                    ctx.rect(x0 * S, (top - 4) * S, (x1 - x0) * S, (pl.height + 8) * S);
+                    ctx.clip();
+                    ctx.strokeStyle = pl.series.colour;
+                    ctx.globalAlpha = after ? 0.7 : 1;
+                    ctx.lineWidth = (pl.key === 'p' ? 2.5 : 1.75) * S;
+                    ctx.lineJoin = 'round';
+                    ctx.lineCap = 'round';
+                    ctx.setLineDash(pl.series.dotted ? [2 * S, 5 * S] : after ? [5 * S, 4 * S] : []);
+                    for (const d of paths) ctx.stroke(new Path2D(d));
+                    ctx.restore();
+                }
                 ctx.save();
                 ctx.beginPath();
-                ctx.rect(plotL * S, (top - 1) * S, (plotR - plotL) * S, (pl.height + 2) * S);
+                ctx.rect(plotL * S, (top - 4) * S, (plotR - plotL) * S, (pl.height + 8) * S);
                 ctx.clip();
-                ctx.strokeStyle = pl.series.colour;
-                ctx.lineWidth = (pl.key === 'p' ? 2.5 : 1.75) * S;
-                ctx.lineJoin = 'round';
-                ctx.lineCap = 'round';
-                ctx.setLineDash(pl.series.dotted ? [2 * S, 5 * S] : []);
-                for (const d of paths) ctx.stroke(new Path2D(d));
                 ctx.setLineDash([]);
 
                 // Labs as hollow diamonds, where they fit under the top.
@@ -373,7 +388,7 @@ export async function drawLevelPicture(p: LevelPicture): Promise<Blob> {
                 if (nowV != null && Number.isFinite(nowV) && nowV <= pl.top) {
                     const r = pl.key === 'p' ? 5 : 4;
                     ctx.beginPath();
-                    ctx.arc(X(hi) * S, Y(nowV) * S, r * S, 0, Math.PI * 2);
+                    ctx.arc(X(nowT) * S, Y(nowV) * S, r * S, 0, Math.PI * 2);
                     ctx.fillStyle = pl.series.colour;
                     ctx.fill();
                     ctx.strokeStyle = c.colours.dot;

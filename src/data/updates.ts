@@ -26,10 +26,10 @@ export const UPDATES: UpdateDay[] = [
         date: '2026-12-04',
         lines: [
             {
-                en: 'Save as image on the Overview draws a clearer picture. The picture shows the past 7 days up to now, with CPA’s current level beside estradiol’s, doses as small ticks under each chart, and shorter dates. The target range’s name sits beside the chart instead of over the curve.',
-                zh: '“概览”里的“保存为图片”画得更清楚了。图片显示到现在为止的过去 7 天，醋酸环丙孕酮的当前浓度和雌二醇并排显示，用药记为每张图下方的小刻度，日期也更简短，“目标范围”几个字挪到了图的右侧，不再压在曲线上。',
+                en: 'Save as image on the Overview draws a clearer picture. The picture shows the past 7 days, with the levels expected next drawn dashed, with CPA’s current level beside estradiol’s, doses as small ticks under each chart, and shorter dates. The target range’s name sits beside the chart instead of over the curve.',
+                zh: '“概览”里的“保存为图片”画得更清楚了。图片显示过去 7 天，此刻之后预计的浓度用虚线画出，醋酸环丙孕酮的当前浓度和雌二醇并排显示，用药记为每张图下方的小刻度，日期也更简短，“目标范围”几个字挪到了图的右侧，不再压在曲线上。',
                 'zh-TW':
-                    '「總覽」裡的「儲存為圖片」畫得更清楚了。圖片顯示到現在為止的過去 7 天，醋酸環丙孕酮的目前濃度和雌二醇並排顯示，用藥記為每張圖下方的小刻度，日期也更簡短，「目標範圍」幾個字挪到了圖的右側，不再壓在曲線上。',
+                    '「總覽」裡的「儲存為圖片」畫得更清楚了。圖片顯示過去 7 天，此刻之後預計的濃度用虛線畫出，醋酸環丙孕酮的目前濃度和雌二醇並排顯示，用藥記為每張圖下方的小刻度，日期也更簡短，「目標範圍」幾個字挪到了圖的右側，不再壓在曲線上。',
             },
         ],
     },
