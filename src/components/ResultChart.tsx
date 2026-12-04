@@ -22,58 +22,13 @@ import {
 import { useHRTMode } from '../contexts/HRTModeContext';
 import { useElementSize } from '../hooks/useElementSize';
 import Segmented from './Segmented';
+import { dayOf, monotonePath } from '../utils/chartGeometry';
+import { keepChartPicture } from '../utils/chartPicture';
 
 const HOUR = 3600000;
 const DAY = 24 * HOUR;
 
 type RangeKey = '7d' | '30d' | 'all';
-
-/**
- * The midnight that starts the day `ms` falls in, and that day's number
- * counted from 1970-01-01, in `timeZone` (a shared chart's) or the device's
- * own. What the x-axis ticks step along.
- */
-const dayOf = (ms: number, timeZone?: string): { start: number; n: number } => {
-    if (!timeZone) {
-        const d = new Date(ms);
-        d.setHours(0, 0, 0, 0);
-        return { start: d.getTime(), n: Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / DAY) };
-    }
-    const fmt = new Intl.DateTimeFormat('en-US', {
-        timeZone,
-        hourCycle: 'h23',
-        year: 'numeric',
-        month: 'numeric',
-        day: 'numeric',
-        hour: 'numeric',
-        minute: 'numeric',
-        second: 'numeric',
-    });
-    // The date on the wall clock at `at`, as a day number, and how long the
-    // clock says it has been since that date's midnight.
-    const wall = (at: number) => {
-        const parts = fmt.formatToParts(new Date(at));
-        const get = (type: Intl.DateTimeFormatPartTypes) => Number(parts.find(p => p.type === type)?.value ?? 0);
-        return {
-            n: Math.round(Date.UTC(get('year'), get('month') - 1, get('day')) / DAY),
-            since: ((get('hour') * 60 + get('minute')) * 60 + get('second')) * 1000 + (at % 1000),
-        };
-    };
-    const here = wall(ms);
-    // Stepping back by the clock's time since midnight is out by the size of
-    // any clock change earlier that day: after a spring-forward it lands on
-    // 23:00 the day before, after a fall-back on 01:00. Reading the clock
-    // again where it landed and taking up the difference finds the midnight
-    // itself.
-    const guess = ms - here.since;
-    const there = wall(guess);
-    let start = there.n === here.n ? guess - there.since : guess + DAY - there.since;
-    // A clock that goes back across midnight (Cuba's does) shows 00:00
-    // twice, and the day starts at the first of them.
-    const before = wall(start - 1);
-    if (before.n === here.n) start -= 1 + before.since;
-    return { start, n: here.n };
-};
 
 // Pick a "nice" rounding step (1/2/5 × 10^n) near the requested magnitude.
 const niceStep = (raw: number): number => {
@@ -308,6 +263,7 @@ const ResultChart = ({
     const clipId = useId().replace(/:/g, '');
 
     const [plotEl, setPlotEl] = useState<HTMLDivElement | null>(null);
+    const boxRef = useRef<HTMLDivElement | null>(null);
     const { width, height } = useElementSize(plotEl);
 
     const [range, setRange] = useState<RangeKey>('7d');
@@ -629,57 +585,6 @@ const ResultChart = ({
     const YP = (v: number) => mT + pH - ((v - vy0) / (vy1 - vy0)) * pH;
     const YS = (v: number) => sTop + sH - ((v - vs0) / (vs1 - vs0)) * sH;
 
-    // Monotone cubic Hermite interpolation (Fritsch–Carlson), the same curve
-    // family as d3's curveMonotoneX: smoothly connects the sample points
-    // without ever overshooting past a local min/max, so a peak never renders
-    // higher than the data and a trough never dips below it. Straight `L`
-    // segments would always look faceted at the scale a PK curve is viewed at,
-    // no matter how dense the underlying simulation grid is.
-    const monotonePath = (xs: number[], ys: number[]): string => {
-        const n = xs.length;
-        if (n === 0) return '';
-        if (n === 1) return `M${xs[0].toFixed(1)} ${ys[0].toFixed(1)}`;
-
-        const d: number[] = [];
-        for (let i = 0; i < n - 1; i++) {
-            const h = xs[i + 1] - xs[i];
-            d.push(h !== 0 ? (ys[i + 1] - ys[i]) / h : 0);
-        }
-
-        const m: number[] = new Array(n);
-        m[0] = d[0];
-        m[n - 1] = d[n - 2];
-        for (let i = 1; i < n - 1; i++) {
-            m[i] = d[i - 1] === 0 || d[i] === 0 || d[i - 1] < 0 !== d[i] < 0 ? 0 : (d[i - 1] + d[i]) / 2;
-        }
-        for (let i = 0; i < n - 1; i++) {
-            if (d[i] === 0) {
-                m[i] = 0;
-                m[i + 1] = 0;
-                continue;
-            }
-            const a = m[i] / d[i];
-            const b = m[i + 1] / d[i];
-            const s = a * a + b * b;
-            if (s > 9) {
-                const t = 3 / Math.sqrt(s);
-                m[i] *= t;
-                m[i + 1] *= t;
-            }
-        }
-
-        let out = `M${xs[0].toFixed(1)} ${ys[0].toFixed(1)}`;
-        for (let i = 0; i < n - 1; i++) {
-            const dx = (xs[i + 1] - xs[i]) / 3;
-            const c1x = xs[i] + dx;
-            const c1y = ys[i] + m[i] * dx;
-            const c2x = xs[i + 1] - dx;
-            const c2y = ys[i + 1] - m[i + 1] * dx;
-            out += `C${c1x.toFixed(1)} ${c1y.toFixed(1)} ${c2x.toFixed(1)} ${c2y.toFixed(1)} ${xs[i + 1].toFixed(1)} ${ys[i + 1].toFixed(1)}`;
-        }
-        return out;
-    };
-
     // One series, either the run up to "now" or the run after it. The run
     // after starts from the last sample before, so the two meet at the line.
     const linePath = (key: 'p' | 's', after: boolean) => {
@@ -934,6 +839,41 @@ const ResultChart = ({
         { key: 'all', label: t('chart.range_all') },
     ];
 
+    // What the Overview's picture draws from (utils/chartPicture.ts), kept
+    // against this chart's box and read only when a picture is drawn.
+    useEffect(() => {
+        const el = boxRef.current;
+        if (!el) return;
+        keepChartPicture(el, () => ({
+            range,
+            now,
+            data,
+            primary: {
+                label: primaryMeta.label,
+                unit: primaryMeta.unit,
+                decimals: primaryMeta.decimals,
+                colour: c.primary,
+                dotted: isMono && primaryIsCPA,
+                now: nowVal,
+            },
+            secondary: hasSecondary
+                ? {
+                      label: t('label.cpa_chart'),
+                      unit: 'ng/mL',
+                      decimals: 2,
+                      colour: c.second,
+                      dotted: isMono,
+                      now: nowValS,
+                  }
+                : null,
+            target: primaryTarget,
+            doses: allMarkers.map(m => ({ t: m.t, axis: m.axis })),
+            labs: allLabPoints.map(l => ({ t: l.t, v: l.v })),
+            colours: { grid: c.grid, axis: c.axis, dot: c.dot, lab: c.lab },
+            timeZone,
+        }));
+    });
+
     // Pages only draw the chart once there are doses, and say "no records"
     // themselves (with their own illustration) when there aren't. So this is
     // just a held space of the chart's height, never a second empty state.
@@ -982,14 +922,12 @@ const ResultChart = ({
     })();
 
     return (
-        // data-picture: where the Overview's Save as image finds the chart, its
-        // heading and the range chosen, to draw them as they are here.
-        <div className="w-full" data-picture="chart">
+        // data-picture: where the Overview's Save as image finds the chart,
+        // to read what it shows (see keepChartPicture above).
+        <div ref={boxRef} className="w-full" data-picture="chart">
             {/* Header: title + range chips — flat, matching the page */}
             <div className="flex items-center justify-between gap-3 mb-1">
-                <h2 data-picture="title" className="text-sm font-medium text-[var(--text)] truncate">
-                    {title ?? t('chart.title')}
-                </h2>
+                <h2 className="text-sm font-medium text-[var(--text)] truncate">{title ?? t('chart.title')}</h2>
                 <Segmented
                     options={rangeOpts.map(o => ({ id: o.key, label: o.label }))}
                     value={range}
@@ -1003,7 +941,6 @@ const ResultChart = ({
             {/* Taller when split, so neither plot is squeezed thinner than a glance can read. */}
             <div
                 ref={setPlotEl}
-                data-picture="plot"
                 className={`relative ${hasSecondary ? 'h-[22rem] md:h-[28rem]' : 'h-72 md:h-96'} ${fillShort ? 'touch-short:h-[max(14rem,calc(100dvh-7rem))]' : ''} -mx-4 md:-mx-6 select-none touch-pan-y`}
             >
                 {width > 0 && (

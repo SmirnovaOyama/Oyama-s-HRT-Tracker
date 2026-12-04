@@ -23,6 +23,17 @@ export interface UpdateDay {
 
 export const UPDATES: UpdateDay[] = [
     {
+        date: '2026-12-04',
+        lines: [
+            {
+                en: 'Save as image on the Overview draws a clearer picture. A tall injection peak no longer squashes the rest of the chart: the axis follows your usual levels and the peak is cut at the top with its height written above it, so the target range is easy to see. The picture shows the past 7 days up to now, with CPA’s current level beside estradiol’s, doses as small ticks under each chart, and shorter dates.',
+                zh: '“概览”里的“保存为图片”画得更清楚了。注射后的高峰不会再把整张图压扁：纵轴按你平时的浓度来定，过高的峰值在顶端截断，并在上方标出数值，目标范围一眼就能看到。图片显示到现在为止的过去 7 天，醋酸环丙孕酮的当前浓度和雌二醇并排显示，用药记为每张图下方的小刻度，日期也更简短。',
+                'zh-TW':
+                    '「總覽」裡的「儲存為圖片」畫得更清楚了。注射後的高峰不會再把整張圖壓扁：縱軸按你平時的濃度來定，過高的峰值在頂端截斷，並在上方標出數值，目標範圍一眼就能看到。圖片顯示到現在為止的過去 7 天，醋酸環丙孕酮的目前濃度和雌二醇並排顯示，用藥記為每張圖下方的小刻度，日期也更簡短。',
+            },
+        ],
+    },
+    {
         date: '2026-12-03',
         lines: [
             {
