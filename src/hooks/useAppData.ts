@@ -251,6 +251,15 @@ export const useAppData = (showDialog: ShowDialog, { withPrediction = false }: {
     // actually flushed into state (detected in a follow-up effect that also
     // watches the data itself).
     const loadedScopeRef = useRef<string | null>(scope);
+    const pendingReloadRef = useRef<{
+        scope: string;
+        events: DoseEvent[];
+        labResults: LabResult[];
+        doseTemplates: DoseTemplate[];
+        quickDoses: QuickDose[];
+        supplies: Supply[];
+        plan: PlanItem[];
+    } | null>(null);
 
     /**
      * Read-merge-write a record array. Another tab or desktop instance may have
@@ -278,12 +287,22 @@ export const useAppData = (showDialog: ShowDialog, { withPrediction = false }: {
     useEffect(() => {
         loadedScopeRef.current = null;
         corruptStorageKeysRef.current.clear();
-        setEvents(loadJSON(keyFor(mode, 'events'), [] as DoseEvent[]));
-        setLabResults(loadJSON(keyFor(mode, 'lab-results'), [] as LabResult[]));
-        setDoseTemplates(loadJSON(keyFor(mode, 'dose-templates'), [] as DoseTemplate[]));
-        setQuickDoses(loadJSON(keyFor(mode, 'quick-doses'), [] as QuickDose[]));
-        setSupplies(loadSupplies(mode));
-        setPlan(loadPlan(mode));
+        const next = {
+            scope,
+            events: loadJSON(keyFor(mode, 'events'), [] as DoseEvent[]),
+            labResults: loadJSON(keyFor(mode, 'lab-results'), [] as LabResult[]),
+            doseTemplates: loadJSON(keyFor(mode, 'dose-templates'), [] as DoseTemplate[]),
+            quickDoses: loadJSON(keyFor(mode, 'quick-doses'), [] as QuickDose[]),
+            supplies: loadSupplies(mode),
+            plan: loadPlan(mode),
+        };
+        pendingReloadRef.current = next;
+        setEvents(next.events);
+        setLabResults(next.labResults);
+        setDoseTemplates(next.doseTemplates);
+        setQuickDoses(next.quickDoses);
+        setSupplies(next.supplies);
+        setPlan(next.plan);
         // Mode-independent, but still per-account, so they reload on the same beat.
         const savedWeight = localStorage.getItem(sharedKey('weight'));
         setWeightState(savedWeight ? parseFloat(savedWeight) : 70.0);
@@ -318,10 +337,30 @@ export const useAppData = (showDialog: ShowDialog, { withPrediction = false }: {
     // one. It waits for readyScope === scope.
     const [readyScope, setReadyScope] = useState<string>(scope);
     useEffect(() => {
+        // All scoped data is reloaded in one effect. Do not mark the scope
+        // ready on the first data change: a concurrent sync/state update can
+        // change one array while the others still belong to the previous
+        // account, and persisting then copies signed-out data into the
+        // account. Wait until every reloaded reference has committed.
+        const pending = pendingReloadRef.current;
+        if (pending) {
+            if (
+                pending.scope !== scope ||
+                pending.events !== events ||
+                pending.labResults !== labResults ||
+                pending.doseTemplates !== doseTemplates ||
+                pending.quickDoses !== quickDoses ||
+                pending.supplies !== supplies ||
+                pending.plan !== plan
+            ) {
+                return;
+            }
+            pendingReloadRef.current = null;
+        }
         loadedScopeRef.current = scope;
         setReadyScope(prev => (prev === scope ? prev : scope));
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [events, labResults, doseTemplates, quickDoses, supplies, plan]);
+    }, [events, labResults, doseTemplates, quickDoses, supplies, plan, scope]);
 
     useEffect(() => {
         const merged = persistMergedRecords(keyFor(mode, 'events'), events, 'events');

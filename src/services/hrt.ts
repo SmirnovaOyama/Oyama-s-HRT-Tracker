@@ -17,6 +17,7 @@ export interface HrtRequest {
     expiresAt: number;
     approvedAt: number | null;
     deniedAt: number | null;
+    pqKeyFingerprint?: string | null;
 }
 
 export interface HrtDevice {
@@ -27,6 +28,8 @@ export interface HrtDevice {
     lastSeenAt: number | null;
     expiresAt: number;
     revokedAt: number | null;
+    authScheme?: 'p256' | 'p256+ml-dsa-65' | string;
+    pqKeyFingerprint?: string | null;
 }
 
 export interface HrtTrustedIp {

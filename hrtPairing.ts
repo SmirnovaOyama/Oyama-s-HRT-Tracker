@@ -25,6 +25,14 @@ const REQUEST_RETENTION_SECONDS = 12 * 60 * 60;
 const DEVICE_TTL_SECONDS = 90 * 24 * 60 * 60;
 const MAX_DEVICES_PER_USER = 100;
 const MAX_TRUSTED_IPS = 20;
+const P256_AUTH_SCHEME = 'p256';
+const PQ_AUTH_SCHEME = 'p256+ml-dsa-65';
+const PQ_PUBLIC_KEY_BYTES = 1952;
+const PQ_SIGNATURE_BYTES = 3309;
+const PQ_PUBLIC_KEY_CHARS = 4096;
+const PQ_SIGNATURE_CHARS = 8192;
+const PQ_AUTH_HEADER = 'x-hrt-pq-auth';
+const PQ_FINGERPRINT_HEADER = 'x-hrt-pq-fingerprint';
 
 const HEX_32 = /^[0-9a-f]{32}$/;
 const HEX_64 = /^[0-9a-f]{64}$/;
@@ -57,12 +65,14 @@ interface PairRequestRow {
     denied_at: number | null;
     session_id: string | null;
     token_issued_at: number | null;
+    pq_public_key: string | null;
+    pq_key_fingerprint: string | null;
 }
 
-export function hrtCapability(env: Env): { supported: boolean; version: number } {
+export function hrtCapability(env: Env): { supported: boolean; version: number; pq: boolean } {
     const supported =
         env.HRT_RAW_ENABLED === '1' && typeof env.HRT_SERVICE_TOKEN === 'string' && env.HRT_SERVICE_TOKEN.length >= 16;
-    return { supported, version: 1 };
+    return { supported, version: 1, pq: supported };
 }
 
 async function serviceAuthorized(request: Request, env: Env): Promise<boolean> {
@@ -109,6 +119,22 @@ async function certificateFingerprint(pem: unknown): Promise<string | null> {
     const der = b64decode(base64);
     if (!der || der.length < 100 || der.length > 16 * 1024) return null;
     return sha256Hex(der);
+}
+
+function decodeFixedBase64(value: unknown, expectedBytes: number, maxChars: number): Uint8Array | null {
+    if (
+        typeof value !== 'string' ||
+        value.length === 0 ||
+        value.length > maxChars ||
+        value.length % 4 !== 0 ||
+        !/^[A-Za-z0-9+/]+={0,2}$/.test(value)
+    ) {
+        return null;
+    }
+    const bytes = b64decode(value);
+    if (!bytes || bytes.length !== expectedBytes) return null;
+    if (b64encode(bytes).replace(/=+$/, '') !== value.replace(/=+$/, '')) return null;
+    return bytes;
 }
 
 function clientIp(request: Request): string | null {
@@ -235,6 +261,8 @@ async function createPairRequest(
         ip: string | null;
         country: string | null;
         status: 'pending' | 'held';
+        pqPublicKey: string | null;
+        pqKeyFingerprint: string | null;
         now: number;
     },
 ): Promise<{ requestId: string; pollSecret: string; expiresAt: number }> {
@@ -245,8 +273,9 @@ async function createPairRequest(
     await env.DB.prepare(
         `INSERT INTO hrt_pair_requests
             (id, username_key, user_id, device_fingerprint, device_name, code_hash,
-             poll_secret_hash, ip_encrypted, country, status, created_at, expires_at)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)`,
+             poll_secret_hash, ip_encrypted, country, status, created_at, expires_at,
+             pq_public_key, pq_key_fingerprint)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14)`,
     )
         .bind(
             requestId,
@@ -261,6 +290,8 @@ async function createPairRequest(
             row.status,
             row.now,
             row.now + PAIR_TTL_SECONDS,
+            row.pqPublicKey,
+            row.pqKeyFingerprint,
         )
         .run();
     return { requestId, pollSecret, expiresAt: row.now + PAIR_TTL_SECONDS };
@@ -311,6 +342,30 @@ async function pairStart(request: Request, env: Env): Promise<Response> {
         return error('INVALID_REQUEST', 'invalid client version', 400);
     }
 
+    let pqPublicKey: string | null = null;
+    let pqKeyFingerprint: string | null = null;
+    const pqHeader = request.headers.get(PQ_AUTH_HEADER);
+    if (body.device_pq_public_key !== undefined || body.device_pq_proof !== undefined || pqHeader !== null) {
+        // The raw adapter verifies the proof before it forwards the request and
+        // marks that verification here. A service caller cannot attach a PQ key
+        // by simply adding request fields.
+        if (pqHeader !== PQ_AUTH_SCHEME) {
+            return error('PQ_NOT_VERIFIED', 'the PQ pairing proof was not verified', 400);
+        }
+        const keyBytes = decodeFixedBase64(body.device_pq_public_key, PQ_PUBLIC_KEY_BYTES, PQ_PUBLIC_KEY_CHARS);
+        const proofBytes = decodeFixedBase64(body.device_pq_proof, PQ_SIGNATURE_BYTES, PQ_SIGNATURE_CHARS);
+        if (!keyBytes || !proofBytes) {
+            return error('INVALID_REQUEST', 'invalid PQ public key or proof', 400);
+        }
+        const fingerprint = await sha256Hex(keyBytes);
+        const headerFingerprint = request.headers.get(PQ_FINGERPRINT_HEADER)?.toLowerCase() ?? '';
+        if (headerFingerprint !== fingerprint) {
+            return error('PQ_NOT_VERIFIED', 'the PQ key fingerprint does not match', 400);
+        }
+        pqPublicKey = b64encode(keyBytes);
+        pqKeyFingerprint = fingerprint;
+    }
+
     const now = nowSeconds();
     const user = await lookupUser(env, key);
     const ip = clientIp(request);
@@ -359,6 +414,8 @@ async function pairStart(request: Request, env: Env): Promise<Response> {
         ip,
         country,
         status: 'pending',
+        pqPublicKey,
+        pqKeyFingerprint,
         now,
     });
     return json({
@@ -465,15 +522,40 @@ async function deviceAuthorize(request: Request, env: Env): Promise<Response> {
     if (!HEX_64.test(fingerprint)) return error('INVALID_REQUEST', 'invalid fingerprint', 400);
     const now = nowSeconds();
     const device = (await env.DB.prepare(
-        'SELECT id, user_id, last_seen_at FROM hrt_devices WHERE fingerprint = ? AND revoked_at IS NULL AND expires_at > ?',
+        `SELECT id, user_id, last_seen_at, auth_scheme, pq_public_key, pq_key_fingerprint
+           FROM hrt_devices
+          WHERE fingerprint = ? AND revoked_at IS NULL AND expires_at > ?`,
     )
         .bind(fingerprint, now)
-        .first()) as { id: string; user_id: string; last_seen_at: number | null } | null;
+        .first()) as {
+        id: string;
+        user_id: string;
+        last_seen_at: number | null;
+        auth_scheme: string | null;
+        pq_public_key: string | null;
+        pq_key_fingerprint: string | null;
+    } | null;
     if (!device) return error('NOT_AUTHORIZED', 'device is not authorized', 401);
     if (device.last_seen_at === null || now - Number(device.last_seen_at) > 300) {
         await env.DB.prepare('UPDATE hrt_devices SET last_seen_at = ? WHERE id = ?').bind(now, device.id).run();
     }
-    return json({ ok: true, userId: device.user_id });
+    let authScheme = P256_AUTH_SCHEME;
+    let pqPublicKey: string | null = null;
+    let pqKeyFingerprint: string | null = null;
+    if (device.auth_scheme === PQ_AUTH_SCHEME) {
+        const keyBytes = decodeFixedBase64(device.pq_public_key, PQ_PUBLIC_KEY_BYTES, PQ_PUBLIC_KEY_CHARS);
+        if (!keyBytes) {
+            return error('NOT_AUTHORIZED', 'the device signing key is unavailable', 401);
+        }
+        const fingerprintHex = await sha256Hex(keyBytes);
+        if (device.pq_key_fingerprint && device.pq_key_fingerprint !== fingerprintHex) {
+            return error('NOT_AUTHORIZED', 'the device signing key is inconsistent', 401);
+        }
+        authScheme = PQ_AUTH_SCHEME;
+        pqPublicKey = b64encode(keyBytes);
+        pqKeyFingerprint = fingerprintHex;
+    }
+    return json({ ok: true, userId: device.user_id, authScheme, pqPublicKey, pqKeyFingerprint });
 }
 
 export async function handleHrtService(request: Request, env: Env, url: URL): Promise<Response | null> {
@@ -498,7 +580,7 @@ async function pairRequests(env: Env, user: PairUser): Promise<Response> {
     const since = nowSeconds() - REQUEST_RETENTION_SECONDS;
     const rows = (await env.DB.prepare(
         `SELECT id, device_fingerprint, device_name, country, status, created_at, expires_at,
-                approved_at, denied_at, ip_encrypted
+                approved_at, denied_at, ip_encrypted, pq_key_fingerprint
            FROM hrt_pair_requests
           WHERE username_key = ? AND created_at >= ? AND status != 'held'
           ORDER BY created_at DESC LIMIT 100`,
@@ -520,6 +602,7 @@ async function pairRequests(env: Env, user: PairUser): Promise<Response> {
             expiresAt: Number(row.expires_at),
             approvedAt: row.approved_at === null ? null : Number(row.approved_at),
             deniedAt: row.denied_at === null ? null : Number(row.denied_at),
+            pqKeyFingerprint: row.pq_key_fingerprint === null ? null : String(row.pq_key_fingerprint),
         });
     }
     return json({ requests });
@@ -553,20 +636,40 @@ async function approveRequest(request: Request, env: Env, user: PairUser, reques
     if (!constantTimeEqual(codeHash, String(row.code_hash))) {
         return error('INVALID_CODE', 'invalid code', 401);
     }
-    const existing = (await env.DB.prepare('SELECT id, user_id FROM hrt_devices WHERE fingerprint = ?')
+    const existing = (await env.DB.prepare(
+        'SELECT id, user_id, auth_scheme, pq_public_key FROM hrt_devices WHERE fingerprint = ?',
+    )
         .bind(row.device_fingerprint)
-        .first()) as { id: string; user_id: string } | null;
+        .first()) as {
+        id: string;
+        user_id: string;
+        auth_scheme: string | null;
+        pq_public_key: string | null;
+    } | null;
     if (existing && existing.user_id !== user.userId) {
         return error('DEVICE_CONFLICT', 'certificate is already registered to another account', 409);
     }
+    if (existing?.auth_scheme === PQ_AUTH_SCHEME && !row.pq_public_key) {
+        return error('PQ_REQUIRED', 'this device must re-pair with an updated client', 409);
+    }
+    const authScheme = row.pq_public_key ? PQ_AUTH_SCHEME : P256_AUTH_SCHEME;
     const now = nowSeconds();
     if (existing) {
         await env.DB.prepare(
             `UPDATE hrt_devices
-                SET name = ?, expires_at = ?, revoked_at = NULL, last_seen_at = ?
+                SET name = ?, expires_at = ?, revoked_at = NULL, last_seen_at = ?,
+                    auth_scheme = ?, pq_public_key = ?, pq_key_fingerprint = ?
               WHERE id = ?`,
         )
-            .bind(row.device_name, now + DEVICE_TTL_SECONDS, now, existing.id)
+            .bind(
+                row.device_name,
+                now + DEVICE_TTL_SECONDS,
+                now,
+                authScheme,
+                row.pq_public_key,
+                row.pq_key_fingerprint,
+                existing.id,
+            )
             .run();
     } else {
         const count = (await env.DB.prepare(
@@ -579,8 +682,9 @@ async function approveRequest(request: Request, env: Env, user: PairUser, reques
         }
         await env.DB.prepare(
             `INSERT INTO hrt_devices
-                (id, user_id, fingerprint, name, created_at, last_seen_at, expires_at)
-             VALUES (?, ?, ?, ?, ?, ?, ?)`,
+                (id, user_id, fingerprint, name, created_at, last_seen_at, expires_at,
+                 auth_scheme, pq_public_key, pq_key_fingerprint)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         )
             .bind(
                 crypto.randomUUID(),
@@ -590,6 +694,9 @@ async function approveRequest(request: Request, env: Env, user: PairUser, reques
                 now,
                 now,
                 now + DEVICE_TTL_SECONDS,
+                authScheme,
+                row.pq_public_key,
+                row.pq_key_fingerprint,
             )
             .run();
     }
@@ -624,7 +731,8 @@ async function hrtStatus(env: Env, user: PairUser): Promise<Response> {
 
 async function devices(env: Env, user: PairUser): Promise<Response> {
     const rows = (await env.DB.prepare(
-        `SELECT id, fingerprint, name, created_at, last_seen_at, expires_at, revoked_at
+        `SELECT id, fingerprint, name, created_at, last_seen_at, expires_at, revoked_at,
+                auth_scheme, pq_key_fingerprint
            FROM hrt_devices WHERE user_id = ? ORDER BY created_at DESC LIMIT 100`,
     )
         .bind(user.userId)
@@ -638,6 +746,8 @@ async function devices(env: Env, user: PairUser): Promise<Response> {
             lastSeenAt: row.last_seen_at === null ? null : Number(row.last_seen_at),
             expiresAt: Number(row.expires_at),
             revokedAt: row.revoked_at === null ? null : Number(row.revoked_at),
+            authScheme: String(row.auth_scheme ?? P256_AUTH_SCHEME),
+            pqKeyFingerprint: row.pq_key_fingerprint === null ? null : String(row.pq_key_fingerprint),
         })),
     });
 }

@@ -1,6 +1,7 @@
 import { getContent, listContent, storeContent } from '../../../contentStore';
 import { checkRateLimit } from '../rateLimit';
 import { MAX_CLOUD_BACKUP_BYTES } from '../../../backupPolicy';
+import { readBackupEnvelope } from '../../../backupEnvelope';
 import { readSmallJsonBody } from '../../../requestInput';
 
 import type { RequestContext } from '../../../worker';
@@ -40,6 +41,30 @@ export async function handleContentRoute(ctx: RequestContext, userId: string): P
         const data = body?.data;
         if (data === undefined) {
             return jsonError('INVALID_REQUEST', 'Missing data', 400);
+        }
+        // Default-on: the web client always seals backups before upload. The
+        // flag exists only as an emergency rollback for an older cached client;
+        // the tool API has its own legacy compatibility contract and is not
+        // affected here. Legacy plaintext rows remain readable forever.
+        if (env.ENFORCE_ENCRYPTED_BACKUPS !== '0') {
+            const envelope = readBackupEnvelope(data);
+            if (envelope.kind === 'plaintext') {
+                return jsonError(
+                    'ENCRYPTION_REQUIRED',
+                    'Cloud backups must be encrypted in the browser before upload',
+                    400,
+                );
+            }
+            if (envelope.kind === 'unsupported') {
+                return jsonError(
+                    'UNSUPPORTED_ENCRYPTION',
+                    'This cloud backup uses an encryption version this server does not support',
+                    400,
+                );
+            }
+            if (envelope.kind === 'invalid') {
+                return jsonError('INVALID_ENCRYPTION', 'Cloud backup encryption envelope is malformed', 400);
+            }
         }
         const expectedBase = body?.expectedBase;
         if (expectedBase !== undefined && typeof expectedBase !== 'string') {

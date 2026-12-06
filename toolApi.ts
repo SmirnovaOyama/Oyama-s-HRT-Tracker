@@ -29,6 +29,10 @@ export const toolVersionBody = (env?: Pick<Env, 'HRT_RAW_ENABLED' | 'HRT_SERVICE
             typeof env.HRT_SERVICE_TOKEN === 'string' &&
             env.HRT_SERVICE_TOKEN.length >= 16,
         version: 1,
+        pq:
+            env?.HRT_RAW_ENABLED === '1' &&
+            typeof env.HRT_SERVICE_TOKEN === 'string' &&
+            env.HRT_SERVICE_TOKEN.length >= 16,
     },
 });
 

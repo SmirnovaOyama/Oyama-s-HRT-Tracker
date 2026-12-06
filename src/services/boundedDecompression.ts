@@ -39,5 +39,64 @@ export async function pipeThrough(
 
 /** Gzip decompression with a hard, streaming output ceiling. */
 export async function decompressGzipWithLimit(bytes: Uint8Array, maxOutputBytes: number): Promise<Uint8Array> {
-    return pipeThrough(bytes, new DecompressionStream('gzip'), maxOutputBytes);
+    if (!forceFallbackForTests && typeof DecompressionStream !== 'undefined') {
+        return pipeThrough(bytes, new DecompressionStream('gzip'), maxOutputBytes);
+    }
+    return decompressGzipWithFallback(bytes, maxOutputBytes);
+}
+
+let forceFallbackForTests = false;
+
+/** Test hook: exercise the path used by browsers without DecompressionStream. */
+export function setDecompressionFallbackForTests(on: boolean): void {
+    forceFallbackForTests = on;
+}
+
+/**
+ * Tor Browser and older engines may not expose DecompressionStream. fflate is
+ * loaded on demand so it stays out of the application shell and the PWA
+ * precache; the byte ceiling is enforced per output chunk, not after the whole
+ * payload has already been buffered. The fallback is synchronous because it
+ * also runs where Web Workers are unavailable; the native path is used
+ * whenever the browser provides it.
+ */
+async function decompressGzipWithFallback(bytes: Uint8Array, maxOutputBytes: number): Promise<Uint8Array> {
+    if (bytes.byteLength < 18 || bytes[0] !== 0x1f || bytes[1] !== 0x8b || bytes[2] !== 0x08) {
+        throw new Error('invalid gzip input');
+    }
+    const { Gunzip } = await import('fflate');
+    return new Promise<Uint8Array>((resolve, reject) => {
+        const chunks: Uint8Array[] = [];
+        let total = 0;
+        let settled = false;
+        const gunzip = new Gunzip((chunk, final) => {
+            if (settled) return;
+            if (chunk) {
+                total += chunk.byteLength;
+                if (total > maxOutputBytes) {
+                    settled = true;
+                    reject(new Error('decompressed output is too large'));
+                    throw new Error('decompressed output is too large');
+                }
+                chunks.push(chunk);
+            }
+            if (!final) return;
+            settled = true;
+            const output = new Uint8Array(total);
+            let offset = 0;
+            for (const part of chunks) {
+                output.set(part, offset);
+                offset += part.byteLength;
+            }
+            resolve(output);
+        });
+        try {
+            gunzip.push(bytes, true);
+        } catch (error) {
+            if (!settled) {
+                settled = true;
+                reject(error instanceof Error ? error : new Error('gzip decompression failed'));
+            }
+        }
+    });
 }

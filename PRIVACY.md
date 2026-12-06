@@ -56,6 +56,11 @@ Creating an account stores in D1:
 - **`sessions`**: one row per signed-in device with the browser user agent (up
   to 500 characters), the IP address it signed in from, and when it was created
   and last used. You can see and end these on the Sessions page.
+- **`hrt_devices` and `hrt_pair_requests`** (only if you pair an `hrt-tool`
+  terminal): a device name, the SHA-256 fingerprint of the device certificate,
+  timestamps, and, for a terminal that supports hybrid authentication, the
+  ML-DSA-65 **public** key and its fingerprint. The private key never leaves
+  the terminal. Pairing request IPs are encrypted with `HRT_IP_KEY`.
 
 Sessions expire 7 days after sign-in, or after 3 days without use. A scheduled
 job runs every 6 hours and deletes expired sessions.

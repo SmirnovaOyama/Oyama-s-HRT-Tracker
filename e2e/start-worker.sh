@@ -24,4 +24,5 @@ if command -v ss >/dev/null 2>&1 && ss -H -ltn "( sport = :$PORT )" | grep -q .;
 fi
 
 npx wrangler d1 migrations apply hrt-tracker-prod --local --persist-to "$PERSIST" >/dev/null
-exec npx wrangler dev --local --port "$PORT" --persist-to "$PERSIST" --var "JWT_SECRET:$secret"
+exec npx wrangler dev --local --port "$PORT" --persist-to "$PERSIST" \
+    --var "JWT_SECRET:$secret" --var "HRT_RAW_ENABLED:0"

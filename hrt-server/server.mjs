@@ -9,6 +9,7 @@
 
 import { createHash, verify, X509Certificate } from 'node:crypto';
 import { readFileSync, statSync } from 'node:fs';
+import { ml_dsa65 } from '@noble/post-quantum/ml-dsa.js';
 import http from 'node:http';
 import https from 'node:https';
 import tls from 'node:tls';
@@ -20,8 +21,17 @@ const MAX_PATH_BYTES = 2048;
 const MAX_HEADER_VALUE_BYTES = 8192;
 const MAX_IDS_PER_CONNECTION = 1000;
 const MAX_REQUEST_BODY_BYTES = 16 * 1024 * 1024;
+const MAX_PAIR_BODY_BYTES = 64 * 1024;
 const PAIR_THROTTLE_WINDOW_MS = 60_000;
 const MAX_PAIR_THROTTLE_KEYS = 10_000;
+const PQ_PUBLIC_KEY_BYTES = 1952;
+const PQ_SIGNATURE_BYTES = 3309;
+const PQ_PUBLIC_KEY_CHARS = 4096;
+const PQ_SIGNATURE_CHARS = 8192;
+const P256_AUTH_SCHEME = 'p256';
+export const HRT_PQ_AUTH_SCHEME = 'p256+ml-dsa-65';
+const PQ_AUTH_HEADER = 'x-hrt-pq-auth';
+const PQ_FINGERPRINT_HEADER = 'x-hrt-pq-fingerprint';
 
 const ALLOWED_METHODS = new Set(['GET', 'POST', 'PUT', 'DELETE']);
 const ALLOWED_REQUEST_HEADERS = new Set(['authorization', 'accept', 'content-type', 'if-match']);
@@ -103,6 +113,112 @@ function signingString(method, path, body, headers) {
     return `hrt-request-v1\n${method}\n${path}\n${sha256Hex(body)}\n${header('authorization')}\n${header('if-match')}`;
 }
 
+/** The post-quantum half of a hybrid request signature. */
+export function requestPqSigningString(canonical) {
+    return `hrt-request-pq-v1\n${canonical}`;
+}
+
+/** The transcript a new device signs while pairing its ML-DSA key. */
+export function pairPqSigningString({ fingerprint, pqKeyFingerprint, usernameKey, codeHash }) {
+    return `hrt-pair-pq-v1\n${fingerprint}\n${pqKeyFingerprint}\n${usernameKey}\n${codeHash}`;
+}
+
+function decodeBase64Bytes(value, expectedBytes, maxChars) {
+    if (
+        typeof value !== 'string' ||
+        value.length === 0 ||
+        value.length > maxChars ||
+        value.length % 4 !== 0 ||
+        !/^[A-Za-z0-9+/]+={0,2}$/.test(value)
+    ) {
+        return null;
+    }
+    let bytes;
+    try {
+        bytes = Buffer.from(value, 'base64');
+    } catch {
+        return null;
+    }
+    if (bytes.length !== expectedBytes) {
+        return null;
+    }
+    // Buffer's decoder accepts non-canonical input; require the exact form the
+    // web app stores so a proof cannot validate one string and store another.
+    if (bytes.toString('base64').replace(/=+$/, '') !== value.replace(/=+$/, '')) {
+        return null;
+    }
+    return bytes;
+}
+
+function pairUsernameKey(value) {
+    if (typeof value !== 'string') return null;
+    const key = value.trim().toLowerCase();
+    if (key.length === 0 || key.length > 64 || hasControlCharacter(key)) return null;
+    return key;
+}
+
+function certificateFingerprint(pem) {
+    if (typeof pem !== 'string' || pem.length > 32 * 1024) return null;
+    let certificate;
+    try {
+        certificate = new X509Certificate(pem);
+    } catch {
+        return null;
+    }
+    return sha256Hex(certificate.raw);
+}
+
+function validatePairStartPq(body) {
+    if (body.length === 0) return { kind: 'none' };
+    let parsed;
+    try {
+        parsed = JSON.parse(body.toString('utf8'));
+    } catch {
+        // The web route will return its own INVALID_REQUEST for malformed JSON.
+        return { kind: 'none' };
+    }
+    if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) {
+        return { kind: 'none' };
+    }
+    const hasKey = parsed.device_pq_public_key !== undefined;
+    const hasProof = parsed.device_pq_proof !== undefined;
+    if (!hasKey && !hasProof) return { kind: 'none' };
+    if (hasKey !== hasProof) {
+        return { error: 'PQ_INVALID', message: 'both device_pq_public_key and device_pq_proof are required' };
+    }
+    const usernameKey = pairUsernameKey(parsed.username);
+    const codeHash = typeof parsed.code_hash === 'string' ? parsed.code_hash.toLowerCase() : '';
+    const fingerprint = certificateFingerprint(parsed.device_certificate);
+    if (!usernameKey || !/^[0-9a-f]{64}$/.test(codeHash) || !fingerprint) {
+        return { error: 'PQ_INVALID', message: 'the pairing request cannot be bound to a PQ key' };
+    }
+    const publicKey = decodeBase64Bytes(parsed.device_pq_public_key, PQ_PUBLIC_KEY_BYTES, PQ_PUBLIC_KEY_CHARS);
+    const proof = decodeBase64Bytes(parsed.device_pq_proof, PQ_SIGNATURE_BYTES, PQ_SIGNATURE_CHARS);
+    if (!publicKey || !proof) {
+        return { error: 'PQ_INVALID', message: 'the PQ public key or proof is malformed' };
+    }
+    const pqKeyFingerprint = sha256Hex(publicKey);
+    const message = pairPqSigningString({ fingerprint, pqKeyFingerprint, usernameKey, codeHash });
+    let valid;
+    try {
+        valid = ml_dsa65.verify(proof, Buffer.from(message, 'utf8'), publicKey);
+    } catch {
+        valid = false;
+    }
+    if (!valid) {
+        return { error: 'PQ_INVALID', message: 'the PQ pairing proof is invalid' };
+    }
+    return {
+        kind: 'pq',
+        publicKey: publicKey.toString('base64'),
+        pqKeyFingerprint,
+        headers: {
+            [PQ_AUTH_HEADER]: HRT_PQ_AUTH_SCHEME,
+            [PQ_FINGERPRINT_HEADER]: pqKeyFingerprint,
+        },
+    };
+}
+
 /* Device proof-of-possession lives above TLS: the client signs the canonical
    request with the per-install key, and the server verifies it against the
    self-signed certificate before asking the web app about the fingerprint.
@@ -141,7 +257,7 @@ function deviceFromRequest(message, method, path, body, headers) {
     if (!valid) {
         return { error: 'CERT_INVALID' };
     }
-    return { fingerprint: sha256Hex(certificate.raw) };
+    return { fingerprint: sha256Hex(certificate.raw), canonical };
 }
 
 function sendFrame(socket, message) {
@@ -447,11 +563,11 @@ export function createHrtServer({
 
             const authorize = async fingerprint => {
                 if (typeof fingerprint !== 'string') {
-                    return false;
+                    return null;
                 }
                 const cached = authorizationCache.get(fingerprint);
-                if (cached !== undefined && cached > Date.now()) {
-                    return true;
+                if (cached !== undefined && cached.expires > Date.now()) {
+                    return cached.record;
                 }
                 const response = await forwardHttp({
                     origin,
@@ -466,19 +582,42 @@ export function createHrtServer({
                 });
                 if (response.status !== 200) {
                     authorizationCache.delete(fingerprint);
-                    return false;
+                    return null;
                 }
                 let parsed;
                 try {
                     parsed = JSON.parse(response.body.toString('utf8'));
                 } catch {
-                    return false;
+                    return null;
                 }
                 if (parsed?.ok !== true) {
-                    return false;
+                    return null;
                 }
-                authorizationCache.set(fingerprint, Date.now() + authorizeCacheMs);
-                return true;
+                let record = { authScheme: P256_AUTH_SCHEME, pqPublicKey: null };
+                if (parsed.authScheme !== undefined && parsed.authScheme !== P256_AUTH_SCHEME) {
+                    if (parsed.authScheme !== HRT_PQ_AUTH_SCHEME) {
+                        authorizationCache.delete(fingerprint);
+                        return null;
+                    }
+                    const pqPublicKey = decodeBase64Bytes(parsed.pqPublicKey, PQ_PUBLIC_KEY_BYTES, PQ_PUBLIC_KEY_CHARS);
+                    if (!pqPublicKey) {
+                        authorizationCache.delete(fingerprint);
+                        return null;
+                    }
+                    if (
+                        typeof parsed.pqKeyFingerprint === 'string' &&
+                        parsed.pqKeyFingerprint !== sha256Hex(pqPublicKey)
+                    ) {
+                        authorizationCache.delete(fingerprint);
+                        return null;
+                    }
+                    record = { authScheme: HRT_PQ_AUTH_SCHEME, pqPublicKey };
+                }
+                authorizationCache.set(fingerprint, {
+                    expires: Date.now() + authorizeCacheMs,
+                    record,
+                });
+                return record;
             };
 
             const handle = async message => {
@@ -515,16 +654,30 @@ export function createHrtServer({
                         sendError(socket, id, 'RATE_LIMITED', 'too many pairing attempts from this address');
                         return;
                     }
-                    const body = message.body_base64 === undefined ? Buffer.alloc(0) : decodeBody(message.body_base64);
+                    const body =
+                        message.body_base64 === undefined
+                            ? Buffer.alloc(0)
+                            : decodeBody(message.body_base64, MAX_PAIR_BODY_BYTES);
+                    const headers = {
+                        ...serviceHeaders,
+                        'content-type': 'application/json',
+                        'x-hrt-client-ip': clientIp,
+                    };
+                    if (message.op === 'pair.start') {
+                        const pq = validatePairStartPq(body);
+                        if (pq.error) {
+                            sendError(socket, id, pq.error, pq.message);
+                            return;
+                        }
+                        if (pq.kind === 'pq') {
+                            Object.assign(headers, pq.headers);
+                        }
+                    }
                     const response = await forwardHttp({
                         origin,
                         method: 'POST',
                         path: PAIR_PATHS.get(message.op),
-                        headers: {
-                            ...serviceHeaders,
-                            'content-type': 'application/json',
-                            'x-hrt-client-ip': clientIp,
-                        },
+                        headers,
                         body,
                         timeoutMs: requestTimeoutMs,
                     });
@@ -590,9 +743,43 @@ export function createHrtServer({
                     }
                     return;
                 }
-                if (!(await authorize(device.fingerprint))) {
+                const auth = await authorize(device.fingerprint);
+                if (!auth) {
                     sendError(socket, id, 'NOT_AUTHORIZED', 'the device is not authorized');
                     return;
+                }
+                if (auth.authScheme === HRT_PQ_AUTH_SCHEME) {
+                    const pqSignature = decodeBase64Bytes(
+                        message.device_pq_signature,
+                        PQ_SIGNATURE_BYTES,
+                        PQ_SIGNATURE_CHARS,
+                    );
+                    if (!pqSignature) {
+                        invalidSignatures += 1;
+                        sendError(socket, id, 'PQ_SIGNATURE_REQUIRED', 'this device requires an ML-DSA signature');
+                        if (invalidSignatures >= 3) {
+                            socket.destroy();
+                        }
+                        return;
+                    }
+                    let pqValid;
+                    try {
+                        pqValid = ml_dsa65.verify(
+                            pqSignature,
+                            Buffer.from(requestPqSigningString(device.canonical), 'utf8'),
+                            auth.pqPublicKey,
+                        );
+                    } catch {
+                        pqValid = false;
+                    }
+                    if (!pqValid) {
+                        invalidSignatures += 1;
+                        sendError(socket, id, 'PQ_SIGNATURE_INVALID', 'the ML-DSA signature is invalid');
+                        if (invalidSignatures >= 3) {
+                            socket.destroy();
+                        }
+                        return;
+                    }
                 }
                 headers['x-hrt-device-fingerprint'] = device.fingerprint;
                 /* User requests authenticate with their own Bearer token. The

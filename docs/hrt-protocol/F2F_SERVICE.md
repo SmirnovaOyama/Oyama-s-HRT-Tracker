@@ -26,6 +26,17 @@ milestone.
 - Without escrow, members encrypt only to each other's public keys. With
   escrow, a sender may encrypt an additional copy to the cohort escrow key.
 
+## Post-quantum plan
+
+OpenPGP remains the rc9 format. Do not half-implement a hybrid key inside an
+OpenPGP armor block: OpenPGP.js does not expose a portable X25519 + ML-KEM /
+Ed25519 + ML-DSA key format. A future F2F protocol version should define a
+versioned hybrid bundle for X25519 + ML-KEM-768 key agreement and Ed25519 +
+ML-DSA-65 signatures, while keeping the out-of-band fingerprint verification
+ceremony. The escrow private key is already stored under AES-256-GCM, which is
+symmetric and not the weak link. See
+[`PQ_MIGRATION.md`](./PQ_MIGRATION.md).
+
 ## Cohorts and seats
 
 - A cohort ("bus") has exactly 100 numbered seats.

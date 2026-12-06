@@ -6,8 +6,17 @@ import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import tls from 'node:tls';
+import { ml_dsa65 } from '@noble/post-quantum/ml-dsa.js';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { createHrtServer, decodeFrame, encodeFrame, HRT_MAX_FRAME_BYTES } from '../hrt-server/server.mjs';
+import {
+    createHrtServer,
+    decodeFrame,
+    encodeFrame,
+    HRT_MAX_FRAME_BYTES,
+    HRT_PQ_AUTH_SCHEME,
+    pairPqSigningString,
+    requestPqSigningString,
+} from '../hrt-server/server.mjs';
 
 const SERVICE_TOKEN = 'test-service-token-0123456789';
 
@@ -26,6 +35,10 @@ let serverKey = Buffer.alloc(0);
 let clientCert = Buffer.alloc(0);
 let clientKey = Buffer.alloc(0);
 let clientFingerprint = '';
+let pqKeys: ReturnType<typeof ml_dsa65.keygen>;
+let pqPublicKey = '';
+let pqFingerprint = '';
+let authorizeResponse: Record<string, unknown> = { ok: true };
 
 function makeCert(keyPath: string, certPath: string, subject: string, san?: string) {
     const args = [
@@ -145,23 +158,45 @@ async function connect(port = rawPort): Promise<FrameClient> {
     return new FrameClient(socket);
 }
 
+function canonicalRequest(method: string, path: string, headers: Record<string, string>, body: string): string {
+    return (
+        `hrt-request-v1\n${method}\n${path}\n` +
+        `${createHash('sha256').update(body).digest('hex')}\n` +
+        `${headers.authorization ?? ''}\n${headers['if-match'] ?? ''}`
+    );
+}
+
+function pqSign(message: string): string {
+    return Buffer.from(ml_dsa65.sign(Buffer.from(message, 'utf8'), pqKeys.secretKey)).toString('base64');
+}
+
+function pairPqProof(username: string, codeHash: string): string {
+    return pqSign(
+        pairPqSigningString({
+            fingerprint: clientFingerprint,
+            pqKeyFingerprint: pqFingerprint,
+            usernameKey: username.trim().toLowerCase(),
+            codeHash,
+        }),
+    );
+}
+
 function signedRequest({
     id,
     method = 'GET',
     path,
     headers = {},
     body = '',
+    pq = false,
 }: {
     id: string;
     method?: string;
     path: string;
     headers?: Record<string, string>;
     body?: string;
+    pq?: boolean;
 }): Record<string, unknown> {
-    const canonical =
-        `hrt-request-v1\n${method}\n${path}\n` +
-        `${createHash('sha256').update(body).digest('hex')}\n` +
-        `${headers.authorization ?? ''}\n${headers['if-match'] ?? ''}`;
+    const canonical = canonicalRequest(method, path, headers, body);
     const signer = createSign('SHA256');
     signer.update(canonical);
     signer.end();
@@ -174,6 +209,7 @@ function signedRequest({
         body_base64: Buffer.from(body).toString('base64'),
         device_certificate: clientCert.toString('utf8'),
         device_signature: signer.sign(clientKey).toString('base64'),
+        ...(pq ? { device_pq_signature: pqSign(requestPqSigningString(canonical)) } : {}),
     };
 }
 
@@ -199,6 +235,9 @@ beforeAll(async () => {
     clientCert = readFileSync(clientCertPath);
     clientKey = readFileSync(clientKeyPath);
     clientFingerprint = createHash('sha256').update(new X509Certificate(clientCert).raw).digest('hex');
+    pqKeys = ml_dsa65.keygen();
+    pqPublicKey = Buffer.from(pqKeys.publicKey).toString('base64');
+    pqFingerprint = createHash('sha256').update(pqKeys.publicKey).digest('hex');
 
     backend = http.createServer((request, response) => {
         const chunks: Buffer[] = [];
@@ -231,7 +270,7 @@ beforeAll(async () => {
             if (request.url === '/api/tool/v1/hrt/device/authorize') {
                 authorizeCalls.push(recorded);
                 if (authorizeAllowed) {
-                    json(200, { ok: true });
+                    json(200, authorizeResponse);
                 } else {
                     json(401, { code: 'DEVICE_REVOKED', message: 'revoked' });
                 }
@@ -282,6 +321,7 @@ beforeEach(() => {
     meCalls = [];
     authorizeCalls = [];
     authorizeAllowed = true;
+    authorizeResponse = { ok: true };
 });
 
 describe.skipIf(!hasOpenSSL)('hrt raw server', () => {
@@ -316,6 +356,57 @@ describe.skipIf(!hasOpenSSL)('hrt raw server', () => {
             expect(pairStarts[0].headers['x-hrt-service']).toBe(SERVICE_TOKEN);
             expect(pairStarts[0].headers['x-hrt-client-ip']).toBe('127.0.0.1');
             expect(JSON.parse(pairStarts[0].body).code_hash).toBe('aa'.repeat(32));
+        } finally {
+            client.close();
+        }
+    });
+
+    it('verifies a PQ pairing proof before forwarding the request', async () => {
+        const client = await connect();
+        try {
+            const codeHash = 'bb'.repeat(32);
+            const response = await client.send({
+                id: 'pair-pq-1',
+                op: 'pair.start',
+                body_base64: Buffer.from(
+                    JSON.stringify({
+                        username: 'Alice',
+                        code_hash: codeHash,
+                        device_certificate: clientCert.toString('utf8'),
+                        device_name: 'pq device',
+                        device_pq_public_key: pqPublicKey,
+                        device_pq_proof: pairPqProof('Alice', codeHash),
+                    }),
+                ).toString('base64'),
+            });
+            expect(response.status).toBe(200);
+            expect(pairStarts).toHaveLength(1);
+            expect(pairStarts[0].headers['x-hrt-pq-auth']).toBe(HRT_PQ_AUTH_SCHEME);
+            expect(pairStarts[0].headers['x-hrt-pq-fingerprint']).toBe(pqFingerprint);
+        } finally {
+            client.close();
+        }
+    });
+
+    it('rejects a PQ pairing proof that does not cover the request', async () => {
+        const client = await connect();
+        try {
+            const response = await client.send({
+                id: 'pair-pq-2',
+                op: 'pair.start',
+                body_base64: Buffer.from(
+                    JSON.stringify({
+                        username: 'Alice',
+                        code_hash: 'cc'.repeat(32),
+                        device_certificate: clientCert.toString('utf8'),
+                        device_name: 'pq device',
+                        device_pq_public_key: pqPublicKey,
+                        device_pq_proof: pairPqProof('Alice', 'dd'.repeat(32)),
+                    }),
+                ).toString('base64'),
+            });
+            expect((response.error as { code: string }).code).toBe('PQ_INVALID');
+            expect(pairStarts).toHaveLength(0);
         } finally {
             client.close();
         }
@@ -405,6 +496,71 @@ describe.skipIf(!hasOpenSSL)('hrt raw server', () => {
             /* A paired user must not inherit the raw server's service token. */
             expect(meCalls[0].headers['x-hrt-service']).toBeUndefined();
             expect(authorizeCalls[0].headers['x-hrt-service']).toBe(SERVICE_TOKEN);
+        } finally {
+            client.close();
+        }
+    });
+
+    it('requires and verifies the ML-DSA half of a hybrid device request', async () => {
+        authorizeResponse = {
+            ok: true,
+            userId: 'user-1',
+            authScheme: HRT_PQ_AUTH_SCHEME,
+            pqPublicKey,
+            pqKeyFingerprint: pqFingerprint,
+        };
+        const client = await connect();
+        try {
+            const valid = await client.send(
+                signedRequest({
+                    id: 'req-pq-1',
+                    path: '/api/tool/v1/me',
+                    headers: { authorization: 'Bearer test-token' },
+                    pq: true,
+                }),
+            );
+            expect(valid.status).toBe(200);
+            expect(meCalls).toHaveLength(1);
+
+            const missing = await client.send(
+                signedRequest({
+                    id: 'req-pq-2',
+                    path: '/api/tool/v1/me',
+                    headers: { authorization: 'Bearer test-token' },
+                }),
+            );
+            expect((missing.error as { code: string }).code).toBe('PQ_SIGNATURE_REQUIRED');
+            expect(meCalls).toHaveLength(1);
+
+            const tampered = signedRequest({
+                id: 'req-pq-3',
+                path: '/api/tool/v1/me',
+                headers: { authorization: 'Bearer test-token' },
+                pq: true,
+            });
+            tampered.device_pq_signature = pqSign(requestPqSigningString('not the request'));
+            const rejected = await client.send(tampered);
+            expect((rejected.error as { code: string }).code).toBe('PQ_SIGNATURE_INVALID');
+            expect(meCalls).toHaveLength(1);
+        } finally {
+            client.close();
+        }
+    });
+
+    it('refuses a device record with an unknown authentication scheme', async () => {
+        authorizeResponse = { ok: true, userId: 'user-1', authScheme: 'future-scheme' };
+        const client = await connect();
+        try {
+            const response = await client.send(
+                signedRequest({
+                    id: 'req-pq-4',
+                    path: '/api/tool/v1/me',
+                    headers: { authorization: 'Bearer test-token' },
+                    pq: true,
+                }),
+            );
+            expect((response.error as { code: string }).code).toBe('NOT_AUTHORIZED');
+            expect(meCalls).toHaveLength(0);
         } finally {
             client.close();
         }

@@ -1,15 +1,22 @@
 import { execFileSync } from 'node:child_process';
-import { createHash, createSign } from 'node:crypto';
+import { createHash, createSign, X509Certificate } from 'node:crypto';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import http from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import tls from 'node:tls';
+import { ml_dsa65 } from '@noble/post-quantum/ml-dsa.js';
 import bcrypt from 'bcryptjs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import worker, { type Env } from '../worker';
-import { createHrtServer, decodeFrame, encodeFrame } from '../hrt-server/server.mjs';
+import {
+    createHrtServer,
+    decodeFrame,
+    encodeFrame,
+    pairPqSigningString,
+    requestPqSigningString,
+} from '../hrt-server/server.mjs';
 import { d1, migratedDatabase, type SqliteDatabase } from './sqliteD1';
 
 const hasOpenSSL = (() => {
@@ -58,12 +65,16 @@ function signedRequest(
         path,
         headers = {},
         body = '',
+        pqKeys,
+        pq = false,
     }: {
         id: string;
         method?: string;
         path: string;
         headers?: Record<string, string>;
         body?: string;
+        pqKeys?: ReturnType<typeof ml_dsa65.keygen>;
+        pq?: boolean;
     },
 ): Record<string, unknown> {
     const canonical =
@@ -82,6 +93,13 @@ function signedRequest(
         body_base64: Buffer.from(body).toString('base64'),
         device_certificate: deviceCert.toString('utf8'),
         device_signature: signer.sign(deviceKey).toString('base64'),
+        ...(pq && pqKeys
+            ? {
+                  device_pq_signature: Buffer.from(
+                      ml_dsa65.sign(Buffer.from(requestPqSigningString(canonical), 'utf8'), pqKeys.secretKey),
+                  ).toString('base64'),
+              }
+            : {}),
     };
 }
 
@@ -138,6 +156,9 @@ describe.skipIf(!hasOpenSSL)('hrt end to end', () => {
     let serverCert: Buffer;
     let deviceCert: Buffer;
     let deviceKey: Buffer;
+    let pqKeys: ReturnType<typeof ml_dsa65.keygen>;
+    let pqPublicKey = '';
+    let pqKeyFingerprint = '';
 
     beforeAll(async () => {
         certDir = mkdtempSync(join(tmpdir(), 'hrt-e2e-'));
@@ -150,6 +171,9 @@ describe.skipIf(!hasOpenSSL)('hrt end to end', () => {
         serverCert = readFileSync(serverCertPath);
         deviceCert = readFileSync(deviceCertPath);
         deviceKey = readFileSync(deviceKeyPath);
+        pqKeys = ml_dsa65.keygen();
+        pqPublicKey = Buffer.from(pqKeys.publicKey).toString('base64');
+        pqKeyFingerprint = createHash('sha256').update(pqKeys.publicKey).digest('hex');
         const serverKey = readFileSync(serverKeyPath);
 
         db = migratedDatabase();
@@ -228,6 +252,21 @@ describe.skipIf(!hasOpenSSL)('hrt end to end', () => {
         });
         const client = new TestFrameClient(socket);
         try {
+            const deviceFingerprint = createHash('sha256').update(new X509Certificate(deviceCert).raw).digest('hex');
+            const pqProof = Buffer.from(
+                ml_dsa65.sign(
+                    Buffer.from(
+                        pairPqSigningString({
+                            fingerprint: deviceFingerprint,
+                            pqKeyFingerprint,
+                            usernameKey: 'alice',
+                            codeHash: CODE_HASH,
+                        }),
+                        'utf8',
+                    ),
+                    pqKeys.secretKey,
+                ),
+            ).toString('base64');
             const started = await client.send({
                 id: 'pair-1',
                 op: 'pair.start',
@@ -238,6 +277,8 @@ describe.skipIf(!hasOpenSSL)('hrt end to end', () => {
                         device_certificate: deviceCert.toString('utf8'),
                         device_name: 'e2e device',
                         client_version: 'hrt-tool/0.1.0',
+                        device_pq_public_key: pqPublicKey,
+                        device_pq_proof: pqProof,
                     }),
                 ).toString('base64'),
             });
@@ -295,6 +336,8 @@ describe.skipIf(!hasOpenSSL)('hrt end to end', () => {
                     id: 'request-1',
                     path: '/api/tool/v1/me',
                     headers: { authorization: `Bearer ${pollBody.token}` },
+                    pqKeys,
+                    pq: true,
                 }),
             );
             expect(me.status).toBe(200);
@@ -302,6 +345,15 @@ describe.skipIf(!hasOpenSSL)('hrt end to end', () => {
                 user: { id: string; username: string };
             };
             expect(meBody.user).toMatchObject({ id: 'user-1', username: 'Alice' });
+
+            const missingPq = await client.send(
+                signedRequest(deviceCert, deviceKey, {
+                    id: 'request-2',
+                    path: '/api/tool/v1/me',
+                    headers: { authorization: `Bearer ${pollBody.token}` },
+                }),
+            );
+            expect((missingPq.error as { code: string }).code).toBe('PQ_SIGNATURE_REQUIRED');
         } finally {
             client.close();
         }
