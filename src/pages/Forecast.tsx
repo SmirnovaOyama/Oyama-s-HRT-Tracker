@@ -11,6 +11,7 @@ import {
     Route,
     SL_TIER_ORDER,
     SublingualTierParams,
+    sublingualHoldFromTheta,
 } from '../../logic';
 import PageHeader, { PAGE_COLUMN, headerAction, headerActionAccent } from '../components/PageHeader';
 import CustomSelect from '../components/CustomSelect';
@@ -73,6 +74,8 @@ interface Draft {
     dose: string;
     intervalH: number;
     slTier: number;
+    /** A hold time of the person's own, as the θ it was stored as; null on a tier. */
+    slTheta: number | null;
     wearDays: string;
     startH: number;
     replace: boolean;
@@ -122,9 +125,11 @@ const Forecast: React.FC<ForecastProps> = ({
     const main = useMemo(
         () =>
             regimens
-                .filter(r => r.hormone === (isTransmasc ? 'T' : 'E2'))
+                // Only a regimen the plan's own lists can show: one it can't
+                // (an anti-androgen) left the drug field naming a drug it lacks.
+                .filter(r => r.hormone === (isTransmasc ? 'T' : 'E2') && !!DRUGS[mode][r.route]?.includes(r.ester))
                 .sort((a, b) => b.intervalH - a.intervalH)[0] ?? null,
-        [regimens, isTransmasc],
+        [regimens, isTransmasc, mode],
     );
 
     // A plan starts as the current regimen, so the first thing on screen is
@@ -143,6 +148,7 @@ const Forecast: React.FC<ForecastProps> = ({
                   : '5',
             intervalH: main?.intervalH ?? 168,
             slTier: main?.extras[ExtraKey.sublingualTier] ?? 2,
+            slTheta: main?.extras[ExtraKey.sublingualTheta] ?? null,
             wearDays: wearH ? String(Number((wearH / 24).toFixed(2))) : '',
             startH: main ? Math.max(main.nextH, hourNow) : hourNow,
             replace: true,
@@ -176,7 +182,9 @@ const Forecast: React.FC<ForecastProps> = ({
             d.route === Route.patchApply
                 ? { [ExtraKey.releaseRateUGPerDay]: dose, [ExtraKey.patchWearH]: wear > 0 ? wear * 24 : d.intervalH }
                 : d.route === Route.sublingual
-                  ? { [ExtraKey.sublingualTier]: d.slTier }
+                  ? d.slTheta !== null
+                      ? { [ExtraKey.sublingualTheta]: d.slTheta }
+                      : { [ExtraKey.sublingualTier]: d.slTier }
                   : d.route === Route.gel
                     ? { [ExtraKey.gelSite]: 0 }
                     : {};
@@ -442,13 +450,27 @@ const Forecast: React.FC<ForecastProps> = ({
                             <ChipChoice
                                 className="col-span-2"
                                 label={t('field.sl_absorption')}
-                                value={String(active.slTier)}
-                                onChange={v => update({ slTier: Number(v) })}
-                                options={tierOptions.map(o => ({
-                                    value: o.value,
-                                    label: o.label,
-                                    hint: o.description,
-                                }))}
+                                value={active.slTheta !== null ? 'own' : String(active.slTier)}
+                                onChange={v => {
+                                    if (v !== 'own') update({ slTier: Number(v), slTheta: null });
+                                }}
+                                options={[
+                                    ...tierOptions.map(o => ({
+                                        value: o.value,
+                                        label: o.label,
+                                        hint: o.description,
+                                    })),
+                                    // The plan's own hold time, while the plan being tried has one.
+                                    ...(active.slTheta !== null
+                                        ? [
+                                              {
+                                                  value: 'own',
+                                                  label: t('plan.hold_custom'),
+                                                  hint: `${Math.round(sublingualHoldFromTheta(active.slTheta))} min`,
+                                              },
+                                          ]
+                                        : []),
+                                ]}
                             />
                         )}
                         {active.route === Route.patchApply && (

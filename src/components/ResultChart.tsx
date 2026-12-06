@@ -219,6 +219,7 @@ let entrancePlayed = false;
 const ResultChart = ({
     sim,
     showAhead = false,
+    onShowAheadChange,
     ahead = null,
     aheadBasis = 'none',
     events,
@@ -235,6 +236,11 @@ const ResultChart = ({
     sim: SimulationResult | null;
     /** Past "now", draw `ahead` dashed. Off, the chart is as it always was: `sim` throughout, solid. */
     showAhead?: boolean;
+    /**
+     * Given, the header carries a switch for `showAhead`, so the prediction
+     * can be turned on and off where it is drawn, not only in Settings.
+     */
+    onShowAheadChange?: (on: boolean) => void;
     /** `sim` run on with the doses `aheadBasis` expects; drawn in its place after "now". */
     ahead?: SimulationResult | null;
     aheadBasis?: AheadBasis;
@@ -928,13 +934,26 @@ const ResultChart = ({
             {/* Header: title + range chips — flat, matching the page */}
             <div className="flex items-center justify-between gap-3 mb-1">
                 <h2 className="text-sm font-medium text-[var(--text)] truncate">{title ?? t('chart.title')}</h2>
-                <Segmented
-                    options={rangeOpts.map(o => ({ id: o.key, label: o.label }))}
-                    value={range}
-                    onChange={selectRange}
-                    aria-label={title ?? t('chart.title')}
-                    className="shrink-0"
-                />
+                <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
+                    {onShowAheadChange && (
+                        <button
+                            type="button"
+                            aria-pressed={showAhead}
+                            title={t('settings.prediction_desc')}
+                            onClick={() => onShowAheadChange(!showAhead)}
+                            className={`chip tap-target whitespace-nowrap ${showAhead ? 'chip-on' : 'chip-static'}`}
+                        >
+                            {t('chart.prediction')}
+                        </button>
+                    )}
+                    <Segmented
+                        options={rangeOpts.map(o => ({ id: o.key, label: o.label }))}
+                        value={range}
+                        onChange={selectRange}
+                        aria-label={title ?? t('chart.title')}
+                        className="shrink-0"
+                    />
+                </div>
             </div>
 
             {/* Plot */}

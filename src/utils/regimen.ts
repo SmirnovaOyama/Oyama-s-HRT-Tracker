@@ -70,7 +70,9 @@ export const hormoneOf = (ester: Ester): Hormone =>
         ? 'other'
         : ester === Ester.RLX
           ? 'SERM'
-          : ester === Ester.CPA || UNMODELLED_DRUGS.has(ester)
+          : // Bicalutamide is an anti-androgen too: counted as estradiol, it
+            // became the regimen the what-if starts from, a drug its list lacks.
+            ester === Ester.CPA || ester === Ester.BICA || UNMODELLED_DRUGS.has(ester)
             ? 'AA'
             : isTestosteroneEster(ester)
               ? 'T'

@@ -13,6 +13,7 @@ import { useTranslation } from '../contexts/LanguageContext';
 import { useHRTMode } from '../contexts/HRTModeContext';
 import { useDialog } from '../contexts/DialogContext';
 import CustomRhythm from '../components/CustomRhythm';
+import HoldMinutes from '../components/HoldMinutes';
 import {
     PlanItem,
     PlanDraft,
@@ -96,14 +97,30 @@ const AmountFields: React.FC<{
                 <div className="col-span-2">
                     <ChipChoice
                         label={t('field.sl_absorption')}
-                        value={String(draft.slTier)}
-                        onChange={v => onChange({ slTier: Number(v) })}
-                        options={SL_TIER_ORDER.map((tier, i) => ({
-                            value: String(i),
-                            label: t(`sl.tier.${tier}`),
-                            hint: `${SublingualTierParams[tier].hold} min`,
-                        }))}
+                        value={draft.slHold !== null ? 'custom' : String(draft.slTier)}
+                        onChange={v => {
+                            if (v === 'custom') {
+                                // Starts from the tier's own time, so choosing it changes nothing yet.
+                                if (draft.slHold === null)
+                                    onChange({ slHold: SublingualTierParams[SL_TIER_ORDER[draft.slTier]].hold });
+                                return;
+                            }
+                            onChange({ slTier: Number(v), slHold: null });
+                        }}
+                        options={[
+                            ...SL_TIER_ORDER.map((tier, i) => ({
+                                value: String(i),
+                                label: t(`sl.tier.${tier}`),
+                                hint: `${SublingualTierParams[tier].hold} min`,
+                            })),
+                            { value: 'custom', label: t('plan.hold_custom') },
+                        ]}
                     />
+                    {draft.slHold !== null && (
+                        <div className="mt-3 m-appear">
+                            <HoldMinutes value={draft.slHold} onChange={m => onChange({ slHold: m })} t={t} />
+                        </div>
+                    )}
                 </div>
             )}
         </>

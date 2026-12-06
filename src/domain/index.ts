@@ -27,6 +27,7 @@ export {
     isKnownEster,
     isDrugCode,
     isUnmodelledDrug,
+    hasNoE2Equivalent,
     isEstradiolEster,
     LAB_ASSAYS,
     isLabAssay,
