@@ -932,9 +932,14 @@ const ResultChart = ({
         // to read what it shows (see keepChartPicture above).
         <div ref={boxRef} className="w-full" data-picture="chart">
             {/* Header: title + range chips — flat, matching the page */}
-            <div className="flex items-center justify-between gap-3 mb-1">
-                <h2 className="text-sm font-medium text-[var(--text)] truncate">{title ?? t('chart.title')}</h2>
-                <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
+            {/* The title is never cut short: when it and the chips don't fit
+                on one line (a phone, since the Forecast chip), the chips move
+                to their own line under it, right-aligned. */}
+            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 mb-1">
+                <h2 className="shrink-0 whitespace-nowrap text-sm font-medium text-[var(--text)]">
+                    {title ?? t('chart.title')}
+                </h2>
+                <div className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-2">
                     {onShowAheadChange && (
                         <button
                             type="button"
