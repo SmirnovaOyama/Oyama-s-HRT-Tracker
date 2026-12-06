@@ -779,8 +779,7 @@ export const YUE = {
     'sync.error.RATE_LIMITED': '短時間內上載得太密，一分鐘後會自動再試。',
     'sync.error.STORAGE_FULL': '伺服器儲存空間已滿，要由管理員處理。資料仍然安全保存喺呢部裝置。',
     'sync.error.UNREADABLE': '雲端嘅備份已經損壞，讀唔到。',
-    'sync.error.UNSUPPORTED_ENCRYPTION':
-        '呢個雲端備份係由較新版本建立，請更新應用程式再讀取。',
+    'sync.error.UNSUPPORTED_ENCRYPTION': '呢個雲端備份係由較新版本建立，請更新應用程式再讀取。',
     'sync.error.SCHEMA_OUTDATED': '伺服器嘅資料庫未更新，要由管理員處理。資料仍然安全保存喺呢部裝置。',
     'sync.last_synced': '上次同步 {time}',
     'error.generic': '出咗錯，請再試一次。',

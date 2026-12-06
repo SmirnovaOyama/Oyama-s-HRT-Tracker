@@ -18,7 +18,7 @@ test.describe('local Worker security contract (L3 browser harness)', () => {
 
         const capability = await request.get(`${API_ORIGIN}/api/hrt/capability`);
         expect(capability.status()).toBe(200);
-        expect(await capability.json()).toEqual({ supported: false });
+        expect(await capability.json()).toEqual({ supported: false, pq: false });
         expect(capability.headers()['cache-control']).toBe('no-store');
 
         const transparency = await request.get(`${API_ORIGIN}/api/transparency`);
@@ -114,9 +114,14 @@ test.describe('local Worker security contract (L3 browser harness)', () => {
         const owner = await registerUser(request, 'owner');
         const other = await registerUser(request, 'other');
 
+        const sealed = {
+            cloud: 1,
+            iv: 'AAAAAAAAAAAAAAAA',
+            data: Buffer.from(JSON.stringify({ marker: 'owner-secret', events: [] })).toString('base64'),
+        };
         const created = await request.post(`${API_ORIGIN}/api/content`, {
             headers: auth(owner.token),
-            data: { data: { marker: 'owner-secret', events: [] } },
+            data: { data: sealed },
         });
         expect(created.status()).toBe(201);
         const { id } = await created.json();
@@ -135,6 +140,6 @@ test.describe('local Worker security contract (L3 browser harness)', () => {
 
         const ownerRead = await request.get(`${API_ORIGIN}/api/content/${id}`, { headers: auth(owner.token) });
         expect(ownerRead.status()).toBe(200);
-        expect(JSON.stringify(await ownerRead.json())).toContain('owner-secret');
+        expect(JSON.stringify(await ownerRead.json())).toContain(sealed.data);
     });
 });

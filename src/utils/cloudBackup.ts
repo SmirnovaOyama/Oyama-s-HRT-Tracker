@@ -88,10 +88,7 @@ export interface BackupSummary {
 //  - unsupported: written with a newer/unknown algorithm. Never fall back to
 //                 treating it as plaintext; the only safe answer is "update".
 export type CloudBackupResult =
-    | { status: 'ok'; data: any }
-    | { status: 'corrupt' }
-    | { status: 'locked' }
-    | { status: 'unsupported' };
+    { status: 'ok'; data: any } | { status: 'corrupt' } | { status: 'locked' } | { status: 'unsupported' };
 
 function toEnvelope(rawData: string | unknown): any | undefined {
     try {

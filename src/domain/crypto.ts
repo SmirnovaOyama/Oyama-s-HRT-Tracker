@@ -125,12 +125,7 @@ export async function deriveCloudKey(
         Number.isSafeInteger(iterations) && iterations >= 100000 && iterations <= 1000000
             ? iterations
             : CLOUD_ENVELOPE_ITERATIONS;
-    const raw = await pbkdf2Sha256(
-        enc.encode(password),
-        enc.encode(`hrt-cloud-v1:${userId}`),
-        safeIterations,
-        32,
-    );
+    const raw = await pbkdf2Sha256(enc.encode(password), enc.encode(`hrt-cloud-v1:${userId}`), safeIterations, 32);
     return buffToBase64(raw);
 }
 

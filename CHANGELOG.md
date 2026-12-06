@@ -38,6 +38,11 @@ Notable changes to this project. Full release notes for each version are on the
   改进 Tor/I2P 与旧浏览器兼容性：缺少 `CompressionStream` 时分享以未压缩形式
   写入；缺少 `DecompressionStream` 时按需加载 `fflate`，并保持 20 MiB/64 MiB
   解压上限。该回退块不进入 PWA 预缓存。
+- Fixes a scope-handshake race where a signed-in account could persist the
+  signed-out plan or supplies before every scoped value had reloaded. The
+  account namespace now waits for all reloaded references to commit.
+  修复作用域切换竞态：登录账户可能在所有作用域数据重新加载完成前，把未登录的
+  用药计划或库存写入账户命名空间。现在会等待全部重新加载的数据提交后再持久化。
 - Does not replace AES-256-GCM/PBKDF2, passkeys, OpenPGP, or TLS certificate
   PKI. Tor/I2P transport is not post-quantum; the health payload encryption is.
   不替换 AES-256-GCM/PBKDF2、通行密钥、OpenPGP 或 TLS 证书体系。Tor/I2P 传输
