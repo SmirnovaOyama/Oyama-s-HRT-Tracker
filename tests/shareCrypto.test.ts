@@ -11,6 +11,7 @@ import {
 } from '../src/services/shareCrypto';
 import { sanitizeEncryptedShareSnapshot } from '../shareSnapshotSchema';
 import { aesGcmEncrypt } from '../src/utils/cryptoCompat';
+import { setDecompressionFallbackForTests } from '../src/services/boundedDecompression';
 
 const snapshot = {
     version: 1,
@@ -32,6 +33,30 @@ describe('share link encryption', () => {
         const key = generateShareKey();
         const sealed = await encryptShareSnapshot(snapshot, key);
         expect(await decryptShareSnapshot(sealed, key)).toEqual(snapshot);
+    });
+
+    it('opens a compressed snapshot where DecompressionStream is unavailable', async () => {
+        const key = generateShareKey();
+        const sealed = await encryptShareSnapshot(snapshot, key);
+        expect(sealed.z).toBe(1);
+        setDecompressionFallbackForTests(true);
+        try {
+            expect(await decryptShareSnapshot(sealed, key)).toEqual(snapshot);
+        } finally {
+            setDecompressionFallbackForTests(false);
+        }
+    });
+
+    it('writes an uncompressed snapshot where CompressionStream is unavailable', async () => {
+        const key = generateShareKey();
+        vi.stubGlobal('CompressionStream', undefined);
+        try {
+            const sealed = await encryptShareSnapshot(snapshot, key);
+            expect(sealed.z).toBe(0);
+            expect(await decryptShareSnapshot(sealed, key)).toEqual(snapshot);
+        } finally {
+            vi.unstubAllGlobals();
+        }
     });
 
     it('keeps the plaintext out of what the server stores', async () => {

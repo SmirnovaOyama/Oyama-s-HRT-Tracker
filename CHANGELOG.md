@@ -8,6 +8,47 @@ Notable changes to this project. Full release notes for each version are on the
 
 ---
 
+## 1.6.0-rc.9 — post-quantum transition (unreleased, `feat/1.6-pq`)
+
+- Adds a versioned encryption envelope (`v: 2`, suite/KDF metadata) for cloud
+  backups and export files while keeping the outer `cloud: 1` discriminator
+  readable by old clients. New web cloud uploads must be encrypted; legacy
+  plaintext rows remain readable and are not bulk-deleted. Unknown future
+  suites fail closed instead of being mistaken for plaintext.
+  为云备份与导出文件加入版本化加密信封（`v: 2`、套件/KDF 元数据），同时保留
+  旧客户端可识别的外层 `cloud: 1`。网页端新的云备份上传必须是密文；历史明文行
+  仍可读取且不会批量删除。未知的未来套件会失败关闭，而不会被当成明文。
+- Adds optional hybrid `hrt/1` device authentication: the existing P-256
+  certificate remains the identity, and an ML-DSA-65 key signs the same
+  canonical request. `hrt.pq` advertises support; a hybrid device cannot
+  silently downgrade to P-256, and existing P-256 devices keep working.
+  为 `hrt/1` 设备认证加入可选的混合模式：现有 P-256 证书仍是身份，ML-DSA-65
+  密钥对同一规范化请求签名。`hrt.pq` 用于声明支持；混合设备不能静默降级到
+  P-256，现有 P-256 设备继续工作。
+- Adds `migrations/0020_hrt_device_pq.sql` and the protocol contract in
+  `docs/hrt-protocol/PQ_MIGRATION.md`. The external `hrt-tool` client lives in
+  the separate Tools repository and must opt in after checking `hrt.pq`.
+  新增 `migrations/0020_hrt_device_pq.sql`，协议契约见
+  `docs/hrt-protocol/PQ_MIGRATION.md`。外部 `hrt-tool` 客户端位于单独的 Tools
+  仓库，必须在检查 `hrt.pq` 后显式启用。
+- Improves Tor/I2P and older-browser compatibility: shares are written
+  uncompressed when `CompressionStream` is missing, and gzip decoding lazily
+  loads `fflate` with the same 20 MiB/64 MiB ceilings when
+  `DecompressionStream` is missing. The fallback is not in the PWA precache.
+  改进 Tor/I2P 与旧浏览器兼容性：缺少 `CompressionStream` 时分享以未压缩形式
+  写入；缺少 `DecompressionStream` 时按需加载 `fflate`，并保持 20 MiB/64 MiB
+  解压上限。该回退块不进入 PWA 预缓存。
+- Does not replace AES-256-GCM/PBKDF2, passkeys, OpenPGP, or TLS certificate
+  PKI. Tor/I2P transport is not post-quantum; the health payload encryption is.
+  不替换 AES-256-GCM/PBKDF2、通行密钥、OpenPGP 或 TLS 证书体系。Tor/I2P 传输
+  本身不是后量子；后量子的是健康载荷的对称加密。
+- Pins DOMPurify 3.5.1 through an npm override so `npm audit --omit=dev` stays
+  clean for the PDF/Mermaid dependency chain.
+  通过 npm override 固定 DOMPurify 3.5.1，使 PDF/Mermaid 依赖链的
+  `npm audit --omit=dev` 保持无已知漏洞。
+
+---
+
 ## 1.6.0-rc.8.5 — rc checkpoint (`release/1.6-rc8.5` → `release/1.6-rc`)
 
 - Current stage rc8.5 (`1.6.0-rc.8.5`). This is a checkpoint on the rc line:

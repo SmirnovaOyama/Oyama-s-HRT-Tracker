@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { ml_dsa65 } from '@noble/post-quantum/ml-dsa.js';
 import bcrypt from 'bcryptjs';
 import { beforeEach, describe, expect, it } from 'vitest';
 import worker, { type Env } from '../worker';
@@ -22,6 +23,15 @@ OL/fVdNyMA8GA1UdEwEB/wQFMAMBAf8wCgYIKoZIzj0EAwIDSQAwRgIhAO5qg7p0
 l/2HfFZy1LwKZ2TSuRUhBaP7MN/ha4ABp7XdAiEA3vBPL2gAbm1hCf/Pca9FBsMO
 Y8q1/TJg/CgLucvI9Jo=
 -----END CERTIFICATE-----`;
+
+const PQ_KEYS = ml_dsa65.keygen();
+const PQ_PUBLIC_KEY = Buffer.from(PQ_KEYS.publicKey).toString('base64');
+const PQ_KEY_FINGERPRINT = createHash('sha256').update(PQ_KEYS.publicKey).digest('hex');
+const PQ_PROOF = Buffer.alloc(3309, 7).toString('base64');
+const PQ_HEADERS = {
+    'x-hrt-pq-auth': 'p256+ml-dsa-65',
+    'x-hrt-pq-fingerprint': PQ_KEY_FINGERPRINT,
+};
 
 let db: SqliteDatabase;
 let env: Env;
@@ -99,7 +109,7 @@ describe('/hrt pairing', () => {
     it('advertises hrt support only when the transport is enabled', async () => {
         const version = await call('/api/tool/v1/version');
         expect(version.response.status).toBe(200);
-        expect(version.body?.hrt).toEqual({ supported: true, version: 1 });
+        expect(version.body?.hrt).toEqual({ supported: true, version: 1, pq: true });
     });
 
     it('stores the code hash and an encrypted IP, and shows the request to the owner', async () => {
@@ -189,6 +199,148 @@ describe('/hrt pairing', () => {
             headers: { 'x-hrt-device-fingerprint': device.fingerprint },
         });
         expect(rawAfter.response.status).toBe(401);
+    });
+
+    it('upgrades a device to hybrid auth after a verified PQ pairing', async () => {
+        const started = await call('/api/tool/v1/hrt/pair/start', {
+            body: {
+                username: 'Alice',
+                code_hash: CODE_HASH,
+                device_certificate: DEVICE_CERT,
+                device_name: 'Hybrid device',
+                device_pq_public_key: PQ_PUBLIC_KEY,
+                device_pq_proof: PQ_PROOF,
+            },
+            headers: {
+                'x-hrt-service': SERVICE_TOKEN,
+                'x-hrt-client-ip': CLIENT_IP,
+                ...PQ_HEADERS,
+            },
+        });
+        expect(started.response.status).toBe(200);
+        const requestRow = db
+            .prepare('SELECT pq_public_key, pq_key_fingerprint FROM hrt_pair_requests WHERE id = ?')
+            .get(started.body!.request_id) as { pq_public_key: string; pq_key_fingerprint: string };
+        expect(requestRow.pq_public_key).toBe(PQ_PUBLIC_KEY);
+        expect(requestRow.pq_key_fingerprint).toBe(PQ_KEY_FINGERPRINT);
+
+        const approved = await call(`/api/hrt/requests/${started.body!.request_id}/approve`, {
+            token,
+            body: { code: CODE, password: PASSWORD },
+        });
+        expect(approved.response.status).toBe(200);
+        const device = db
+            .prepare('SELECT id, fingerprint, auth_scheme, pq_public_key, pq_key_fingerprint FROM hrt_devices')
+            .get() as {
+            id: string;
+            fingerprint: string;
+            auth_scheme: string;
+            pq_public_key: string;
+            pq_key_fingerprint: string;
+        };
+        expect(device.auth_scheme).toBe('p256+ml-dsa-65');
+        expect(device.pq_public_key).toBe(PQ_PUBLIC_KEY);
+        expect(device.pq_key_fingerprint).toBe(PQ_KEY_FINGERPRINT);
+
+        const authorize = await service('/api/tool/v1/hrt/device/authorize', {
+            fingerprint: device.fingerprint,
+        });
+        expect(authorize.response.status).toBe(200);
+        expect(authorize.body).toMatchObject({
+            ok: true,
+            authScheme: 'p256+ml-dsa-65',
+            pqPublicKey: PQ_PUBLIC_KEY,
+            pqKeyFingerprint: PQ_KEY_FINGERPRINT,
+        });
+
+        const listed = await call('/api/hrt/devices', { token });
+        expect(listed.body?.devices[0]).toMatchObject({
+            authScheme: 'p256+ml-dsa-65',
+            pqKeyFingerprint: PQ_KEY_FINGERPRINT,
+        });
+    });
+
+    it('rejects a PQ key that the raw adapter did not verify', async () => {
+        const started = await call('/api/tool/v1/hrt/pair/start', {
+            body: {
+                username: 'Alice',
+                code_hash: CODE_HASH,
+                device_certificate: DEVICE_CERT,
+                device_name: 'Unverified device',
+                device_pq_public_key: PQ_PUBLIC_KEY,
+                device_pq_proof: PQ_PROOF,
+            },
+            headers: {
+                'x-hrt-service': SERVICE_TOKEN,
+                'x-hrt-client-ip': CLIENT_IP,
+            },
+        });
+        expect(started.response.status).toBe(400);
+        expect(started.body?.code).toBe('PQ_NOT_VERIFIED');
+    });
+
+    it('requires PQ re-pairing instead of silently downgrading a hybrid device', async () => {
+        const first = await call('/api/tool/v1/hrt/pair/start', {
+            body: {
+                username: 'Alice',
+                code_hash: CODE_HASH,
+                device_certificate: DEVICE_CERT,
+                device_name: 'Hybrid device',
+                device_pq_public_key: PQ_PUBLIC_KEY,
+                device_pq_proof: PQ_PROOF,
+            },
+            headers: {
+                'x-hrt-service': SERVICE_TOKEN,
+                'x-hrt-client-ip': CLIENT_IP,
+                ...PQ_HEADERS,
+            },
+        });
+        expect(first.response.status).toBe(200);
+        expect(
+            (
+                await call(`/api/hrt/requests/${first.body!.request_id}/approve`, {
+                    token,
+                    body: { code: CODE, password: PASSWORD },
+                })
+            ).response.status,
+        ).toBe(200);
+
+        const second = await startPairing();
+        expect(second.response.status).toBe(200);
+        const downgrade = await call(`/api/hrt/requests/${second.body!.request_id}/approve`, {
+            token,
+            body: { code: CODE, password: PASSWORD },
+        });
+        expect(downgrade.response.status).toBe(409);
+        expect(downgrade.body?.code).toBe('PQ_REQUIRED');
+        const row = db.prepare('SELECT auth_scheme FROM hrt_devices').get() as { auth_scheme: string };
+        expect(row.auth_scheme).toBe('p256+ml-dsa-65');
+    });
+
+    it('rejects a hybrid device whose stored key fingerprint does not match', async () => {
+        const now = Math.floor(Date.now() / 1000);
+        db.prepare(
+            `INSERT INTO hrt_devices
+                (id, user_id, fingerprint, name, created_at, last_seen_at, expires_at,
+                 auth_scheme, pq_public_key, pq_key_fingerprint)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        ).run(
+            'device-1',
+            'user-1',
+            'd'.repeat(64),
+            'Broken hybrid device',
+            now,
+            now,
+            now + 3600,
+            'p256+ml-dsa-65',
+            PQ_PUBLIC_KEY,
+            'f'.repeat(64),
+        );
+        const authorize = await service('/api/tool/v1/hrt/device/authorize', {
+            fingerprint: 'd'.repeat(64),
+        });
+        expect(authorize.response.status).toBe(401);
+        expect(authorize.body?.code).toBe('NOT_AUTHORIZED');
     });
 
     it('requires the current password and second factor to approve a device', async () => {

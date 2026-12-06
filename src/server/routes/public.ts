@@ -17,7 +17,7 @@ export async function handlePublicRoutes(ctx: RequestContext): Promise<Response 
     // /api/hrt/capability
     if (url.pathname === '/api/hrt/capability' && request.method === 'GET') {
         return withSecurityHeaders(
-            new Response(JSON.stringify({ supported: hrtCapability(env).supported }), {
+            new Response(JSON.stringify({ supported: hrtCapability(env).supported, pq: hrtCapability(env).pq }), {
                 status: 200,
                 headers: { ...corsHeaders, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
             }),

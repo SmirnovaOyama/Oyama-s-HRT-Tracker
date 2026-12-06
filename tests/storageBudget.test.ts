@@ -12,6 +12,17 @@ const JWT_SECRET = 'K7fQ2vRm9pLxT4wYzA6bC1dE8fG3hJ5n';
 const PASSWORD = 'violet harbor tiny lantern';
 const BUDGET = 4096;
 
+/** Shape-valid v2 ciphertext; the route checks the envelope, not the plaintext. */
+const sealed = (bytes: number) => ({
+    cloud: 1,
+    v: 2,
+    suite: 'A256GCM',
+    kdf: 'PBKDF2-SHA256',
+    iter: 600000,
+    iv: 'AAAAAAAAAAAAAAAA',
+    data: 'A'.repeat(bytes),
+});
+
 let db: SqliteDatabase;
 let env: Env;
 let token = '';
@@ -58,13 +69,13 @@ describe.skipIf(!hasSqlite)('global storage budget', () => {
     it('rejects a backup that would cross the ceiling while keeping existing data readable', async () => {
         const first = await call('/api/content', {
             token,
-            body: { data: { note: 'x'.repeat(1000) } },
+            body: { data: sealed(1000) },
         });
         expect(first.response.status).toBe(201);
 
         const refused = await call('/api/content', {
             token,
-            body: { data: { note: 'x'.repeat(5000) } },
+            body: { data: sealed(5000) },
         });
         expect(refused.response.status).toBe(507);
         expect(refused.body?.code).toBe('STORAGE_FULL');
@@ -77,7 +88,7 @@ describe.skipIf(!hasSqlite)('global storage budget', () => {
     it('rejects a share snapshot that would cross the ceiling', async () => {
         const first = await call('/api/content', {
             token,
-            body: { data: { note: 'x'.repeat(1000) } },
+            body: { data: sealed(1000) },
         });
         expect(first.response.status).toBe(201);
 
@@ -114,7 +125,7 @@ describe.skipIf(!hasSqlite)('global storage budget', () => {
 
         const saved = await call('/api/content', {
             token,
-            body: { data: { note: 'x'.repeat(1000) } },
+            body: { data: sealed(1000) },
         });
         expect(saved.response.status).toBe(201);
     });

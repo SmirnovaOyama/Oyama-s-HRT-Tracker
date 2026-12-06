@@ -1135,6 +1135,8 @@ export const TR = {
     'sync.error.STORAGE_FULL':
         'Sunucunun depolama alanı doldu; yöneticinin müdahale etmesi gerekiyor. Verileriniz bu cihazda güvende.',
     'sync.error.UNREADABLE': 'Buluttaki yedek bozuk ve okunamıyor.',
+    'sync.error.UNSUPPORTED_ENCRYPTION':
+        'Bu bulut yedeği daha yeni bir sürümle oluşturuldu. Okumak için uygulamayı güncelleyin.',
     'sync.error.SCHEMA_OUTDATED':
         'Sunucu veritabanının güncellenmesi gerekiyor; yöneticinin müdahale etmesi gerekiyor. Verileriniz bu cihazda güvende.',
     'sync.last_synced': 'Son eşitleme {time}',

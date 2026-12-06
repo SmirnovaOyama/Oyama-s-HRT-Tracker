@@ -1215,6 +1215,7 @@ export const ZH = {
     'sync.error.RATE_LIMITED': '短时间内上传太频繁，一分钟后会自动重试。',
     'sync.error.STORAGE_FULL': '服务器存储空间已满，管理员需要处理。数据仍安全保存在本设备上。',
     'sync.error.UNREADABLE': '云端的备份损坏，无法读取。',
+    'sync.error.UNSUPPORTED_ENCRYPTION': '此云端备份由较新版本创建，请更新应用后再读取。',
     'sync.error.SCHEMA_OUTDATED': '服务器的数据库还没更新，管理员需要处理。数据仍安全保存在本设备上。',
     'sync.last_synced': '上次同步 {time}',
     'settings.developer_mode': '开发者模式',

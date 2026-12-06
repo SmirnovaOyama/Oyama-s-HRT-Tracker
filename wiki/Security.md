@@ -28,8 +28,10 @@ security model is documented in the Tools wiki.
 ## What the server can see
 
 - **Accounts and sessions.** Usernames, password hashes, session records, and
-  login metadata are stored server-side. Paired HRT devices store a fingerprint
-  and a token bound to it; the token is limited to the tool API.
+  login metadata are stored server-side. Paired HRT devices store a certificate
+  fingerprint, the device name, and (when hybrid authentication is used) an
+  ML-DSA-65 public key; a token is bound to the device fingerprint and limited
+  to the tool API.
 - **Encrypted backups and shares.** The browser encrypts them before upload,
   and the key is kept by the user or carried in the share link. The server
   stores ciphertext it is not designed to read. The share API rejects plaintext
@@ -59,6 +61,11 @@ user exports a backup, the file is their responsibility.
 - **Device revocation.** Revoking an HRT device deletes its paired session; a
   paired token also has to present the matching device fingerprint and cannot
   be used as a full web session.
+- **Hybrid device authentication.** A paired device may add an ML-DSA-65
+  signature on top of its P-256 certificate. A device that paired that way
+  cannot silently fall back to P-256; the raw adapter rejects a missing or
+  invalid PQ signature. This protects device proof-of-possession, not passkeys
+  or the TLS certificate chain.
 - **Storage budget.** A global D1 ceiling (9 GiB by default) is checked before
   backup and share writes, so open registration and per-account quotas cannot
   fill the database and deny every user. Operators can tune it with
@@ -85,9 +92,10 @@ The deployment pages carry the exact commands; this is the checklist.
 - [ ] Set a unique admin password. Non-GET admin writes then require a fresh
       password confirmation and a short-lived, session-bound step-up token.
 - [ ] Apply every migration, including `0014_storage_budget` (the `storage_usage`
-      counter) and `0018_purge_plaintext_shares`. Until 0014 is applied, the
-      Worker logs a warning and writes without the budget check; until 0018 is
-      applied, old plaintext share rows may remain.
+      counter), `0018_purge_plaintext_shares`, and `0020_hrt_device_pq`. Until
+      0014 is applied, the Worker logs a warning and writes without the budget
+      check; until 0018 is applied, old plaintext share rows may remain; until
+      0020 is applied, hybrid device pairing is unavailable.
 - [ ] If `hrt://` is enabled, keep the certificate, key, and service token at
       mode `600`, publish the raw port only where clients need it, and use a
       long random token.

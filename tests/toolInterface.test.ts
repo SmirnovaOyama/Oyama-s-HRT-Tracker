@@ -10,6 +10,17 @@ import { d1, migratedDatabase, type SqliteDatabase } from './sqliteD1';
 const JWT_SECRET = 'K7fQ2vRm9pLxT4wYzA6bC1dE8fG3hJ5n';
 const PASSWORD = 'violet harbor tiny lantern';
 
+/** Shape-valid v2 ciphertext for /api/content compatibility tests. */
+const sealed = (tag: string) => ({
+    cloud: 1,
+    v: 2,
+    suite: 'A256GCM',
+    kdf: 'PBKDF2-SHA256',
+    iter: 600000,
+    iv: 'AAAAAAAAAAAAAAAA',
+    data: Buffer.from(`backup-${tag}`.padEnd(24, '-')).toString('base64'),
+});
+
 let db: SqliteDatabase;
 let env: Env;
 let token = '';
@@ -71,7 +82,7 @@ describe('/api/tool/v1', () => {
                 minToolVersion: '0.1.0',
                 transport: ['tls'],
                 serverTime: expect.any(String),
-                hrt: { supported: false, version: 1 },
+                hrt: { supported: false, version: 1, pq: false },
             });
             expect(Number.isNaN(Date.parse(version.body!.serverTime))).toBe(false);
         });
@@ -578,12 +589,36 @@ describe('/api/tool/v1', () => {
     });
 
     describe('/api/content compatibility', () => {
+        it('rejects new cleartext backups and unknown envelope versions', async () => {
+            const cleartext = await call('/api/content', {
+                body: { data: { events: [{ id: 'plain' }] } },
+                token,
+            });
+            expect(cleartext.response.status).toBe(400);
+            expect(cleartext.body?.code).toBe('ENCRYPTION_REQUIRED');
+
+            const unsupported = await call('/api/content', {
+                body: { data: { cloud: 1, v: 3, suite: 'future', iv: 'AAAAAAAAAAAAAAAA', data: 'A'.repeat(24) } },
+                token,
+            });
+            expect(unsupported.response.status).toBe(400);
+            expect(unsupported.body?.code).toBe('UNSUPPORTED_ENCRYPTION');
+
+            const legacy = await call('/api/content', {
+                body: {
+                    data: { cloud: 1, iv: 'AAAAAAAAAAAAAAAA', data: 'A'.repeat(24) },
+                },
+                token,
+            });
+            expect(legacy.response.status).toBe(201);
+        });
+
         it('rejects a stale expectedBase without creating a revision', async () => {
-            const first = await call('/api/content', { body: { data: { v: 1 } }, token });
+            const first = await call('/api/content', { body: { data: sealed('one') }, token });
             expect(first.response.status).toBe(201);
 
             const conflict = await call('/api/content', {
-                body: { data: { v: 2 }, expectedBase: 'not-the-newest' },
+                body: { data: sealed('two'), expectedBase: 'not-the-newest' },
                 token,
             });
             expect(conflict.response.status).toBe(409);
@@ -594,7 +629,7 @@ describe('/api/tool/v1', () => {
             expect(list.body![0].id).toBe(first.body!.id);
 
             const fresh = await call('/api/content', {
-                body: { data: { v: 3 }, expectedBase: first.body!.id },
+                body: { data: sealed('three'), expectedBase: first.body!.id },
                 token,
             });
             expect(fresh.response.status).toBe(201);
@@ -602,16 +637,16 @@ describe('/api/tool/v1', () => {
         });
 
         it('accepts an empty expectedBase only while the cloud is empty', async () => {
-            const first = await call('/api/content', { body: { data: { v: 1 }, expectedBase: '' }, token });
+            const first = await call('/api/content', { body: { data: sealed('one'), expectedBase: '' }, token });
             expect(first.response.status).toBe(201);
 
-            const stale = await call('/api/content', { body: { data: { v: 2 }, expectedBase: '' }, token });
+            const stale = await call('/api/content', { body: { data: sealed('two'), expectedBase: '' }, token });
             expect(stale.response.status).toBe(409);
             expect(stale.body?.code).toBe('CONFLICT');
         });
 
         it('keeps the existing write and metadata responses', async () => {
-            const data = { cloud: 1, iv: 'aXY=', data: 'ZGF0YQ==' };
+            const data = sealed('compat');
             const saved = await call('/api/content', { body: { data }, token });
             expect(saved.response.status).toBe(201);
             expect(saved.body?.message).toBe('Content saved');

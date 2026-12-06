@@ -1267,6 +1267,7 @@ export const EN_BASE = {
     'sync.error.STORAGE_FULL':
         'The server is out of storage; the operator needs to act. Your data is safe on this device.',
     'sync.error.UNREADABLE': 'The backup in the cloud is damaged and can’t be read.',
+    'sync.error.UNSUPPORTED_ENCRYPTION': 'This cloud backup was made by a newer version. Update the app to read it.',
     'sync.error.SCHEMA_OUTDATED':
         'The server database needs an update; the operator needs to act. Your data is safe on this device.',
     'sync.last_synced': 'Last synced {time}',

@@ -831,6 +831,8 @@ export const JA = {
     'sync.error.STORAGE_FULL':
         'サーバーの保存容量が上限に達しています。管理者の対応が必要です。データはこの端末に安全に保存されています。',
     'sync.error.UNREADABLE': 'クラウド上のバックアップが破損していて読み込めません。',
+    'sync.error.UNSUPPORTED_ENCRYPTION':
+        'このクラウドバックアップは新しいバージョンで作成されました。アプリを更新してから読み込んでください。',
     'sync.error.SCHEMA_OUTDATED':
         'サーバーのデータベースが更新されていません。管理者の対応が必要です。データはこの端末に安全に保存されています。',
     'sync.last_synced': '最終同期 {time}',

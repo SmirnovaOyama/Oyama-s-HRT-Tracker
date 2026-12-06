@@ -152,7 +152,9 @@ type RemoteRead =
      * the account has moved on from.
      */
     | { kind: 'orphaned' }
-    | { kind: 'unreadable' };
+    | { kind: 'unreadable' }
+    /** Written by a newer client with an algorithm this one cannot read. */
+    | { kind: 'unsupported' };
 
 export const useCloudSync = ({
     token,
@@ -263,6 +265,11 @@ export const useCloudSync = ({
                     sawLocked = true;
                     break;
                 }
+                if (read.status === 'unsupported') {
+                    // Do not look further and do not guess at a plaintext
+                    // fallback: a newer suite is not ours to read or overwrite.
+                    return { read: { kind: 'unsupported' }, newestId };
+                }
                 // Corrupt: a body that isn't JSON tells us nothing about the ones
                 // under it, so keep looking rather than treating the cloud as empty
                 // and overwriting readable history.
@@ -313,6 +320,16 @@ export const useCloudSync = ({
                 if (remote.kind === 'unreadable') {
                     lastErrorCodeRef.current = 'UNREADABLE';
                     setState(prev => ({ ...prev, status: 'error', errorCode: 'UNREADABLE' }));
+                    return 'error';
+                }
+                if (remote.kind === 'unsupported') {
+                    // A newer client wrote a suite this one does not know. Never
+                    // write over it, and never pretend it was plaintext. The
+                    // same push lock as `locked` is deliberate: a debounced push
+                    // must not supersede a revision this client cannot read.
+                    lockedRef.current = true;
+                    lastErrorCodeRef.current = 'UNSUPPORTED_ENCRYPTION';
+                    setState(prev => ({ ...prev, status: 'error', errorCode: 'UNSUPPORTED_ENCRYPTION' }));
                     return 'error';
                 }
                 lockedRef.current = false;
@@ -597,6 +614,7 @@ const DESCRIBED_SYNC_ERRORS: ReadonlySet<string> = new Set([
     'SCHEMA_OUTDATED',
     'NETWORK',
     'UNREADABLE',
+    'UNSUPPORTED_ENCRYPTION',
 ]);
 
 /** The one-line reason for a sync failure, in the reader's language. */

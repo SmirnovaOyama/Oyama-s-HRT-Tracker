@@ -882,6 +882,8 @@ export const KO = {
     'sync.error.STORAGE_FULL':
         '서버 저장 공간이 가득 찼습니다. 운영자의 조치가 필요합니다. 데이터는 이 기기에 안전하게 보관되어 있습니다.',
     'sync.error.UNREADABLE': '클라우드의 백업이 손상되어 읽을 수 없습니다.',
+    'sync.error.UNSUPPORTED_ENCRYPTION':
+        '이 클라우드 백업은 최신 버전에서 만들어졌습니다. 앱을 업데이트한 후 읽어 주세요.',
     'sync.error.SCHEMA_OUTDATED':
         '서버 데이터베이스 업데이트가 필요합니다. 운영자의 조치가 필요합니다. 데이터는 이 기기에 안전하게 보관되어 있습니다.',
     'sync.last_synced': '마지막 동기화 {time}',

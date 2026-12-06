@@ -7,26 +7,30 @@ a lockfile: the exact resolved versions are in `package-lock.json`,
 
 ## Runtime libraries
 
-| Package              | Version   | Used for                                                 |
-| -------------------- | --------- | -------------------------------------------------------- |
-| `react`, `react-dom` | `^18.3.1` | The interface                                            |
-| `@noble/ciphers`     | `^2.4.0`  | Symmetric primitives behind encrypted backups and shares |
-| `@noble/hashes`      | `^2.4.0`  | Hash primitives used by the crypto code                  |
-| `bcryptjs`           | `^3.0.3`  | Password hashing in the Worker                           |
-| `jose`               | `^6.2.14` | JWT signing and verification for sessions                |
-| `openpgp`            | `^6.3.2`  | F2F keyrings and escrow operations in the browser        |
-| `qrcode.react`       | `^4.1.0`  | Pairing QR codes                                         |
-| `jspdf`              | `^4.1.0`  | PDF export                                               |
-| `jspdf-autotable`    | `^5.0.9`  | Tables in the PDF export                                 |
-| `react-easy-crop`    | `^5.5.7`  | Avatar cropping                                          |
-| `uuid`               | `^11.1.1` | Client-side identifiers                                  |
-| `framer-motion`      | `^14.9.1` | Page and reading transitions                             |
-| `katex`              | `^0.19.1` | Model formulas in the explanation and PK pages           |
-| `mermaid`            | `^12.3.0` | Diagrams in the OpSec guide, loaded only on that page    |
+| Package               | Version   | Used for                                                 |
+| --------------------- | --------- | -------------------------------------------------------- |
+| `react`, `react-dom`  | `^18.3.1` | The interface                                            |
+| `@noble/ciphers`      | `^2.4.0`  | Symmetric primitives behind encrypted backups and shares |
+| `@noble/hashes`       | `^2.4.0`  | Hash primitives used by the crypto code                  |
+| `@noble/post-quantum` | `^0.7.1`  | ML-DSA-65 signatures in the hrt/1 raw adapter and tests  |
+| `fflate`              | `^0.8.3`  | On-demand gzip fallback for browsers without streams     |
+| `bcryptjs`            | `^3.0.3`  | Password hashing in the Worker                           |
+| `jose`                | `^6.2.14` | JWT signing and verification for sessions                |
+| `openpgp`             | `^6.3.2`  | F2F keyrings and escrow operations in the browser        |
+| `qrcode.react`        | `^4.1.0`  | Pairing QR codes                                         |
+| `jspdf`               | `^4.1.0`  | PDF export                                               |
+| `jspdf-autotable`     | `^5.0.9`  | Tables in the PDF export                                 |
+| `react-easy-crop`     | `^5.5.7`  | Avatar cropping                                          |
+| `uuid`                | `^11.1.1` | Client-side identifiers                                  |
+| `framer-motion`       | `^14.9.1` | Page and reading transitions                             |
+| `katex`               | `^0.19.1` | Model formulas in the explanation and PK pages           |
+| `mermaid`             | `^12.3.0` | Diagrams in the OpSec guide, loaded only on that page    |
 
-The cryptography is deliberately split: the browser holds the keys and does
-the encryption; the Worker stores ciphertext and verifies sessions. The server
-never needs a library that can decrypt a backup.
+The cryptography is deliberately split: the browser holds the health-data keys
+and does the encryption; the Worker stores ciphertext and verifies sessions.
+The raw `hrt://` adapter verifies ML-DSA-65 public keys for device
+authentication but never receives a health-data key. The server never needs a
+library that can decrypt a backup.
 
 ## Build and test tools
 

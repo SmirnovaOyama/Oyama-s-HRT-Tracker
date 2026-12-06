@@ -896,6 +896,7 @@ export const ZH_TW = {
     'sync.error.RATE_LIMITED': '短時間內上傳太頻繁，一分鐘後會自動重試。',
     'sync.error.STORAGE_FULL': '伺服器儲存空間已滿，需由管理員處理。資料仍安全保存在本裝置上。',
     'sync.error.UNREADABLE': '雲端的備份已損壞，無法讀取。',
+    'sync.error.UNSUPPORTED_ENCRYPTION': '此雲端備份由較新版本建立，請更新應用程式後再讀取。',
     'sync.error.SCHEMA_OUTDATED': '伺服器的資料庫還沒更新，需由管理員處理。資料仍安全保存在本裝置上。',
     'sync.last_synced': '上次同步 {time}',
     'settings.cat_states': '貓貓狀態一覽',

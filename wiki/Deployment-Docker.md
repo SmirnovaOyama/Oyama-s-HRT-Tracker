@@ -177,6 +177,18 @@ browsers withhold installation, offline use, and passkeys until the page is
 served over https or from localhost. Do not expose the container directly to
 the internet.
 
+### Post-quantum transport note
+
+When the proxy supports it, enable a hybrid TLS 1.3 key-exchange group such
+as `X25519MLKEM768`. That protects the key exchange against
+harvest-now-decrypt-later; the certificate chain is still classical. The
+`hrt://` listener's TLS stack is separate and currently classical at the
+transport layer — its rc9 post-quantum work is an ML-DSA-65 signature above
+TLS, not a PQ TLS claim. On a Tor/I2P mirror, keep `TRUSTED_IP_SOURCE=none`,
+do not force an HTTPS redirect, and remember that onion/I2P transport itself
+is not post-quantum. The health payloads remain AES-256-GCM. See
+[`docs/hrt-protocol/PQ_MIGRATION.md`](../docs/hrt-protocol/PQ_MIGRATION.md).
+
 ## Optional: `hrt://` transport
 
 `hrt-server` is a raw TLS 1.3 listener (ALPN `hrt/1`) that lets `hrt-tool` sign

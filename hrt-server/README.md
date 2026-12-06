@@ -70,13 +70,26 @@ deployment.
 
 ## Wire protocol
 
-See [`../docs/hrt-protocol/DEV_GUIDE.md`](../docs/hrt-protocol/DEV_GUIDE.md).
+The canonical request transcript is
+`hrt-request-v1\n<method>\n<path>\n<sha256(body)>\n<authorization>\n<if-match>`.
+A `request` frame carries the device certificate and a P-256 ECDSA-SHA256
+signature over that transcript; the server verifies it and asks the web app
+to authorize the certificate's SHA-256 DER fingerprint. A device that paired
+with a hybrid key must also send `device_pq_signature`, an ML-DSA-65
+signature over `hrt-request-pq-v1\n<canonical>`. Missing or invalid PQ
+signatures fail closed; a hybrid device cannot fall back to P-256 only.
+
+Pairing accepts optional `device_pq_public_key` and `device_pq_proof` fields.
+The proof covers the certificate fingerprint, the PQ key fingerprint, the
+normalized username and the code hash. The raw server verifies it before
+forwarding and marks the request with `x-hrt-pq-auth` so the web app stores
+a PQ key only after verification.
+
+The exact transcript, key sizes, migration columns and compatibility rules
+are in [`../docs/hrt-protocol/PQ_MIGRATION.md`](../docs/hrt-protocol/PQ_MIGRATION.md).
 Frames are a 4-byte big-endian length plus one JSON envelope, capped at
 24 MiB. Only `pair.start`, `pair.poll`, `ping`, and allowlisted
-`/api/tool/v1/*` requests are accepted. A `request` frame must carry the
-device certificate and an ECDSA-SHA256 signature over the canonical
-request; the server verifies the signature and asks the web app to
-authorize the certificate's SHA-256 DER fingerprint.
+`/api/tool/v1/*` requests are accepted.
 
 ## Limits
 
