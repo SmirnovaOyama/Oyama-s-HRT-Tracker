@@ -47,6 +47,8 @@ interface HomeProps {
     simulationAhead: SimulationResult | null;
     /** Whether the chart carries on past "now" at all (Settings, off by default). */
     showPrediction: boolean;
+    /** Turns the prediction curve on or off from the chart's own header. */
+    setShowPrediction?: (v: boolean) => void;
     labResults: LabResult[];
     onEditEvent: (e: DoseEvent) => void;
     calibrationFn: (timeH: number) => number;
@@ -85,6 +87,7 @@ const Home: React.FC<HomeProps> = ({
     simulation,
     simulationAhead,
     showPrediction,
+    setShowPrediction,
     labResults,
     onEditEvent,
     calibrationFn,
@@ -825,6 +828,7 @@ const Home: React.FC<HomeProps> = ({
                             <ResultChart
                                 sim={simulation}
                                 showAhead={showPrediction}
+                                onShowAheadChange={setShowPrediction}
                                 ahead={simulationAhead}
                                 aheadBasis={simulationAhead ? (plan.length ? 'plan' : 'rhythm') : 'none'}
                                 events={events}

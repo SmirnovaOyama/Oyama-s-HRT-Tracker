@@ -252,6 +252,7 @@ const AppViews = ({ shell }: { shell: AppShell }) => {
                                 simulation={simulation}
                                 simulationAhead={simulationAhead}
                                 showPrediction={showPrediction}
+                                setShowPrediction={setShowPrediction}
                                 labResults={labResults}
                                 onEditEvent={handleEditEvent}
                                 calibrationFn={calibrationFn}

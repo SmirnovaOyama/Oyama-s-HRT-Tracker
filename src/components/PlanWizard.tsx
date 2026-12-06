@@ -8,6 +8,7 @@ import { useTranslation } from '../contexts/LanguageContext';
 import { useHRTMode } from '../contexts/HRTModeContext';
 import { useUpdateHeld } from '../utils/swUpdate';
 import CustomRhythm from './CustomRhythm';
+import HoldMinutes from './HoldMinutes';
 import GelDoseConverter from './dose_form/GelDoseConverter';
 import {
     PlanItem,
@@ -16,6 +17,7 @@ import {
     PLAN_DRUGS,
     customSeed,
     draftDoseOk,
+    draftHoldOk,
     draftToItem,
     freshDraft,
     parseFrequency,
@@ -139,7 +141,9 @@ const PlanWizard: React.FC<PlanWizardProps> = ({ plan, onAdd, onCancel, aboveNav
               ? !!draft && draftDoseOk(draft)
               : step === 'freq'
                 ? !!draft && !!parseFrequency(draft.freq)
-                : true;
+                : step === 'hold'
+                  ? !!draft && draftHoldOk(draft)
+                  : true;
 
     const go = (next: number) => {
         setDirection(next > at ? 'forward' : 'backward');
@@ -300,12 +304,39 @@ const PlanWizard: React.FC<PlanWizardProps> = ({ plan, onAdd, onCancel, aboveNav
                             {SL_TIER_ORDER.map((tier, i) => (
                                 <Row
                                     key={tier}
-                                    on={draft.slTier === i}
-                                    onClick={() => patch({ slTier: i })}
+                                    on={draft.slHold === null && draft.slTier === i}
+                                    onClick={() => patch({ slTier: i, slHold: null })}
                                     title={`${SublingualTierParams[tier].hold} min`}
                                     desc={t(`sl.tier.${tier}`)}
                                 />
                             ))}
+                            {/* A hold time of one's own, as the dose form takes it. */}
+                            <Row
+                                on={draft.slHold !== null}
+                                onClick={() => {
+                                    if (draft.slHold !== null) return;
+                                    patch({ slHold: SublingualTierParams[SL_TIER_ORDER[draft.slTier]].hold });
+                                }}
+                                title={t('plan.hold_custom')}
+                                desc={t('plan.hold_custom_desc')}
+                            />
+                            <div
+                                className="disclosure"
+                                data-open={draft.slHold !== null}
+                                {...(draft.slHold !== null ? {} : { inert: '' })}
+                            >
+                                <div className="disclosure-inner">
+                                    {draft.slHold !== null && (
+                                        <div className="pt-2 pb-4 scroll-mb-28">
+                                            <HoldMinutes
+                                                value={draft.slHold}
+                                                onChange={m => patch({ slHold: m })}
+                                                t={t}
+                                            />
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
                         </div>
                     )}
 

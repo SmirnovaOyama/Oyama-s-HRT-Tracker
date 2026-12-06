@@ -23,6 +23,36 @@ export interface UpdateDay {
 
 export const UPDATES: UpdateDay[] = [
     {
+        date: '2026-12-06',
+        lines: [
+            {
+                en: 'A bicalutamide dose no longer shows an “E2 equivalent” when logged or edited, as cyproterone’s never did: bicalutamide contains no estradiol.',
+                zh: '记录或编辑比卡鲁胺时不再显示“等效 E2”换算，和醋酸环丙孕酮一样：比卡鲁胺里没有雌二醇。',
+                'zh-TW': '記錄或編輯比卡魯胺時不再顯示「等效 E2」換算，和醋酸環丙孕酮一樣：比卡魯胺裡沒有雌二醇。',
+            },
+            {
+                en: 'With bicalutamide in the medication plan, What-if on the Overview no longer starts from bicalutamide as if it were the estrogen. It starts from the estrogen in the plan instead.',
+                zh: '用药方案里有比卡鲁胺时，“概览”里的“方案试算”不会再把比卡鲁胺当成雌激素来作为起点，而是从方案里的雌激素开始。',
+                'zh-TW': '用藥方案裡有比卡魯胺時，「總覽」裡的「方案試算」不會再把比卡魯胺當成雌激素來作為起點，而是從方案裡的雌激素開始。',
+            },
+            {
+                en: 'A sublingual drug in the medication plan can have its own hold time in minutes, as a logged dose can.',
+                zh: '用药方案里的舌下用药可以自己填写含服的分钟数，和记录用药时一样。',
+                'zh-TW': '用藥方案裡的舌下用藥可以自己填寫含服的分鐘數，和記錄用藥時一樣。',
+            },
+            {
+                en: 'Another rhythm in the medication plan can be in half days, such as every 1.5 days for twice every 3 days. The Overview then marks the right days as due.',
+                zh: '用药方案的“其他频率”可以填半天了，比如每 1.5 天一次，也就是 3 天 2 次，“概览”会按这个节奏提示哪天该用药。',
+                'zh-TW': '用藥方案的「其他頻率」可以填半天了，例如每 1.5 天一次，也就是 3 天 2 次，「總覽」會按這個節奏提示哪天該用藥。',
+            },
+            {
+                en: 'The Overview chart has a Forecast button beside its range, which turns the prediction curve on and off without going to Settings.',
+                zh: '“概览”的图表在时间范围旁边多了一个“预测”按钮，可以直接打开或关闭预测曲线，不用再去“设置”里切换。',
+                'zh-TW': '「總覽」的圖表在時間範圍旁邊多了一個「預測」按鈕，可以直接開啟或關閉預測曲線，不用再去「設定」裡切換。',
+            },
+        ],
+    },
+    {
         date: '2026-12-04',
         lines: [
             {
