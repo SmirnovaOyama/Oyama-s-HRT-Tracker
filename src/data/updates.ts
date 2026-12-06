@@ -46,9 +46,9 @@ export const UPDATES: UpdateDay[] = [
                 'zh-TW': '用藥方案的「其他頻率」可以填半天了，例如每 1.5 天一次，也就是 3 天 2 次，「總覽」會按這個節奏提示哪天該用藥。',
             },
             {
-                en: 'The Overview chart has a Forecast button beside its range, which turns the prediction curve on and off without going to Settings.',
-                zh: '“概览”的图表在时间范围旁边多了一个“预测”按钮，可以直接打开或关闭预测曲线，不用再去“设置”里切换。',
-                'zh-TW': '「總覽」的圖表在時間範圍旁邊多了一個「預測」按鈕，可以直接開啟或關閉預測曲線，不用再去「設定」裡切換。',
+                en: 'The Overview chart has a Forecast button under its dates, which turns the prediction curve on and off without going to Settings.',
+                zh: '“概览”的图表在日期下方多了一个“预测”按钮，可以直接打开或关闭预测曲线，不用再去“设置”里切换。',
+                'zh-TW': '「總覽」的圖表在日期下方多了一個「預測」按鈕，可以直接開啟或關閉預測曲線，不用再去「設定」裡切換。',
             },
         ],
     },

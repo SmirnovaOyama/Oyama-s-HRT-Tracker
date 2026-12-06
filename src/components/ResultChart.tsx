@@ -932,28 +932,16 @@ const ResultChart = ({
         // to read what it shows (see keepChartPicture above).
         <div ref={boxRef} className="w-full" data-picture="chart">
             {/* Header: title + range chips — flat, matching the page */}
+            {/* Header: title + range chips — flat, matching the page */}
             <div className="flex items-center justify-between gap-3 mb-1">
                 <h2 className="text-sm font-medium text-[var(--text)] truncate">{title ?? t('chart.title')}</h2>
-                <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
-                    {onShowAheadChange && (
-                        <button
-                            type="button"
-                            aria-pressed={showAhead}
-                            title={t('settings.prediction_desc')}
-                            onClick={() => onShowAheadChange(!showAhead)}
-                            className={`chip tap-target whitespace-nowrap ${showAhead ? 'chip-on' : 'chip-static'}`}
-                        >
-                            {t('chart.prediction')}
-                        </button>
-                    )}
-                    <Segmented
-                        options={rangeOpts.map(o => ({ id: o.key, label: o.label }))}
-                        value={range}
-                        onChange={selectRange}
-                        aria-label={title ?? t('chart.title')}
-                        className="shrink-0"
-                    />
-                </div>
+                <Segmented
+                    options={rangeOpts.map(o => ({ id: o.key, label: o.label }))}
+                    value={range}
+                    onChange={selectRange}
+                    aria-label={title ?? t('chart.title')}
+                    className="shrink-0"
+                />
             </div>
 
             {/* Plot */}
@@ -1461,8 +1449,22 @@ const ResultChart = ({
             {/* What the dashed part assumes, and the calibration factor, under
                 the dates. Each plot names its own line, so no legend sits
                 between the title and the curves. */}
-            {(showAhead || Math.abs(calFactor - 1) > 0.001) && (
+            {(showAhead || onShowAheadChange || Math.abs(calFactor - 1) > 0.001) && (
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-1 text-xs text-[var(--text-muted)]">
+                    {/* The prediction's own switch sits with what the dashed
+                        part assumes, under the dates: in the header it pushed
+                        the chart's title out on a phone. */}
+                    {onShowAheadChange && (
+                        <button
+                            type="button"
+                            aria-pressed={showAhead}
+                            title={t('settings.prediction_desc')}
+                            onClick={() => onShowAheadChange(!showAhead)}
+                            className={`chip tap-target whitespace-nowrap ${showAhead ? 'chip-on' : 'chip-static'}`}
+                        >
+                            {t('chart.prediction')}
+                        </button>
+                    )}
                     {showAhead && (
                         <span className="flex items-center gap-1.5">
                             <span
