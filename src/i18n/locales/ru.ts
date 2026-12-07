@@ -962,7 +962,6 @@ export const RU = {
     'diagnostics.export_title': 'Скачать снимок для восстановления',
     'diagnostics.export_desc':
         'Скачивает JSON-файл с необработанными значениями только медицинских ключей. Ничего не импортирует и не загружает.',
-    'diagnostics.export_btn': 'Скачать JSON',
     'auth.sign_in': 'Войти',
     'auth.sign_up': 'Зарегистрироваться',
     'auth.username': 'Имя пользователя',

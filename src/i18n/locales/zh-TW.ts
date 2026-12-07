@@ -634,7 +634,6 @@ export const ZH_TW = {
     'diagnostics.empty': '這個瀏覽器的未登入儲存空間中沒有發現健康資料。',
     'diagnostics.export_title': '下載復原快照',
     'diagnostics.export_desc': '下載一個只包含健康資料鍵原始值的 JSON 檔案。不會匯入或上傳任何內容。',
-    'diagnostics.export_btn': '下載 JSON',
     'auth.sign_in': '登入',
     'auth.sign_up': '註冊',
     'auth.username': '使用者名稱',

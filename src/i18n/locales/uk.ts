@@ -958,7 +958,6 @@ export const UK = {
     'diagnostics.export_title': 'Завантажити знімок для відновлення',
     'diagnostics.export_desc':
         'Завантажує JSON-файл із необробленими значеннями лише медичних ключів. Нічого не імпортує й не вивантажує.',
-    'diagnostics.export_btn': 'Завантажити JSON',
     'auth.sign_in': 'Увійти',
     'auth.sign_up': 'Зареєструватися',
     'auth.username': 'Ім’я користувача',
