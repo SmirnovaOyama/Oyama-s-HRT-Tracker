@@ -60,8 +60,8 @@ with `baseURL` pointed at your port and no `webServer`, as described in
 | `src/server/routes/` | Route handlers for public, auth, user, shares, content, and admin APIs |
 | `toolApi.ts`         | Tool-scoped snapshot, version, and login endpoints                     |
 | `hrt-server/`        | Optional raw `hrt/1` TLS adapter (Node 22)                             |
-| `src-tauri/`         | Tauri 1.8 desktop wrapper                                              |
-| `migrations/`        | D1 schema, `0000`–`0019`                                               |
+| `src-tauri/`         | Tauri 2.x desktop wrapper                                              |
+| `migrations/`        | D1 schema, `0000`–`0020`                                               |
 | `tests/`             | Vitest and Worker unit tests                                           |
 | `e2e/`               | Playwright specs and the local Worker launcher                         |
 | `docker/`            | Entrypoint, reconcile script, container image support                  |

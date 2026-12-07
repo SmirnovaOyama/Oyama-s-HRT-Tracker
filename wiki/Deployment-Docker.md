@@ -5,7 +5,8 @@
 
 The container runs the complete app: the Worker API under Wrangler's local
 workerd runtime, a local D1 database, R2-compatible avatar storage, and
-optionally the `hrt://` raw server and F2F escrow. Data is kept in `./data` and
+optionally the `hrt://` raw server and F2F escrow. The runtime image includes
+`ca-certificates`; workerd needs a system trust store to start. Data is kept in `./data` and
 survives restarts. It does not connect to the Cloudflare production database or
 bucket.
 

@@ -36,6 +36,10 @@ security model is documented in the Tools wiki.
   and the key is kept by the user or carried in the share link. The server
   stores ciphertext it is not designed to read. The share API rejects plaintext
   snapshots; migration 0018 expired and blanked the legacy plaintext rows.
+  Cloud backup uploads from the current web app are always encrypted. During
+  the 1.6 compatibility window the API still accepts a plaintext backup from an
+  older client or the tool API, returns a `PLAINTEXT_BACKUP` warning, and stores
+  it. Set `ENFORCE_ENCRYPTED_BACKUPS=1` to reject those writes.
 - **Avatars.** Stored in R2 and served as content.
 - **Optional F2F material.** Cohort and escrow records exist only when the
   operator enables F2F; escrow private keys are encrypted with an operator key.
@@ -47,6 +51,10 @@ user exports a backup, the file is their responsibility.
 
 ## Account protections
 
+- **WebAuthn user verification.** Passkey registration and authentication
+  require the authenticator's user-verification flag. An assertion with user
+  presence but no user verification is rejected, so a stolen non-UV
+  authenticator cannot complete sign-in.
 - **Step-up for credential changes.** When an account has a second factor,
   changing the password, enrolling or deleting a passkey, or regenerating
   recovery codes requires the current TOTP code or a backup code as well as the

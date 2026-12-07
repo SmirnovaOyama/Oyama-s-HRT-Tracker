@@ -14,14 +14,14 @@ image yourself, that operator is the one holding the data described below.
 
 ## Summary
 
-| What                                                                      | Where it lives                         | Can the server operator read it?                                       |
-| ------------------------------------------------------------------------- | -------------------------------------- | ---------------------------------------------------------------------- |
-| Doses, lab results, weight, year of birth, dose templates, model settings | Your browser (`localStorage`)          | No, unless you turn on cloud backup or create a share link             |
-| Cloud backups                                                             | D1 `content` table                     | No. Encrypted on your device before upload                             |
-| Share links                                                               | D1 `dosage_shares` table               | No. Encrypted on your device; the key is only in the link              |
-| Account (username, password hash, 2FA)                                    | D1 `users`, `passkeys`, `backup_codes` | Username yes; password no (bcrypt hash only)                           |
-| Signed-in devices                                                         | D1 `sessions`                          | Yes: IP address and browser user agent                                 |
-| Avatar                                                                    | R2 bucket                              | Yes, and public to anyone who knows your username, until you delete it |
+| What                                                                      | Where it lives                         | Can the server operator read it?                                                                           |
+| ------------------------------------------------------------------------- | -------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Doses, lab results, weight, year of birth, dose templates, model settings | Your browser (`localStorage`)          | No, unless you turn on cloud backup or create a share link                                                 |
+| Cloud backups                                                             | D1 `content` table                     | Usually no: encrypted on your device. Legacy clients or the tool API may have stored plaintext (see below) |
+| Share links                                                               | D1 `dosage_shares` table               | No. Encrypted on your device; the key is only in the link                                                  |
+| Account (username, password hash, 2FA)                                    | D1 `users`, `passkeys`, `backup_codes` | Username yes; password no (bcrypt hash only)                                                               |
+| Signed-in devices                                                         | D1 `sessions`                          | Yes: IP address and browser user agent                                                                     |
+| Avatar                                                                    | R2 bucket                              | Yes, and public to anyone who knows your username, until you delete it                                     |
 
 ## Without an account
 
@@ -86,7 +86,11 @@ and asks you to unlock with your password instead of sending plaintext.
 
 **What the server sees.** The ciphertext, its size, the time it was uploaded,
 and which account it belongs to. The admin panel shows backup counts, sizes and
-times, never contents.
+times, never contents. During the 1.6 compatibility window the server also
+accepts a plaintext backup from an older client or the tool API, returns a
+`PLAINTEXT_BACKUP` warning, and stores it as sent; current app versions never
+upload plaintext. Set `ENFORCE_ENCRYPTED_BACKUPS=1` on a deployment to reject
+plaintext uploads.
 
 **Limits of this protection.** It protects your backups if the database leaks
 or is read by an administrator. It does not protect against a server operator
@@ -104,8 +108,10 @@ to 2 MiB. You can delete individual backups from the Account page.
 
 **Unverified: older backups.** Code comments in `src/utils/cloudBackup.ts`
 record that earlier versions could upload a backup without encryption when no
-key was available (passkey sign-in, or a non-HTTPS origin). Current versions
-refuse. We cannot tell from the code which backups, if any, were stored that
+key was available (passkey sign-in, or a non-HTTPS origin). Current app
+versions refuse to upload without a key. The API still accepts plaintext from
+older clients during the 1.6 compatibility window, so some stored rows may be
+plaintext. We cannot tell from the code which backups, if any, were stored that
 way. If you used cloud backup with a passkey before late August 2026, deleting
 your old backups from the Account page removes any such copy.
 

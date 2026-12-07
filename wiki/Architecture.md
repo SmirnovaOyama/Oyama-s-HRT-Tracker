@@ -45,7 +45,7 @@ a particular deployment.
 | Database       | D1 (`hrt-tracker-prod`)                                                                       | Accounts, sessions, login backoff, encrypted backups, share rows, passkeys, 2FA, storage usage, notices |
 | Object storage | R2 (`AVATAR_BUCKET`)                                                                          | Avatars and retained content objects                                                                    |
 | Raw transport  | `hrt-server/` (Node 22)                                                                       | Optional TLS 1.3 adapter for `hrt/1`; disabled by default                                               |
-| Desktop        | `src-tauri/` (Tauri 1.8)                                                                      | Wraps the web app; points at a server with `VITE_API_ORIGIN`                                            |
+| Desktop        | `src-tauri/` (Tauri 2.x)                                                                      | Wraps the web app; points at a server with `VITE_API_ORIGIN`                                            |
 | CLI            | `tools/hrt-tool`, `tools/hrt-cold`, `tools/hrt-f2f`                                           | Terminal client, offline cold backup, F2F keyrings                                                      |
 
 ## Request flow

@@ -1,4 +1,4 @@
-# Post-quantum migration contract (rc9)
+# Post-quantum migration contract (rc9, finalized in rc10)
 
 Status: implemented on the 1.6 rc line; rc10 (`1.6.0-rc.10`, 2026-12-07) is
 the final candidate. This document is the implemented contract, not a
@@ -274,6 +274,8 @@ Compatibility requirements:
   malicious server; confidentiality against a database leak or an honest-but-
   curious operator is the documented threat model.
 - Legacy plaintext rows and legacy shares remain readable until retention or
-  explicit deletion. New web uploads are rejected, but old cached clients and
-  the tool API are handled as compatibility surfaces, not as proof that every
-  stored byte is encrypted.
+  explicit deletion. New uploads from the current web client are encrypted; the
+  web API still accepts plaintext from older clients during the 1.6
+  compatibility window, returns `PLAINTEXT_BACKUP`, and stores it unless
+  `ENFORCE_ENCRYPTED_BACKUPS=1`. The tool API is an opaque compatibility
+  surface. This is not proof that every stored byte is encrypted.

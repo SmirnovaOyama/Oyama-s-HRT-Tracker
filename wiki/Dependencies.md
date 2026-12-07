@@ -3,7 +3,7 @@
 This page lists what the tracker uses directly and why. It is an overview, not
 a lockfile: the exact resolved versions are in `package-lock.json`,
 `src-tauri/Cargo.lock`, and the Docker/Workers build logs. Ranges below match
-`package.json` at version 1.5.4.
+`package.json` at version 1.6.0-rc.10.
 
 ## Runtime libraries
 
@@ -47,19 +47,16 @@ library that can decrypt a backup.
 | `@cloudflare/workers-types`                                                         | `^5.20261029.1`                                        | Worker API types                        |
 | `eslint`, `@eslint/js`, `typescript-eslint`, `eslint-plugin-react-hooks`, `globals` | `^10.13.0`, `^10.0.1`, `^8.72.1`, `^7.1.1`, `^17.13.0` | Linting                                 |
 | `prettier`                                                                          | `^3.9.10`                                              | Formatting                              |
-| `@tauri-apps/cli`                                                                   | `^1.6.3`                                               | Desktop build                           |
+| `@tauri-apps/cli`                                                                   | `^2`                                                   | Desktop build                           |
 | `@types/node`, `@types/react`, `@types/react-dom`                                   | `^22.20.5`, `^18.3.31`, `^18.3.7`                      | Type definitions                        |
 
 ## Desktop
 
-`src-tauri/Cargo.toml` depends on `tauri ^1.8` with the `shell-open` feature,
-and `tauri-build ^1.5` at build time. The release profile uses LTO, strips
-symbols, and builds one codegen unit. Tauri 2 is intentionally not adopted yet;
-Dependabot is configured not to propose that major upgrade.
-
-Tauri 1.8.3 is **not affected** by CVE-2026-42184 (`is_local_url()` origin
-confusion), which covers Tauri 2.0–2.11.0. That advisory is another reason the
-Tauri 2 migration needs its own reviewed change rather than an emergency bump.
+`src-tauri/Cargo.toml` depends on `tauri ^2` and `tauri-build ^2` at build
+time. The lockfile resolves Tauri 2.12.7, above the 2.0–2.11.0 range of
+CVE-2026-42184 (`is_local_url()` origin confusion). The release profile uses
+LTO, strips symbols, and builds one codegen unit. Treat Tauri upgrades as
+reviewed dependency changes, not automatic major bumps.
 
 ## Security baseline
 
@@ -72,13 +69,10 @@ Tauri 2 migration needs its own reviewed change rather than an emergency bump.
   [Deployment-VPS](Deployment-VPS#tls-reverse-proxy).
 - **`npm audit --omit=dev` is clean.** Development-only audit findings are
   still fixed promptly; `vitest` is kept at 4.1.12 or later.
-- **Rust lockfile audited.** `cargo audit` exits 0 after the 2026-10-29
-  `cargo update`: `anyhow` 1.0.104 and `tokio` 1.54.1 remove the known
-  advisories. The remaining warnings are unmaintained `fxhash` 0.2.1,
-  `instant` 0.1.13, and `proc-macro-error` 1.0.4, plus unsound `glib` 0.15.12
-  and `rand` 0.7.3. They are Tauri 1.x legacy dependencies, not reachable paths
-  in this desktop wrapper; removing them requires the Tauri 2 migration.
-  `tests/rustDependencies.test.ts` keeps the fixed floors from regressing.
+- **Rust lockfile audited.** The dependency-audit workflow runs
+  `cargo audit` for `src-tauri/Cargo.lock`; `tests/rustDependencies.test.ts`
+  keeps the fixed floors from regressing. The desktop wrapper resolves Tauri
+  2.12.7 and `tauri-build` 2.7.6.
 
 ## Platform services
 

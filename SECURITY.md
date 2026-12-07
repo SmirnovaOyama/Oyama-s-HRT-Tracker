@@ -82,14 +82,14 @@ issues; please use the issue templates for those.
 ## Post-quantum status 后量子状态
 
 Health payloads are encrypted with AES-256-GCM, which is symmetric and not
-broken by Shor's algorithm. The rc9 hrt/1 transition adds an optional
+broken by Shor's algorithm. The rc9/rc10 hrt/1 transition adds an optional
 ML-DSA-65 signature alongside the existing P-256 device certificate. This is
 hybrid authentication, not a claim that passkeys, OpenPGP, TLS certificate
 chains, Tor or I2P are post-quantum. See
 [`docs/hrt-protocol/PQ_MIGRATION.md`](docs/hrt-protocol/PQ_MIGRATION.md) for
 the exact protocol and the non-claims.
 
-健康数据使用 AES-256-GCM 加密，属于对称加密，不会被 Shor 算法攻破。rc9 的
+健康数据使用 AES-256-GCM 加密，属于对称加密，不会被 Shor 算法攻破。rc9/rc10 的
 hrt/1 迁移会在现有 P-256 设备证书之外增加可选的 ML-DSA-65 签名。这是混合认证，
 不代表通行密钥、OpenPGP、TLS 证书链、Tor 或 I2P 已经后量子化。准确协议与不作
 承诺的范围见 [`docs/hrt-protocol/PQ_MIGRATION.md`](docs/hrt-protocol/PQ_MIGRATION.md)。

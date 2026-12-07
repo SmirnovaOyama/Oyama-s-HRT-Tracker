@@ -121,7 +121,7 @@ Important product constraints:
 | ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
 | `migrations/`                                               | D1 schema history. `0000`–`0019` exist at this snapshot. Add the next number; never edit a shipped migration.         |
 | `wrangler.toml`                                             | Worker entry, assets binding, D1/R2 bindings, rate-limit bindings, and cron trigger.                                  |
-| `src-tauri/`                                                | Tauri 1.8 desktop shell (Rust). It wraps the same web build; it is not a second frontend.                             |
+| `src-tauri/`                                                | Tauri 2.x desktop shell (Rust). It wraps the same web build; it is not a second frontend.                             |
 | `hrt-server/`                                               | Optional Node 22 raw TLS adapter for the `hrt/1` protocol. Disabled unless `HRT_RAW_ENABLED=1`.                       |
 | `docker/`, `Dockerfile`, `compose.yaml`                     | Self-hosted image and startup/migration reconciliation.                                                               |
 | `tests/`                                                    | Vitest tests (`tests/**/*.test.ts`, Node environment).                                                                |
