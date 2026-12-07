@@ -14,14 +14,14 @@ image yourself, that operator is the one holding the data described below.
 
 ## Summary
 
-| What                                                                      | Where it lives                         | Can the server operator read it?                                                                           |
-| ------------------------------------------------------------------------- | -------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| Doses, lab results, weight, year of birth, dose templates, model settings | Your browser (`localStorage`)          | No, unless you turn on cloud backup or create a share link                                                 |
-| Cloud backups                                                             | D1 `content` table                     | Usually no: encrypted on your device. Legacy clients or the tool API may have stored plaintext (see below) |
-| Share links                                                               | D1 `dosage_shares` table               | No. Encrypted on your device; the key is only in the link                                                  |
-| Account (username, password hash, 2FA)                                    | D1 `users`, `passkeys`, `backup_codes` | Username yes; password no (bcrypt hash only)                                                               |
-| Signed-in devices                                                         | D1 `sessions`                          | Yes: IP address and browser user agent                                                                     |
-| Avatar                                                                    | R2 bucket                              | Yes, and public to anyone who knows your username, until you delete it                                     |
+| What                                                                      | Where it lives                         | Can the server operator read it?                                                                     |
+| ------------------------------------------------------------------------- | -------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Doses, lab results, weight, year of birth, dose templates, model settings | Your browser (`localStorage`)          | No, unless you turn on cloud backup or create a share link                                           |
+| Cloud backups                                                             | D1 `content` table                     | Usually no: encrypted on your device. Legacy clients or the tool API may store plaintext (see below) |
+| Share links                                                               | D1 `dosage_shares` table               | No. Encrypted on your device; the key is only in the link                                            |
+| Account (username, password hash, 2FA)                                    | D1 `users`, `passkeys`, `backup_codes` | Username yes; password no (bcrypt hash only)                                                         |
+| Signed-in devices                                                         | D1 `sessions`                          | Yes: IP address and browser user agent                                                               |
+| Avatar                                                                    | R2 bucket                              | Yes, and public to anyone who knows your username, until you delete it                               |
 
 ## Without an account
 
