@@ -1,5 +1,5 @@
 import React from 'react';
-import { Alert, ChevronDown } from './icons';
+import { ChevronDown } from './icons';
 import { DoseAdvisory as Advisory, HormoneLevelAdvisory } from '../../logic';
 
 // Splits a message after its first sentence. Handles the CJK full stop, which
@@ -9,15 +9,11 @@ const splitLead = (text: string): [string, string] => {
     return m ? [m[1], m[2]] : [text, ''];
 };
 
-const alertIcon = (
-    <span className="icon-line">
-        <Alert size={16} strokeWidth={1.75} className="text-[var(--warning)]" />
-    </span>
-);
 const leadTone = 'font-medium text-[var(--warning)]';
 
-// Plain text — no card, no fill, no border. This app never wraps a warning in a
-// colored box anywhere else, so these shouldn't either. Only the opening
+// Plain text — no sign in front, no card, no fill, no border. This app never
+// wraps a warning in a colored box anywhere else, so these shouldn't either,
+// and a warning sign ahead of the words read as decoration. Only the opening
 // sentence, which says what's wrong, carries the caution color, and it is all
 // that shows until it's tapped: the reasoning and reassurance after it fold
 // away underneath as ordinary body text. Left open, four or five lines of it
@@ -29,9 +25,8 @@ const AdvisoryText: React.FC<{ text: string }> = ({ text }) => {
 
     if (!rest) {
         return (
-            <p className="flex items-start gap-2 text-sm">
-                {alertIcon}
-                <span className={`min-w-0 ${leadTone}`}>{lead}</span>
+            <p className="text-sm">
+                <span className={leadTone}>{lead}</span>
             </p>
         );
     }
@@ -46,7 +41,6 @@ const AdvisoryText: React.FC<{ text: string }> = ({ text }) => {
                 aria-controls={bodyId}
                 className="group flex w-full items-start gap-2 text-start"
             >
-                {alertIcon}
                 {/* The chevron trails the last word rather than sitting at the
                     far edge, where on a wide screen it drifted off on its own. */}
                 <span className={`min-w-0 ${leadTone}`}>
@@ -60,8 +54,7 @@ const AdvisoryText: React.FC<{ text: string }> = ({ text }) => {
             </button>
             <div id={bodyId} className="disclosure" data-open={open}>
                 <div className="disclosure-inner">
-                    {/* Hangs under the lead, clear of the icon (16px + the 8px gap). */}
-                    <p className={`ps-6 pt-1 text-[var(--text-muted)] ${open ? 'advisory-unfold' : ''}`}>{rest}</p>
+                    <p className={`pt-1 text-[var(--text-muted)] ${open ? 'advisory-unfold' : ''}`}>{rest}</p>
                 </div>
             </div>
         </div>

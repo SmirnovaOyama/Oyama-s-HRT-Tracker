@@ -1,4 +1,13 @@
-import { DoseEvent, Ester, ExtraKey, GNRH_AGONISTS, Route, isDrugCode } from '../../logic';
+import {
+    DoseEvent,
+    Ester,
+    ExtraKey,
+    GNRH_AGONISTS,
+    Route,
+    isDrugCode,
+    sublingualHoldFromTheta,
+    sublingualThetaFromHold,
+} from '../../logic';
 import { Regimen, hormoneOf, lapseH } from './regimen';
 
 /**
@@ -50,8 +59,8 @@ export const MAX_TIMES_PER_DAY = 8;
 
 /**
  * The rhythm a key stands for: one of the presets, or one typed in on the
- * plan ("e4" every 4 days, "d5" five times a day). A typed rhythm is a whole
- * number, so a dose day is always a calendar day; a value saved before or
+ * plan ("e4" every 4 days, "e1.5" twice every three days, "d5" five times a
+ * day). A typed gap is in half days (CustomRhythm); a value saved before or
  * imported (4.123456) is read as it is, not rounded, so opening and saving an
  * item never changes it. Anything else, including the marker a half-typed
  * custom field leaves, is no rhythm at all.
@@ -136,6 +145,11 @@ export interface PlanDraft {
     dose: string;
     freq: string;
     slTier: number;
+    /**
+     * Minutes held under the tongue, typed in, in place of a tier: stored on
+     * the item as its θ, as the dose form stores one. Null on a tier.
+     */
+    slHold: number | null;
     /** Index into GEL_SITE_ORDER. */
     gelSite: number;
 }
@@ -144,6 +158,7 @@ export const freshDraft = (route: Route, ester: Ester): PlanDraft => ({
     route,
     ester,
     slTier: 2,
+    slHold: null,
     gelSite: 0,
     ...usualFor(route, ester),
 });
@@ -151,15 +166,26 @@ export const freshDraft = (route: Route, ester: Ester): PlanDraft => ({
 /** Whether the amount typed is one a plan can hold. */
 export const draftDoseOk = (d: Pick<PlanDraft, 'dose'>) => parseFloat(d.dose) > 0;
 
+/** The hold times a plan can take, as the dose form offers them. */
+export const SL_HOLD_MIN = 1;
+export const SL_HOLD_MAX = 60;
+/** Whether a typed hold time (or a tier, null) is one the plan can keep. */
+export const draftHoldOk = (d: Pick<PlanDraft, 'route' | 'slHold'>) =>
+    d.route !== Route.sublingual ||
+    d.slHold === null ||
+    (Number.isFinite(d.slHold) && d.slHold >= SL_HOLD_MIN && d.slHold <= SL_HOLD_MAX);
+
 export const draftToItem = (d: PlanDraft, id: string): PlanItem | null => {
     const dose = parseFloat(d.dose);
     const f = parseFrequency(d.freq);
-    if (!(dose > 0) || !f) return null;
+    if (!(dose > 0) || !f || !draftHoldOk(d)) return null;
     const isPatch = d.route === Route.patchApply;
     const extras: PlanItem['extras'] = isPatch
         ? { [ExtraKey.releaseRateUGPerDay]: dose, [ExtraKey.patchWearH]: f.everyDays * 24 }
         : d.route === Route.sublingual
-          ? { [ExtraKey.sublingualTier]: d.slTier }
+          ? d.slHold !== null
+              ? { [ExtraKey.sublingualTheta]: sublingualThetaFromHold(d.slHold) }
+              : { [ExtraKey.sublingualTier]: d.slTier }
           : d.route === Route.gel
             ? { [ExtraKey.gelSite]: d.gelSite }
             : {};
@@ -182,6 +208,10 @@ export const itemToDraft = (i: PlanItem): PlanDraft => ({
     ),
     freq: frequencyKey(i),
     slTier: i.extras[ExtraKey.sublingualTier] ?? 2,
+    slHold:
+        i.extras[ExtraKey.sublingualTheta] !== undefined
+            ? sublingualHoldFromTheta(i.extras[ExtraKey.sublingualTheta]!)
+            : null,
     gelSite: i.extras[ExtraKey.gelSite] ?? 0,
 });
 
@@ -254,6 +284,28 @@ const dayStartH = (h: number) => {
 };
 
 /**
+ * The start of the day the next dose falls on, for a rhythm of more than a
+ * day. A whole number of days is that many days after the last dose. A half
+ * day (every 1.5 days, a patch twice a week at 3.5) can't be counted from the
+ * last dose alone: taken each morning, 1.5 days on always lands the next
+ * evening, and the rhythm would collapse into daily. Two doses make a whole
+ * number of days, so the next one is that many days after the one before the
+ * last: gaps of 1, 2, 1, 2 days for every 1.5 days. Only while the last two
+ * doses kept the rhythm; after a break it starts again from the last dose.
+ */
+export function nextDoseDayH(everyDays: number, times: number[]): number {
+    const last = times[times.length - 1];
+    const pair = everyDays * 2;
+    const prev = times.length > 1 ? times[times.length - 2] : null;
+    if (!Number.isInteger(everyDays) && Number.isInteger(pair) && prev !== null) {
+        const gapDays = Math.round((dayStartH(last) - dayStartH(prev)) / 24);
+        if (gapDays === Math.floor(everyDays) || gapDays === Math.ceil(everyDays))
+            return dayStartH(dayStartH(prev) + pair * 24 + 12);
+    }
+    return dayStartH(last + everyDays * 24);
+}
+
+/**
  * Today's answer for one item, by calendar day in the device's timezone.
  * There is no clock time and no "overdue": a dose that is late is simply
  * still due.
@@ -271,7 +323,7 @@ export function planStatus(item: PlanItem, events: DoseEvent[], nowH: number): P
     const last = times.length ? times[times.length - 1] : null;
     if (last === null) return { kind: 'due', done: 0, total: 1 };
     if (last >= todayH) return { kind: 'taken' };
-    const nextDayH = dayStartH(last + item.everyDays * 24);
+    const nextDayH = nextDoseDayH(item.everyDays, times);
     if (todayH >= nextDayH) return { kind: 'due', done: 0, total: 1 };
     return { kind: 'rest', nextH: nextDayH, yesterday: last >= todayH - 24 };
 }

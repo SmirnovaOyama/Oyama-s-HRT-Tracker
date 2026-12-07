@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect, useLayoutEffect, useCallback } from 'react';
 import type { ElementType } from 'react';
-import { House, Log, Labs, Gear, Account, Shield, Users } from '../components/icons';
+import { House, Log, Labs, Gear, Shield, Users } from '../components/icons';
 import { voteStatusAt } from '../../communityVote';
 import { runViewMove, type ViewMove } from '../motion/viewMove';
 import { useTranslation } from '../contexts/LanguageContext';
@@ -44,6 +44,7 @@ export type ViewKey =
     | 'settings-import'
     | 'settings-transparency'
     | 'settings-credits'
+    | 'settings-updates'
     | 'settings-community'
     | 'settings-disclaimer'
     | 'settings-hrt-guide'
@@ -80,6 +81,7 @@ const VIEW_TAB: Partial<Record<ViewKey, ViewKey>> = {
     'settings-pk-viz': 'settings',
     'settings-model': 'settings',
     'settings-credits': 'settings',
+    'settings-updates': 'settings',
     'settings-community': 'settings',
     'settings-disclaimer': 'settings',
     'settings-milk-tea': 'settings',
@@ -87,6 +89,9 @@ const VIEW_TAB: Partial<Record<ViewKey, ViewKey>> = {
     'settings-simulator': 'settings',
     'pk-params': 'settings',
     supplies: 'settings',
+    // The account is a page of Settings, its first row, as in Oyama Journal;
+    // its own pages sit under it.
+    account: 'settings',
     sessions: 'account',
     'account-diagnostics': 'account',
     'hrt-security': 'account',
@@ -97,7 +102,14 @@ const VIEW_TAB: Partial<Record<ViewKey, ViewKey>> = {
     'edit-profile': 'account',
     'edit-avatar': 'account',
 };
-export const tabForView = (view: ViewKey): ViewKey => VIEW_TAB[view] ?? view;
+export const tabForView = (view: ViewKey): ViewKey => {
+    let tab = view;
+    while (VIEW_TAB[tab]) tab = VIEW_TAB[tab]!;
+    return tab;
+};
+
+/** The page a view sits under, one level up (a page of its own for a tab). */
+export const pageAbove = (view: ViewKey): ViewKey => VIEW_TAB[view] ?? view;
 
 /**
  * Where Back leads from a page: its tab, as above. The admin area is a tab of
@@ -151,6 +163,7 @@ const VIEW_ORDER: ViewKey[] = [
     'settings-opsec',
     'settings-pk-viz',
     'settings-credits',
+    'settings-updates',
     'settings-community',
     'settings-disclaimer',
     'settings-milk-tea',
@@ -230,14 +243,16 @@ export const useAppNavigation = (user: any) => {
         [],
     );
 
-    // A fresh stack: the view's tab as the base entry, and the view above it
-    // when it is a page inside that tab, so Back from it still has somewhere
-    // to go. Only ever called with history at the base entry.
+    // A fresh stack: the view's tab as the base entry, then every page
+    // between it and the view (Settings, Account, then one of the account's
+    // pages), so Back from it walks up the way it would have come down. Only
+    // ever called with history at the base entry.
     const land = useCallback(
         (view: ViewKey, direction: Direction, how: ViewMove = 'fade') => {
-            const tab = tabForView(view);
-            replaceNavEntry(tab, 0);
-            if (tab !== view) pushNavEntry(view, 1);
+            const chain: ViewKey[] = [view];
+            for (let up = VIEW_TAB[view]; up; up = VIEW_TAB[up]) chain.unshift(up);
+            replaceNavEntry(chain[0], 0);
+            chain.slice(1).forEach((page, i) => pushNavEntry(page, i + 1));
             show(view, direction, false, undefined, how);
         },
         [show],
@@ -382,7 +397,6 @@ export const useAppNavigation = (user: any) => {
         { id: 'history', label: t('nav.history'), icon: Log },
         { id: 'lab', label: t('nav.lab'), icon: Labs },
         { id: 'settings', label: t('nav.settings'), icon: Gear },
-        { id: 'account', label: t('nav.account'), icon: Account },
     ];
 
     // The funding vote is a page of Settings, but while ballots are open it

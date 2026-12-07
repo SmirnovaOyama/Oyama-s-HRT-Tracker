@@ -8,9 +8,13 @@ type Kind = 'every' | 'daily';
 /** What a half-typed custom field leaves in the draft: no rhythm, so the step's Next and the row's Save wait. */
 export const UNSET_RHYTHM = 'custom';
 
+/** The shortest gap that can be typed: twice every three days. */
+const MIN_EVERY_DAYS = 1.5;
+
 /**
- * A rhythm the list doesn't have, typed in: every so many days, or so many
- * times a day, as a whole number. It starts from the key it's given and
+ * A rhythm the list doesn't have, typed in: every so many days, in half days
+ * (every 1.5 days is twice every three), or so many times a day, as a whole
+ * number. It starts from the key it's given and
  * reports every change as a key (parseFrequency), or UNSET_RHYTHM while what's
  * typed isn't one yet, which the hint under it explains. Nothing here changes
  * the draft except typing, stepping, or switching the kind: focusing a field
@@ -27,14 +31,24 @@ const CustomRhythm: React.FC<{
     // Back from a later step, an unset rhythm comes back empty, with the hint
     // saying why, rather than showing a number the draft doesn't have.
     const [text, setText] = useState(() =>
-        start ? String(start.timesPerDay > 1 ? start.timesPerDay : Math.max(2, Math.round(start.everyDays))) : '',
+        start
+            ? String(
+                  start.timesPerDay > 1
+                      ? start.timesPerDay
+                      : Math.max(MIN_EVERY_DAYS, Math.round(start.everyDays * 2) / 2),
+              )
+            : '',
     );
 
     const max = kind === 'daily' ? MAX_TIMES_PER_DAY : MAX_EVERY_DAYS;
+    const min = kind === 'daily' ? 2 : MIN_EVERY_DAYS;
     const keyFor = (k: Kind, value: string): string => {
         const n = Number(value);
-        const top = k === 'daily' ? MAX_TIMES_PER_DAY : MAX_EVERY_DAYS;
-        return Number.isInteger(n) && n >= 2 && n <= top ? `${k === 'daily' ? 'd' : 'e'}${n}` : UNSET_RHYTHM;
+        if (value.trim() === '' || !Number.isFinite(n)) return UNSET_RHYTHM;
+        if (k === 'daily') return Number.isInteger(n) && n >= 2 && n <= MAX_TIMES_PER_DAY ? `d${n}` : UNSET_RHYTHM;
+        // Half days, so a dose day stays a calendar day and the calendar
+        // export can still repeat it (twice every three days).
+        return Number.isInteger(n * 2) && n >= MIN_EVERY_DAYS && n <= MAX_EVERY_DAYS ? `e${n}` : UNSET_RHYTHM;
     };
     const valid = keyFor(kind, text) !== UNSET_RHYTHM;
 
@@ -62,10 +76,12 @@ const CustomRhythm: React.FC<{
                 <Stepper
                     label={kind === 'daily' ? t('plan.freq_daily_label') : t('plan.freq_every_label')}
                     value={text}
-                    min={2}
+                    min={min}
                     max={max}
-                    step={() => 1}
-                    inputStep="1"
+                    // Half a day at a time where that matters (1.5, 2.5),
+                    // whole days past a week.
+                    step={(cur, dir) => (kind === 'every' && (dir < 0 ? cur <= 7.5 : cur < 7) ? 0.5 : 1)}
+                    inputStep={kind === 'every' ? '0.5' : '1'}
                     onChange={v => {
                         setText(v);
                         onChange(keyFor(kind, v));

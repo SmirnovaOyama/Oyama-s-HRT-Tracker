@@ -74,6 +74,43 @@
     --surface-glass-bar: color-mix(in oklch, var(--bg) 72%, transparent);
 }
 
+/* App chrome reads as an app, not a web page: a long press or a drag across a
+   button, tab, menu row, label or icon does not pick up its text, and on iOS a
+   long press does not open the link and image callout. The app shell is
+   select-none already (AppViews); this reaches what sits outside it too, the
+   shared page and anything portalled to <body>. Plain links are left alone so
+   a link inside text that can be copied copies with it. Anything typed into
+   is always selectable, ancestor or not, since iOS can otherwise refuse to
+   place the caret. Content worth copying opts back in with select-text
+   (the guides, the update log). Base layer, so a utility still wins. */
+@layer base {
+    button,
+    [role="button"],
+    [role="tab"],
+    [role="menuitem"],
+    [role="menuitemradio"],
+    [role="option"],
+    [role="switch"],
+    [role="checkbox"],
+    [role="radio"],
+    label,
+    nav,
+    summary,
+    svg,
+    img {
+        -webkit-user-select: none;
+        user-select: none;
+        -webkit-touch-callout: none;
+    }
+    input,
+    textarea,
+    [contenteditable]:not([contenteditable="false"]) {
+        -webkit-user-select: text;
+        user-select: text;
+        -webkit-touch-callout: default;
+    }
+}
+
 /* Prevent auto-zoom on iOS/Android when focusing small inputs.
    Excludes datetime-local/date/time/month/week which open native pickers
    and do not trigger viewport zoom on iOS. `.figure-input` is a number set
@@ -139,15 +176,6 @@ svg.ink-icon {
             @slot;
         }
     }
-}
-
-/* Onboarding's step area. `safe center`: on a phone the step is usually taller
-   than the space for it, so plain `center` would clip its top; `safe` falls
-   back to start-aligned (and scrollable) whenever the content doesn't fit.
-   A plain rule because Tailwind's bracket syntax left the underscore in
-   `items-[safe_center]` untranslated. */
-.onboarding-steps {
-    align-items: safe center;
 }
 
 /* A doodle (Doodle) whose turn has not come, or that can't be chosen. */
@@ -442,6 +470,35 @@ select:focus-visible {
         opacity: 0.45;
         cursor: not-allowed;
     }
+}
+
+/* A choice among a few short options (a route, a compound, a saved dose), as
+   Oyama Journal's forms make it: a pill, one tap, all of them in sight. The
+   chosen one is in the accent on its wash; the others are outlined and come
+   up to full ink under the pointer. */
+.chip {
+    display: inline-flex;
+    align-items: center;
+    height: 32px;
+    padding: 0 12px;
+    border-radius: var(--radius-full);
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: background-color var(--duration-quick) var(--ease-standard);
+    --c: var(--text-muted);
+    color: var(--c);
+    background: color-mix(in oklch, var(--c) 9%, transparent);
+}
+.chip-on {
+    --c: var(--accent-ink);
+}
+button.chip-static:hover {
+    --c: var(--text);
+}
+.chip-static {
+    background: transparent;
+    box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--c) 25%, transparent);
 }
 
 /* A button that does what a link would, and looks like one. */

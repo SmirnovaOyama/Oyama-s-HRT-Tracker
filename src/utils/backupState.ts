@@ -236,6 +236,34 @@ export const loadJSONFromStorage = <T>(storage: StorageLike, key: string, fallba
 export const readTombstonesFromStorage = (storage: StorageLike, owner: string, mode: ModeKey): Tombstones =>
     sanitizeTombstones(loadJSONFromStorage<unknown>(storage, modeKeyFor(owner, mode, 'deletions'), null));
 
+/**
+ * What signing out would take off this device, for the prompt that asks
+ * first: how many dose and lab records the account holds here, in either
+ * mode, and when the newest of them (or of its deletions) last changed, in
+ * epoch ms. A record from before edits were stamped counts as 0, older than
+ * any backup.
+ */
+export function accountRecordsOnDevice(storage: StorageLike, owner: string): { count: number; changedAt: number } {
+    if (owner === 'local') return { count: 0, changedAt: 0 };
+    let count = 0;
+    let changedAt = 0;
+    for (const mode of MODE_KEYS) {
+        for (const suffix of ['events', 'lab-results'] as const) {
+            const list = loadJSONFromStorage<unknown>(storage, modeKeyFor(owner, mode, suffix), []);
+            if (!Array.isArray(list)) continue;
+            count += list.length;
+            for (const record of list) {
+                const at = Number((record as { updatedAt?: unknown } | null)?.updatedAt);
+                if (Number.isFinite(at) && at > changedAt) changedAt = at;
+            }
+        }
+        for (const deleted of Object.values(readTombstonesFromStorage(storage, owner, mode))) {
+            for (const at of Object.values(deleted)) if (at > changedAt) changedAt = at;
+        }
+    }
+    return { count, changedAt };
+}
+
 export const writeTombstonesToStorage = (
     storage: StorageLike,
     owner: string,

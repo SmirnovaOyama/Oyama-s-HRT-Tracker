@@ -1,10 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { ChevronRight, Sliders, Database, Info } from '../components/icons';
+import { ChevronRight, Sliders, Database, Info, Account } from '../components/icons';
 import { Lang } from '../i18n/translations';
 import { AppTheme } from '../constants';
 import { DoseEvent, PKCustomParams } from '../../logic';
 import { useHRTMode } from '../contexts/HRTModeContext';
 import { usePixelCats, CatStyle } from '../contexts/PixelCatContext';
+import { useChristmas } from '../lib/season';
+import { latestUpdate } from '../data/updates';
 import Switch from '../components/Switch';
 import { settingsSection, rowBleed } from '../components/SettingsListItem';
 import PageHeader, { PAGE_COLUMN } from '../components/PageHeader';
@@ -29,6 +31,7 @@ interface SettingsProps {
     onShowIntro: () => void;
     onNavigateToTransparency: () => void;
     onNavigateToCredits: () => void;
+    onNavigateToUpdates: () => void;
     onNavigateToCommunity: () => void;
     weight: number;
     birthYear: number | null;
@@ -59,6 +62,10 @@ interface SettingsProps {
     onNavigateToAdmin: () => void;
     onNavigateToSupplies: () => void;
     supplyCount: number;
+    /** The account, the first row of Settings as in Oyama Journal: who is
+     *  signed in and how sync stands, or what an account is for. */
+    onNavigateToAccount: () => void;
+    accountHint: string;
 }
 
 type SettingsCat = 'general' | 'data' | 'about';
@@ -164,6 +171,7 @@ const Settings: React.FC<SettingsProps> = ({
     onShowIntro,
     onNavigateToTransparency,
     onNavigateToCredits,
+    onNavigateToUpdates,
     onNavigateToCommunity,
     weight,
     birthYear,
@@ -194,9 +202,12 @@ const Settings: React.FC<SettingsProps> = ({
     onNavigateToAdmin,
     onNavigateToSupplies,
     supplyCount,
+    onNavigateToAccount,
+    accountHint,
 }) => {
     const { mode } = useHRTMode();
     const { showCats, setShowCats, catStyle, setCatStyle } = usePixelCats();
+    const christmas = useChristmas();
     const [cat, setCat] = useState<SettingsCat>(_savedCat);
     const [mobileView, setMobileView] = useState<MobileView>(mobileViewFromHistory);
     // A hint, not a countdown: the row is read when Settings opens. The page
@@ -266,6 +277,27 @@ const Settings: React.FC<SettingsProps> = ({
             hint: [t('drawer.model_title'), t('transparency.title')].join(t('list.sep')),
         },
     ];
+
+    // The account first, as the journal's Settings has it: a row like the
+    // groups', which opens the account's page.
+    const accountRow = (
+        <button
+            onClick={onNavigateToAccount}
+            style={{ '--divider-inset': '3rem' } as React.CSSProperties}
+            className={`${rowBase} ${rowBleed}`}
+        >
+            <div className="flex min-w-0 items-center gap-3">
+                <div className="grid h-9 w-9 shrink-0 place-items-center rounded-[var(--radius-md)] bg-[var(--surface-muted)]">
+                    <Account size={20} strokeWidth={1.75} className={muted} />
+                </div>
+                <div className="min-w-0 text-start">
+                    <p className={`text-sm font-medium ${on}`}>{t('account.title')}</p>
+                    <p className={`text-xs ${muted} mt-0.5 truncate`}>{accountHint}</p>
+                </div>
+            </div>
+            <ChevronRight size={18} className={`${muted} shrink-0 opacity-70 rtl:-scale-x-100`} />
+        </button>
+    );
 
     // Each category is a stack of sections, each under a short heading in
     // sentence case. Space alone grouped them before, and a section of one row
@@ -352,6 +384,15 @@ const Settings: React.FC<SettingsProps> = ({
                     checked={showPrediction}
                     onChange={setShowPrediction}
                 />
+                {/* Only in the season: the rest of the year there is nothing to turn off. */}
+                {christmas.season && (
+                    <SwitchRow
+                        label={t('settings.christmas')}
+                        desc={t('settings.christmas_desc')}
+                        checked={christmas.on}
+                        onChange={christmas.set}
+                    />
+                )}
                 <SwitchRow
                     label={t('settings.pixel_cats')}
                     desc={t('settings.pixel_cats_desc')}
@@ -446,6 +487,11 @@ const Settings: React.FC<SettingsProps> = ({
         <div className="space-y-8">
             <SectionHeading title={t('settings.section.about')} />
             <div className={section}>
+                <NavRow
+                    label={t('updates.title')}
+                    value={latestUpdate(lang)}
+                    onClick={() => navTo(onNavigateToUpdates, 'about')}
+                />
                 <NavRow label={t('drawer.model_title')} onClick={() => navTo(onNavigateToModelGuide, 'about')} />
                 <NavRow
                     label={t('drawer.github')}
@@ -516,6 +562,7 @@ const Settings: React.FC<SettingsProps> = ({
                         <>
                             <PageHeader title={t('nav.settings')} />
                             <div className={`${PAGE_COLUMN} mt-3 ${section}`}>
+                                {accountRow}
                                 {cats.map(({ id, label, Icon, hint }) => (
                                     <button
                                         key={id}
@@ -556,6 +603,7 @@ const Settings: React.FC<SettingsProps> = ({
             <div className="hidden md:block">
                 <PageHeader title={t('nav.settings')} />
                 <div className={`${PAGE_COLUMN} mt-3`}>
+                    <div className={`${section} mb-6`}>{accountRow}</div>
                     <Tabs tabs={cats} value={cat} onChange={selectCat} className="mb-4" />
                     <div key={cat} className={catAnim}>
                         {catContent(cat)}

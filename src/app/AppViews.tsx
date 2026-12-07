@@ -21,6 +21,7 @@ import {
     ChangePasswordPage,
     CommunityVote,
     Credits,
+    Updates,
     DeleteAccountPage,
     Disclaimer,
     EditAvatarPage,
@@ -174,18 +175,23 @@ const AppViews = ({ shell }: { shell: AppShell }) => {
     // would let someone tab away with both still on their defaults.
     if (showOnboarding) {
         return (
-            <Onboarding
-                languageOptions={languageOptions}
-                weight={weight}
-                onWeightChange={setWeight}
-                plan={plan}
-                onAddPlanItem={savePlanItem}
-                onDeletePlanItem={deletePlanItem}
-                onDone={() => {
-                    markOnboardingSeen();
-                    setShowOnboarding(false);
-                }}
-            />
+            <>
+                <Onboarding
+                    languageOptions={languageOptions}
+                    weight={weight}
+                    onWeightChange={setWeight}
+                    plan={plan}
+                    onAddPlanItem={savePlanItem}
+                    onDeletePlanItem={deletePlanItem}
+                    onDone={() => {
+                        markOnboardingSeen();
+                        setShowOnboarding(false);
+                    }}
+                />
+                {/* A new version arriving mid-intro is loaded there too: what
+                    the intro asked is already kept, and the intro comes back. */}
+                <UpdatePrompt />
+            </>
         );
     }
 
@@ -221,6 +227,8 @@ const AppViews = ({ shell }: { shell: AppShell }) => {
                     this component, so it stays put across view changes. */}
                 <JsDependencyNotice />
                 <SiteNoticeBanner />
+                {/* Over the whole window when it's up (a portal), so its place
+                    here doesn't matter. */}
                 <UpdatePrompt />
                 {/* Where a prompt goes when nothing on the page was pressed to
                     put it under (contexts/DialogContext.tsx). */}
@@ -247,6 +255,7 @@ const AppViews = ({ shell }: { shell: AppShell }) => {
                                 simulation={simulation}
                                 simulationAhead={simulationAhead}
                                 showPrediction={showPrediction}
+                                setShowPrediction={setShowPrediction}
                                 labResults={labResults}
                                 onEditEvent={handleEditEvent}
                                 calibrationFn={calibrationFn}
@@ -393,6 +402,7 @@ const AppViews = ({ shell }: { shell: AppShell }) => {
                                 onShowIntro={() => setShowOnboarding(true)}
                                 onNavigateToTransparency={() => handleViewChange('settings-transparency')}
                                 onNavigateToCredits={() => handleViewChange('settings-credits')}
+                                onNavigateToUpdates={() => handleViewChange('settings-updates')}
                                 onNavigateToCommunity={() => openCommunityVote('settings')}
                                 weight={weight}
                                 birthYear={birthYear}
@@ -425,6 +435,12 @@ const AppViews = ({ shell }: { shell: AppShell }) => {
                                 onNavigateToAdmin={() => handleViewChange('admin')}
                                 onNavigateToSupplies={() => handleViewChange('supplies')}
                                 supplyCount={supplies.length}
+                                onNavigateToAccount={() => handleViewChange('account')}
+                                accountHint={
+                                    user
+                                        ? [user.username, t(`sync.status.${syncState.status}`)].join(t('list.sep'))
+                                        : t('settings.account_hint')
+                                }
                             />
                         )}
 
@@ -505,6 +521,7 @@ const AppViews = ({ shell }: { shell: AppShell }) => {
                                 syncErrorCode={syncState.errorCode}
                                 lastSyncedAt={syncState.lastSyncedAt}
                                 signInReason={signInReason}
+                                onBack={() => handleViewChange('settings')}
                             />
                         )}
 
@@ -558,6 +575,8 @@ const AppViews = ({ shell }: { shell: AppShell }) => {
                         )}
 
                         {currentView === 'settings-credits' && <Credits onBack={() => handleViewChange('settings')} />}
+
+                        {currentView === 'settings-updates' && <Updates onBack={() => handleViewChange('settings')} />}
 
                         {currentView === 'settings-community' && (
                             <CommunityVote

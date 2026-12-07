@@ -1,6 +1,6 @@
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight } from './icons';
-import { useEscapeLayer } from './CustomSelect';
+import { useEscapeLayer, useOnlyOneOpen } from './CustomSelect';
 import { useTranslation } from '../contexts/LanguageContext';
 import { PromptPlace, useInlineHost } from '../contexts/DialogContext';
 import { LOCALE_MAP } from '../utils/helpers';
@@ -121,6 +121,8 @@ const DateTimePicker: React.FC<DateTimePickerProps> = ({
     // a form that folds away on Escape too, and the press should only fold
     // the picker away.
     useEscapeLayer(onClose, isOpen);
+    // Opening the calendar folds a list that was open, and opening a list folds the calendar.
+    useOnlyOneOpen(isOpen, onClose);
     const locale = LOCALE_MAP[lang] || 'en-US';
     const host = useInlineHost(isOpen && !inline);
     const id = useId();

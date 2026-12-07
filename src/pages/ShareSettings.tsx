@@ -437,10 +437,8 @@ const ShareSettings: React.FC<ShareSettingsProps> = ({
                             </p>
                         )}
 
-                        <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-                            <button type="button" onClick={onBack} className="btn-secondary">
-                                {t('btn.cancel')}
-                            </button>
+                        {/* As the journal's forms end: the button that does it, then Cancel. */}
+                        <div className="flex flex-wrap items-center gap-3">
                             <button
                                 type="submit"
                                 disabled={submitting || !events.length || passwordBlocked}
@@ -448,6 +446,9 @@ const ShareSettings: React.FC<ShareSettingsProps> = ({
                             >
                                 {submitting ? <Busy size={15} className="animate-spin" /> : <Link size={15} />}
                                 {submitting ? copy.creating : copy.create}
+                            </button>
+                            <button type="button" onClick={onBack} className="btn-secondary">
+                                {t('btn.cancel')}
                             </button>
                         </div>
                     </form>
