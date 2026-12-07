@@ -55,6 +55,41 @@ export const UPDATES: UpdateDay[] = [
                 zh: '旧版未加密云备份会被接受并给出提示，此设备下次保存时会改为加密。',
                 'zh-TW': '舊版未加密雲端備份會被接受並給出提示，此裝置下次儲存時會改為加密。',
             },
+            {
+                en: 'After signing in, records this device saved while you were signed out can be imported into your account from the Account page. The signed-out copy stays on the device.',
+                zh: '登录之后，可以在“账户”页把这台设备在未登录时保存的记录导入账户，未登录的那份仍留在设备上。',
+                'zh-TW': '登入之後，可以在「帳戶」頁把這台裝置在未登入時儲存的記錄匯入帳戶，未登入的那份仍留在裝置上。',
+            },
+            {
+                en: 'The Account page has a Local data diagnostics page that shows what this browser still holds and can download a recovery snapshot. It only reads and changes nothing.',
+                zh: '“账户”页多了“本机数据诊断”，可以看到这个浏览器里还存着什么，并下载一份恢复快照。它只读取，不会改动任何东西。',
+                'zh-TW': '「帳戶」頁多了「本機資料診斷」，可以看到這個瀏覽器裡還存著什麼，並下載一份復原快照。它只讀取，不會改動任何東西。',
+            },
+            {
+                en: 'Changing your password re-encrypts the cloud backup and live share links with the new password, and tells you if any of them could not be.',
+                zh: '修改密码时会用新密码重新加密云备份和实时分享链接，有哪个没能完成会告诉你。',
+                'zh-TW': '修改密碼時會用新密碼重新加密雲端備份和即時分享連結，有哪個沒能完成會告訴你。',
+            },
+            {
+                en: 'Uploading, retiring or revoking a key in the F2F keyring, and approving a new hrt-tool device, asks for your password again first, and a two-factor code if that is on.',
+                zh: '在 F2F 密钥环里上传、停用或撤销密钥，以及批准新的 hrt-tool 设备时，会先再输入一次密码，开了两步验证的话还要输入验证码。',
+                'zh-TW': '在 F2F 金鑰圈裡上傳、停用或撤銷金鑰，以及核准新的 hrt-tool 裝置時，會先再輸入一次密碼，開了兩步驟驗證的話還要輸入驗證碼。',
+            },
+            {
+                en: 'The donation card on the Community funding vote page shows a Monero QR code you can scan with a wallet, and the address in short groups that are easier to check.',
+                zh: '“社区资助投票”页的捐赠卡片加了可以用钱包扫描的门罗币二维码，地址也分成短组显示，更容易核对。',
+                'zh-TW': '「社群資助投票」頁的捐贈卡片加了可以用錢包掃描的門羅幣 QR 碼，地址也分成短組顯示，更容易核對。',
+            },
+            {
+                en: 'Share links also work in browsers without built-in compression, such as older browsers and some Tor Browser setups.',
+                zh: '分享链接在没有内置压缩功能的浏览器里也能用了，比如较旧的浏览器和部分 Tor 浏览器设置。',
+                'zh-TW': '分享連結在沒有內建壓縮功能的瀏覽器裡也能用了，例如較舊的瀏覽器和部分 Tor 瀏覽器設定。',
+            },
+            {
+                en: 'The Account, local data diagnostics and import screens are now in Traditional Chinese too.',
+                zh: '“账户”里本机数据诊断和导入的界面补上了繁体中文。',
+                'zh-TW': '「帳戶」裡本機資料診斷和匯入的介面補上了繁體中文。',
+            },
         ],
     },
     {
