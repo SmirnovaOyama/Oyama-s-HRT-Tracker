@@ -1092,6 +1092,7 @@ export const EN_BASE = {
     'account.delete_backup_confirm': 'Delete this backup?',
     'account.delete_backup_failed': 'Failed to delete backup.',
     'account.load_backup_failed': 'Failed to load backup.',
+    'account.plaintext_backup_warning': 'This older backup is stored without encryption. This device will encrypt it on its next save. If you did not create it, delete it.',
     'account.danger_zone': 'Danger zone',
     'account.backup_doses': 'Doses',
     'account.backup_weight': 'Weight',

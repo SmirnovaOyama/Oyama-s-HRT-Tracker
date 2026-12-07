@@ -13,6 +13,10 @@ import { readCloudBackupWithKey } from '../src/utils/cloudBackup';
 const KEY = btoa(String.fromCharCode(...new Uint8Array(32).fill(7)));
 
 describe('cloud and export envelope versions', () => {
+    it('marks a legacy plaintext cloud backup so the UI can warn', async () => {
+        const read = await readCloudBackupWithKey({ events: [] }, null);
+        expect(read).toEqual({ status: 'ok', data: { events: [] }, plaintext: true });
+    });
     it('writes v2 cloud metadata and still decrypts it', async () => {
         const sealed = await encryptCloudPayload('{"events":[]}', KEY);
         expect(sealed).toMatchObject({
@@ -57,6 +61,7 @@ describe('cloud and export envelope versions', () => {
         await expect(readCloudBackupWithKey({ events: [1] }, KEY)).resolves.toEqual({
             status: 'ok',
             data: { events: [1] },
+            plaintext: true,
         });
         await expect(readCloudBackupWithKey('not json', KEY)).resolves.toEqual({ status: 'corrupt' });
     });

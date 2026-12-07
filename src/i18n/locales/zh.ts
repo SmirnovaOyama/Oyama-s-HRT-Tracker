@@ -1052,6 +1052,7 @@ export const ZH = {
     'account.delete_backup_confirm': '删除此备份？',
     'account.delete_backup_failed': '删除备份失败。',
     'account.load_backup_failed': '加载备份失败。',
+    'account.plaintext_backup_warning': '这个旧版备份没有加密存储。此设备下次保存时会改用加密。如果不是你创建的，请删除它。',
     'account.danger_zone': '危险区域',
     'account.backup_doses': '用药',
     'account.backup_weight': '体重',

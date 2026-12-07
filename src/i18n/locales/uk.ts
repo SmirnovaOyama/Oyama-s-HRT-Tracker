@@ -1065,6 +1065,7 @@ export const UK = {
     'account.delete_backup_confirm': 'Видалити цю копію?',
     'account.delete_backup_failed': 'Не вдалося видалити копію.',
     'account.load_backup_failed': 'Не вдалося завантажити копію.',
+    'account.plaintext_backup_warning': 'Ця стара копія збережена без шифрування. Під час наступного збереження з цього пристрою вона буде зашифрована. Якщо ви її не створювали, видаліть її.',
     'account.danger_zone': 'Небезпечна зона',
     'account.backup_doses': 'Дози',
     'account.backup_weight': 'Вага',

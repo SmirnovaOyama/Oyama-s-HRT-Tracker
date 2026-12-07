@@ -397,6 +397,7 @@ const Account: React.FC<AccountProps> = ({
             const backup = await cloudService.loadOne(token!, b.id);
             const res = await readCloudBackup(backup.data);
             if (res.status === 'ok') {
+                if (res.plaintext) showDialog('alert', t('account.plaintext_backup_warning'));
                 setExpandedData(prev => ({ ...prev, [b.id]: normalizeBackupPayload(res.data) }));
             } else if (res.status === 'locked') {
                 // Encrypted but no key on this device — ask for the password.

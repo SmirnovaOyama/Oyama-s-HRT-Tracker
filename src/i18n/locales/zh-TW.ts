@@ -665,6 +665,7 @@ export const ZH_TW = {
     'account.delete_backup_confirm': '刪除此備份？',
     'account.delete_backup_failed': '刪除備份失敗。',
     'account.load_backup_failed': '載入備份失敗。',
+    'account.plaintext_backup_warning': '這個舊版備份沒有加密儲存。此裝置下次儲存時會改用加密。如果不是你建立的，請刪除它。',
     'account.danger_zone': '危險區域',
     'account.backup_doses': '用藥',
     'account.backup_weight': '體重',
