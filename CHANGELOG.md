@@ -8,6 +8,33 @@ Notable changes to this project. Full release notes for each version are on the
 
 ---
 
+## 1.6.0-rc.10 — final candidate (`release/1.6-rc10`, 2026-12-07)
+
+- Merges `main` into the rc line: update log under Settings → About, one-tap
+  list picker, forecast chip, saved Overview picture, Tauri 2.x, and the
+  minimatch override. Version fields move to `1.6.0-rc.10`.
+  将 `main` 合入 rc 线：设置 → 关于的更新记录、单击列表选择器、预测标签、
+  概览截图、Tauri 2.x 与 minimatch override。版本号更新为 `1.6.0-rc.10`。
+- Security: passkey sign-in now requires user verification; TOTP enrolment
+  needs the existing second factor; HRT pairing and passkey-option lookups are
+  rate-limited; the Admin-name timing leak is closed; account deletion removes
+  paired devices, trusted addresses and lockout rows.
+  安全：通行密钥登录要求设备验证；启用 TOTP 需要现有第二因素；HRT 配对与
+  通行密钥选项查询加入限流；修复管理员名称时序泄露；删除账号会清理已配对
+  设备、受信地址与锁定记录。
+- Data: deleting a quick dose or supply no longer resurrects it on the next
+  save or cloud merge.
+  数据：删除快捷剂量或库存后，不再在下次保存或云合并时复活。
+- Encryption compatibility: a cleartext cloud upload from an older client is
+  accepted with `warning: PLAINTEXT_BACKUP` and encrypted on the next save;
+  `ENFORCE_ENCRYPTED_BACKUPS=1` restores the strict reject. No envelope or
+  device-auth format change.
+  加密兼容：旧客户端的明文云备份会被接受并返回 `PLAINTEXT_BACKUP` 警告，
+  下次保存时改为加密；`ENFORCE_ENCRYPTED_BACKUPS=1` 可恢复严格拒绝。信封与
+  设备认证格式不变。
+
+---
+
 ## 1.6.0-rc.9 — post-quantum transition (unreleased, `feat/1.6-pq`)
 
 - Adds a versioned encryption envelope (`v: 2`, suite/KDF metadata) for cloud

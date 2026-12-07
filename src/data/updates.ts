@@ -23,6 +23,41 @@ export interface UpdateDay {
 
 export const UPDATES: UpdateDay[] = [
     {
+        date: '2026-12-07',
+        lines: [
+            {
+                en: 'Signing out asks whether to keep this device’s records, and keeping them is the default.',
+                zh: '退出登录时会询问是否保留本机记录，默认保留。',
+                'zh-TW': '登出時會詢問是否保留本機記錄，預設保留。',
+            },
+            {
+                en: 'Passkey sign-in now asks the authenticator to verify you with a PIN or biometric, not just a tap.',
+                zh: '通行密钥登录现在要求验证器用 PIN 或生物识别确认是你本人，而不只是点一下。',
+                'zh-TW': '通行密鑰登入現在要求驗證器用 PIN 或生物辨識確認是你本人，而不只是點一下。',
+            },
+            {
+                en: 'Enabling two-factor authentication on an account that already has a passkey or backup codes now asks for that second factor first.',
+                zh: '在已有通行密钥或备用码的账户上启用两步验证时，现在会先要求验证已有的第二因素。',
+                'zh-TW': '在已有通行密鑰或備用碼的帳戶上啟用兩步驗證時，現在會先要求驗證既有的第二因素。',
+            },
+            {
+                en: 'A deleted quick dose or supply stays deleted after the next save or cloud merge.',
+                zh: '删除的快捷剂量或库存，在下次保存或云合并后仍保持删除。',
+                'zh-TW': '刪除的快捷劑量或庫存，在下次儲存或雲端合併後仍保持刪除。',
+            },
+            {
+                en: 'Deleting an account also removes its paired devices, trusted addresses and login-lockout rows.',
+                zh: '删除账号时也会清除已配对设备、受信地址和登录锁定记录。',
+                'zh-TW': '刪除帳戶時也會清除已配對裝置、受信地址和登入鎖定記錄。',
+            },
+            {
+                en: 'An older unencrypted cloud backup is accepted with a warning and encrypted the next time this device saves.',
+                zh: '旧版未加密云备份会被接受并给出提示，此设备下次保存时会改为加密。',
+                'zh-TW': '舊版未加密雲端備份會被接受並給出提示，此裝置下次儲存時會改為加密。',
+            },
+        ],
+    },
+    {
         date: '2026-12-06',
         lines: [
             {

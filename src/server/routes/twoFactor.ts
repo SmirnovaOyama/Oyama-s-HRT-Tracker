@@ -116,7 +116,7 @@ export async function handleTwoFactorRoute(
             const step = await checkStepUp(env, userId, jwtSecret, parsedBody.value);
             if (step !== 'ok') {
                 return jsonError(
-                    step === 'required' ? 'STEP_UP_REQUIRED' : 'STEP_UP_INVALID',
+                    'STEP_UP_REQUIRED',
                     'Enrolling 2FA requires the current second factor',
                     403,
                 );

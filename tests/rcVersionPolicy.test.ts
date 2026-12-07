@@ -18,7 +18,7 @@ describe('RC version policy', () => {
         expect(guide).toMatch(/Do not "fix" this/i);
     });
 
-    it('marks the current stage as rc8.5 with the checkpoint fixes', () => {
+    it('marks the current stage as rc10, the final candidate', () => {
         for (const path of [
             'package.json',
             'package-lock.json',
@@ -29,12 +29,11 @@ describe('RC version policy', () => {
             'wiki/AI-Contributors.md',
             'CHANGELOG.md',
         ]) {
-            expect(read(path), path).toContain('1.6.0-rc.8.5');
+            expect(read(path), path).toContain('1.6.0-rc.10');
         }
-        expect(read('docs/AI-GUIDE.md')).toMatch(/current stage rc8\.5/i);
-        expect(read('wiki/AI-Contributors.md')).toMatch(/current stage rc8\.5/i);
+        expect(read('docs/AI-GUIDE.md')).toMatch(/current stage rc10/i);
+        expect(read('wiki/AI-Contributors.md')).toMatch(/current stage rc10/i);
         expect(read('wiki/AI-Contributors.md')).not.toMatch(/current stage rc5\b/i);
-        expect(read('docs/superpowers/2026-11-27-1.6-rc1-audit.md')).toMatch(/current stage rc8\.5/i);
-        expect(read('docs/superpowers/2026-11-27-1.6-rc1-audit.md')).toMatch(/rc10 final review deferred/i);
+        expect(read('docs/superpowers/2026-11-27-1.6-rc1-audit.md')).toMatch(/current stage rc10/i);
     });
 });

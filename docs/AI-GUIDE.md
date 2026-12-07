@@ -3,8 +3,8 @@
 > **Audience:** AI coding agents and the people directing them. Read this file
 > before changing code.
 >
-> **Scope:** Oyama's HRT Tracker v1.6.0-rc.8.5 (release-candidate line, current
-> stage rc8.5), 2026-12-03. The stable line stays at 1.5.4 on `main`. If this
+> **Scope:** Oyama's HRT Tracker v1.6.0-rc.10 (release-candidate line, current
+> stage rc10), 2026-12-07. The stable line stays at 1.5.4 on `main`. If this
 > file disagrees with the code, the code wins.
 > Update this file in the same pull request when a change makes part of it
 > wrong.
@@ -611,18 +611,18 @@ The ten stages are tags on that one branch, not ten branches:
 | rc7       | Bring signed-out record import and read-only local storage diagnostics to the rc line.                                       |
 | rc8       | Redesign the community-vote donation card: Monero QR, grouped address, quieter Trocador section.                             |
 | rc9       | Post-quantum and compatibility transition: versioned envelopes, hybrid hrt/1 device auth, Tor/I2P fixes. No unrelated churn. |
-| rc10      | Final review only. Any merge into `main` requires explicit maintainer agreement, never auto.                                 |
+| rc10      | Final candidate: integrate `main`, close the release blockers, cut `1.6.0-rc.10`. Merging into `main` requires explicit maintainer agreement. |
 
-Current stage rc8.5 (`1.6.0-rc.8.5`): this is a checkpoint on the rc line.
-rc8's community-vote donation card redesign stays intact, and the checkpoint
-carries the signed-out inactive-mode import count fix and the
-storage-diagnostics auth gating. The rc9 work is developed on
-`feat/1.6-pq`, based on `upstream/release/1.6-rc`; its contract is
-[`docs/hrt-protocol/PQ_MIGRATION.md`](./hrt-protocol/PQ_MIGRATION.md). rc9
-still avoids unrelated churn, and the cooperating maintainer's feature work
-stays coordinated with it rather than being silently pulled forward. rc10 is
-the final review and release-cleanup window; it does not change formats or
-algorithms. Do not call this line final while feature work is still expected.
+Current stage rc10 (`1.6.0-rc.10`): the final candidate. It merges `main`
+into the rc line so the release carries both the rc7–rc9 work and main's UI
+work (update log, one-tap pickers, forecast chip, Tauri 2.x), then closes the
+release blockers: WebAuthn user verification, step-up for TOTP enrolment,
+HRT pairing rate limits, passkey-option throttling, the Admin-name timing
+oracle, account-deletion cleanup, quick-dose/supply tombstones, and the
+passkey-option lookup bucket. Cloud uploads stay compatible with older
+clients: a cleartext backup is accepted with `warning: PLAINTEXT_BACKUP` and
+encrypted on the next save, while `ENFORCE_ENCRYPTED_BACKUPS=1` restores the
+strict reject. This stage does not change envelopes or device-auth formats.
 `release/1.6-rc8.5` follows the `release/1.6-rc5.5` checkpoint precedent: a
 version bump with no tag or release.
 

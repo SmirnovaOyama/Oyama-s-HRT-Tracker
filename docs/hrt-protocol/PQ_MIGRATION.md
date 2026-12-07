@@ -1,7 +1,8 @@
 # Post-quantum migration contract (rc9)
 
-Status: implementation contract for the `feat/1.6-pq` branch. The target is
-the rc9 checkpoint. rc10 is the final review and release-cleanup window; it
+Status: implemented on the 1.6 rc line; rc10 (`1.6.0-rc.10`, 2026-12-07) is
+the final candidate. This document is the implemented contract, not a
+proposal. Merging into `main` requires explicit maintainer agreement; rc10
 must not introduce another format or algorithm change.
 
 This document separates three different claims that are easy to conflate:
@@ -63,9 +64,12 @@ Rules:
   no AAD, and breaking them is not an acceptable migration cost. Share
   envelopes keep their existing AAD strings
   (`hrt-share-snapshot-v1`, `hrt-share-key-v1`).
-- Web `POST /api/content` rejects plaintext with `ENCRYPTION_REQUIRED`,
-  unknown envelope versions with `UNSUPPORTED_ENCRYPTION`, and malformed
-  envelopes with `INVALID_ENCRYPTION`. Legacy plaintext rows stay readable.
+- Web `POST /api/content` accepts a cleartext upload from an older client for
+  compatibility, returns `warning: PLAINTEXT_BACKUP`, and the next save from
+  an updated client encrypts the row. Unknown envelope versions still fail
+  with `UNSUPPORTED_ENCRYPTION`, malformed envelopes with
+  `INVALID_ENCRYPTION`. `ENFORCE_ENCRYPTED_BACKUPS=1` restores the strict
+  `ENCRYPTION_REQUIRED` reject. Legacy plaintext rows stay readable.
   The external `/api/tool/v1/snapshot` route remains opaque for CLI
   compatibility.
 - `ENFORCE_ENCRYPTED_BACKUPS=0` is an emergency rollback switch, not a normal

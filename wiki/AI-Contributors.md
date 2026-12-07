@@ -82,10 +82,11 @@ claim it passed.
 - A release is built from a tag, with CI, and published. Do not retag or move a
   release.
 - During the 1.6 cycle, `main` stays at 1.5.4 and the rc worktree carries
-  `1.6.0-rc.8.5`. Current stage rc8.5: this checkpoint keeps rc8's donation-card
-  redesign and carries the signed-out inactive-mode import count and
-  storage-diagnostics auth-gating fixes. rc9 is reserved for the cooperating
-  maintainer's later features, and rc10 final review is deferred. The rc stages
+  `1.6.0-rc.10`. Current stage rc10: the final candidate integrates `main`,
+  closes the release blockers (WebAuthn UV, TOTP-enrolment step-up, HRT rate
+  limits, passkey-option throttling, Admin timing, deletion cleanup, local
+  tombstones) and keeps cleartext uploads compatible with a warning. Merging
+  into `main` needs explicit maintainer agreement. The rc stages
   are tags (`v1.6-rc1` … `v1.6-rc10`) on `release/1.6-rc`, not ten branches;
   `release/1.6-rc5.5` and `release/1.6-rc8.5` are checkpoint branches off that
   rc line. These tags deliberately do not match the release workflow, so they
