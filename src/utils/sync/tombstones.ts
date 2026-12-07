@@ -27,6 +27,8 @@ export function sanitizeTombstones(raw: unknown): Tombstones {
         events: sanitizeTombstoneMap(src.events),
         labResults: sanitizeTombstoneMap(src.labResults),
         doseTemplates: sanitizeTombstoneMap(src.doseTemplates),
+        quickDoses: sanitizeTombstoneMap(src.quickDoses),
+        supplies: sanitizeTombstoneMap(src.supplies),
     };
 }
 
@@ -47,6 +49,8 @@ export function pruneTombstones(t: Tombstones, now: number): Tombstones {
         events: pruneTombstoneMap(t.events, now),
         labResults: pruneTombstoneMap(t.labResults, now),
         doseTemplates: pruneTombstoneMap(t.doseTemplates, now),
+        quickDoses: pruneTombstoneMap(t.quickDoses ?? nullMap(), now),
+        supplies: pruneTombstoneMap(t.supplies ?? nullMap(), now),
     };
 }
 

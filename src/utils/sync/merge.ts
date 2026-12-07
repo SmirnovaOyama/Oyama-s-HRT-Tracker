@@ -153,6 +153,10 @@ export function mergeSyncStates(local: SyncState, remote: SyncState | null): Mer
                 local.modes[m].deletions.doseTemplates,
                 remote.modes[m].deletions.doseTemplates,
             ),
+            // Per-device lists are not synced; their tombstones must survive a
+            // cloud merge or a deleted shortcut comes back on the next persist.
+            quickDoses: local.modes[m].deletions.quickDoses,
+            supplies: local.modes[m].deletions.supplies,
         };
         merged.modes[m] = {
             events: mergeKind('events', local.modes[m].events, remote.modes[m].events, deletions.events, stats),

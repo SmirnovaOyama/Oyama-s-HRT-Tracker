@@ -4,9 +4,16 @@ export const MODE_KEYS: readonly ModeKey[] = ['transfem', 'transmasc'];
 export type RecordKind = 'events' | 'labResults' | 'doseTemplates';
 export const RECORD_KINDS: readonly RecordKind[] = ['events', 'labResults', 'doseTemplates'];
 
+/**
+ * Per-device lists that are never exported or synced but still go through the
+ * read-merge-write persist path, so their deletions need tombstones too.
+ */
+export type LocalRecordKind = 'quickDoses' | 'supplies';
+export type TombstoneKind = RecordKind | LocalRecordKind;
+
 /** id -> epoch ms the record was deleted. */
 export type TombstoneMap = Record<string, number>;
-export type Tombstones = Record<RecordKind, TombstoneMap>;
+export type Tombstones = Record<RecordKind, TombstoneMap> & Partial<Record<LocalRecordKind, TombstoneMap>>;
 
 export interface ModeBlock {
     events: any[];
@@ -77,7 +84,13 @@ export const hasOwn = (record: object, key: string): boolean => Object.prototype
 export const nullMap = <T>(): Record<string, T> => Object.create(null) as Record<string, T>;
 
 export function emptyTombstones(): Tombstones {
-    return { events: nullMap(), labResults: nullMap(), doseTemplates: nullMap() };
+    return {
+        events: nullMap(),
+        labResults: nullMap(),
+        doseTemplates: nullMap(),
+        quickDoses: nullMap(),
+        supplies: nullMap(),
+    };
 }
 
 function emptyModeBlock(): ModeBlock {

@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { mergeRecordsForPersist, readMergeAndWriteRecords } from '../src/utils/recordMerge';
+import { emptyTombstones } from '../src/utils/sync/types';
+import { pruneTombstones, sanitizeTombstones } from '../src/utils/sync/tombstones';
 
 class MemoryStorage {
     private data = new Map<string, string>();
@@ -82,5 +84,20 @@ describe('mergeRecordsForPersist', () => {
 
         expect(result).toBeNull();
         expect(storage.getItem('events')).toBe('{not json');
+    });
+});
+
+describe('local-only tombstones', () => {
+    it('round-trips quick-dose and supply deletions through storage sanitising and pruning', () => {
+        const tombstones = emptyTombstones();
+        tombstones.quickDoses = { 'quick-1': 1_000 };
+        tombstones.supplies = { 'supply-1': 2_000 };
+        const stored = JSON.parse(JSON.stringify(tombstones));
+        const sanitized = sanitizeTombstones(stored);
+        expect(sanitized.quickDoses?.['quick-1']).toBe(1_000);
+        expect(sanitized.supplies?.['supply-1']).toBe(2_000);
+        const pruned = pruneTombstones(sanitized, 3_000);
+        expect(pruned.quickDoses?.['quick-1']).toBe(1_000);
+        expect(pruned.supplies?.['supply-1']).toBe(2_000);
     });
 });

@@ -45,7 +45,7 @@ import {
 import { useTranslation } from '../contexts/LanguageContext';
 import { useHRTMode } from '../contexts/HRTModeContext';
 import { useAuth } from '../contexts/AuthContext';
-import { RecordKind, SyncState, Tombstones } from '../utils/syncMerge';
+import { RecordKind, SyncState, TombstoneKind, TombstoneMap, Tombstones } from '../utils/syncMerge';
 import { readJSONSafely } from '../utils/storageRecovery';
 import { readMergeAndWriteRecords } from '../utils/recordMerge';
 
@@ -105,11 +105,13 @@ export const useAppData = (showDialog: ShowDialog, { withPrediction = false }: {
         writeTombstonesToStorage(localStorage, owner, m, next);
     };
 
-    const recordDeletions = (kind: RecordKind, ids: string[], m: 'transfem' | 'transmasc' = mode) => {
+    const recordDeletions = (kind: TombstoneKind, ids: string[], m: 'transfem' | 'transmasc' = mode) => {
         if (!ids.length) return;
         const current = readTombstones(m);
         const at = Date.now();
-        for (const id of ids) if (id) current[kind][id] = at;
+        const holder = current as Record<TombstoneKind, TombstoneMap>;
+        const map = (holder[kind] ??= {});
+        for (const id of ids) if (id) map[id] = at;
         writeTombstones(m, current);
     };
 
@@ -270,10 +272,12 @@ export const useAppData = (showDialog: ShowDialog, { withPrediction = false }: {
     const persistMergedRecords = <T extends { id: string; updatedAt?: number }>(
         key: string,
         current: T[],
-        kind?: RecordKind,
+        kind?: TombstoneKind,
     ): T[] | null => {
         if (loadedScopeRef.current !== scope || corruptStorageKeysRef.current.has(key)) return null;
-        const deletedIds = kind ? new Set(Object.keys(readTombstones(mode)[kind])) : new Set<string>();
+        const deletedIds = kind
+            ? new Set(Object.keys((readTombstones(mode) as Record<TombstoneKind, TombstoneMap>)[kind] ?? {}))
+            : new Set<string>();
         const result = readMergeAndWriteRecords(localStorage, key, current, deletedIds);
         return result?.changed ? result.records : null;
     };
@@ -398,11 +402,11 @@ export const useAppData = (showDialog: ShowDialog, { withPrediction = false }: {
         if (merged) setDoseTemplates(merged);
     }, [doseTemplates, scope]);
     useEffect(() => {
-        const merged = persistMergedRecords(keyFor(mode, 'quick-doses'), quickDoses);
+        const merged = persistMergedRecords(keyFor(mode, 'quick-doses'), quickDoses, 'quickDoses');
         if (merged) setQuickDoses(merged);
     }, [quickDoses, scope]);
     useEffect(() => {
-        const merged = persistMergedRecords(keyFor(mode, 'supplies'), supplies);
+        const merged = persistMergedRecords(keyFor(mode, 'supplies'), supplies, 'supplies');
         if (merged) setSupplies(merged);
     }, [supplies, scope]);
     useEffect(() => {
@@ -701,14 +705,18 @@ export const useAppData = (showDialog: ShowDialog, { withPrediction = false }: {
         setDoseTemplates(prev => prev.filter(t => t.id !== id));
     };
 
-    // Quick doses are a per-device shortcut list, not part of the record — they
-    // are neither exported nor synced, so no tombstone is needed.
+    // Quick doses and supplies are per-device shortcuts, not part of the
+    // synced record. They still use read-merge-write, so a deletion needs a
+    // tombstone or the stored array would put the entry back.
     const addQuickDose = (dose: QuickDose) => setQuickDoses(prev => [...prev, dose]);
     const saveSupply = (supply: Supply) =>
         setSupplies(prev =>
             prev.some(s => s.id === supply.id) ? prev.map(s => (s.id === supply.id ? supply : s)) : [...prev, supply],
         );
-    const deleteSupply = (id: string) => setSupplies(prev => prev.filter(s => s.id !== id));
+    const deleteSupply = (id: string) => {
+        recordDeletions('supplies', [id]);
+        setSupplies(prev => prev.filter(s => s.id !== id));
+    };
     const touchPlan = () => localStorage.setItem(keyFor(mode, 'plan-at'), String(Date.now()));
     const savePlanItem = (item: PlanItem) => {
         touchPlan();
@@ -720,7 +728,10 @@ export const useAppData = (showDialog: ShowDialog, { withPrediction = false }: {
         touchPlan();
         setPlan(prev => prev.filter(i => i.id !== id));
     };
-    const deleteQuickDose = (id: string) => setQuickDoses(prev => prev.filter(d => d.id !== id));
+    const deleteQuickDose = (id: string) => {
+        recordDeletions('quickDoses', [id]);
+        setQuickDoses(prev => prev.filter(d => d.id !== id));
+    };
 
     const touchPkParams = () => localStorage.setItem(sharedKey('pk-params-at'), String(Date.now()));
     const setPkParams = (params: PKCustomParams) => {
