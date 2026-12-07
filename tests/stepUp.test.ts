@@ -353,4 +353,21 @@ describe.skipIf(!hasSqlite)('second-factor step-up for account changes', () => {
             expect(row.n, table).toBe(0);
         }
     });
+
+    it('spends the same bcrypt work on the env-managed Admin row as on an unknown name', async () => {
+        env.ADMIN_USERNAME = 'admin';
+        env.ADMIN_PASSWORD = 'operator-secret';
+        // A successful admin login is what creates the env-managed row.
+        const adminLogin = await call('/api/login', { body: { username: 'Admin', password: 'operator-secret' } });
+        expect(adminLogin.response.status).toBe(200);
+        const timeLogin = async (username: string) => {
+            const started = performance.now();
+            const response = await call('/api/login', { body: { username, password: 'wrong-password' } });
+            expect(response.response.status).toBe(401);
+            return performance.now() - started;
+        };
+        const admin = await timeLogin('Admin');
+        const missing = await timeLogin('NoSuchPerson');
+        expect(admin).toBeGreaterThan(missing * 0.5);
+    });
 });

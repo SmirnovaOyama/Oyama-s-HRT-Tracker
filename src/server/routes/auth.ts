@@ -241,8 +241,14 @@ export async function handleAuthRoute(ctx: RequestContext, jwtSecret: string): P
 
         // Anti-timing leak: Always run a bcrypt comparison even if user doesn't exist
         const dummyHash = '$2a$10$CCCCCCCCCCCCCCCCCCCCC.O0D3I6./CCCCCCCCCCCCCCCCCCCCCCC'; // Randomized-looking dummy
-        const passwordHash = user ? user.password_hash : dummyHash;
-        const passwordValid = await bcrypt.compare(password, passwordHash);
+        // The env-managed Admin row stores the marker 'env_managed', not a
+        // bcrypt hash. Comparing against it returns immediately, which made
+        // the name measurable; fall back to the dummy hash for any row whose
+        // hash is not a real bcrypt string.
+        const storedHash = /^\$2[aby]\$\d{2}\$/.test(String(user?.password_hash ?? ''))
+            ? String(user.password_hash)
+            : dummyHash;
+        const passwordValid = await bcrypt.compare(password, storedHash);
 
         if (!user || !passwordValid) {
             await recordMiss();
