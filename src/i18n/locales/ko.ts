@@ -505,9 +505,6 @@ export const KO = {
     'patch.remove_hint': '제거 시간만 기록하면 됩니다. 용량은 착용 시간에서 파생됩니다.',
     'route.patchApply': '패치 부착',
     'route.patchRemove': '패치 제거',
-    'route.nasal': '비강 스프레이',
-    'route.sc': '피하 주사',
-    'route.pellet': '펠릿',
 
     'ester.E2': '에스트라디올 (E2)',
     'ester.EV': '에스트라디올 발레레이트 (EV)',

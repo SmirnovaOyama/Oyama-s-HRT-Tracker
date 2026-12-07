@@ -76,7 +76,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             } catch (e) {
                 console.error('Failed to parse user', e);
                 // The token itself is still live, so revoke it server-side.
-                void logout();
+                // Keep the health records: a corrupt cached user blob must not
+                // destroy the local copy.
+                void logout({ keepRecords: true });
             }
         }
     }, [token]);

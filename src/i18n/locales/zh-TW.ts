@@ -416,9 +416,6 @@ export const ZH_TW = {
 
     'route.patchApply': '貼片貼上',
     'route.patchRemove': '貼片移除',
-    'route.nasal': '鼻噴',
-    'route.sc': '皮下注射',
-    'route.pellet': '皮下植入',
 
     'ester.E2': '雌二醇（E2）',
     'ester.EV': '戊酸雌二醇（EV）',
