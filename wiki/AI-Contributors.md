@@ -81,12 +81,12 @@ claim it passed.
 - Security researchers use the latest commit; say which commit you tested.
 - A release is built from a tag, with CI, and published. Do not retag or move a
   release.
-- Until the agreed rc10 merge, `main` stays at 1.5.4 and the rc worktree carries
-  `1.6.0-rc.10`. Current stage rc10: the final candidate integrates `main`,
-  closes the release blockers (WebAuthn UV, TOTP-enrolment step-up, HRT rate
-  limits, passkey-option throttling, Admin timing, deletion cleanup, local
-  tombstones) and keeps cleartext uploads compatible with a warning. Merging
-  into `main` needs explicit maintainer agreement. The rc stages
+- Until the 1.6.0 merge, `main` stays at 1.5.4 and the release worktree carries
+  `1.6.0`. Current stage 1.6.0 (final release; rc10 was the final candidate):
+  it integrates `main`, closes the release blockers (WebAuthn UV, TOTP-enrolment
+  step-up, HRT rate limits, passkey-option throttling, Admin timing, deletion
+  cleanup, local tombstones) and keeps cleartext uploads compatible with a
+  warning. Merging into `main` needs explicit maintainer agreement. The rc stages
   are tags (`v1.6-rc1` … `v1.6-rc10`) on `release/1.6-rc`, not ten branches;
   `release/1.6-rc5.5` and `release/1.6-rc8.5` are checkpoint branches off that
   rc line. These tags deliberately do not match the release workflow, so they
@@ -106,10 +106,10 @@ claim it passed.
   maintainer agreement and is never automatic.
 - rc1 is audit-only: produce evidence and a ranked findings file at
   `docs/superpowers/2026-11-27-1.6-rc1-audit.md`; fix nothing in rc1.
-- rc2 – rc5 are the fix windows for technical debt, AI-generated cruft, and
-  security findings. Current stage rc8 redesigns the community-vote donation
-  card; rc9 remains reserved for a cooperating maintainer's later features.
-  rc10 is the final review before release, deferred until that work lands.
+- rc2 – rc5 were the fix windows for technical debt, AI-generated cruft, and
+  security findings. rc6–rc9 delivered the HRT guide, local diagnostics,
+  donation-card redesign, and the post-quantum transition. rc10 was the final
+  review and was released as `1.6.0`.
 - Never deploy the rc branch to a production instance.
 - The maintainer's untracked `.planning/`, `.playwright-mcp/`, and
   `docs/superpowers/plans|specs/` files are off limits; a root checkout with

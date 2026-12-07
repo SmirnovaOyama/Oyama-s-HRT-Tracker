@@ -18,22 +18,15 @@ describe('RC version policy', () => {
         expect(guide).toMatch(/Do not "fix" this/i);
     });
 
-    it('marks the current stage as rc10, the final candidate', () => {
-        for (const path of [
-            'package.json',
-            'package-lock.json',
-            'src-tauri/tauri.conf.json',
-            'src-tauri/Cargo.toml',
-            'src-tauri/Cargo.lock',
-            'docs/AI-GUIDE.md',
-            'wiki/AI-Contributors.md',
-            'CHANGELOG.md',
-        ]) {
-            expect(read(path), path).toContain('1.6.0-rc.10');
-        }
-        expect(read('docs/AI-GUIDE.md')).toMatch(/current stage rc10/i);
-        expect(read('wiki/AI-Contributors.md')).toMatch(/current stage rc10/i);
-        expect(read('wiki/AI-Contributors.md')).not.toMatch(/current stage rc5\b/i);
-        expect(read('docs/superpowers/2026-11-27-1.6-rc1-audit.md')).toMatch(/current stage rc10/i);
+    it('marks the current stage as 1.6.0, the final release', () => {
+        expect(read('package.json')).toContain('"version": "1.6.0"');
+        expect(read('package-lock.json')).toContain('"version": "1.6.0"');
+        expect(read('src-tauri/tauri.conf.json')).toContain('"version": "1.6.0"');
+        expect(read('src-tauri/Cargo.toml')).toContain('version = "1.6.0"');
+        expect(read('src-tauri/Cargo.lock')).toContain('version = "1.6.0"');
+        expect(read('CHANGELOG.md')).toMatch(/^## 1\.6\.0\b/m);
+        expect(read('docs/AI-GUIDE.md')).toMatch(/current stage 1\.6\.0/i);
+        expect(read('wiki/AI-Contributors.md')).toMatch(/current stage 1\.6\.0/i);
+        expect(read('docs/superpowers/2026-11-27-1.6-rc1-audit.md')).toMatch(/released as `1\.6\.0`/);
     });
 });

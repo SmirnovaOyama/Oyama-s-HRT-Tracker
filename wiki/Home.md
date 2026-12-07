@@ -62,7 +62,8 @@ do not create yourself.
 > substitute for blood tests or a clinician. Do not start, stop, or change any
 > medication based on this app alone.
 
-The wiki describes the `v1.5.3` release. The 1.6 RC line is at
-`1.6.0-rc.10`; `main` stays at 1.5.4 until the agreed rc10 merge, so developer
+The wiki describes the `v1.5.3` release until the `1.6.0` tag is published. The
+1.6 line is at `1.6.0` (rc10 was the final candidate); `main` carries 1.5.4 in
+this PR and becomes 1.6.0 after the merge, so developer
 and security pages also cover unreleased changes and say when they do. Pages that describe a deployment path say whether
 that path was exercised while writing the page.

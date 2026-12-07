@@ -3,9 +3,9 @@
 > **Audience:** AI coding agents and the people directing them. Read this file
 > before changing code.
 >
-> **Scope:** Oyama's HRT Tracker v1.6.0-rc.10 (release-candidate line, current
-> stage rc10), 2026-12-07. Production stays on `v1.5.3`; `main` carries the
-> 1.5.4 line until the agreed rc10 integration. If this
+> **Scope:** Oyama's HRT Tracker v1.6.0 (final release, 2026-12-07; rc10 was
+> the final candidate). Production stays on `v1.5.3`; `main` carries the
+> 1.5.4 line until the agreed 1.6.0 integration. If this
 > file disagrees with the code, the code wins.
 > Update this file in the same pull request when a change makes part of it
 > wrong.
@@ -605,17 +605,18 @@ after rc10.
 
 The ten stages are tags on that one branch, not ten branches:
 
-| Stage     | What happens                                                                                                                                  |
-| --------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| rc1       | Baseline and full audit only. No findings are fixed; they are written to the audit file.                                                      |
-| rc2 – rc5 | Fix the prioritized findings: technical debt, AI-generated cruft, and security work.                                                          |
-| rc6       | Add the bilingual HRT medicines, effects and safety guide in Settings → About.                                                                |
-| rc7       | Bring signed-out record import and read-only local storage diagnostics to the rc line.                                                        |
-| rc8       | Redesign the community-vote donation card: Monero QR, grouped address, quieter Trocador section.                                              |
-| rc9       | Post-quantum and compatibility transition: versioned envelopes, hybrid hrt/1 device auth, Tor/I2P fixes. No unrelated churn.                  |
-| rc10      | Final candidate: integrate `main`, close the release blockers, cut `1.6.0-rc.10`. Merging into `main` requires explicit maintainer agreement. |
+| Stage     | What happens                                                                                                                                                       |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| rc1       | Baseline and full audit only. No findings are fixed; they are written to the audit file.                                                                           |
+| rc2 – rc5 | Fix the prioritized findings: technical debt, AI-generated cruft, and security work.                                                                               |
+| rc6       | Add the bilingual HRT medicines, effects and safety guide in Settings → About.                                                                                     |
+| rc7       | Bring signed-out record import and read-only local storage diagnostics to the rc line.                                                                             |
+| rc8       | Redesign the community-vote donation card: Monero QR, grouped address, quieter Trocador section.                                                                   |
+| rc9       | Post-quantum and compatibility transition: versioned envelopes, hybrid hrt/1 device auth, Tor/I2P fixes. No unrelated churn.                                       |
+| rc10      | Final candidate: integrate `main`, close the release blockers, cut `1.6.0-rc.10`. Released as `1.6.0`. Merging into `main` requires explicit maintainer agreement. |
 
-Current stage rc10 (`1.6.0-rc.10`): the final candidate. It merges `main`
+Current stage 1.6.0 (final release; rc10 was the final candidate): the release
+merges `main`
 into the rc line so the release carries both the rc7–rc9 work and main's UI
 work (update log, one-tap pickers, forecast chip, Tauri 2.x), then closes the
 release blockers: WebAuthn user verification, step-up for TOTP enrolment,
@@ -638,7 +639,7 @@ Rules for agents working on this train:
 3. Do not pull later-stage work forward without a maintainer's explicit call.
    Slow stages are a feature, not dead time.
 4. Deployments use the latest published stable tag (`v1.5.3` today; `main` is
-   1.5.4 but has no 1.5.4 tag until rc10 merges) until the final 1.6 release. Never deploy `main`
+   1.5.4 but has no 1.5.4 tag until 1.6.0 merges) until the final 1.6.0 release. Never deploy `main`
    or the rc branch to a production instance.
 5. `scripts/set_version.py` only accepts `X.Y.Z` in `--update` mode and
    `.github/workflows/release.yml` only matches `vX.Y.Z` tags. The rc tag names

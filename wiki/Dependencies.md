@@ -3,7 +3,7 @@
 This page lists what the tracker uses directly and why. It is an overview, not
 a lockfile: the exact resolved versions are in `package-lock.json`,
 `src-tauri/Cargo.lock`, and the Docker/Workers build logs. Ranges below match
-`package.json` at version 1.6.0-rc.10.
+`package.json` at version 1.6.0.
 
 ## Runtime libraries
 

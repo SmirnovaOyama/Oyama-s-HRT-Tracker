@@ -8,13 +8,13 @@ Notable changes to this project. Full release notes for each version are on the
 
 ---
 
-## 1.6.0-rc.10 — final candidate (`release/1.6-rc10`, 2026-12-07)
+## 1.6.0 — final release (2026-12-07)
 
 - Merges `main` into the rc line: update log under Settings → About, one-tap
   list picker, forecast chip, saved Overview picture, Tauri 2.x, and the
-  minimatch override. Version fields move to `1.6.0-rc.10`.
+  minimatch override. Version fields move to `1.6.0`.
   将 `main` 合入 rc 线：设置 → 关于的更新记录、单击列表选择器、预测标签、
-  概览截图、Tauri 2.x 与 minimatch override。版本号更新为 `1.6.0-rc.10`。
+  概览截图、Tauri 2.x 与 minimatch override。版本号更新为 `1.6.0`。
 - Security: passkey sign-in now requires user verification; TOTP enrolment
   needs the existing second factor; HRT pairing and passkey-option lookups are
   rate-limited; the Admin-name timing leak is closed; account deletion removes

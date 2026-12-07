@@ -4,18 +4,19 @@ This is a transparency report for the last 40 merged pull requests. It is a
 factual index, not a security audit, a release note, or a claim that every change
 is equally important.
 
-> **1.6 release candidate:** the `release/1.6-rc` line reached
-> `1.6.0-rc.10` on 2026-12-07: post-quantum backup envelopes and hybrid
-> ML-DSA-65 device authentication, the bilingual HRT guide, the donation-card
-> redesign, and the data-safety fixes. It is not a production release; see the
-> pull request and `docs/AI-GUIDE.md` for the scope.
+> **1.6 release:** the `release/1.6-rc` line reached `1.6.0` on 2026-12-07:
+> post-quantum backup envelopes and hybrid ML-DSA-65 device authentication, the
+> bilingual HRT guide, the donation-card redesign, and the data-safety fixes.
+> This is the production release; see pull request #359 and
+> `docs/AI-GUIDE.md` for the scope.
 >
 > **Current release:** `v1.5.3` (2026-10-31) is a security patch release. It
 > defaults `TRUSTED_IP_SOURCE` to `none`, writes that default from the Docker
 > entrypoint, keeps `cf` for Cloudflare, and fails closed on an unknown value.
 > It builds on `v1.5.2`, which caps share decompression at 20 MiB and disables
-> Wrangler's Local Explorer in the Docker runtime. `main` is at 1.5.4 (until rc10
-> merges) and contains unreleased security work (#292 and #321); there is no 1.5.4 tag yet.
+> Wrangler's Local Explorer in the Docker runtime. `main` carries 1.5.4 in this
+> PR and becomes 1.6.0 after the merge; the deployment pages stay on `v1.5.3`
+> until the new tag is published.
 
 - **Snapshot:** 2026-11-25
 - **Window:** 2026-11-07 to 2026-11-25 (UTC)

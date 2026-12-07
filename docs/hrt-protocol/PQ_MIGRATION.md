@@ -1,9 +1,9 @@
 # Post-quantum migration contract (rc9, finalized in rc10)
 
-Status: implemented on the 1.6 rc line; rc10 (`1.6.0-rc.10`, 2026-12-07) is
-the final candidate. This document is the implemented contract, not a
-proposal. Merging into `main` requires explicit maintainer agreement; rc10
-must not introduce another format or algorithm change.
+Status: implemented and shipped in `1.6.0` (2026-12-07; rc10 was the final
+candidate). This document is the implemented contract, not a
+proposal. Merging into `main` requires explicit maintainer agreement; the
+release must not introduce another format or algorithm change.
 
 This document separates three different claims that are easy to conflate:
 
