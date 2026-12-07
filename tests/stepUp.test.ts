@@ -331,4 +331,26 @@ describe.skipIf(!hasSqlite)('second-factor step-up for account changes', () => {
         expect(limited.response.status).toBe(429);
         expect(limited.body?.code).toBe('RATE_LIMITED');
     });
+
+    it('removes HRT and login-backoff rows when the account is deleted', async () => {
+        db.prepare('UPDATE users SET totp_secret = NULL WHERE id = ?').run('user-1');
+        db.prepare(
+            'INSERT INTO hrt_devices (id, user_id, fingerprint, name, created_at, expires_at) VALUES (?, ?, ?, ?, ?, ?)',
+        ).run('device-1', 'user-1', 'f'.repeat(64), 'phone', 1, 9_999_999_999);
+        db.prepare(
+            'INSERT INTO hrt_trusted_ips (id, user_id, ip_encrypted, family, prefix, label, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
+        ).run('ip-1', 'user-1', 'cipher', 4, 32, 'home', 1);
+        db.prepare(
+            'INSERT INTO hrt_pair_requests (id, username_key, user_id, device_fingerprint, device_name, code_hash, poll_secret_hash, status, created_at, expires_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+        ).run('pair-1', 'alice', 'user-1', 'f'.repeat(64), 'phone', 'c'.repeat(64), 'p'.repeat(64), 'pending', 1, 9_999_999_999);
+        db.prepare('INSERT INTO login_backoff (account, failed_attempts) VALUES (?, ?)').run('alice', 3);
+
+        const accepted = await call('/api/user/me', { method: 'DELETE', token, body: { password: PASSWORD } });
+        expect(accepted.response.status).toBe(200);
+
+        for (const table of ['hrt_devices', 'hrt_trusted_ips', 'hrt_pair_requests', 'login_backoff']) {
+            const row = db.prepare(`SELECT COUNT(*) AS n FROM ${table}`).get() as { n: number };
+            expect(row.n, table).toBe(0);
+        }
+    });
 });
