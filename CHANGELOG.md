@@ -32,6 +32,11 @@ Notable changes to this project. Full release notes for each version are on the
   加密兼容：旧客户端的明文云备份会被接受并返回 `PLAINTEXT_BACKUP` 警告，
   下次保存时改为加密；`ENFORCE_ENCRYPTED_BACKUPS=1` 可恢复严格拒绝。信封与
   设备认证格式不变。
+- Docker: the runtime image installs `ca-certificates`; without it workerd
+  aborted at startup with "No CA certificates were loaded from the system",
+  so the container could not serve a clean host.
+  Docker：运行时镜像安装 `ca-certificates`；缺少时 workerd 启动即报
+  “No CA certificates were loaded from the system”，容器无法在干净主机上启动。
 
 ---
 
