@@ -655,9 +655,14 @@ export default {
                     // second factor; without a bucket this became an
                     // unthrottled oracle for both.
                     if (!(await checkRateLimit(env, `hrt:${userId}`, 10))) {
-                        return jsonError('RATE_LIMITED', 'Too many HRT pairing requests. Please try again later.', 429, {
-                            'Retry-After': '60',
-                        });
+                        return jsonError(
+                            'RATE_LIMITED',
+                            'Too many HRT pairing requests. Please try again later.',
+                            429,
+                            {
+                                'Retry-After': '60',
+                            },
+                        );
                     }
                     const userRow = (await env.DB.prepare('SELECT id, username FROM users WHERE id = ?')
                         .bind(userId)

@@ -75,14 +75,21 @@ export async function handleContentRoute(ctx: RequestContext, userId: string): P
             return jsonError('CONFLICT', 'Cloud backup changed; retry', 409);
         }
         return withSecurityHeaders(
-            new Response(JSON.stringify({ message: 'Content saved', id, ...(plaintextWarning ? { warning: 'PLAINTEXT_BACKUP' } : {}) }), {
-                status: 201,
-                headers: {
-                    ...corsHeaders,
-                    'Content-Type': 'application/json',
-                    'Cache-Control': 'no-store',
+            new Response(
+                JSON.stringify({
+                    message: 'Content saved',
+                    id,
+                    ...(plaintextWarning ? { warning: 'PLAINTEXT_BACKUP' } : {}),
+                }),
+                {
+                    status: 201,
+                    headers: {
+                        ...corsHeaders,
+                        'Content-Type': 'application/json',
+                        'Cache-Control': 'no-store',
+                    },
                 },
-            }),
+            ),
         );
     }
 

@@ -342,7 +342,18 @@ describe.skipIf(!hasSqlite)('second-factor step-up for account changes', () => {
         ).run('ip-1', 'user-1', 'cipher', 4, 32, 'home', 1);
         db.prepare(
             'INSERT INTO hrt_pair_requests (id, username_key, user_id, device_fingerprint, device_name, code_hash, poll_secret_hash, status, created_at, expires_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
-        ).run('pair-1', 'alice', 'user-1', 'f'.repeat(64), 'phone', 'c'.repeat(64), 'p'.repeat(64), 'pending', 1, 9_999_999_999);
+        ).run(
+            'pair-1',
+            'alice',
+            'user-1',
+            'f'.repeat(64),
+            'phone',
+            'c'.repeat(64),
+            'p'.repeat(64),
+            'pending',
+            1,
+            9_999_999_999,
+        );
         db.prepare('INSERT INTO login_backoff (account, failed_attempts) VALUES (?, ?)').run('alice', 3);
 
         const accepted = await call('/api/user/me', { method: 'DELETE', token, body: { password: PASSWORD } });

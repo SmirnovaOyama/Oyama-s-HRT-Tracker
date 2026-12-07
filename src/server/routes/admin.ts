@@ -726,8 +726,12 @@ export async function handleAdminRoute(ctx: RequestContext, payload: any): Promi
             env.DB.prepare('DELETE FROM hrt_devices WHERE user_id = ?').bind(targetId),
             env.DB.prepare('DELETE FROM hrt_trusted_ips WHERE user_id = ?').bind(targetId),
             env.DB.prepare('DELETE FROM hrt_pair_requests WHERE user_id = ?').bind(targetId),
-            env.DB.prepare('DELETE FROM login_backoff WHERE account = ?').bind(String(target?.username ?? '').toLowerCase()),
-            env.DB.prepare('DELETE FROM hrt_holds WHERE username_key = ?').bind(String(target?.username ?? '').toLowerCase()),
+            env.DB.prepare('DELETE FROM login_backoff WHERE account = ?').bind(
+                String(target?.username ?? '').toLowerCase(),
+            ),
+            env.DB.prepare('DELETE FROM hrt_holds WHERE username_key = ?').bind(
+                String(target?.username ?? '').toLowerCase(),
+            ),
             /* F2F seats are tombstones: never delete the row. */
             env.DB.prepare(
                 "UPDATE f2f_keys SET status = 'revoked', public_key = '', revoked_at = ?, updated_at = ? WHERE user_id = ?",

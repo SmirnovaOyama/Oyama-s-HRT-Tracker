@@ -1069,7 +1069,8 @@ export const RU = {
     'account.delete_backup_confirm': 'Удалить эту копию?',
     'account.delete_backup_failed': 'Не удалось удалить копию.',
     'account.load_backup_failed': 'Не удалось загрузить копию.',
-    'account.plaintext_backup_warning': 'Эта старая копия сохранена без шифрования. При следующем сохранении с этого устройства она будет зашифрована. Если вы её не создавали, удалите её.',
+    'account.plaintext_backup_warning':
+        'Эта старая копия сохранена без шифрования. При следующем сохранении с этого устройства она будет зашифрована. Если вы её не создавали, удалите её.',
     'account.danger_zone': 'Опасная зона',
     'account.backup_doses': 'Дозы',
     'account.backup_weight': 'Вес',

@@ -84,13 +84,7 @@ export const hasOwn = (record: object, key: string): boolean => Object.prototype
 export const nullMap = <T>(): Record<string, T> => Object.create(null) as Record<string, T>;
 
 export function emptyTombstones(): Tombstones {
-    return {
-        events: nullMap(),
-        labResults: nullMap(),
-        doseTemplates: nullMap(),
-        quickDoses: nullMap(),
-        supplies: nullMap(),
-    };
+    return { events: nullMap(), labResults: nullMap(), doseTemplates: nullMap() };
 }
 
 function emptyModeBlock(): ModeBlock {

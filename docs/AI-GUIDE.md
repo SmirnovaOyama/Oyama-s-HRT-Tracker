@@ -603,14 +603,14 @@ after rc10.
 
 The ten stages are tags on that one branch, not ten branches:
 
-| Stage     | What happens                                                                                                                 |
-| --------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| rc1       | Baseline and full audit only. No findings are fixed; they are written to the audit file.                                     |
-| rc2 – rc5 | Fix the prioritized findings: technical debt, AI-generated cruft, and security work.                                         |
-| rc6       | Add the bilingual HRT medicines, effects and safety guide in Settings → About.                                               |
-| rc7       | Bring signed-out record import and read-only local storage diagnostics to the rc line.                                       |
-| rc8       | Redesign the community-vote donation card: Monero QR, grouped address, quieter Trocador section.                             |
-| rc9       | Post-quantum and compatibility transition: versioned envelopes, hybrid hrt/1 device auth, Tor/I2P fixes. No unrelated churn. |
+| Stage     | What happens                                                                                                                                  |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| rc1       | Baseline and full audit only. No findings are fixed; they are written to the audit file.                                                      |
+| rc2 – rc5 | Fix the prioritized findings: technical debt, AI-generated cruft, and security work.                                                          |
+| rc6       | Add the bilingual HRT medicines, effects and safety guide in Settings → About.                                                                |
+| rc7       | Bring signed-out record import and read-only local storage diagnostics to the rc line.                                                        |
+| rc8       | Redesign the community-vote donation card: Monero QR, grouped address, quieter Trocador section.                                              |
+| rc9       | Post-quantum and compatibility transition: versioned envelopes, hybrid hrt/1 device auth, Tor/I2P fixes. No unrelated churn.                  |
 | rc10      | Final candidate: integrate `main`, close the release blockers, cut `1.6.0-rc.10`. Merging into `main` requires explicit maintainer agreement. |
 
 Current stage rc10 (`1.6.0-rc.10`): the final candidate. It merges `main`
