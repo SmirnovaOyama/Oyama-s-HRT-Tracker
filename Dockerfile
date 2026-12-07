@@ -69,6 +69,12 @@ COPY docker/mark-applied-migrations.sql ./docker/mark-applied-migrations.sql
 COPY docker/reconcile.mjs ./docker/reconcile.mjs
 COPY docker/entrypoint.sh ./docker/entrypoint.sh
 
+# workerd loads its trust store from the system; the slim base image ships
+# without one, so `wrangler dev` aborts with "No CA certificates were loaded".
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
 RUN mkdir -p /data \
     && chmod +x ./docker/entrypoint.sh \
     && chown -R node:node /app /data
