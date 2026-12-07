@@ -26,6 +26,7 @@ test('shows local storage diagnostics and downloads only health keys', async ({ 
     );
 
     await gotoApp(page);
+    await page.getByRole('button', { name: 'Settings' }).click();
     await page.getByRole('button', { name: 'Account' }).click();
     await page.getByRole('button', { name: /Storage diagnostics/ }).click();
 
