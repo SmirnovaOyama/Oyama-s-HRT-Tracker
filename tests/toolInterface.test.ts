@@ -589,13 +589,13 @@ describe('/api/tool/v1', () => {
     });
 
     describe('/api/content compatibility', () => {
-        it('rejects new cleartext backups and unknown envelope versions', async () => {
+        it('accepts a new cleartext backup with an insecure warning and rejects unknown envelope versions', async () => {
             const cleartext = await call('/api/content', {
                 body: { data: { events: [{ id: 'plain' }] } },
                 token,
             });
-            expect(cleartext.response.status).toBe(400);
-            expect(cleartext.body?.code).toBe('ENCRYPTION_REQUIRED');
+            expect(cleartext.response.status).toBe(201);
+            expect(cleartext.body?.warning).toBe('PLAINTEXT_BACKUP');
 
             const unsupported = await call('/api/content', {
                 body: { data: { cloud: 1, v: 3, suite: 'future', iv: 'AAAAAAAAAAAAAAAA', data: 'A'.repeat(24) } },
@@ -611,6 +611,18 @@ describe('/api/tool/v1', () => {
                 token,
             });
             expect(legacy.response.status).toBe(201);
+        });
+
+        it('can still reject cleartext when encryption is explicitly enforced', async () => {
+            const previous = env.ENFORCE_ENCRYPTED_BACKUPS;
+            env.ENFORCE_ENCRYPTED_BACKUPS = '1';
+            const cleartext = await call('/api/content', {
+                body: { data: { events: [{ id: 'plain' }] } },
+                token,
+            });
+            env.ENFORCE_ENCRYPTED_BACKUPS = previous;
+            expect(cleartext.response.status).toBe(400);
+            expect(cleartext.body?.code).toBe('ENCRYPTION_REQUIRED');
         });
 
         it('rejects a stale expectedBase without creating a revision', async () => {

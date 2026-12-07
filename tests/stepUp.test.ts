@@ -354,6 +354,15 @@ describe.skipIf(!hasSqlite)('second-factor step-up for account changes', () => {
         }
     });
 
+    it('rate-limits repeated passkey option lookups for one username', async () => {
+        for (let i = 0; i < 10; i += 1) {
+            const allowed = await call('/api/auth/passkey-options', { body: { username: 'Alice' } });
+            expect(allowed.response.status).toBe(200);
+        }
+        const limited = await call('/api/auth/passkey-options', { body: { username: 'Alice' } });
+        expect(limited.response.status).toBe(429);
+    });
+
     it('spends the same bcrypt work on the env-managed Admin row as on an unknown name', async () => {
         env.ADMIN_USERNAME = 'admin';
         env.ADMIN_PASSWORD = 'operator-secret';

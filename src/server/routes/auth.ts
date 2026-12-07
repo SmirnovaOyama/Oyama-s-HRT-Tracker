@@ -391,6 +391,13 @@ export async function handleAuthRoute(ctx: RequestContext, jwtSecret: string): P
             return jsonError('TOO_LARGE', 'Request body is too large', 413);
         }
         const { username } = (parsedOptionsBody.ok ? parsedOptionsBody.value : {}) as any;
+        // The per-IP bucket slows broad scanning; this one stops a single
+        // name from being probed at the full global budget.
+        if (typeof username === 'string' && username.trim()) {
+            if (!(await checkRateLimit(env, `passkey-options-user:${username.trim().toLowerCase()}`, 10))) {
+                return jsonError('RATE_LIMITED', 'Too many requests', 429, { 'Retry-After': '60' });
+            }
+        }
         const challenge = b64urlEncode(crypto.getRandomValues(new Uint8Array(32)));
         const secret = new TextEncoder().encode(jwtSecret);
 
