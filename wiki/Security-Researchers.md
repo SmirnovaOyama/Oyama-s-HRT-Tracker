@@ -18,7 +18,8 @@ dependency trees. The VPS-native unit and proxy example in
 [Deployment-VPS](Deployment-VPS) apply the same switches and block `/cdn-cgi/*`;
 apply those lines if your unit predates them.
 
-`main` is at 1.5.4 and contains security work that is **not in `v1.5.3`**:
+`main` is at 1.5.4 (until the agreed rc10 merge) and contains security work
+that is **not in `v1.5.3`**:
 step-up authentication for credential changes, HRT device revocation, a global
 storage budget (#292), and encrypted-only shares with deletion step-up and
 revocable admin sessions (#321). At the time of writing there is no `v1.5.4`

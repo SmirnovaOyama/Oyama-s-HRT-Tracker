@@ -14,8 +14,8 @@ is equally important.
 > defaults `TRUSTED_IP_SOURCE` to `none`, writes that default from the Docker
 > entrypoint, keeps `cf` for Cloudflare, and fails closed on an unknown value.
 > It builds on `v1.5.2`, which caps share decompression at 20 MiB and disables
-> Wrangler's Local Explorer in the Docker runtime. `main` is at 1.5.4 and
-> contains unreleased security work (#292 and #321); there is no 1.5.4 tag yet.
+> Wrangler's Local Explorer in the Docker runtime. `main` is at 1.5.4 (until rc10
+> merges) and contains unreleased security work (#292 and #321); there is no 1.5.4 tag yet.
 
 - **Snapshot:** 2026-11-25
 - **Window:** 2026-11-07 to 2026-11-25 (UTC)
