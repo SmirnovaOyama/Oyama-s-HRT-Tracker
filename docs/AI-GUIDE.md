@@ -4,7 +4,8 @@
 > before changing code.
 >
 > **Scope:** Oyama's HRT Tracker v1.6.0-rc.10 (release-candidate line, current
-> stage rc10), 2026-12-07. The stable line stays at 1.5.4 on `main`. If this
+> stage rc10), 2026-12-07. Production stays on `v1.5.3`; `main` carries the
+> 1.5.4 line until the agreed rc10 integration. If this
 > file disagrees with the code, the code wins.
 > Update this file in the same pull request when a change makes part of it
 > wrong.
@@ -591,11 +592,12 @@ PR template instead of replacing it.
 
 ## 12. The 1.6 release-candidate train
 
-`main` is the stable line and stays at 1.5.4 during the rc cycle. Work for 1.6
+`main` is the stable line and stays at 1.5.4 during the rc cycle, except for
+the explicitly agreed rc10 final integration. Work for 1.6
 happens on `release/1.6-rc`, a beta line that is allowed to be unstable. Merge
 `main` into the rc branch in small, frequent steps; do not save up one large
-conflict for the end. **Never merge the rc line into `main` during the rc
-cycle.** `main` auto-deploys the live site; an unstable rc reaching production
+conflict for the end. **Do not merge the rc line into `main` during the rc
+cycle except the explicitly agreed rc10 final integration.** `main` auto-deploys the live site; an unstable rc reaching production
 would be a disservice to users. Another maintainer has stated they will reject
 any PR that merges an rc into `main` and revert direct commits to `main`. The
 final release is a separate, explicitly agreed event — not an automatic step
@@ -636,7 +638,7 @@ Rules for agents working on this train:
 3. Do not pull later-stage work forward without a maintainer's explicit call.
    Slow stages are a feature, not dead time.
 4. Deployments use the latest published stable tag (`v1.5.3` today; `main` is
-   1.5.4 but has no 1.5.4 tag) until the final 1.6 release. Never deploy `main`
+   1.5.4 but has no 1.5.4 tag until rc10 merges) until the final 1.6 release. Never deploy `main`
    or the rc branch to a production instance.
 5. `scripts/set_version.py` only accepts `X.Y.Z` in `--update` mode and
    `.github/workflows/release.yml` only matches `vX.Y.Z` tags. The rc tag names

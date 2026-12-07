@@ -81,7 +81,7 @@ claim it passed.
 - Security researchers use the latest commit; say which commit you tested.
 - A release is built from a tag, with CI, and published. Do not retag or move a
   release.
-- During the 1.6 cycle, `main` stays at 1.5.4 and the rc worktree carries
+- Until the agreed rc10 merge, `main` stays at 1.5.4 and the rc worktree carries
   `1.6.0-rc.10`. Current stage rc10: the final candidate integrates `main`,
   closes the release blockers (WebAuthn UV, TOTP-enrolment step-up, HRT rate
   limits, passkey-option throttling, Admin timing, deletion cleanup, local
