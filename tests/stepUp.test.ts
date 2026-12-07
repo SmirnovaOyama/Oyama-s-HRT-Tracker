@@ -321,4 +321,14 @@ describe.skipIf(!hasSqlite)('second-factor step-up for account changes', () => {
         };
         expect(row.totp_secret).toBeNull();
     });
+
+    it('rate-limits HRT pairing management per account', async () => {
+        for (let i = 0; i < 10; i += 1) {
+            const allowed = await call('/api/hrt/status', { token });
+            expect(allowed.response.status).not.toBe(429);
+        }
+        const limited = await call('/api/hrt/status', { token });
+        expect(limited.response.status).toBe(429);
+        expect(limited.body?.code).toBe('RATE_LIMITED');
+    });
 });

@@ -651,6 +651,14 @@ export default {
 
                 // --- hrt pairing web UI (same session auth) ---
                 if (url.pathname.startsWith('/api/hrt/')) {
+                    // Pairing approval asks for the account password and a
+                    // second factor; without a bucket this became an
+                    // unthrottled oracle for both.
+                    if (!(await checkRateLimit(env, `hrt:${userId}`, 10))) {
+                        return jsonError('RATE_LIMITED', 'Too many HRT pairing requests. Please try again later.', 429, {
+                            'Retry-After': '60',
+                        });
+                    }
                     const userRow = (await env.DB.prepare('SELECT id, username FROM users WHERE id = ?')
                         .bind(userId)
                         .first()) as { id: string; username: string } | null;
