@@ -624,7 +624,7 @@ const Account: React.FC<AccountProps> = ({
                         id: b64url2ab(id),
                     })),
                     timeout: 60000,
-                    userVerification: 'preferred',
+                    userVerification: 'required',
                 },
             })) as PublicKeyCredential | null;
             if (!credential) return;

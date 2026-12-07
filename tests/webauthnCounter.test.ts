@@ -11,9 +11,9 @@ const CHALLENGE = 'a-real-challenge-value';
 const { privateKey, publicKey } = generateKeyPairSync('ec', { namedCurve: 'prime256v1' });
 const jwk = publicKey.export({ format: 'jwk' }) as { x: string; y: string };
 
-const assertion = (signCount: number) => {
+const assertion = (signCount: number, flags = 0x05) => {
     const rpIdHash = createHash('sha256').update(RP_ID).digest();
-    const authData = Buffer.concat([rpIdHash, Buffer.from([0x01, 0, 0, 0, 0])]);
+    const authData = Buffer.concat([rpIdHash, Buffer.from([flags, 0, 0, 0, 0])]);
     authData.writeUInt32BE(signCount, 33);
     const clientDataJSON = Buffer.from(JSON.stringify({ type: 'webauthn.get', challenge: CHALLENGE, origin: ORIGIN }));
     const clientHash = createHash('sha256').update(clientDataJSON).digest();
@@ -27,8 +27,8 @@ const assertion = (signCount: number) => {
     };
 };
 
-const verify = (storedCounter: number, signCount: number) => {
-    const signed = assertion(signCount);
+const verify = (storedCounter: number, signCount: number, flags?: number) => {
+    const signed = assertion(signCount, flags);
     return verifyPasskeyAssertion(
         signed.clientDataJSON,
         signed.authData,
@@ -41,6 +41,16 @@ const verify = (storedCounter: number, signCount: number) => {
         CHALLENGE,
     );
 };
+
+describe('WebAuthn user verification', () => {
+    it('rejects an assertion with user presence but no user verification', async () => {
+        await expect(verify(1, 2, 0x01)).rejects.toThrow('User verification not set');
+    });
+
+    it('accepts an assertion that sets both user presence and user verification', async () => {
+        await expect(verify(1, 2, 0x05)).resolves.toBe(2);
+    });
+});
 
 describe('WebAuthn signature counter', () => {
     it('rejects a zero counter after a credential has reported a positive one', async () => {
