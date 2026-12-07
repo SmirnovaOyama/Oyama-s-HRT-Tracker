@@ -87,7 +87,7 @@ const makeRegistration = async () => {
     const rpIdHash = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(rpId)));
     const authData = new Uint8Array([
         ...rpIdHash,
-        0x41, // user present + attested credential data
+        0x45, // user present + user verified + attested credential data
         0,
         0,
         0,
@@ -302,5 +302,23 @@ describe.skipIf(!hasSqlite)('second-factor step-up for account changes', () => {
         });
         expect(accepted.response.status).toBe(200);
         expect((db.prepare('SELECT COUNT(*) AS n FROM users WHERE id = ?').get('user-1') as { n: number }).n).toBe(0);
+    });
+
+    it('requires a second factor before enrolling TOTP on a passkey-only account', async () => {
+        db.prepare('UPDATE users SET totp_secret = NULL WHERE id = ?').run('user-1');
+        db.prepare(
+            'INSERT INTO passkeys (id, user_id, credential_id, public_key_x, public_key_y, counter, device_name) VALUES (?, ?, ?, ?, ?, ?, ?)',
+        ).run('passkey-1', 'user-1', 'credential-1', 'x', 'y', 0, 'test');
+        const secret = generateTOTPSecret();
+        const refused = await call('/api/user/2fa/enable', {
+            token,
+            body: { secret, code: hotp(secret, Math.floor(Date.now() / 30_000)), password: PASSWORD },
+        });
+        expect(refused.response.status).toBe(403);
+        expect(refused.body?.code).toBe('STEP_UP_REQUIRED');
+        const row = db.prepare('SELECT totp_secret FROM users WHERE id = ?').get('user-1') as {
+            totp_secret: string | null;
+        };
+        expect(row.totp_secret).toBeNull();
     });
 });
