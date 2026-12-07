@@ -985,7 +985,6 @@ export const EN_BASE = {
     'diagnostics.export_title': 'Download recovery snapshot',
     'diagnostics.export_desc':
         'Downloads a JSON file with the raw values of health keys only. It does not import or upload anything.',
-    'diagnostics.export_btn': 'Download JSON',
     'auth.sign_in': 'Sign in',
     'auth.sign_up': 'Sign up',
     'auth.username': 'Username',
