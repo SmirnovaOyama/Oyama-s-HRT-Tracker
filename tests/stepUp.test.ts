@@ -87,7 +87,7 @@ const makeRegistration = async () => {
     const rpIdHash = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(rpId)));
     const authData = new Uint8Array([
         ...rpIdHash,
-        0x41, // user present + attested credential data
+        0x45, // user present + user verified + attested credential data
         0,
         0,
         0,
@@ -302,5 +302,92 @@ describe.skipIf(!hasSqlite)('second-factor step-up for account changes', () => {
         });
         expect(accepted.response.status).toBe(200);
         expect((db.prepare('SELECT COUNT(*) AS n FROM users WHERE id = ?').get('user-1') as { n: number }).n).toBe(0);
+    });
+
+    it('requires a second factor before enrolling TOTP on a passkey-only account', async () => {
+        db.prepare('UPDATE users SET totp_secret = NULL WHERE id = ?').run('user-1');
+        db.prepare(
+            'INSERT INTO passkeys (id, user_id, credential_id, public_key_x, public_key_y, counter, device_name) VALUES (?, ?, ?, ?, ?, ?, ?)',
+        ).run('passkey-1', 'user-1', 'credential-1', 'x', 'y', 0, 'test');
+        const secret = generateTOTPSecret();
+        const refused = await call('/api/user/2fa/enable', {
+            token,
+            body: { secret, code: hotp(secret, Math.floor(Date.now() / 30_000)), password: PASSWORD },
+        });
+        expect(refused.response.status).toBe(403);
+        expect(refused.body?.code).toBe('STEP_UP_REQUIRED');
+        const row = db.prepare('SELECT totp_secret FROM users WHERE id = ?').get('user-1') as {
+            totp_secret: string | null;
+        };
+        expect(row.totp_secret).toBeNull();
+    });
+
+    it('rate-limits HRT pairing management per account', async () => {
+        for (let i = 0; i < 10; i += 1) {
+            const allowed = await call('/api/hrt/status', { token });
+            expect(allowed.response.status).not.toBe(429);
+        }
+        const limited = await call('/api/hrt/status', { token });
+        expect(limited.response.status).toBe(429);
+        expect(limited.body?.code).toBe('RATE_LIMITED');
+    });
+
+    it('removes HRT and login-backoff rows when the account is deleted', async () => {
+        db.prepare('UPDATE users SET totp_secret = NULL WHERE id = ?').run('user-1');
+        db.prepare(
+            'INSERT INTO hrt_devices (id, user_id, fingerprint, name, created_at, expires_at) VALUES (?, ?, ?, ?, ?, ?)',
+        ).run('device-1', 'user-1', 'f'.repeat(64), 'phone', 1, 9_999_999_999);
+        db.prepare(
+            'INSERT INTO hrt_trusted_ips (id, user_id, ip_encrypted, family, prefix, label, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
+        ).run('ip-1', 'user-1', 'cipher', 4, 32, 'home', 1);
+        db.prepare(
+            'INSERT INTO hrt_pair_requests (id, username_key, user_id, device_fingerprint, device_name, code_hash, poll_secret_hash, status, created_at, expires_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+        ).run(
+            'pair-1',
+            'alice',
+            'user-1',
+            'f'.repeat(64),
+            'phone',
+            'c'.repeat(64),
+            'p'.repeat(64),
+            'pending',
+            1,
+            9_999_999_999,
+        );
+        db.prepare('INSERT INTO login_backoff (account, failed_attempts) VALUES (?, ?)').run('alice', 3);
+
+        const accepted = await call('/api/user/me', { method: 'DELETE', token, body: { password: PASSWORD } });
+        expect(accepted.response.status).toBe(200);
+
+        for (const table of ['hrt_devices', 'hrt_trusted_ips', 'hrt_pair_requests', 'login_backoff']) {
+            const row = db.prepare(`SELECT COUNT(*) AS n FROM ${table}`).get() as { n: number };
+            expect(row.n, table).toBe(0);
+        }
+    });
+
+    it('rate-limits repeated passkey option lookups for one username', async () => {
+        for (let i = 0; i < 10; i += 1) {
+            const allowed = await call('/api/auth/passkey-options', { body: { username: 'Alice' } });
+            expect(allowed.response.status).toBe(200);
+        }
+        const limited = await call('/api/auth/passkey-options', { body: { username: 'Alice' } });
+        expect(limited.response.status).toBe(429);
+    });
+
+    it('spends the same bcrypt work on the env-managed Admin row as on an unknown name', async () => {
+        env.ADMIN_USERNAME = 'admin';
+        env.ADMIN_PASSWORD = 'operator-secret';
+        // A successful admin login is what creates the env-managed row.
+        const adminLogin = await call('/api/login', { body: { username: 'Admin', password: 'operator-secret' } });
+        expect(adminLogin.response.status).toBe(200);
+        const timeLogin = async (username: string) => {
+            const started = performance.now();
+            const response = await call('/api/login', { body: { username, password: 'wrong-password' } });
+            expect(response.response.status).toBe(401);
+            return performance.now() - started;
+        };
+        const admin = await timeLogin('Admin');
+        const missing = await timeLogin('NoSuchPerson');
+        expect(admin).toBeGreaterThan(missing * 0.5);
     });
 });

@@ -1,11 +1,13 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { QRCodeSVG } from 'qrcode.react';
 import PageHeader, { PAGE_COLUMN } from '../components/PageHeader';
-import { Check, Close, Copy, Info, Lock } from '../components/icons';
+import { Check, Close, Copy, External, Info, Lock } from '../components/icons';
 import { useAuth } from '../contexts/AuthContext';
 import { useTranslation } from '../contexts/LanguageContext';
 import { Lang } from '../i18n/translations';
 import { apiEndpoint, apiErrorCode, apiErrorFrom, apiFetch } from '../services/apiClient';
 import { countHrtDaysSince } from '../utils/communityVote';
+import { groupMoneroAddress, moneroQrValue } from '../utils/donationAddress';
 import { fill } from '../utils/regimenText';
 import { donationService, type DonationConfig } from '../services/donation';
 import {
@@ -79,12 +81,13 @@ const Card: React.FC<{ children: React.ReactNode; className?: string }> = ({ chi
     </div>
 );
 
-const AddressRow: React.FC<{
+const MoneroPanel: React.FC<{
     label: string;
     address: string;
     t: (key: string) => string;
 }> = ({ label, address, t }) => {
     const [copied, setCopied] = useState(false);
+    const grouped = groupMoneroAddress(address);
     const copy = async () => {
         try {
             await navigator.clipboard.writeText(address);
@@ -95,18 +98,56 @@ const AddressRow: React.FC<{
         }
     };
     return (
-        <div className="rounded-[var(--radius-md)] border-(length:--hairline) border-[var(--border)] p-3">
-            <div className="flex items-baseline justify-between gap-3">
-                <span className="text-xs font-semibold text-[var(--text)]">{label}</span>
-                <button
-                    onClick={() => void copy()}
-                    className="inline-flex items-center gap-1 text-xs text-[var(--accent-ink)]"
+        <div className="mt-5 rounded-[var(--radius-lg)] border-(length:--hairline) border-[var(--border)] bg-[var(--surface-muted)] p-4 sm:p-5">
+            <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-start">
+                <div
+                    aria-hidden="true"
+                    className="shrink-0 rounded-[var(--radius-md)] border-(length:--hairline) border-[var(--border)] bg-white p-2.5"
                 >
-                    {copied ? <Check size={14} /> : <Copy size={14} />}
-                    {copied ? t('vote.donation.copied') : t('vote.donation.copy')}
-                </button>
+                    <QRCodeSVG
+                        value={moneroQrValue(address)}
+                        size={128}
+                        level="M"
+                        bgColor="#ffffff"
+                        fgColor="#1a1916"
+                    />
+                </div>
+                <div className="w-full min-w-0 flex-1">
+                    <div className="flex items-center justify-between gap-3">
+                        <span className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--text)]">
+                            <span aria-hidden="true" className="h-2 w-2 rounded-full bg-[var(--accent)]" />
+                            {label}
+                        </span>
+                        <button
+                            type="button"
+                            onClick={() => void copy()}
+                            className="inline-flex shrink-0 items-center gap-1.5 rounded-full border-(length:--hairline) border-[var(--border)] bg-[var(--surface)] px-2.5 py-1.5 text-xs font-medium text-[var(--accent-ink)] transition-colors hover:bg-[var(--surface-hover)]"
+                        >
+                            {copied ? <Check size={14} /> : <Copy size={14} />}
+                            <span aria-live="polite">
+                                {copied ? t('vote.donation.copied') : t('vote.donation.copy')}
+                            </span>
+                        </button>
+                    </div>
+                    <div className="mt-2.5 rounded-[var(--radius-md)] border-(length:--hairline) border-[var(--border)] bg-[var(--surface)] px-3 py-2.5">
+                        <p className="sr-only">{address}</p>
+                        <div
+                            aria-hidden="true"
+                            className="flex flex-wrap gap-x-1.5 gap-y-0.5 font-mono text-[11px] leading-5 tracking-tight text-[var(--text-muted)] sm:text-xs"
+                        >
+                            <span className="font-semibold text-[var(--text)]">{grouped.lead}</span>
+                            {grouped.middle.map((group, index) => (
+                                <span key={index}>{group}</span>
+                            ))}
+                            {grouped.tail && <span className="font-semibold text-[var(--text)]">{grouped.tail}</span>}
+                        </div>
+                    </div>
+                    <p className="mt-2 flex gap-1.5 text-[11px] leading-4 text-[var(--text-muted)]">
+                        <Info size={13} className="mt-px shrink-0" />
+                        <span>{t('vote.donation.direct_note')}</span>
+                    </p>
+                </div>
             </div>
-            <p className="mt-1.5 break-all font-mono text-xs leading-relaxed text-[var(--text)]">{address}</p>
         </div>
     );
 };
@@ -393,10 +434,11 @@ const CommunityVote: React.FC<CommunityVoteProps> = ({ onBack, onSignIn }) => {
 
     const [donation, setDonation] = useState<DonationConfig | null>(null);
     const [donationFailed, setDonationFailed] = useState(false);
-    const [invoiceBusy, setInvoiceBusy] = useState(false);
+    const [invoiceSource, setInvoiceSource] = useState<'bitcoin' | 'custom' | null>(null);
     const [invoiceError, setInvoiceError] = useState(false);
     const [otherTicker, setOtherTicker] = useState('');
     const [otherNetwork, setOtherNetwork] = useState('');
+    const invoiceBusy = invoiceSource !== null;
 
     // The addresses are only meaningful once the vote has passed. The page
     // asks for them once; the vote itself keeps polling above.
@@ -417,8 +459,8 @@ const CommunityVote: React.FC<CommunityVoteProps> = ({ onBack, onSignIn }) => {
         };
     }, [status, final?.accepted]);
 
-    const startInvoice = async (ticker: string, network: string) => {
-        setInvoiceBusy(true);
+    const startInvoice = async (ticker: string, network: string, source: 'bitcoin' | 'custom') => {
+        setInvoiceSource(source);
         setInvoiceError(false);
         try {
             const invoice = await donationService.createInvoice(ticker, network);
@@ -431,7 +473,7 @@ const CommunityVote: React.FC<CommunityVoteProps> = ({ onBack, onSignIn }) => {
         } catch {
             setInvoiceError(true);
         } finally {
-            setInvoiceBusy(false);
+            setInvoiceSource(null);
         }
     };
 
@@ -522,117 +564,157 @@ const CommunityVote: React.FC<CommunityVoteProps> = ({ onBack, onSignIn }) => {
                 )}
 
                 {final?.accepted && (
-                    <Card>
+                    <Card className="p-5 sm:p-6">
                         <h2 className="text-sm font-semibold text-[var(--text)]">{t('vote.donation.title')}</h2>
-                        <p className="mt-1.5 text-sm leading-relaxed text-[var(--text-muted)]">
+                        <p className="mt-1.5 max-w-[60ch] text-sm leading-relaxed text-[var(--text-muted)]">
                             {t('vote.donation.body')}
                         </p>
                         {donation && (donation.monero || donation.trocador) ? (
                             <>
                                 {donation.monero && (
-                                    <div className="mt-4">
-                                        <AddressRow
-                                            label={currencyLabel(ALWAYS_SUPPORTED_CURRENCY, t)}
-                                            address={donation.monero}
-                                            t={t}
-                                        />
-                                        <p className="mt-1.5 text-[11px] leading-relaxed text-[var(--text-muted)]">
-                                            {t('vote.donation.direct_note')}
-                                        </p>
-                                    </div>
+                                    <MoneroPanel
+                                        label={currencyLabel(ALWAYS_SUPPORTED_CURRENCY, t)}
+                                        address={donation.monero}
+                                        t={t}
+                                    />
                                 )}
                                 {donation.trocador ? (
-                                    <div className="mt-4 space-y-3">
+                                    <div className="mt-5">
+                                        <div className="flex items-start justify-between gap-4">
+                                            <div className="min-w-0">
+                                                <h3 className="text-sm font-semibold text-[var(--text)]">
+                                                    {t('vote.donation.other')}
+                                                </h3>
+                                                <p className="mt-1 max-w-[60ch] text-xs leading-relaxed text-[var(--text-muted)]">
+                                                    {t('vote.donation.swap_note')}
+                                                </p>
+                                            </div>
+                                            <span className="shrink-0 rounded-full border-(length:--hairline) border-[var(--border)] px-2 py-0.5 text-[10px] font-semibold tracking-wide text-[var(--text-muted)]">
+                                                Trocador
+                                            </span>
+                                        </div>
                                         <button
                                             type="button"
-                                            onClick={() => void startInvoice('btc', 'Mainnet')}
+                                            onClick={() => void startInvoice('btc', 'Mainnet', 'bitcoin')}
                                             disabled={invoiceBusy}
-                                            className="btn-primary w-full"
+                                            aria-busy={invoiceSource === 'bitcoin'}
+                                            className="mt-3 flex w-full items-center gap-3 rounded-[var(--radius-md)] border-(length:--hairline) border-[var(--border)] bg-[var(--surface)] px-3.5 py-3 text-left transition-colors hover:bg-[var(--surface-hover)] active:scale-[0.995] disabled:opacity-45"
                                         >
-                                            {invoiceBusy ? t('vote.donation.creating') : t('vote.donation.bitcoin')}
+                                            <span
+                                                aria-hidden="true"
+                                                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--accent-subtle)] text-base font-semibold text-[var(--accent-ink)]"
+                                            >
+                                                ₿
+                                            </span>
+                                            <span className="min-w-0 flex-1">
+                                                <span className="block text-sm font-medium text-[var(--text)]">
+                                                    {invoiceSource === 'bitcoin'
+                                                        ? t('vote.donation.creating')
+                                                        : t('vote.donation.bitcoin')}
+                                                </span>
+                                                <span className="mt-0.5 block text-[11px] text-[var(--text-muted)]">
+                                                    Mainnet · Trocador
+                                                </span>
+                                            </span>
+                                            <External
+                                                size={15}
+                                                className="shrink-0 text-[var(--text-muted)]"
+                                                aria-hidden="true"
+                                            />
                                         </button>
-                                        <p className="text-[11px] leading-relaxed text-[var(--text-muted)]">
-                                            {t('vote.donation.swap_note')}
-                                        </p>
                                         <form
-                                            className="space-y-2"
+                                            className="mt-4 border-t-(length:--hairline) border-[var(--border)] pt-4"
                                             onSubmit={event => {
                                                 event.preventDefault();
                                                 if (!otherTicker.trim() || !otherNetwork.trim() || invoiceBusy) return;
-                                                void startInvoice(otherTicker.trim(), otherNetwork.trim());
+                                                void startInvoice(otherTicker.trim(), otherNetwork.trim(), 'custom');
                                             }}
                                         >
-                                            <p className="text-xs font-medium text-[var(--text)]">
-                                                {t('vote.donation.other')}
-                                            </p>
-                                            <div className="flex flex-col gap-2 sm:flex-row">
-                                                <input
-                                                    value={otherTicker}
-                                                    onChange={event => setOtherTicker(event.target.value)}
-                                                    placeholder={t('vote.donation.ticker_placeholder')}
-                                                    autoComplete="off"
-                                                    autoCapitalize="none"
-                                                    spellCheck={false}
-                                                    maxLength={12}
-                                                    className="input-base flex-1"
-                                                />
-                                                <input
-                                                    value={otherNetwork}
-                                                    onChange={event => setOtherNetwork(event.target.value)}
-                                                    placeholder={t('vote.donation.network_placeholder')}
-                                                    autoComplete="off"
-                                                    spellCheck={false}
-                                                    maxLength={32}
-                                                    list="donation-networks"
-                                                    className="input-base flex-1"
-                                                />
+                                            <div className="grid gap-x-4 gap-y-3 sm:grid-cols-2">
+                                                <label className="block min-w-0">
+                                                    <span className="field-label">
+                                                        {t('vote.donation.ticker_label')}
+                                                    </span>
+                                                    <input
+                                                        value={otherTicker}
+                                                        onChange={event => setOtherTicker(event.target.value)}
+                                                        placeholder={t('vote.donation.ticker_placeholder')}
+                                                        autoComplete="off"
+                                                        autoCapitalize="none"
+                                                        spellCheck={false}
+                                                        maxLength={12}
+                                                        className="input-base"
+                                                    />
+                                                </label>
+                                                <label className="block min-w-0">
+                                                    <span className="field-label">
+                                                        {t('vote.donation.network_label')}
+                                                    </span>
+                                                    <input
+                                                        value={otherNetwork}
+                                                        onChange={event => setOtherNetwork(event.target.value)}
+                                                        placeholder={t('vote.donation.network_placeholder')}
+                                                        autoComplete="off"
+                                                        spellCheck={false}
+                                                        maxLength={32}
+                                                        list="donation-networks"
+                                                        className="input-base"
+                                                    />
+                                                </label>
                                                 <datalist id="donation-networks">
                                                     <option value="Mainnet" />
                                                     <option value="TRC20" />
                                                     <option value="ERC20" />
                                                     <option value="BEP20" />
                                                 </datalist>
+                                            </div>
+                                            <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                                                <p className="max-w-[48ch] text-[11px] leading-4 text-[var(--text-muted)]">
+                                                    {t('vote.donation.network_hint')}
+                                                </p>
                                                 <button
                                                     type="submit"
                                                     disabled={
                                                         invoiceBusy || !otherTicker.trim() || !otherNetwork.trim()
                                                     }
-                                                    className="btn-primary w-full sm:w-auto"
+                                                    className="btn-tonal w-full shrink-0 disabled:bg-[var(--surface-muted)] disabled:text-[var(--text-muted)] disabled:opacity-100 sm:w-auto"
                                                 >
-                                                    {invoiceBusy
+                                                    {invoiceSource === 'custom'
                                                         ? t('vote.donation.creating')
                                                         : t('vote.donation.continue')}
+                                                    <External size={14} aria-hidden="true" />
                                                 </button>
                                             </div>
-                                            <p className="text-[11px] leading-relaxed text-[var(--text-muted)]">
-                                                {t('vote.donation.network_hint')}
-                                            </p>
                                         </form>
+                                        {invoiceError && (
+                                            <p className="mt-3 text-xs text-[var(--danger)]" role="alert">
+                                                {t('vote.donation.invoice_failed')}
+                                            </p>
+                                        )}
                                     </div>
                                 ) : (
-                                    <p className="mt-3 text-xs leading-relaxed text-[var(--text-muted)]">
+                                    <p className="mt-4 rounded-[var(--radius-md)] bg-[var(--surface-muted)] p-3 text-xs leading-relaxed text-[var(--text-muted)]">
                                         {t('vote.donation.trocador_unavailable')}
                                     </p>
                                 )}
-                                {invoiceError && (
-                                    <p className="mt-2 text-sm text-[var(--danger)]">
-                                        {t('vote.donation.invoice_failed')}
+                                <div className="mt-5 border-t-(length:--hairline) border-[var(--border)] pt-4">
+                                    <p className="flex gap-2 text-[11px] leading-relaxed text-[var(--text-muted)]">
+                                        <Info size={13} className="mt-0.5 shrink-0" />
+                                        <span>{t('vote.donation.risk_note')}</span>
                                     </p>
-                                )}
-                                <p className="mt-3 text-xs leading-relaxed text-[var(--text-muted)]">
-                                    {t('vote.donation.risk_note')}
-                                </p>
-                                <p className="mt-2 text-xs leading-relaxed text-[var(--text-muted)]">
-                                    {t('vote.donation.split_note')}
-                                </p>
-                                <a
-                                    href="https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/blob/main/DONATE.md"
-                                    target="_blank"
-                                    rel="noreferrer"
-                                    className="mt-3 inline-block text-xs text-[var(--accent-ink)] underline"
-                                >
-                                    {t('vote.donation.verify')}
-                                </a>
+                                    <p className="mt-2 pl-[21px] text-[11px] leading-relaxed text-[var(--text-muted)]">
+                                        {t('vote.donation.split_note')}
+                                    </p>
+                                    <a
+                                        href="https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/blob/main/DONATE.md"
+                                        target="_blank"
+                                        rel="noreferrer"
+                                        className="mt-2 inline-flex items-center gap-1 pl-[21px] text-xs text-[var(--accent-ink)] underline"
+                                    >
+                                        {t('vote.donation.verify')}
+                                        <External size={12} aria-hidden="true" />
+                                    </a>
+                                </div>
                             </>
                         ) : donationFailed ? (
                             <p className="mt-3 text-sm text-[var(--danger)]">{t('vote.donation.unavailable')}</p>

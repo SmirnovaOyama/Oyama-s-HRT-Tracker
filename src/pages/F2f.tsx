@@ -5,6 +5,7 @@ import { settingsSection } from '../components/SettingsListItem';
 import { useDialog } from '../contexts/DialogContext';
 import { useTranslation } from '../contexts/LanguageContext';
 import { BusyLabel, SwapLabel } from '../components/StableLabel';
+import PasswordPrompt from '../components/PasswordPrompt';
 import { apiErrorCode } from '../services/apiClient';
 import { f2fService, F2fMember, F2fStatus } from '../services/f2f';
 
@@ -28,6 +29,8 @@ const row = 'flex items-baseline justify-between gap-4 py-3 text-sm';
    including a bare 500, becomes the one calm "something went wrong" line
    rather than English text from the worker. */
 const ERROR_KEYS: Record<string, string> = {
+    STEP_UP_REQUIRED: 'account.reauth_error',
+    STEP_UP_INVALID: 'account.reauth_error',
     SCHEMA_OUTDATED: 'f2f.err_not_ready',
     RATE_LIMITED: 'f2f.err_rate',
     INVALID_KEY: 'f2f.err_invalid_key',
@@ -83,6 +86,9 @@ const F2f: React.FC<F2fProps> = ({ token, onBack }) => {
     const [fingerprint, setFingerprint] = useState('');
     const [copied, setCopied] = useState<string | null>(null);
     const [cliCode, setCliCode] = useState<{ code: string; expires_at: number } | null>(null);
+    const [reauth, setReauth] = useState<{ action: 'upload' | 'retire' | 'revoke'; keyId?: string } | null>(null);
+    const [reauthError, setReauthError] = useState<string | null>(null);
+    const [reauthBusy, setReauthBusy] = useState(false);
     // The how-to starts open for someone with no key here yet and folded for
     // someone who has one. Decided once, on the first load, so uploading a
     // key doesn't fold it away while the last two steps are still to do.
@@ -151,11 +157,8 @@ const F2f: React.FC<F2fProps> = ({ token, onBack }) => {
             setError({ at: 'upload', text: t('f2f.key_required') });
             return;
         }
-        void run('upload', async () => {
-            await f2fService.upload(token, key, fpr);
-            setPublicKey('');
-            setFingerprint('');
-        });
+        setReauthError(null);
+        setReauth({ action: 'upload' });
     };
 
     const copy = async (value: string, label: string) => {
@@ -210,10 +213,35 @@ const F2f: React.FC<F2fProps> = ({ token, onBack }) => {
             'confirm',
             t('f2f.revoke_confirm'),
             () => {
-                void run('revoke', () => f2fService.revoke(token, keyId));
+                setReauthError(null);
+                setReauth({ action: 'revoke', keyId });
             },
             { danger: true, confirmLabel: t('f2f.revoke') },
         );
+    };
+
+    const confirmReauth = async (password: string, code: string) => {
+        const action = reauth;
+        if (!action) return;
+        setReauthBusy(true);
+        setReauthError(null);
+        try {
+            if (action.action === 'upload') {
+                await f2fService.upload(token, publicKey.trim(), fingerprint.replace(/\s+/g, ''), password, code);
+                setPublicKey('');
+                setFingerprint('');
+            } else if (action.action === 'retire' && action.keyId) {
+                await f2fService.retire(token, action.keyId, password, code);
+            } else if (action.action === 'revoke' && action.keyId) {
+                await f2fService.revoke(token, action.keyId, password, code);
+            }
+            setReauth(null);
+            await fetchAll();
+        } catch (err) {
+            setReauthError(describe(err));
+        } finally {
+            setReauthBusy(false);
+        }
     };
 
     const copyButton = (value: string, label: string) => (
@@ -303,6 +331,21 @@ const F2f: React.FC<F2fProps> = ({ token, onBack }) => {
     return (
         <div className="relative md:pb-32">
             <PageHeader onBack={onBack} title={t('f2f.title')} subtitle={t('f2f.subtitle')} />
+            <PasswordPrompt
+                isOpen={reauth !== null}
+                onClose={() => {
+                    setReauth(null);
+                    setReauthError(null);
+                }}
+                onConfirm={(password, code) => void confirmReauth(password, code)}
+                title={t('account.reauth_title')}
+                description={t('account.reauth_desc')}
+                error={reauthError}
+                loading={reauthBusy}
+                masked
+                secondFactor
+                secondFactorOptional
+            />
             <div className={`${PAGE_COLUMN} mt-2`}>
                 {loading ? (
                     <div className="flex justify-center py-16">
@@ -445,9 +488,10 @@ const F2f: React.FC<F2fProps> = ({ token, onBack }) => {
                                         <button
                                             type="button"
                                             className="btn-ghost"
-                                            onClick={() =>
-                                                run('retire', () => f2fService.retire(token, status.key!.id))
-                                            }
+                                            onClick={() => {
+                                                setReauthError(null);
+                                                setReauth({ action: 'retire', keyId: status.key!.id });
+                                            }}
                                             disabled={busy !== null}
                                         >
                                             {t('f2f.retire')}

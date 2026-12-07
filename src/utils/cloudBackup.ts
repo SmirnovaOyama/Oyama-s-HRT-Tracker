@@ -1,4 +1,5 @@
-import { decryptCloudPayload, isCloudEncrypted, deriveCloudKey, encryptCloudPayload } from '../../logic';
+import { decryptCloudPayload, deriveCloudKey, encryptCloudPayload } from '../../logic';
+import { readBackupEnvelope } from '../../backupEnvelope';
 
 /**
  * Fired when this device gains (or changes) the key that decrypts cloud
@@ -79,12 +80,18 @@ export interface BackupSummary {
 }
 
 // Outcome of trying to read a cloud backup:
-//  - ok:      decrypted (or plaintext) and ready to use
-//  - corrupt: not valid JSON / unexpected shape
-//  - locked:  encrypted, but this device has no working key (e.g. signed in
-//             with a passkey, or the key was cleared) — the user must unlock
-//             with their password.
-export type CloudBackupResult = { status: 'ok'; data: any } | { status: 'corrupt' } | { status: 'locked' };
+//  - ok:          decrypted (or legacy plaintext) and ready to use
+//  - corrupt:     not valid JSON / malformed encrypted shape
+//  - locked:      encrypted, but this device has no working key (e.g. signed in
+//                 with a passkey, or the key was cleared) — the user must unlock
+//                 with their password.
+//  - unsupported: written with a newer/unknown algorithm. Never fall back to
+//                 treating it as plaintext; the only safe answer is "update".
+export type CloudBackupResult =
+    | { status: 'ok'; data: any; plaintext?: true }
+    | { status: 'corrupt' }
+    | { status: 'locked' }
+    | { status: 'unsupported' };
 
 function toEnvelope(rawData: string | unknown): any | undefined {
     try {
@@ -94,13 +101,18 @@ function toEnvelope(rawData: string | unknown): any | undefined {
     }
 }
 
-/** Read a stored cloud backup, decrypting with the cached device key if needed. */
-export async function readCloudBackup(rawData: string | unknown): Promise<CloudBackupResult> {
+/** Read a stored cloud backup with an explicit key, for key rotation and tests. */
+export async function readCloudBackupWithKey(
+    rawData: string | unknown,
+    key: string | null,
+): Promise<CloudBackupResult> {
     const parsed = toEnvelope(rawData);
     if (parsed === undefined) return { status: 'corrupt' };
-    if (!isCloudEncrypted(parsed)) return { status: 'ok', data: parsed };
+    const envelope = readBackupEnvelope(parsed);
+    if (envelope.kind === 'plaintext') return { status: 'ok', data: parsed, plaintext: true };
+    if (envelope.kind === 'unsupported') return { status: 'unsupported' };
+    if (envelope.kind !== 'encrypted') return { status: 'corrupt' };
 
-    const key = localStorage.getItem('enc_key');
     if (key) {
         const plain = await decryptCloudPayload(parsed, key);
         if (plain !== null) {
@@ -112,6 +124,11 @@ export async function readCloudBackup(rawData: string | unknown): Promise<CloudB
         }
     }
     return { status: 'locked' };
+}
+
+/** Read a stored cloud backup, decrypting with the cached device key if needed. */
+export async function readCloudBackup(rawData: string | unknown): Promise<CloudBackupResult> {
+    return readCloudBackupWithKey(rawData, localStorage.getItem('enc_key'));
 }
 
 /**
@@ -128,11 +145,14 @@ export async function unlockCloudBackup(
 ): Promise<CloudBackupResult> {
     const parsed = toEnvelope(rawData);
     if (parsed === undefined) return { status: 'corrupt' };
-    if (!isCloudEncrypted(parsed)) return { status: 'ok', data: parsed };
+    const envelope = readBackupEnvelope(parsed);
+    if (envelope.kind === 'plaintext') return { status: 'ok', data: parsed, plaintext: true };
+    if (envelope.kind === 'unsupported') return { status: 'unsupported' };
+    if (envelope.kind !== 'encrypted') return { status: 'corrupt' };
 
     let candidate: string;
     try {
-        candidate = await deriveCloudKey(password, userId);
+        candidate = await deriveCloudKey(password, userId, envelope.iterations);
     } catch {
         return { status: 'locked' };
     }

@@ -600,6 +600,9 @@ export const UK = {
     'route.oral': 'Перорально',
     'route.sublingual': 'Сублінгвально',
     'route.gel': 'Гель',
+    'route.nasal': 'Назальний спрей',
+    'route.sc': 'Підшкірна ін’єкція',
+    'route.pellet': 'Імплант',
     'gel.site.arm': 'Рука',
     'gel.site.thigh': 'Стегно',
     'gel.site.scrotal': 'Мошонка',
@@ -616,9 +619,6 @@ export const UK = {
     'patch.remove_hint': 'Достатньо позначити час зняття, дозу розраховано за тривалістю носіння.',
     'route.patchApply': 'Наклеїти пластир',
     'route.patchRemove': 'Зняти пластир',
-    'route.nasal': 'Назальний спрей',
-    'route.sc': 'Підшкірна ін’єкція',
-    'route.pellet': 'Імплант',
     'ester.E2': 'Естрадіол (E2)',
     'ester.EV': 'Естрадіолу валерат (EV)',
     'ester.EB': 'Естрадіолу бензоат (EB)',
@@ -923,6 +923,42 @@ export const UK = {
         'Ваші записи залишаться на цьому пристрої разом з акаунтом і повернуться, коли ви знову ввійдете. Поки ви не ввійшли, застосунок показує лише те, що ви запишете після виходу.',
     'account.sign_out_confirm_clear':
         'Під час виходу локальні записи цього акаунта буде видалено з цього пристрою. Зашифровані хмарні резервні копії залишаться, і їх можна відновити після входу.',
+    'account.local_import_title': 'Імпорт записів, збережених без входу',
+    'account.local_import_desc':
+        'На цьому пристрої збережено {n} елементів без входу в акаунт. Якщо це ваші записи, під час імпорту вони об’єднаються з цим акаунтом; копія без входу залишиться на пристрої.',
+    'account.local_import_empty': 'На цьому пристрої немає записів, збережених без входу.',
+    'account.local_import_prompt':
+        'На цьому пристрої збережено {n} елементів без входу. Якщо це ваші записи, імпортуйте їх у цей акаунт. Вони об’єднаються з тим, що тут уже є.',
+    'account.local_import_confirm': 'Імпортувати',
+    'account.local_import_success':
+        'Записи, збережені без входу, імпортовано в цей акаунт. Копія без входу й далі на цьому пристрої.',
+    'account.local_import_nothing': 'Нічого імпортувати.',
+    'account.local_import_failed': 'Не вдалося імпортувати записи, збережені без входу.',
+    'account.storage_diagnostics_title': 'Діагностика сховища',
+    'account.storage_diagnostics_desc':
+        'Подивіться, що ще зберігає цей браузер, і завантажте необроблений знімок для відновлення. Лише читання.',
+    'diagnostics.title': 'Діагностика сховища',
+    'diagnostics.warning':
+        'Ця сторінка лише читає дані цього браузера. Експорт містить незашифровані медичні записи, тому зберігайте файл приватним. Не очищуйте дані сайту до збереження.',
+    'diagnostics.local_title': 'Записи без входу на цьому пристрої',
+    'diagnostics.current_account_title': 'Цей акаунт на цьому пристрої',
+    'diagnostics.other_accounts_title': 'Інші акаунти на цьому пристрої',
+    'diagnostics.no_current_account': 'У цього акаунта немає локальних медичних ключів на цьому пристрої.',
+    'diagnostics.no_other_accounts': 'У цьому браузері не знайдено медичних даних інших акаунтів.',
+    'diagnostics.account_label': 'Акаунт',
+    'diagnostics.events': 'Записи доз',
+    'diagnostics.lab_results': 'Результати аналізів',
+    'diagnostics.dose_templates': 'Шаблони доз',
+    'diagnostics.plan': 'Пункти плану',
+    'diagnostics.quick_doses': 'Швидкі дози',
+    'diagnostics.supplies': 'Запаси',
+    'diagnostics.total_items': 'Елементи в сховищі без входу',
+    'diagnostics.keys': 'Ключі сховища',
+    'diagnostics.empty': 'У сховищі без входу в цьому браузері не знайдено медичних даних.',
+    'diagnostics.export_title': 'Завантажити знімок для відновлення',
+    'diagnostics.export_desc':
+        'Завантажує JSON-файл із необробленими значеннями лише медичних ключів. Нічого не імпортує й не вивантажує.',
+    'diagnostics.export_btn': 'Завантажити JSON',
     'auth.sign_in': 'Увійти',
     'auth.sign_up': 'Зареєструватися',
     'auth.username': 'Ім’я користувача',
@@ -957,6 +993,10 @@ export const UK = {
     'account.change_password_backups_note':
         'Копії, збережені до зміни, відкриваються лише старим паролем; під час наступної синхронізації збережеться нова копія під новим паролем. На інших пристроях буде виконано вихід.',
     'account.change_password_done': 'Пароль змінено. На інших пристроях виконано вихід.',
+    'account.change_password_backup_warning':
+        'Пароль змінено, але хмарну резервну копію не вдалося повторно зашифрувати новим паролем. Збережіть старий пароль або експортуйте дані, перш ніж виходити на всіх пристроях.',
+    'account.change_password_share_warning':
+        'Пароль змінено, але деякі посилання живого доступу не вдалося повторно зашифрувати новим паролем. Вони перестануть оновлюватися; відкрийте їх знову або створіть нове посилання.',
     'avatar.change': 'Змінити',
     'avatar.remove': 'Видалити',
     'avatar.remove_confirm': 'Видалити аватар? Його більше ніхто не побачить.',
@@ -1025,6 +1065,8 @@ export const UK = {
     'account.delete_backup_confirm': 'Видалити цю копію?',
     'account.delete_backup_failed': 'Не вдалося видалити копію.',
     'account.load_backup_failed': 'Не вдалося завантажити копію.',
+    'account.plaintext_backup_warning':
+        'Ця стара копія збережена без шифрування. Під час наступного збереження з цього пристрою вона буде зашифрована. Якщо ви її не створювали, видаліть її.',
     'account.danger_zone': 'Небезпечна зона',
     'account.backup_doses': 'Дози',
     'account.backup_weight': 'Вага',
@@ -1071,6 +1113,10 @@ export const UK = {
     'account.2fa_verify': 'Відкрийте застосунок-автентифікатор і введіть показаний 6-значний код:',
     'account.2fa_code': 'Код підтвердження',
     'account.step_up_hint': 'Введіть код з додатку-автентифікатора або одноразовий резервний код.',
+    'account.reauth_title': 'Підтвердьте, що це ви',
+    'account.reauth_desc':
+        'Введіть поточний пароль. Якщо ввімкнено двофакторну автентифікацію, додайте поточний код автентифікатора або резервний код.',
+    'account.reauth_error': 'Пароль або код підтвердження не прийнято. Спробуйте ще раз.',
     'account.2fa_enable_btn': 'Увімкнути 2FA',
     'account.2fa_enabled_success': 'Двофакторну автентифікацію увімкнено!',
     'account.2fa_disabled_success': 'Двофакторну автентифікацію вимкнено.',
@@ -1211,6 +1257,8 @@ export const UK = {
     'sync.error.STORAGE_FULL':
         'На сервері закінчилося місце, потрібні дії адміністратора. Ваші дані в безпеці на цьому пристрої.',
     'sync.error.UNREADABLE': 'Копію в хмарі пошкоджено, її не вдається прочитати.',
+    'sync.error.UNSUPPORTED_ENCRYPTION':
+        'Цю хмарну копію створено новішою версією. Оновіть застосунок, щоб прочитати її.',
     'sync.error.SCHEMA_OUTDATED':
         'Базу даних на сервері треба оновити, потрібні дії адміністратора. Ваші дані в безпеці на цьому пристрої.',
     'sync.last_synced': 'Остання синхронізація {time}',
@@ -1379,16 +1427,17 @@ export const UK = {
     'vote.tally.final_currencies': 'Підтримуються: {currencies}',
     'vote.tally.final_note': 'Це дорадче голосування, мейнтейнери виконають його підсумок.',
     'vote.donation.title': 'Пожертвувати',
-    'vote.donation.body':
-        'За замовчуванням підтримуються Monero і Bitcoin. Іншу монету можна знайти нижче; вона обмінюється на Monero, тому проєкт зберігає лише Monero. Пожертви розподіляються за підсумком вище.',
+    'vote.donation.body': 'Monero і Bitcoin підтримуються напряму. Пожертви розподіляються за підсумком вище.',
     'vote.donation.copy': 'Копіювати',
     'vote.donation.copied': 'Скопійовано',
     'vote.donation.direct_note':
         'Прямий переказ без обміну. Перед надсиланням перевірте перші та останні 4 символи адреси.',
     'vote.donation.bitcoin': 'Пожертвувати Bitcoin',
     'vote.donation.other': 'Інші монети',
-    'vote.donation.ticker_placeholder': 'Монета (наприклад, eth, usdt)',
-    'vote.donation.network_placeholder': 'Мережа (наприклад, Mainnet, TRC20)',
+    'vote.donation.ticker_label': 'Монета',
+    'vote.donation.network_label': 'Мережа',
+    'vote.donation.ticker_placeholder': 'наприклад, eth, usdt',
+    'vote.donation.network_placeholder': 'наприклад, Mainnet, TRC20',
     'vote.donation.continue': 'Перейти до Trocador',
     'vote.donation.creating': 'Створюємо замовлення…',
     'vote.donation.invoice_failed': 'Не вдалося створити замовлення на обмін. Спробуйте пізніше.',

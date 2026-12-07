@@ -403,6 +403,9 @@ export const ZH_TW = {
     'route.oral': '口服（Oral）',
     'route.sublingual': '舌下（Sublingual）',
     'route.gel': '凝膠',
+    'route.nasal': '鼻噴',
+    'route.sc': '皮下注射',
+    'route.pellet': '皮下植入',
 
     'gel.site.arm': '手臂（Arm）',
     'gel.site.thigh': '大腿（Thigh）',
@@ -413,9 +416,6 @@ export const ZH_TW = {
 
     'route.patchApply': '貼片貼上',
     'route.patchRemove': '貼片移除',
-    'route.nasal': '鼻噴',
-    'route.sc': '皮下注射',
-    'route.pellet': '皮下植入',
 
     'ester.E2': '雌二醇（E2）',
     'ester.EV': '戊酸雌二醇（EV）',
@@ -634,6 +634,10 @@ export const ZH_TW = {
     'account.change_password_backups_note':
         '修改前儲存的備份只能用舊密碼開啟，下次同步會用新密碼儲存一份新的備份。其他裝置將被登出。',
     'account.change_password_done': '密碼已修改，其他裝置已登出。',
+    'account.change_password_backup_warning':
+        '密碼已修改，但雲端備份未能用新密碼重新加密。請保留舊密碼，或在所有裝置登出前先匯出資料。',
+    'account.change_password_share_warning':
+        '密碼已修改，但部分即時分享連結無法用新密碼重新加密，它們將停止更新；請重新開啟這些連結或建立新分享。',
     'account.delete_account': '刪除帳戶',
     'account.delete_account_desc': '永久刪除帳戶及其在伺服器上的所有資料',
     'account.delete_warning': '此操作無法復原。',
@@ -661,6 +665,8 @@ export const ZH_TW = {
     'account.delete_backup_confirm': '刪除此備份？',
     'account.delete_backup_failed': '刪除備份失敗。',
     'account.load_backup_failed': '載入備份失敗。',
+    'account.plaintext_backup_warning':
+        '這個舊版備份沒有加密儲存。此裝置下次儲存時會改用加密。如果不是你建立的，請刪除它。',
     'account.danger_zone': '危險區域',
     'account.backup_doses': '用藥',
     'account.backup_weight': '體重',
@@ -707,6 +713,9 @@ export const ZH_TW = {
     'account.2fa_secret': '或手動輸入此金鑰：',
     'account.2fa_verify': '開啟驗證器應用程式，輸入顯示的 6 位數驗證碼：',
     'account.2fa_code': '驗證碼',
+    'account.reauth_title': '確認是你本人',
+    'account.reauth_desc': '請輸入目前密碼；如果已啟用雙重驗證，請同時輸入目前的驗證器代碼或備用碼。',
+    'account.reauth_error': '密碼或驗證碼不正確，請重試。',
     'account.2fa_enable_btn': '啟用雙重驗證',
     'account.2fa_enabled_success': '雙重驗證已成功啟用！',
     'account.2fa_disabled_success': '雙重驗證已停用。',
@@ -913,6 +922,7 @@ export const ZH_TW = {
     'sync.error.RATE_LIMITED': '短時間內上傳太頻繁，一分鐘後會自動重試。',
     'sync.error.STORAGE_FULL': '伺服器儲存空間已滿，需由管理員處理。資料仍安全保存在本裝置上。',
     'sync.error.UNREADABLE': '雲端的備份已損壞，無法讀取。',
+    'sync.error.UNSUPPORTED_ENCRYPTION': '此雲端備份由較新版本建立，請更新應用程式後再讀取。',
     'sync.error.SCHEMA_OUTDATED': '伺服器的資料庫還沒更新，需由管理員處理。資料仍安全保存在本裝置上。',
     'sync.last_synced': '上次同步 {time}',
     'settings.cat_states': '貓貓狀態一覽',
@@ -1281,15 +1291,16 @@ export const ZH_TW = {
     'vote.tally.final_currencies': '最終支援：{currencies}',
     'vote.tally.final_note': '這是諮詢投票，最終執行由維護者按結果落實。',
     'vote.donation.title': '捐贈',
-    'vote.donation.body':
-        '預設支援 Monero 和 Bitcoin。其他幣種可以在下面搜尋，兌換成 Monero 後到帳；專案最終只持有 Monero。捐款按上面的最終結果分配。',
+    'vote.donation.body': '預設支援 Monero 和 Bitcoin。捐款按上面的最終結果分配。',
     'vote.donation.copy': '複製',
     'vote.donation.copied': '已複製',
     'vote.donation.direct_note': '直接轉帳，不經過兌換。傳送前請核對地址前 4 位和後 4 位。',
     'vote.donation.bitcoin': '用 Bitcoin 捐贈',
     'vote.donation.other': '其他幣種',
-    'vote.donation.ticker_placeholder': '幣種（如 eth、usdt）',
-    'vote.donation.network_placeholder': '網路（如 Mainnet、TRC20）',
+    'vote.donation.ticker_label': '幣種',
+    'vote.donation.network_label': '網路',
+    'vote.donation.ticker_placeholder': '如 eth、usdt',
+    'vote.donation.network_placeholder': '如 Mainnet、TRC20',
     'vote.donation.continue': '繼續到 Trocador',
     'vote.donation.creating': '正在建立訂單…',
     'vote.donation.invoice_failed': '無法建立兌換訂單，請稍後再試。',

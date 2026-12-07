@@ -1,11 +1,19 @@
 import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { authService, User, AuthResponse, rememberDevicePass, sessionIdFromToken } from '../services/auth';
 import { cacheCloudKey, deriveAndCacheCloudKey, getCloudKey } from '../utils/cloudBackup';
+import { rotateCloudBackupKey, type CloudKeyRotationResult } from '../utils/cloudKeyRotation';
+import { clearSessionStorage } from '../utils/sessionCleanup';
 import { clearAccountHealthData } from '../utils/backupState';
 import { rewrapLiveShareKeys } from '../services/sharing';
 import { UNAUTHORIZED_EVENT } from '../services/apiClient';
 import { useDialog } from './DialogContext';
 import { useTranslation } from './LanguageContext';
+
+export interface PasswordChangeResult {
+    rotation: CloudKeyRotationResult;
+    /** At least one live link could not be re-sealed under the new cloud key. */
+    shareRewrapFailed: boolean;
+}
 
 interface AuthContextType {
     user: User | null;
@@ -23,7 +31,12 @@ interface AuthContextType {
      *  it, for when it signs in again. Otherwise they are removed from it. */
     logout: (opts?: { keepRecords?: boolean }) => Promise<void>;
     updateProfile: (username: string) => Promise<void>;
-    changePassword: (current: string, newPass: string, totpCode?: string, backupCode?: string) => Promise<void>;
+    changePassword: (
+        current: string,
+        newPass: string,
+        totpCode?: string,
+        backupCode?: string,
+    ) => Promise<PasswordChangeResult>;
     deleteAccount: (password: string, code?: string, backupCode?: string) => Promise<void>;
     /** The signed-in account's password was below the strength floor at its last sign-in. */
     weakPassword: boolean;
@@ -63,7 +76,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             } catch (e) {
                 console.error('Failed to parse user', e);
                 // The token itself is still live, so revoke it server-side.
-                void logout();
+                // Keep the health records: a corrupt cached user blob must not
+                // destroy the local copy.
+                void logout({ keepRecords: true });
             }
         }
     }, [token]);
@@ -113,18 +128,17 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         await deriveAndCacheCloudKey(password, data.user.id);
     };
 
-    // Clear this device's copy of the session. Split out so the forced sign-out
-    // below can reuse it without trying to revoke a session the server has
-    // already destroyed. Account deletion also removes the account's
-    // unencrypted health records, and so does an explicit sign-out unless the
-    // person chose to keep them (Account.tsx asks); a forced 401 leaves them in
-    // place so a temporary network/session problem does not destroy local data.
+    // Clear this device's copy of the session. Health records are deliberately
+    // left in place unless the caller asks otherwise: signing out keeps them
+    // when the person chose to, and deleting the account removes them. A forced
+    // 401 leaves them in place so a temporary network/session problem does not
+    // destroy local data. Split out so the forced sign-out below can reuse it
+    // without trying to revoke a session the server has already destroyed.
     const clearLocalSession = (clearHealthData = false) => {
         if (clearHealthData && user) clearAccountHealthData(localStorage, user.id);
+        clearSessionStorage(localStorage);
         setToken(null);
         setUser(null);
-        localStorage.removeItem('auth_token');
-        localStorage.removeItem('auth_user');
         markWeakPassword(false);
         cacheCloudKey(null);
     };
@@ -178,8 +192,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         localStorage.setItem('auth_user', JSON.stringify(updatedUser));
     };
 
-    const changePassword = async (current: string, newPass: string, totpCode?: string, backupCode?: string) => {
-        if (!token) return;
+    const changePassword = async (
+        current: string,
+        newPass: string,
+        totpCode?: string,
+        backupCode?: string,
+    ): Promise<PasswordChangeResult> => {
+        if (!token) return { rotation: 'missing-old-key', shareRewrapFailed: false };
         const oldCloudKey = getCloudKey();
         await authService.changePassword(token, current, newPass, totpCode, backupCode);
         markWeakPassword(false);
@@ -187,13 +206,31 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         // old password become unreadable (this is what also stops an admin who
         // resets the password from decrypting them).
         if (user) await deriveAndCacheCloudKey(newPass, user.id);
-        // Live share link keys are sealed with the cloud key too. Carry them
-        // over, or every live link would stop updating. Best effort: the
-        // password has already changed either way.
         const newCloudKey = getCloudKey();
+
+        // Live share link keys are sealed with the cloud key too. Carry them
+        // over, or every live link would stop updating. The password has
+        // already changed either way, so report failures instead of throwing.
+        let shareRewrapFailed = false;
         if (oldCloudKey && newCloudKey && oldCloudKey !== newCloudKey) {
-            await rewrapLiveShareKeys(token, oldCloudKey, newCloudKey, newPass).catch(() => undefined);
+            try {
+                const rewrapped = await rewrapLiveShareKeys(token, oldCloudKey, newCloudKey, newPass);
+                shareRewrapFailed = rewrapped.failed > 0;
+            } catch {
+                shareRewrapFailed = true;
+            }
         }
+
+        let rotation: CloudKeyRotationResult;
+        if (!oldCloudKey) rotation = await rotateCloudBackupKey(token, null).catch(() => 'unreadable');
+        else if (!newCloudKey) rotation = 'missing-new-key';
+        else if (oldCloudKey === newCloudKey) rotation = 'unchanged';
+        // Re-encrypt the newest cloud revision under the new key before the
+        // page reports success. Without this, a user who only remembers the
+        // new password can no longer decrypt the latest backup.
+        else rotation = await rotateCloudBackupKey(token, oldCloudKey).catch(() => 'unreadable');
+
+        return { rotation, shareRewrapFailed };
     };
 
     const deleteAccount = async (password: string, code?: string, backupCode?: string) => {

@@ -3,6 +3,7 @@ import * as openpgp from 'openpgp';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { handleF2fWeb, sweepF2fCohorts } from '../f2f';
 import worker, { type Env } from '../worker';
+import { generateTOTPSecret, hotp } from '../src/server/totp';
 import { d1, hasSqlite, migratedDatabase, type SqliteDatabase } from './sqliteD1';
 
 const JWT_SECRET = 'K7fQ2vRm9pLxT4wYzA6bC1dE8fG3hJ5n';
@@ -86,7 +87,7 @@ const login = async (username: string) => {
 };
 
 const upload = (token: string, value: number, key = publicKey(value), fpr = fingerprint(value)) =>
-    call('/api/f2f/keys', { token, body: { public_key: key, fingerprint: fpr } });
+    call('/api/f2f/keys', { token, body: { public_key: key, fingerprint: fpr, password: PASSWORD } });
 
 const provisionEscrow = (value: number, token = SERVICE_TOKEN) =>
     call('/api/tool/v1/f2f/escrow/keys', {
@@ -103,9 +104,9 @@ const directUpload = async (userId: string, value: number) => {
     const request = new Request(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ public_key: publicKey(value), fingerprint: fingerprint(value) }),
+        body: JSON.stringify({ public_key: publicKey(value), fingerprint: fingerprint(value), password: PASSWORD }),
     });
-    return handleF2fWeb(request, env, url, { userId, username: `user-${userId}` });
+    return handleF2fWeb(request, env, url, { userId, username: `user-${userId}`, jwtSecret: JWT_SECRET });
 };
 
 describe.skipIf(!hasSqlite)('/f2f cohorts', () => {
@@ -193,6 +194,59 @@ describe.skipIf(!hasSqlite)('/f2f cohorts', () => {
         expect(status.body?.cohort?.memberCount).toBe(1);
     });
 
+    it('requires the current password and second factor to upload a key', async () => {
+        const token = await login('Alice');
+        const secret = generateTOTPSecret();
+        db.prepare('UPDATE users SET totp_secret = ? WHERE id = ?').run(secret, 'user-1');
+        const body = { public_key: publicKey(1), fingerprint: fingerprint(1) };
+
+        const missing = await call('/api/f2f/keys', { token, body });
+        expect(missing.response.status).toBe(403);
+        expect(missing.body?.code).toBe('STEP_UP_REQUIRED');
+
+        const wrongPassword = await call('/api/f2f/keys', {
+            token,
+            body: { ...body, password: 'wrong password here' },
+        });
+        expect(wrongPassword.response.status).toBe(403);
+
+        const noCode = await call('/api/f2f/keys', { token, body: { ...body, password: PASSWORD } });
+        expect(noCode.response.status).toBe(403);
+        expect(noCode.body?.code).toBe('STEP_UP_REQUIRED');
+
+        const approved = await call('/api/f2f/keys', {
+            token,
+            body: {
+                ...body,
+                password: PASSWORD,
+                totp_code: await hotp(secret, Math.floor(Date.now() / 30_000)),
+            },
+        });
+        expect(approved.response.status).toBe(200);
+        expect(approved.body?.status).toBe('active');
+    });
+
+    it('counts only active keys, so retired rotations do not exhaust the allowance', async () => {
+        const token = await login('Alice');
+        const first = await upload(token, 1);
+        expect(first.response.status).toBe(200);
+        const seat = db.prepare('SELECT cohort_id, seat FROM f2f_keys WHERE user_id = ?').get('user-1') as {
+            cohort_id: string;
+            seat: number;
+        };
+        for (let index = 0; index < 20; index += 1) {
+            db.prepare(
+                `INSERT INTO f2f_keys
+                   (id, user_id, cohort_id, seat, fingerprint, public_key, status, created_at, updated_at)
+                 VALUES (?, ?, ?, ?, ?, '', 'retired', 1, 1)`,
+            ).run(`retired-${index}`, 'user-1', seat.cohort_id, seat.seat, `retired-fpr-${index}`);
+        }
+
+        const next = await upload(token, 2);
+        expect(next.response.status).toBe(200);
+        expect(next.body?.status).toBe('active');
+    });
+
     it('puts the next member in the same cohort and exposes public keys to members', async () => {
         const alice = await login('Alice');
         const bob = await login('Bob');
@@ -265,7 +319,7 @@ describe.skipIf(!hasSqlite)('/f2f cohorts', () => {
         await upload(bob, 2);
         const result = await call('/api/f2f/keys/retire', {
             token: bob,
-            body: { key_id: key.body?.key_id },
+            body: { key_id: key.body?.key_id, password: PASSWORD },
         });
         expect(result.response.status).toBe(404);
         const status = await call('/api/f2f/status', { token: alice });
@@ -309,7 +363,7 @@ describe.skipIf(!hasSqlite)('/f2f cohorts', () => {
             db.prepare('INSERT INTO users (id, username, password_hash) VALUES (?, ?, ?)').run(
                 userId,
                 `bulk-${i}`,
-                'x',
+                bcrypt.hashSync(PASSWORD, 4),
             );
             const response = await directUpload(userId, i + 1);
             expect(response?.status).toBe(200);
@@ -373,7 +427,10 @@ describe.skipIf(!hasSqlite)('/f2f cohorts', () => {
         const outsider = await textCall(`/api/f2f/cohorts/${first.body?.cohort_id}/keyring`, carol);
         expect(outsider.response.status).toBe(403);
 
-        await call('/api/f2f/keys/revoke', { token: alice, body: { key_id: first.body?.key_id } });
+        await call('/api/f2f/keys/revoke', {
+            token: alice,
+            body: { key_id: first.body?.key_id, password: PASSWORD },
+        });
         const afterRevoke = await textCall(`/api/f2f/cohorts/${first.body?.cohort_id}/keyring`, bob);
         expect(afterRevoke.text).not.toContain(publicKey(1));
         expect(afterRevoke.text).toContain(publicKey(2));

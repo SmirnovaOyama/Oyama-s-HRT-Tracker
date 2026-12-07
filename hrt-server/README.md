@@ -43,6 +43,8 @@ HRT_RAW_KEY=/data/hrt/server-key.pem
 HRT_SERVICE_TOKEN_FILE=/data/hrt/service-token
 HRT_WEB_ORIGIN=http://127.0.0.1:8787
 HRT_RAW_MAX_CONNECTIONS=8
+# Pairing is unauthenticated on the wire; bound it per source address.
+HRT_PAIR_STARTS_PER_MINUTE=10
 # The web app also needs HRT_IP_KEY, base64 of 32 random bytes, to encrypt
 # pairing IPs at rest. Docker generates and persists it when omitted.
 HRT_IP_KEY=<base64-32-bytes>
@@ -68,19 +70,34 @@ deployment.
 
 ## Wire protocol
 
-See [`../docs/hrt-protocol/DEV_GUIDE.md`](../docs/hrt-protocol/DEV_GUIDE.md).
+The canonical request transcript is
+`hrt-request-v1\n<method>\n<path>\n<sha256(body)>\n<authorization>\n<if-match>`.
+A `request` frame carries the device certificate and a P-256 ECDSA-SHA256
+signature over that transcript; the server verifies it and asks the web app
+to authorize the certificate's SHA-256 DER fingerprint. A device that paired
+with a hybrid key must also send `device_pq_signature`, an ML-DSA-65
+signature over `hrt-request-pq-v1\n<canonical>`. Missing or invalid PQ
+signatures fail closed; a hybrid device cannot fall back to P-256 only.
+
+Pairing accepts optional `device_pq_public_key` and `device_pq_proof` fields.
+The proof covers the certificate fingerprint, the PQ key fingerprint, the
+normalized username and the code hash. The raw server verifies it before
+forwarding and marks the request with `x-hrt-pq-auth` so the web app stores
+a PQ key only after verification.
+
+The exact transcript, key sizes, migration columns and compatibility rules
+are in [`../docs/hrt-protocol/PQ_MIGRATION.md`](../docs/hrt-protocol/PQ_MIGRATION.md).
 Frames are a 4-byte big-endian length plus one JSON envelope, capped at
 24 MiB. Only `pair.start`, `pair.poll`, `ping`, and allowlisted
-`/api/tool/v1/*` requests are accepted. A `request` frame must carry the
-device certificate and an ECDSA-SHA256 signature over the canonical
-request; the server verifies the signature and asks the web app to
-authorize the certificate's SHA-256 DER fingerprint.
+`/api/tool/v1/*` requests are accepted.
 
 ## Limits
 
 - ALPN `hrt/1`; TLS 1.3 only.
 - Maximum 8 concurrent connections by default; each frame is bounded to
   24 MiB.
+- `pair.start` is limited to 10 frames per source IP per minute by default;
+  excess frames get `RATE_LIMITED` and are never forwarded to the web app.
 - Idle timeout 30 seconds; backend timeout 30 seconds; handshake timeout
   15 seconds.
 - No redirects, no compression, no pipelining, no general forward proxy.

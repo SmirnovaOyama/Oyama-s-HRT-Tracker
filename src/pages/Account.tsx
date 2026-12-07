@@ -19,6 +19,7 @@ import {
     Devices,
     CloudOff,
     Shield,
+    Database,
     ChevronRight,
 } from '../components/icons';
 import { SettingsListItem, settingsSection } from '../components/SettingsListItem';
@@ -51,6 +52,7 @@ import { formatBytes, formatRelative, LOCALE_MAP } from '../utils/helpers';
 import { useTranslation } from '../contexts/LanguageContext';
 import { MAX_CLOUD_BACKUPS } from '../../backupPolicy';
 import { BusyLabel } from '../components/StableLabel';
+import type { LocalDataSummary } from '../utils/localDataMigration';
 
 interface LocalData {
     events: any[];
@@ -68,6 +70,9 @@ interface AccountProps {
     onCloudLoad: (backupId?: string) => void;
     onCloudMerge: (backupId: string) => void;
     localData: LocalData;
+    /** What is still saved in this device's signed-out namespace. */
+    localImportSummary: LocalDataSummary;
+    onImportLocalData: () => void;
     onNavigate: (view: string) => void;
     twoFAEnabled: boolean;
     onTwoFAStatusChange: (enabled: boolean) => void;
@@ -230,6 +235,8 @@ const Account: React.FC<AccountProps> = ({
     onCloudLoad,
     onCloudMerge,
     localData,
+    localImportSummary,
+    onImportLocalData,
     onNavigate,
     twoFAEnabled,
     onTwoFAStatusChange,
@@ -390,6 +397,7 @@ const Account: React.FC<AccountProps> = ({
             const backup = await cloudService.loadOne(token!, b.id);
             const res = await readCloudBackup(backup.data);
             if (res.status === 'ok') {
+                if (res.plaintext) showDialog('alert', t('account.plaintext_backup_warning'));
                 setExpandedData(prev => ({ ...prev, [b.id]: normalizeBackupPayload(res.data) }));
             } else if (res.status === 'locked') {
                 // Encrypted but no key on this device — ask for the password.
@@ -617,7 +625,7 @@ const Account: React.FC<AccountProps> = ({
                         id: b64url2ab(id),
                     })),
                     timeout: 60000,
-                    userVerification: 'preferred',
+                    userVerification: 'required',
                 },
             })) as PublicKeyCredential | null;
             if (!credential) return;
@@ -840,10 +848,42 @@ const Account: React.FC<AccountProps> = ({
                                 />
                             )}
 
+                            {/* Signed-out records are a separate namespace, not a
+                            lost account. This row is the explicit way to bring
+                            them in; the copy stays where it is so a shared
+                            device never silently adopts one person's history. */}
+                            {localImportSummary.hasAnything && (
+                                <SettingsListItem
+                                    icon={Merge}
+                                    title={t('account.local_import_title')}
+                                    description={t('account.local_import_desc').replace(
+                                        '{n}',
+                                        String(localImportSummary.totalItems),
+                                    )}
+                                    onClick={onImportLocalData}
+                                    showChevron={false}
+                                    trailing={
+                                        <span className="text-xs font-medium text-[var(--accent-ink)] shrink-0">
+                                            {t('account.local_import_confirm')}
+                                        </span>
+                                    }
+                                />
+                            )}
+
+                            {/* Read-only: the page reports what this browser
+                            still holds and can download a raw snapshot for
+                            recovery. It never merges or uploads by itself. */}
+                            <SettingsListItem
+                                icon={Database}
+                                title={t('account.storage_diagnostics_title')}
+                                description={t('account.storage_diagnostics_desc')}
+                                onClick={() => onNavigate('account-diagnostics')}
+                            />
+
                             {/* Disabled while locked: with no key on this device the
                             reconcile behind this button cannot read the cloud
                             copy and refuses to overwrite it, so pressing it only
-                            ever produced "save failed". The row above is what
+                            ever produced "save failed". The sync row above is what
                             fixes that, so leave this one out of reach until it
                             has been. */}
                             <SettingsListItem

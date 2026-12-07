@@ -14,7 +14,7 @@ import { CLOUD_KEY_CHANGED_EVENT, getCloudKey } from '../utils/cloudBackup';
 
 /** The owner's live links whose key this device can unwrap. */
 interface LiveTargets {
-    encrypted: { id: string; key: string }[];
+    encrypted: { id: string; key: string; updatedAt: number }[];
 }
 
 const NO_TARGETS: LiveTargets = { encrypted: [] };
@@ -29,7 +29,8 @@ const findLiveTargets = async (shares: ShareSummary[], mode: HRTMode): Promise<L
             // A link sealed under an older password, or opened on a device
             // that only signed in with a passkey, stays as it was last synced.
             const opened = await unwrapShareKey(share.wrappedKey, cloudKey);
-            if (opened && opened.mode === mode) encrypted.push({ id: share.id, key: opened.key });
+            if (opened && opened.mode === mode)
+                encrypted.push({ id: share.id, key: opened.key, updatedAt: share.updatedAt });
         }
     }
     return { encrypted };
@@ -43,13 +44,16 @@ const syncTargets = async (
     targets: LiveTargets,
     snapshot: SharedDosageSnapshot,
     signal: AbortSignal,
-): Promise<number> => {
+): Promise<{ updated: number; conflicts: string[] }> => {
     let updated = 0;
+    const conflicts: string[] = [];
     let batch: Parameters<typeof sharingService.syncEncryptedLive>[1] = [];
     let batchChars = 0;
     const flush = async () => {
         if (batch.length === 0) return;
-        updated += (await sharingService.syncEncryptedLive(authToken, batch, signal)).updated;
+        const result = await sharingService.syncEncryptedLive(authToken, batch, signal);
+        updated += result.updated;
+        conflicts.push(...result.conflicts);
         batch = [];
         batchChars = 0;
     };
@@ -57,11 +61,11 @@ const syncTargets = async (
         const encryptedSnapshot = await sealSnapshotForLink(snapshot, target.key);
         const size = encryptedSnapshot.data.length + 200;
         if (batchChars + size > MAX_LIVE_BATCH_CHARS) await flush();
-        batch.push({ id: target.id, encryptedSnapshot });
+        batch.push({ id: target.id, encryptedSnapshot, baseUpdatedAt: target.updatedAt });
         batchChars += size;
     }
     await flush();
-    return updated;
+    return { updated, conflicts };
 };
 
 interface LiveShareSyncOptions {
@@ -162,8 +166,15 @@ export const useLiveShareSync = ({
 
         const run = async () => {
             try {
-                const updated = await syncTargets(authToken, targets, snapshotToSync, controller.signal);
+                const { updated, conflicts } = await syncTargets(authToken, targets, snapshotToSync, controller.signal);
                 if (cancelled) return;
+                if (conflicts.length > 0) {
+                    // Another device wrote first. Ask the list refresh for the
+                    // current revisions, keep the pending snapshot, and let the
+                    // targets update re-run this effect against the new bases.
+                    window.dispatchEvent(new Event(LIVE_SHARES_CHANGED_EVENT));
+                    return;
+                }
                 if (updated === 0) {
                     setTargets(NO_TARGETS);
                     return;

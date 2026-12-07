@@ -5,7 +5,8 @@
 
 The container runs the complete app: the Worker API under Wrangler's local
 workerd runtime, a local D1 database, R2-compatible avatar storage, and
-optionally the `hrt://` raw server and F2F escrow. Data is kept in `./data` and
+optionally the `hrt://` raw server and F2F escrow. The runtime image includes
+`ca-certificates`; workerd needs a system trust store to start. Data is kept in `./data` and
 survives restarts. It does not connect to the Cloudflare production database or
 bucket.
 
@@ -93,6 +94,7 @@ previous-secret fallback.
 | `HRT_RAW_CERT`, `HRT_RAW_KEY`           | none                    | PEM certificate and key for the raw server. The key must be mode 600. Docker does not create them.                                                                          |
 | `HRT_WEB_ORIGIN`                        | `http://127.0.0.1:8787` | Where the raw server reaches the web app. Set it if you change `PORT`.                                                                                                      |
 | `HRT_RAW_MAX_CONNECTIONS`               | `8`                     | Concurrent raw connections.                                                                                                                                                 |
+| `HRT_PAIR_STARTS_PER_MINUTE`            | `10`                    | Per-client-IP limit on raw `pair.start` frames. Pairing is unauthenticated on the wire, so this bounds state exhaustion.                                                    |
 | `HRT_F2F_ESCROW`                        | off                     | `1` reserves one escrow key for each new F2F cohort from the operator's pool.                                                                                               |
 | `HRT_ESCROW_KEY`, `HRT_ESCROW_KEY_FILE` | generated               | Base64 of 32 bytes; wraps stored escrow private keys. Back it up. Docker creates `/data/hrt/escrow-key` once if neither is supplied.                                        |
 
@@ -175,6 +177,18 @@ Plain http works on a LAN and encrypted backups/shares remain encrypted, but
 browsers withhold installation, offline use, and passkeys until the page is
 served over https or from localhost. Do not expose the container directly to
 the internet.
+
+### Post-quantum transport note
+
+When the proxy supports it, enable a hybrid TLS 1.3 key-exchange group such
+as `X25519MLKEM768`. That protects the key exchange against
+harvest-now-decrypt-later; the certificate chain is still classical. The
+`hrt://` listener's TLS stack is separate and currently classical at the
+transport layer — its rc9 post-quantum work is an ML-DSA-65 signature above
+TLS, not a PQ TLS claim. On a Tor/I2P mirror, keep `TRUSTED_IP_SOURCE=none`,
+do not force an HTTPS redirect, and remember that onion/I2P transport itself
+is not post-quantum. The health payloads remain AES-256-GCM. See
+[`docs/hrt-protocol/PQ_MIGRATION.md`](../docs/hrt-protocol/PQ_MIGRATION.md).
 
 ## Optional: `hrt://` transport
 

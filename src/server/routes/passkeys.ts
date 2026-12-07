@@ -87,7 +87,7 @@ export async function handlePasskeysRoute(
                     },
                     pubKeyCredParams: [{ type: 'public-key', alg: -7 }],
                     timeout: 60000,
-                    authenticatorSelection: { residentKey: 'preferred', userVerification: 'preferred' },
+                    authenticatorSelection: { residentKey: 'preferred', userVerification: 'required' },
                     attestation: 'none',
                     excludeCredentialIds: (enrolled.results || []).map((r: any) => r.credential_id),
                 }),
@@ -149,6 +149,7 @@ export async function handlePasskeysRoute(
         if (!rpIdHash.every((v: number, i: number) => v === rpHash[i]))
             return jsonError('INVALID_REQUEST', 'RP ID mismatch', 400);
         if (!(flags & 1)) return jsonError('INVALID_REQUEST', 'User presence not set', 400);
+        if (!(flags & 4)) return jsonError('INVALID_REQUEST', 'User verification not set', 400);
         if (!credentialId || !publicKeyX || !publicKeyY)
             return jsonError('INVALID_REQUEST', 'No credential data in authData', 400);
 

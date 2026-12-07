@@ -24,6 +24,7 @@ export type ViewKey =
     | 'lab-calibration-guide'
     | 'settings'
     | 'account'
+    | 'account-diagnostics'
     | 'admin'
     | 'sessions'
     | 'hrt-security'
@@ -92,6 +93,7 @@ const VIEW_TAB: Partial<Record<ViewKey, ViewKey>> = {
     // its own pages sit under it.
     account: 'settings',
     sessions: 'account',
+    'account-diagnostics': 'account',
     'hrt-security': 'account',
     f2f: 'account',
     'two-factor': 'account',
@@ -137,6 +139,7 @@ const VIEW_ORDER: ViewKey[] = [
     'lab-calibration-guide',
     'settings',
     'account',
+    'account-diagnostics',
     'sessions',
     'hrt-security',
     'f2f',

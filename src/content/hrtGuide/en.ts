@@ -142,6 +142,8 @@ const EN: OpSecContent = {
                         'Because the level under the tongue rises and falls so fast, the daily amount is usually split into several doses. The study authors note that more than one dose a day may be needed to keep testosterone down.',
                         'To take a tablet under the tongue, put it there and leave it until it has fully dissolved. Do not chew or swallow it, and do not eat or drink until it is gone.',
                         'Taking tablets under the tongue is off-label. The researchers who measured it wrote that the right dose, the effect and the safety of this route are still unknown.',
+                        'Do not crush, split or chew a slow-release tablet. It can release too much at once, and the label warns against it.',
+                        'If you vomit or have diarrhoea soon after a dose, part of it may not have been absorbed. Ask a pharmacist whether to take another tablet instead of deciding yourself.',
                         'Take tablets at the same times each day, and count every route together. Half the dose swallowed and half under the tongue is still the whole dose.',
                     ],
                 },
@@ -196,6 +198,7 @@ const EN: OpSecContent = {
                         'Do not wash the area for at least an hour, and longer is better. In the label study, washing after one hour cut the day’s estradiol level by about 22%.',
                         'Keep your skincare the same from day to day. In the label studies a moisturiser applied an hour later raised absorption by about 38%, and a sunscreen lowered it by about 16%.',
                         'Apply it at about the same time each day. If you miss a day, do not double the next one.',
+                        'Move the spot a little from day to day, and keep off skin that is still red or sore from the last application.',
                     ],
                 },
                 {
@@ -221,13 +224,17 @@ const EN: OpSecContent = {
                         'How: press it on firmly with the palm for about 10 seconds, and check that the edges are stuck.',
                         'When: some brands are changed twice a week and others once a week. Read the box, and keep to the same days.',
                         'Rotate: use a new spot each time, and leave a week before going back to an old one.',
+                        'When you move it, keep off skin that is still red or sore, or that has just had a patch on it.',
+                        'Avoid heat: a sauna, a hot bath, a hot-water bottle, an electric blanket or a long time in the sun can make the patch release estradiol faster.',
+                        'Do not cut a patch. A cut patch can release its medicine unevenly; choose a different site instead.',
+                        'Mild redness or itching under a patch is common. A spreading rash, blisters, or broken skin is a reason to take it off and ask your prescriber.',
                         'If one falls off: stick the same patch back on, or put a new one somewhere else, and keep to your usual change days.',
                         'If you forget: put a new one on as soon as you remember, and keep to your usual change days.',
                     ],
                 },
                 {
                     type: 'p',
-                    text: 'Patches and gel reach the blood through the skin and not through the liver. In studies of menopausal women they did not raise the clot risk, while tablets did. For that reason WPATH suggests the skin route for people over 45 and for anyone who has had a clot.',
+                    text: 'Patches and gel reach the blood through the skin and not through the liver. In studies of menopausal women they did not raise the clot risk, while tablets did. The estimate for the skin route is lower, not zero, so it is not risk-free. For that reason WPATH suggests the skin route for people over 45 and for anyone who has had a clot.',
                 },
             ],
         },
@@ -262,6 +269,7 @@ const EN: OpSecContent = {
                         'Wash your hands. Wipe the rubber stopper of the vial and the skin with an alcohol swab, and let both dry.',
                         'Look at the oil. If it is cloudy, has particles in it, or the seal is damaged, do not use it.',
                         'Change the injection site each time.',
+                        'If you form scars easily, tell your prescriber. Repeated injections in the same area can leave firm lumps, dark marks or scars.',
                         'Put used needles in a hard, closed container, not loose in the rubbish.',
                         'Learn the technique in person at least once, from a nurse, a clinic or a harm-reduction service. A page of text cannot show you where the needle goes.',
                     ],
@@ -269,7 +277,7 @@ const EN: OpSecContent = {
                 {
                     type: 'warn',
                     kind: 'caution',
-                    text: 'A vial made outside a licensed factory has an unknown dose and unknown sterility. If an injection site becomes hot, swollen and more painful over the following days, or you get a fever, see a doctor the same day. That is how an abscess begins.',
+                    text: 'A vial made outside a licensed factory has an unknown dose and unknown sterility. If an injection site becomes hot, swollen and more painful over the following days, or you get a fever, see a doctor the same day. That is how an abscess begins. Do not squeeze it. Redness that spreads quickly, pus, or a fever with chills needs the same urgent care.',
                 },
             ],
         },
@@ -289,6 +297,7 @@ const EN: OpSecContent = {
                         'Spironolactone: WPATH lists 100 to 300 mg a day. It is a water tablet, so expect to pass more urine, feel thirsty, and sometimes feel dizzy on standing up. It raises potassium. Avoid potassium supplements and “low-sodium” salt substitutes while taking it, and have potassium and kidney function checked. In a study of 318 people, high potassium appeared in 1.5% of those aged 45 or under and in 8.9% of those older.',
                         'GnRH agonists, such as leuprorelin and triptorelin: depot injections every one, three or six months that switch off the body’s own testosterone production. They are effective and expensive. Testosterone can rise briefly in the first weeks before it falls.',
                         'Bicalutamide: it blocks the testosterone receptor without lowering testosterone, so a blood test goes on showing a high level. It has caused rare but serious liver injury, and it has hardly been studied in trans people. WPATH advises choosing the better-studied medicines. Anyone taking it needs regular liver tests.',
+                        'Do not stack several testosterone blockers on your own, and do not raise one because the testosterone is not falling fast enough. Each has its own risks, and the combinations have not been studied.',
                     ],
                 },
                 {
@@ -311,6 +320,8 @@ const EN: OpSecContent = {
                         'Some progesterone capsules are made with peanut oil. Do not take them if you are allergic to peanuts.',
                         'Cyproterone is itself a strong progestogen, and medroxyprogesterone is another. Check what you already take before adding one more.',
                         'Rectal use of progesterone capsules is common in the community and has not been studied in trans people.',
+                        'Progesterone is not contraception. It does not reliably stop ovulation, and it does not protect against pregnancy.',
+                        'Progesterone is cleared by the liver. If you have liver disease, tell your prescriber before you start, and have the liver tests they ask for.',
                     ],
                 },
             ],
@@ -357,6 +368,10 @@ const EN: OpSecContent = {
                         'Before an operation: follow what your surgeon and prescriber tell you about pausing hormones. Do not decide this alone.',
                     ],
                 },
+                {
+                    type: 'p',
+                    text: 'Signs of too much differ by medicine: nausea, vomiting, dizziness, drowsiness, a racing heart, or stronger hormone side effects. If you take clearly too much, or a child or pet comes into contact with the medicine, call a poison centre or get medical help right away, and bring the box or packaging. Do not wait to see what happens.',
+                },
             ],
         },
         {
@@ -372,6 +387,8 @@ const EN: OpSecContent = {
                         'On masculinising therapy: testosterone, aiming for 400 to 700 ng/dL (13.9 to 24.3 nmol/L), measured halfway between injections. Add hematocrit before starting, every 3 months in the first year, then once or twice a year. A hematocrit above 0.50 needs a clinician’s attention.',
                         'Units: 1 pg/mL of estradiol is 3.67 pmol/L. 1 nmol/L of testosterone is 28.8 ng/dL. Check which unit your report uses before comparing numbers.',
                         'Timing: have blood taken the same number of hours after a tablet or gel each time. With injections, note the day of the cycle.',
+                        'Half-life and steady state: the half-life is the time the level takes to fall by half. With a fixed interval between doses the level builds up and reaches a steady state after about 4 or 5 half-lives, and then each dose repeats a similar peak and trough.',
+                        'A trough is usually drawn just before the next dose. A peak is drawn at a time that depends on the form and the route. A result means little without the time it was taken, so write it down.',
                         'Ethinylestradiol and conjugated estrogens are not measured by an estradiol test. Someone taking them can show a low estradiol result while actually taking too much.',
                     ],
                 },
@@ -517,6 +534,31 @@ const EN: OpSecContent = {
             ],
         },
         {
+            id: 'liver-gallbladder',
+            title: 'Liver and gallbladder',
+            level: 'advanced',
+            blocks: [
+                {
+                    type: 'p',
+                    text: 'The liver processes estradiol and some testosterone blockers, so it is an organ to watch. Early liver trouble often causes no symptoms at all. When symptoms do appear they can be yellowing of the skin or eyes, dark urine, pale stools, pain in the upper right of the belly, nausea, tiredness or itchy skin.',
+                },
+                {
+                    type: 'ul',
+                    items: [
+                        'Yellowing of the skin or eyes, dark urine, pale stools, or pain in the upper right of the belly that does not pass needs emergency assessment. These can be signs of liver injury: go to an emergency department or call your local emergency number, and do not wait for a routine appointment or a liver test.',
+                        'Alcohol adds to the work the liver has to do. Ask your prescriber what is safe for you while you are on treatment, and take extra care if you already have liver disease.',
+                        'Gallbladder: oral estrogen may raise the risk of gallstones. Pain in the upper right or the upper middle of the belly, especially after eating, with nausea or fever, is a reason to get medical help.',
+                        'Cyproterone and bicalutamide ask more of the liver, so people taking them need the closer liver tests their prescriber orders.',
+                    ],
+                },
+                {
+                    type: 'warn',
+                    kind: 'important',
+                    text: 'Yellowing of the skin or eyes, dark urine, pale stools or pain in the upper right of the belly is an emergency: go to an emergency department or call your local emergency number, and do not wait for a routine appointment. Routine liver tests are arranged separately by your prescriber, and your drinking is worth discussing there too.',
+                },
+            ],
+        },
+        {
             id: 'changes-feminising',
             title: 'Other common changes on feminising therapy',
             level: 'advanced',
@@ -555,20 +597,95 @@ const EN: OpSecContent = {
             ],
         },
         {
+            id: 'bleeding',
+            title: 'Bleeding and period changes',
+            level: 'advanced',
+            blocks: [
+                {
+                    type: 'p',
+                    text: 'On testosterone, periods usually stop within a few months. Breakthrough bleeding is still common: studies report it in up to about one third of people who have used testosterone for longer. Light, occasional bleeding that settles can be written down and raised at your next visit.',
+                },
+                {
+                    type: 'ul',
+                    items: [
+                        'Bleeding that lasts for months, gets heavier, comes with marked pain, happens after sex, or starts again after a year without periods needs to be assessed.',
+                        'When you bleed, rule out pregnancy first. Testosterone is not contraception, and no periods does not mean you cannot become pregnant. A pregnancy test may be needed.',
+                        'Your doctor may look for causes such as a problem with the lining of the womb, a change in the cervix, vaginal dryness and thinning, or an infection. Do not raise or stop your dose on your own to try to stop the bleeding.',
+                        'On estradiol, unusual bleeding such as blood in the urine or stool, bleeding from the genitals, or bruising without a cause needs its source checked. Do not assume it is an ordinary effect of hormones.',
+                    ],
+                },
+                {
+                    type: 'warn',
+                    kind: 'caution',
+                    text: 'Heavy bleeding, such as soaking a pad in an hour or passing large clots, with dizziness, a racing heart, pale skin or fainting, is an emergency. Call an ambulance or go to an emergency department. Persistent, painful or new bleeding after a year without periods needs a doctor, and testosterone is not contraception.',
+                },
+            ],
+        },
+        {
+            id: 'interactions-surgery',
+            title: 'Drug interactions and surgery',
+            level: 'advanced',
+            blocks: [
+                {
+                    type: 'p',
+                    text: "Many medicines change how the body handles hormones. CYP3A4 inducers such as carbamazepine, phenytoin, rifampicin and St John's wort can make the body clear estradiol or a progestogen faster. Other medicines, among them ketoconazole, itraconazole and some HIV medicines, can push the level up or down depending on the medicine. Most of this evidence comes from pharmacokinetic studies, and the real effect differs from person to person.",
+                },
+                {
+                    type: 'ul',
+                    items: [
+                        "Tell your prescriber and pharmacist about every prescription medicine, over-the-counter drug, herbal product and supplement you take, including anti-seizure medicines, antifungals, HIV medicines, anticoagulants and St John's wort.",
+                        'Grapefruit can change how some oral medicines are handled. Check your label or ask a pharmacist whether you need to avoid it.',
+                        'Smoking raises the risk of clots, and alcohol adds work to the liver. Both add to the risks of hormone therapy.',
+                        'Before an operation, a hospital stay or a dental procedure, tell the surgeon, the anaesthetist and the nurses about every hormone, blocker, progestogen and anticoagulant you take. Whether to pause estradiol or testosterone is for the surgical and anaesthetic team to decide. Do not stop on your own.',
+                    ],
+                },
+                {
+                    type: 'warn',
+                    kind: 'caution',
+                    text: 'Do not stop or add a medicine that may interact with your hormones on your own, and do not stop your hormones just because you are having an operation. Clot risk is higher around surgery, and the medical team will arrange prevention. Chest pain, shortness of breath, swelling in one leg or unusual bleeding means getting medical help at once.',
+                },
+            ],
+        },
+        {
+            id: 'sexual-fertility',
+            title: 'Sexual health and fertility',
+            level: 'advanced',
+            blocks: [
+                {
+                    type: 'p',
+                    text: 'Libido varies: some people notice more desire, some less, and some no change. Feminising therapy can make erections less frequent or less firm and lower semen volume; testosterone can cause vaginal dryness, pain with penetration and bleeding. These changes are not always reversible, and they say nothing about your worth.',
+                },
+                {
+                    type: 'ul',
+                    items: [
+                        'Vaginal dryness and pain with sex: water-based or silicone-based lubricant and a vaginal moisturiser can help. Avoid washes and products with perfume or other irritants. If it persists or is severe, ask a clinician about the cause and the local treatments available.',
+                        'Fertility: estradiol and testosterone can suppress fertility, but neither reliably makes anyone sterile. If you might want children, or are not sure, ask about sperm, egg or embryo storage before starting.',
+                        'Fertility may recover after stopping, and it may not recover fully. Storage is easier to arrange before treatment than after.',
+                        'Testosterone is not contraception, and estradiol is not contraception. Pregnancy is possible even when periods have stopped or semen volume has fallen; if you need contraception, discuss a reliable method with a clinician.',
+                    ],
+                },
+                {
+                    type: 'warn',
+                    kind: 'caution',
+                    text: 'Estradiol is not contraception and testosterone is not contraception. A stopped period, lower semen volume or a change in desire proves nothing about fertility. Arrange fertility storage before treatment if you might want children, and ask about contraception separately.',
+                },
+            ],
+        },
+        {
             id: 'red-flags',
             title: 'Stop and get help now',
             level: 'advanced',
             blocks: [
                 {
                     type: 'p',
-                    text: 'For any of these, go to an emergency department or call your local emergency number. Say exactly which hormones you take and how much. It changes what the doctors look for, and they need the truth far more than they care where the medicine came from.',
+                    text: 'For any of these, go to an emergency department or call your local emergency number. Do not drive yourself: ask someone else to take you, or call an ambulance. Say exactly which hormones you take and how much. It changes what the doctors look for, and they need the truth far more than they care where the medicine came from.',
                 },
                 {
                     type: 'ul',
                     items: [
                         'One calf or one leg that is swollen, painful, warm or red. This can be a clot in a vein.',
                         'Sudden shortness of breath, a sharp chest pain that is worse on breathing in, coughing up blood, or fainting. This can be a clot in the lung.',
-                        'A drooping face, weakness or numbness on one side, slurred speech, sudden confusion, or a sudden severe headache. This can be a stroke.',
+                        'A drooping face, weakness or numbness on one side, slurred speech, sudden confusion, or a sudden severe headache. This can be a stroke. Note the time the symptoms began; it matters for treatment.',
                         'Pressure in the chest that spreads to the arm or jaw.',
                         'Sudden loss of vision or double vision.',
                         'Yellow eyes or skin, dark urine, pale stools, or pain under the right ribs with nausea that does not pass. This can be liver injury.',
@@ -576,6 +693,8 @@ const EN: OpSecContent = {
                         'Swollen lips, tongue or throat, hives, or wheezing after a dose. This is an allergic reaction, for example to the oil in a capsule or an injection.',
                         'Coughing, difficulty breathing or a tight throat within minutes of an oil injection.',
                         'An injection site that is hot and swollen with spreading redness, pus or a fever.',
+                        'A high fever with chills, redness around an injection site that spreads quickly, pus, throbbing pain, or a change in alertness. This can be a severe infection.',
+                        'Severe or lasting pain in the belly, a belly that is rigid to the touch, repeated vomiting, or blood in the stool.',
                         'Several days with almost no sleep and racing thoughts, hearing or seeing things that are not there, or thoughts of ending your life.',
                         'A positive pregnancy test while on testosterone.',
                     ],
@@ -811,6 +930,24 @@ const EN: OpSecContent = {
                         'Spratt DI, et al. Subcutaneous Injection of Testosterone Is an Effective and Preferred Alternative to Intramuscular Injection. J Clin Endocrinol Metab. 2017;102(7):2349-2355. PMID 28379417.',
                         'Irwig MS, Childs K, Hancock AB. Effects of testosterone on the transgender male voice. Andrology. 2017;5(1):107-112. PMID 27643399.',
                         'Wierckx K, et al. Short- and long-term clinical skin effects of testosterone treatment in trans men. J Sex Med. 2014;11(1):222-229. PMID 24344810.',
+                    ],
+                },
+                {
+                    type: 'p',
+                    text: 'Liver, bleeding, fertility and interactions:',
+                },
+                {
+                    type: 'ul',
+                    items: [
+                        'Glintborg D, et al. Management of endocrine disease: optimal feminizing hormone treatment in transgender people. Eur J Endocrinol. 2021;185:R49-R63. PMID 34081614.',
+                        'Tangpricha V, den Heijer M. Oestrogen and anti-androgen therapy for transgender women. Lancet Diabetes Endocrinol. 2017;5:291-300. PMID 27916515.',
+                        "T'Sjoen G, et al. Endocrinology of Transgender Medicine. Endocr Rev. 2019;40:97-117. PMID 30307546.",
+                        'Zucker R, et al. Minimizing Venous Thromboembolism in Feminizing Hormone Therapy: Applying Lessons From Cisgender Women and Previous Data. Endocr Pract. 2021;27:621-625. PMID 33819637.',
+                        'Lai TC, et al. Fertility Counseling for Transgender Adolescents: A Review. J Adolesc Health. 2020;66:658-665. PMID 32115323.',
+                        'Chen D, et al. Fertility Preservation for Transgender Adolescents. J Adolesc Health. 2017;61:120-123. PMID 28363716.',
+                        'da Silva ED, et al. Persistent vaginal bleeding during gender-affirming hormone therapy in transgender men. J Endocrinol Invest. 2024;47:2053-2060. PMID 38300501.',
+                        'Grimstad FW, et al. Management of breakthrough bleeding in transgender and gender diverse individuals on testosterone. Am J Obstet Gynecol. 2024;231:534.e1-534.e11. PMID 38876414.',
+                        'Schwartz AR, et al. Approaches to Vaginal Bleeding and Contraceptive Counseling in Transgender and Gender Nonbinary Patients. Obstet Gynecol. 2019;134:81-90. PMID 31188325.',
                     ],
                 },
             ],

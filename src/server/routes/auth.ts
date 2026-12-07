@@ -241,8 +241,14 @@ export async function handleAuthRoute(ctx: RequestContext, jwtSecret: string): P
 
         // Anti-timing leak: Always run a bcrypt comparison even if user doesn't exist
         const dummyHash = '$2a$10$CCCCCCCCCCCCCCCCCCCCC.O0D3I6./CCCCCCCCCCCCCCCCCCCCCCC'; // Randomized-looking dummy
-        const passwordHash = user ? user.password_hash : dummyHash;
-        const passwordValid = await bcrypt.compare(password, passwordHash);
+        // The env-managed Admin row stores the marker 'env_managed', not a
+        // bcrypt hash. Comparing against it returns immediately, which made
+        // the name measurable; fall back to the dummy hash for any row whose
+        // hash is not a real bcrypt string.
+        const storedHash = /^\$2[aby]\$\d{2}\$/.test(String(user?.password_hash ?? ''))
+            ? String(user.password_hash)
+            : dummyHash;
+        const passwordValid = await bcrypt.compare(password, storedHash);
 
         if (!user || !passwordValid) {
             await recordMiss();
@@ -385,6 +391,13 @@ export async function handleAuthRoute(ctx: RequestContext, jwtSecret: string): P
             return jsonError('TOO_LARGE', 'Request body is too large', 413);
         }
         const { username } = (parsedOptionsBody.ok ? parsedOptionsBody.value : {}) as any;
+        // The per-IP bucket slows broad scanning; this one stops a single
+        // name from being probed at the full global budget.
+        if (typeof username === 'string' && username.trim()) {
+            if (!(await checkRateLimit(env, `passkey-options-user:${username.trim().toLowerCase()}`, 10))) {
+                return jsonError('RATE_LIMITED', 'Too many requests', 429, { 'Retry-After': '60' });
+            }
+        }
         const challenge = b64urlEncode(crypto.getRandomValues(new Uint8Array(32)));
         const secret = new TextEncoder().encode(jwtSecret);
 

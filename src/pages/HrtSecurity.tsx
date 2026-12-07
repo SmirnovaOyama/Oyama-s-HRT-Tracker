@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Alert, Busy, Plus, Trash } from '../components/icons';
 import PageHeader, { PAGE_COLUMN } from '../components/PageHeader';
+import PasswordPrompt from '../components/PasswordPrompt';
 import { useTranslation } from '../contexts/LanguageContext';
 import { formatRelative } from '../utils/helpers';
 import { hrtService, HrtDevice, HrtRequest, HrtStatus, HrtTrustedIp } from '../services/hrt';
@@ -30,6 +31,9 @@ const HrtSecurity: React.FC<HrtSecurityProps> = ({ token, onBack }) => {
     const [busy, setBusy] = useState<string | null>(null);
     const [error, setError] = useState<string | null>(null);
     const [codes, setCodes] = useState<Record<string, string>>({});
+    const [approveTarget, setApproveTarget] = useState<{ id: string; code: string } | null>(null);
+    const [reauthError, setReauthError] = useState<string | null>(null);
+    const [reauthBusy, setReauthBusy] = useState(false);
     const [trustIp, setTrustIp] = useState('');
     const [trustLabel, setTrustLabel] = useState('');
     const [trustPassword, setTrustPassword] = useState('');
@@ -80,14 +84,29 @@ const HrtSecurity: React.FC<HrtSecurityProps> = ({ token, onBack }) => {
             setError(t('hrt.code_required'));
             return;
         }
-        return run(`approve:${id}`, async () => {
-            await hrtService.approve(token, id, code);
+        setReauthError(null);
+        setApproveTarget({ id, code });
+    };
+
+    const confirmApprove = async (password: string, code: string) => {
+        const target = approveTarget;
+        if (!target) return;
+        setReauthBusy(true);
+        setReauthError(null);
+        try {
+            await hrtService.approve(token, target.id, target.code, password, code);
             setCodes(previous => {
                 const next = { ...previous };
-                delete next[id];
+                delete next[target.id];
                 return next;
             });
-        });
+            setApproveTarget(null);
+            await load();
+        } catch {
+            setReauthError(t('account.reauth_error'));
+        } finally {
+            setReauthBusy(false);
+        }
     };
 
     const addTrusted = () =>
@@ -113,6 +132,21 @@ const HrtSecurity: React.FC<HrtSecurityProps> = ({ token, onBack }) => {
     return (
         <div className="relative md:pb-32">
             <PageHeader onBack={onBack} title={t('hrt.title')} subtitle={t('hrt.subtitle')} />
+            <PasswordPrompt
+                isOpen={approveTarget !== null}
+                onClose={() => {
+                    setApproveTarget(null);
+                    setReauthError(null);
+                }}
+                onConfirm={(password, code) => void confirmApprove(password, code)}
+                title={t('account.reauth_title')}
+                description={t('account.reauth_desc')}
+                error={reauthError}
+                loading={reauthBusy}
+                masked
+                secondFactor
+                secondFactorOptional
+            />
             <div className={`${PAGE_COLUMN} mt-2 space-y-4`}>
                 {loading ? (
                     <div className="flex justify-center py-16">

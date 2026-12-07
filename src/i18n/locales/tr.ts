@@ -524,6 +524,9 @@ export const TR = {
     'route.oral': 'Ağızdan',
     'route.sublingual': 'Dil altı',
     'route.gel': 'Jel',
+    'route.nasal': 'Burun spreyi',
+    'route.sc': 'Deri altı enjeksiyon',
+    'route.pellet': 'Pelet',
 
     'gel.site.arm': 'Kol',
     'gel.site.thigh': 'Uyluk',
@@ -533,9 +536,6 @@ export const TR = {
     'patch.remove_hint': 'Yalnızca çıkarma zamanını kaydetmeniz yeterlidir; doz giyim süresinden hesaplanır.',
     'route.patchApply': 'Yama uygula',
     'route.patchRemove': 'Yama çıkar',
-    'route.nasal': 'Burun spreyi',
-    'route.sc': 'Deri altı enjeksiyon',
-    'route.pellet': 'Pelet',
 
     'ester.E2': 'Östradiol (E2)',
     'ester.EV': 'Östradiol valerat (EV)',
@@ -1151,6 +1151,8 @@ export const TR = {
     'sync.error.STORAGE_FULL':
         'Sunucunun depolama alanı doldu; yöneticinin müdahale etmesi gerekiyor. Verileriniz bu cihazda güvende.',
     'sync.error.UNREADABLE': 'Buluttaki yedek bozuk ve okunamıyor.',
+    'sync.error.UNSUPPORTED_ENCRYPTION':
+        'Bu bulut yedeği daha yeni bir sürümle oluşturuldu. Okumak için uygulamayı güncelleyin.',
     'sync.error.SCHEMA_OUTDATED':
         'Sunucu veritabanının güncellenmesi gerekiyor; yöneticinin müdahale etmesi gerekiyor. Verileriniz bu cihazda güvende.',
     'sync.last_synced': 'Son eşitleme {time}',

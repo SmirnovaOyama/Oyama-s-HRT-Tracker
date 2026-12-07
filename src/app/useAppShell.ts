@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { type DoseEvent } from '../../logic';
 import { useAuth } from '../contexts/AuthContext';
 import { useDialog } from '../contexts/DialogContext';
@@ -8,6 +8,8 @@ import { useAppData } from '../hooks/useAppData';
 import { useAppNavigation } from '../hooks/useAppNavigation';
 import { useCloudSync } from '../hooks/useCloudSync';
 import { useLiveShareSync } from '../hooks/useLiveShareSync';
+import { buildSyncStateFromStorage } from '../utils/localDataMigration';
+import { hasContent } from '../utils/syncMerge';
 import { shouldShowOnboarding } from '../pages/Onboarding';
 import { useAccountFlows } from './useAccountFlows';
 import { useAppPreferences } from './useAppPreferences';
@@ -94,6 +96,46 @@ export const useAppShell = () => {
         plan: data.plan,
         modelSettings: data.modelSettings,
     });
+
+    // A new account starts empty, which is exactly what the old silent
+    // adoption hid. Offer the signed-out records only after cloud sync has had
+    // a turn, and only when this account has nothing of its own: otherwise a
+    // shared device would push the previous person's history at the next
+    // person without asking. Declining is remembered per account; the Account
+    // page keeps the manual entry point.
+    const promptedUserRef = useRef<string | null>(null);
+    useEffect(() => {
+        if (!user || data.readyScope !== data.scope || showOnboarding) return;
+        if (syncState.status === 'idle' || syncState.status === 'syncing') return;
+        if (promptedUserRef.current === user.id) return;
+        promptedUserRef.current = user.id;
+        const seenKey = `hrt-u${user.id}-local-import-prompted`;
+        if (localStorage.getItem(seenKey)) return;
+        if (!data.localImportSummary.hasAnything) return;
+        if (hasContent(buildSyncStateFromStorage(localStorage, user.id))) return;
+        localStorage.setItem(seenKey, '1');
+        showDialog(
+            'confirm',
+            t('account.local_import_prompt').replace('{n}', String(data.localImportSummary.totalItems)),
+            () => {
+                data.importLocalData();
+            },
+            {
+                title: t('account.local_import_title'),
+                confirmLabel: t('account.local_import_confirm'),
+            },
+        );
+    }, [
+        user,
+        data.readyScope,
+        data.scope,
+        data.localImportSummary,
+        data.importLocalData,
+        syncState.status,
+        showOnboarding,
+        showDialog,
+        t,
+    ]);
 
     const backup = useBackupActions({
         t,

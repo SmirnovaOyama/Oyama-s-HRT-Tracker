@@ -25,7 +25,8 @@ export const isViewGone = ({
         (currentView === 'share' ||
             currentView === 'sessions' ||
             currentView === 'two-factor' ||
-            currentView === 'edit-avatar')) ||
+            currentView === 'edit-avatar' ||
+            currentView === 'account-diagnostics')) ||
     (!devMode &&
         (currentView === 'settings-milk-tea' ||
             currentView === 'settings-cat-states' ||

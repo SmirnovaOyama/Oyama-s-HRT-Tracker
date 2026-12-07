@@ -6,7 +6,7 @@ import {
     type ImportActiveRecords,
     type ImportStorageContext,
 } from '../src/utils/backupImport';
-import { buildExportPayloadFromStorage, modeKeyFor, readTombstonesFromStorage } from '../src/utils/backupState';
+import { buildExportPayloadFromStorage, modeKeyFor, nsFor, readTombstonesFromStorage } from '../src/utils/backupState';
 import { emptyTombstones, type ModeKey, type Tombstones } from '../src/utils/syncMerge';
 import { MemoryStorage } from './memoryStorage';
 
@@ -51,6 +51,17 @@ const template = (id: string, overrides: Record<string, unknown> = {}) => ({
     ...overrides,
 });
 
+const planItem = (id: string, overrides: Record<string, unknown> = {}) => ({
+    id,
+    route: Route.oral,
+    ester: Ester.E2,
+    doseMG: 2,
+    extras: {},
+    everyDays: 1,
+    timesPerDay: 1,
+    ...overrides,
+});
+
 const active = (overrides: Partial<ImportActiveRecords> = {}): ImportActiveRecords => ({
     events: [],
     labResults: [],
@@ -67,6 +78,15 @@ const context = (
 ): ImportStorageContext => ({ storage, owner: OWNER, mode, active: records });
 
 const ids = (records: { id: string }[]) => records.map(record => record.id);
+
+class FailingStorage extends MemoryStorage {
+    failKey: string | null = null;
+
+    override setItem(key: string, value: string): void {
+        if (this.failKey === key) throw new Error('QuotaExceededError');
+        super.setItem(key, value);
+    }
+}
 
 const seedMode = (storage: MemoryStorage, mode: ModeKey, records: Record<string, unknown[]>) => {
     for (const [suffix, value] of Object.entries(records)) {
@@ -134,8 +154,10 @@ describe('production import reconciliation', () => {
         // Process import output is capped like the existing hook did.
         expect(result.weight).toBe(400);
 
-        // Active-mode storage is written by the hook's state effect, not this
-        // helper; tombstones are written here.
+        // Active-mode storage is part of the same transaction as the other
+        // mode, so a quota failure cannot leave tombstones without records.
+        expect(ids(JSON.parse(storage.getItem(key('transfem', 'events'))!))).toEqual(['tf-revived', 'tf-new']);
+        expect(JSON.parse(storage.getItem(key('transfem', 'lab-results'))!)).toEqual([]);
         const tfTombstones = readTombstonesFromStorage(storage, OWNER, 'transfem');
         expect(tfTombstones.events).toEqual({ 'tf-old': NOW });
         expect(tfTombstones.events['tf-revived']).toBeUndefined();
@@ -202,6 +224,54 @@ describe('production import reconciliation', () => {
         expect(tfTombstones.doseTemplates).toEqual({ 'tf-tpl-old': NOW });
     });
 
+    it('does not clear the active mode when a v1 file contains only other-mode records', () => {
+        const storage = new MemoryStorage();
+
+        const result = processImportedDataToStorage(
+            {
+                events: [tEvent('t-only')],
+                labResults: [tLab('t-lab-only')],
+                weight: 75,
+            },
+            context(
+                storage,
+                'transfem',
+                active({
+                    events: [event('tf-old')],
+                    labResults: [lab('tf-lab-old')],
+                }),
+            ),
+            { now: NOW },
+        );
+
+        // The v1 file says nothing about transfem records. It must not be
+        // treated as an authoritative empty set for the active mode.
+        expect(result.events).toBeUndefined();
+        expect(result.labResults).toBeUndefined();
+        expect(result.weight).toBe(75);
+        expect(readTombstonesFromStorage(storage, OWNER, 'transfem').events).toEqual({});
+        expect(readTombstonesFromStorage(storage, OWNER, 'transfem').labResults).toEqual({});
+
+        expect(ids(JSON.parse(storage.getItem(key('transmasc', 'events'))!))).toEqual(['t-only']);
+        expect(ids(JSON.parse(storage.getItem(key('transmasc', 'lab-results'))!))).toEqual(['t-lab-only']);
+    });
+
+    it('refuses a flat v1 file whose only event is invalid', () => {
+        const storage = new MemoryStorage();
+        seedMode(storage, 'transfem', { events: [event('keep-me')] });
+
+        expect(() =>
+            processImportedDataToStorage(
+                { events: [{ nonsense: true }], weight: 80 },
+                context(storage, 'transfem', active({ events: [event('keep-me')] })),
+                { now: NOW },
+            ),
+        ).toThrow(/Missing id|No valid entries/);
+
+        expect(ids(JSON.parse(storage.getItem(key('transfem', 'events'))!))).toEqual(['keep-me']);
+        expect(readTombstonesFromStorage(storage, OWNER, 'transfem').events).toEqual({});
+    });
+
     it('imports a bare v1 event array', () => {
         const storage = new MemoryStorage();
         const result = processImportedDataToStorage([event('bare')], context(storage, 'transfem'), { now: NOW });
@@ -259,6 +329,9 @@ describe('production import reconciliation', () => {
         expect(ids(JSON.parse(storage.getItem(key('transmasc', 'events'))!))).toEqual(['tm-old', 'tm-new']);
         expect(ids(JSON.parse(storage.getItem(key('transmasc', 'lab-results'))!))).toEqual(['tml-old', 'tml-new']);
         expect(ids(JSON.parse(storage.getItem(key('transmasc', 'dose-templates'))!))).toEqual(['tmt-old', 'tmt-new']);
+        expect(ids(JSON.parse(storage.getItem(key('transfem', 'events'))!))).toEqual(['a', 'b']);
+        expect(ids(JSON.parse(storage.getItem(key('transfem', 'lab-results'))!))).toEqual(['l1', 'l2']);
+        expect(ids(JSON.parse(storage.getItem(key('transfem', 'dose-templates'))!))).toEqual(['t1', 't2']);
         const tmTombstones = readTombstonesFromStorage(storage, OWNER, 'transmasc');
         expect(tmTombstones.events).toEqual({});
         expect(tmTombstones.labResults).toEqual({});
@@ -316,31 +389,117 @@ describe('production import reconciliation', () => {
         expect(storage.snapshot()).toBe(afterFirst);
     });
 
-    it('does not deduplicate duplicate ids inside a payload (current behavior)', () => {
-        // Characterization: current sanitizers and import paths preserve
-        // duplicates. This is a known limitation, not a desired invariant.
+    it('rejects duplicate ids instead of importing ambiguous records', () => {
         const storage = new MemoryStorage();
+        const before = storage.snapshot();
         const duplicated = event('dup');
-        const result = processImportedDataToStorage(
-            {
-                modes: {
-                    transfem: { events: [duplicated, duplicated] },
-                },
-            },
-            context(storage, 'transfem'),
-            { now: NOW },
-        );
-        expect(result.events).toHaveLength(2);
-        expect(result.events!.map(record => record.id)).toEqual(['dup', 'dup']);
 
-        const mergeStorage = new MemoryStorage();
-        const merged = mergeImportedDataToStorage(
-            { modes: { transfem: { events: [duplicated, duplicated] } } },
-            context(mergeStorage, 'transfem'),
-            { now: NOW },
-        );
-        expect(merged.events).toHaveLength(2);
-        expect(merged.mergedCount).toBe(2);
+        expect(() =>
+            processImportedDataToStorage(
+                { modes: { transfem: { events: [duplicated, duplicated] } } },
+                context(storage, 'transfem'),
+                { now: NOW },
+            ),
+        ).toThrow(/Duplicate id/);
+        expect(storage.snapshot()).toBe(before);
+
+        expect(() =>
+            mergeImportedDataToStorage(
+                { modes: { transfem: { events: [duplicated, duplicated] } } },
+                context(storage, 'transfem'),
+                { now: NOW },
+            ),
+        ).toThrow(/Duplicate id/);
+        expect(storage.snapshot()).toBe(before);
+    });
+
+    it('rejects an unsupported backup version before writing', () => {
+        const storage = new MemoryStorage();
+        seedMode(storage, 'transfem', { events: [event('old')] });
+        const before = storage.snapshot();
+
+        expect(() =>
+            processImportedDataToStorage(
+                { meta: { version: 999 }, events: [event('new')] },
+                context(storage, 'transfem', active({ events: [event('old')] })),
+                { now: NOW },
+            ),
+        ).toThrow(/Unsupported backup version/);
+        expect(storage.snapshot()).toBe(before);
+    });
+
+    it('rejects unknown lab units, unknown esters, and empty ids instead of coercing them', () => {
+        const cases: { payload: Record<string, unknown>; error: RegExp }[] = [
+            {
+                payload: { modes: { transfem: { labResults: [lab('l', { unit: 'mg/dl' })] } } },
+                error: /Invalid lab unit/,
+            },
+            {
+                payload: { modes: { transfem: { events: [event('e', { ester: 'not-an-ester!' })] } } },
+                error: /Invalid event ester/,
+            },
+            {
+                payload: { modes: { transfem: { events: [event('   ')] } } },
+                error: /Missing id/,
+            },
+        ];
+
+        for (const { payload, error } of cases) {
+            const storage = new MemoryStorage();
+            const before = storage.snapshot();
+            expect(() => processImportedDataToStorage(payload, context(storage, 'transfem'), { now: NOW })).toThrow(
+                error,
+            );
+            expect(storage.snapshot()).toBe(before);
+        }
+    });
+
+    it('rolls back every write when storage fails during a replace import', () => {
+        const storage = new FailingStorage();
+        seedMode(storage, 'transfem', { events: [event('tf-old')] });
+        seedMode(storage, 'transmasc', { events: [tEvent('tm-old')] });
+        seedTombstones(storage, 'transfem', { ...emptyTombstones(), events: { 'tf-old': 1 } });
+        storage.failKey = key('transfem', 'events');
+        const before = storage.snapshot();
+
+        expect(() =>
+            processImportedDataToStorage(
+                {
+                    meta: { version: 2 },
+                    modes: {
+                        transfem: { events: [event('tf-new')], labResults: [lab('tf-lab')] },
+                        transmasc: { events: [tEvent('tm-new')] },
+                    },
+                },
+                context(storage, 'transfem', active({ events: [event('tf-old')] })),
+                { now: NOW },
+            ),
+        ).toThrow('QuotaExceededError');
+        expect(storage.snapshot()).toBe(before);
+    });
+
+    it('rolls back every write when storage fails during a merge import', () => {
+        const storage = new FailingStorage();
+        seedMode(storage, 'transfem', { events: [event('tf-old')] });
+        seedMode(storage, 'transmasc', { events: [tEvent('tm-old')] });
+        seedTombstones(storage, 'transfem', { ...emptyTombstones(), events: { 'tf-old': 1 } });
+        storage.failKey = key('transfem', 'events');
+        const before = storage.snapshot();
+
+        expect(() =>
+            mergeImportedDataToStorage(
+                {
+                    meta: { version: 2 },
+                    modes: {
+                        transfem: { events: [event('tf-new')], labResults: [lab('tf-lab')] },
+                        transmasc: { events: [tEvent('tm-new')] },
+                    },
+                },
+                context(storage, 'transfem', active({ events: [event('tf-old')] })),
+                { now: NOW },
+            ),
+        ).toThrow('QuotaExceededError');
+        expect(storage.snapshot()).toBe(before);
     });
 
     it('rejects malformed and oversized input before any write; check mode never writes', () => {
@@ -359,7 +518,7 @@ describe('production import reconciliation', () => {
                 ctx,
                 { now: NOW },
             ),
-        ).toThrow('No valid entries');
+        ).toThrow(/Invalid event route/);
         expect(storage.snapshot()).toBe(before);
 
         const oversized = {
@@ -422,14 +581,14 @@ describe('production import reconciliation', () => {
         }
         const keys = [...storage.map.keys()];
         expect(keys).toEqual(expect.arrayContaining(Object.keys(credentials)));
-        expect(keys.sort()).toEqual(Object.keys(credentials).sort());
+        expect(keys.filter(name => !name.startsWith('hrt-')).sort()).toEqual(Object.keys(credentials).sort());
     });
 
     it('ignores unknown top-level and unknown record fields, and unknown modes', () => {
         const storage = new MemoryStorage();
         const result = processImportedDataToStorage(
             {
-                meta: { version: 999, exportedAt: 'synthetic' },
+                meta: { version: 2, exportedAt: 'synthetic' },
                 futureCriticalField: { anything: true },
                 modes: {
                     transfem: { events: [{ ...event('known'), mystery: 'drop-me' }] },
@@ -442,7 +601,7 @@ describe('production import reconciliation', () => {
 
         expect(ids(result.events!)).toEqual(['known']);
         expect(result.events![0]).not.toHaveProperty('mystery');
-        expect(storage.getItem(key('transfem', 'events'))).toBeNull();
+        expect(ids(JSON.parse(storage.getItem(key('transfem', 'events'))!))).toEqual(['known']);
         expect(storage.getItem('hrt-usynthetic-user-other-events')).toBeNull();
     });
 
@@ -486,6 +645,59 @@ describe('production import reconciliation', () => {
         expect(readTombstonesFromStorage(mergeStorage, OWNER, 'transfem').events).toEqual({});
     });
 
+    it('refuses to replace the active mode when every imported record is invalid', () => {
+        const storage = new MemoryStorage();
+        seedMode(storage, 'transfem', {
+            events: [event('keep-me')],
+            'lab-results': [lab('keep-lab')],
+        });
+
+        expect(() =>
+            processImportedDataToStorage(
+                {
+                    modes: {
+                        transfem: {
+                            events: [{ nonsense: true }],
+                            labResults: [{ nonsense: true }],
+                        },
+                        // Without this, the import is empty and the existing
+                        // "No valid entries" guard already refuses it.
+                        transmasc: { events: [tEvent('other-mode')] },
+                    },
+                    weight: 80,
+                },
+                context(storage, 'transfem', active({ events: [event('keep-me')], labResults: [lab('keep-lab')] })),
+                { now: NOW },
+            ),
+        ).toThrow(/Missing id|No valid entries/);
+
+        expect(ids(JSON.parse(storage.getItem(key('transfem', 'events'))!))).toEqual(['keep-me']);
+        expect(ids(JSON.parse(storage.getItem(key('transfem', 'lab-results'))!))).toEqual(['keep-lab']);
+        expect(readTombstonesFromStorage(storage, OWNER, 'transfem').events).toEqual({});
+    });
+
+    it('refuses a v2 active array with any invalid record', () => {
+        const storage = new MemoryStorage();
+        seedMode(storage, 'transfem', { events: [event('keep-me')] });
+
+        expect(() =>
+            processImportedDataToStorage(
+                {
+                    modes: {
+                        transfem: { events: [event('new-valid'), { nonsense: true }] },
+                        transmasc: { events: [tEvent('other-mode')] },
+                    },
+                    weight: 80,
+                },
+                context(storage, 'transfem', active({ events: [event('keep-me')] })),
+                { now: NOW },
+            ),
+        ).toThrow(/Missing id|No valid entries/);
+
+        expect(ids(JSON.parse(storage.getItem(key('transfem', 'events'))!))).toEqual(['keep-me']);
+        expect(readTombstonesFromStorage(storage, OWNER, 'transfem').events).toEqual({});
+    });
+
     it('does not emit an out-of-range imported dose', () => {
         // Sanity check that the L2 harness is exercising the real sanitizer.
         const result = processImportedDataToStorage(
@@ -493,6 +705,132 @@ describe('production import reconciliation', () => {
             context(new MemoryStorage(), 'transfem'),
         );
         expect(result.events![0].doseMG).toBe(DOSE_MG_MAX);
+    });
+});
+
+describe('plan and model values in an ordinary import', () => {
+    it('restores plan, model settings, and an explicit PK clear on replace', () => {
+        const storage = new MemoryStorage();
+        const plan = [planItem('p1'), planItem('p2', { everyDays: 3.5 })];
+        const modelSettings = {
+            calibrationMethod: 'ekf' as const,
+            calibrationHistoryMode: 'forward' as const,
+            ageBeta: true,
+        };
+
+        const result = processImportedDataToStorage(
+            {
+                meta: { version: 2 },
+                modes: {
+                    transfem: { plan, planUpdatedAt: 1_700_000_000_000 },
+                    transmasc: {
+                        plan: [planItem('tm-plan', { route: Route.injection, ester: Ester.TE })],
+                        planUpdatedAt: 1_700_000_000_050,
+                    },
+                },
+                pkParams: null,
+                pkParamsUpdatedAt: 1_700_000_000_100,
+                modelSettings,
+                modelSettingsUpdatedAt: 1_700_000_000_200,
+            },
+            context(storage, 'transfem'),
+            { now: NOW },
+        );
+
+        expect(result.plan).toEqual(plan);
+        expect(JSON.parse(storage.getItem(key('transfem', 'plan'))!)).toEqual(plan);
+        expect(storage.getItem(key('transfem', 'plan-at'))).toBe('1700000000000');
+
+        expect(JSON.parse(storage.getItem(key('transmasc', 'plan'))!)).toHaveLength(1);
+        expect(storage.getItem(key('transmasc', 'plan-at'))).toBe('1700000000050');
+
+        expect(result.pkParams).toBeNull();
+        expect(storage.getItem(nsFor(OWNER, 'pk-params'))).toBeNull();
+        expect(storage.getItem(nsFor(OWNER, 'pk-params-at'))).toBe('1700000000100');
+
+        expect(result.modelSettings).toEqual(modelSettings);
+        expect(storage.getItem(nsFor(OWNER, 'cal-method'))).toBe('ekf');
+        expect(storage.getItem(nsFor(OWNER, 'cal-history-mode'))).toBe('forward');
+        expect(storage.getItem(nsFor(OWNER, 'age-beta'))).toBe('true');
+        expect(storage.getItem(nsFor(OWNER, 'model-settings-at'))).toBe('1700000000200');
+    });
+
+    it('merges plans and scalars by timestamp, so a newer lower weight and PK clear win', () => {
+        const storage = new MemoryStorage();
+        storage.setItem(key('transfem', 'plan'), JSON.stringify([planItem('old-plan')]));
+        storage.setItem(key('transfem', 'plan-at'), '1000');
+        storage.setItem(nsFor(OWNER, 'weight'), '80');
+        storage.setItem(nsFor(OWNER, 'weight-at'), '1000');
+        storage.setItem(nsFor(OWNER, 'pk-params'), JSON.stringify({ e2_kClear: 0.3 }));
+        storage.setItem(nsFor(OWNER, 'pk-params-at'), '1000');
+        storage.setItem(nsFor(OWNER, 'cal-method'), 'mipd');
+        storage.setItem(nsFor(OWNER, 'cal-history-mode'), 'retrospective');
+        storage.setItem(nsFor(OWNER, 'age-beta'), 'false');
+        storage.setItem(nsFor(OWNER, 'model-settings-at'), '1000');
+
+        const incomingPlan = [planItem('new-plan')];
+        const modelSettings = {
+            calibrationMethod: 'bayes' as const,
+            calibrationHistoryMode: 'retrospective' as const,
+            ageBeta: true,
+        };
+        const result = mergeImportedDataToStorage(
+            {
+                modes: { transfem: { plan: incomingPlan, planUpdatedAt: 2000 } },
+                weight: 70,
+                weightUpdatedAt: 2000,
+                pkParams: null,
+                pkParamsUpdatedAt: 2000,
+                modelSettings,
+                modelSettingsUpdatedAt: 2000,
+            },
+            context(storage, 'transfem', active({ weight: 80 })),
+            { now: NOW },
+        );
+
+        expect(result.plan).toEqual(incomingPlan);
+        expect(result.weight).toBe(70);
+        expect(result.pkParams).toBeNull();
+        expect(result.modelSettings).toEqual(modelSettings);
+
+        expect(JSON.parse(storage.getItem(key('transfem', 'plan'))!)).toEqual(incomingPlan);
+        expect(storage.getItem(key('transfem', 'plan-at'))).toBe('2000');
+        expect(storage.getItem(nsFor(OWNER, 'weight'))).toBe('70');
+        expect(storage.getItem(nsFor(OWNER, 'weight-at'))).toBe('2000');
+        expect(storage.getItem(nsFor(OWNER, 'pk-params'))).toBeNull();
+        expect(storage.getItem(nsFor(OWNER, 'pk-params-at'))).toBe('2000');
+        expect(storage.getItem(nsFor(OWNER, 'cal-method'))).toBe('bayes');
+        expect(storage.getItem(nsFor(OWNER, 'model-settings-at'))).toBe('2000');
+    });
+
+    it('does not let an older merge overwrite a newer plan or scalar', () => {
+        const storage = new MemoryStorage();
+        storage.setItem(key('transfem', 'plan'), JSON.stringify([planItem('current-plan')]));
+        storage.setItem(key('transfem', 'plan-at'), '2000');
+        storage.setItem(nsFor(OWNER, 'weight'), '80');
+        storage.setItem(nsFor(OWNER, 'weight-at'), '2000');
+        storage.setItem(nsFor(OWNER, 'pk-params'), JSON.stringify({ e2_kClear: 0.3 }));
+        storage.setItem(nsFor(OWNER, 'pk-params-at'), '2000');
+
+        const result = mergeImportedDataToStorage(
+            {
+                modes: { transfem: { plan: [planItem('stale-plan')], planUpdatedAt: 1000 } },
+                weight: 60,
+                weightUpdatedAt: 1000,
+                pkParams: null,
+                pkParamsUpdatedAt: 1000,
+            },
+            context(storage, 'transfem', active({ weight: 80 })),
+            { now: NOW },
+        );
+
+        expect(result.plan).toBeUndefined();
+        expect(result.weight).toBeUndefined();
+        expect(result.pkParams).toBeUndefined();
+        expect(JSON.parse(storage.getItem(key('transfem', 'plan'))!)[0].id).toBe('current-plan');
+        expect(storage.getItem(key('transfem', 'plan-at'))).toBe('2000');
+        expect(storage.getItem(nsFor(OWNER, 'weight'))).toBe('80');
+        expect(storage.getItem(nsFor(OWNER, 'pk-params'))).not.toBeNull();
     });
 });
 

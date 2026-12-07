@@ -49,7 +49,9 @@ export function normalizeSyncState(payload: unknown): SyncState {
         state.birthYear = p.birthYear as number | null;
     }
     if (typeof p.birthYearUpdatedAt === 'number') state.birthYearUpdatedAt = p.birthYearUpdatedAt;
-    if (p.pkParams && typeof p.pkParams === 'object') state.pkParams = p.pkParams;
+    // `null` is an explicit clear, not a missing value. Dropping it here let an
+    // older cloud object win the merge and restore parameters the user removed.
+    if (p.pkParams === null || (p.pkParams && typeof p.pkParams === 'object')) state.pkParams = p.pkParams;
     if (typeof p.pkParamsUpdatedAt === 'number') state.pkParamsUpdatedAt = p.pkParamsUpdatedAt;
     if (p.modelSettings && typeof p.modelSettings === 'object') state.modelSettings = p.modelSettings;
     if (typeof p.modelSettingsUpdatedAt === 'number') state.modelSettingsUpdatedAt = p.modelSettingsUpdatedAt;

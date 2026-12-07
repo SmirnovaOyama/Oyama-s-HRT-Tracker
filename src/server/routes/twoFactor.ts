@@ -108,6 +108,17 @@ export async function handleTwoFactorRoute(
             return jsonError('INVALID_CREDENTIALS', 'Incorrect password', 401);
         }
 
+        // A passkey or backup-code account has a second factor even though it
+        // has no TOTP secret yet. Enrolling TOTP replaces that recovery path
+        // (it wipes backup codes), so the caller must prove the factor they
+        // already hold instead of only the password.
+        if (!existing.totp_secret) {
+            const step = await checkStepUp(env, userId, jwtSecret, parsedBody.value);
+            if (step !== 'ok') {
+                return jsonError('STEP_UP_REQUIRED', 'Enrolling 2FA requires the current second factor', 403);
+            }
+        }
+
         // Re-enrolment is additionally a credential *replacement*, so it
         // also needs a code from the authenticator being replaced — the
         // same proof DELETE /api/user/2fa asks for.

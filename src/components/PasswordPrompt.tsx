@@ -15,6 +15,8 @@ interface PasswordPromptProps {
     masked?: boolean;
     /** Ask for the current TOTP or backup code alongside the password. */
     secondFactor?: boolean;
+    /** Permit an empty code for accounts without a second factor. */
+    secondFactorOptional?: boolean;
     /** What the password is for (a backup, a passkey), when one page asks for
      *  several: a new one moves the line under the row pressed for it. */
     anchorKey?: string | number;
@@ -35,6 +37,7 @@ const PasswordPrompt = ({
     loading,
     masked,
     secondFactor,
+    secondFactorOptional,
     anchorKey,
 }: PasswordPromptProps) => {
     const { t } = useTranslation();
@@ -60,7 +63,7 @@ const PasswordPrompt = ({
             aria-labelledby={`${id}-title`}
             onSubmit={e => {
                 e.preventDefault();
-                if (password && (!secondFactor || code) && !loading) onConfirm(password, code);
+                if (password && (!secondFactor || secondFactorOptional || code) && !loading) onConfirm(password, code);
             }}
         >
             <div className="inline-prompt-text basis-full">
@@ -107,7 +110,7 @@ const PasswordPrompt = ({
                 </button>
                 <button
                     type="submit"
-                    disabled={!password || (!!secondFactor && !code) || loading}
+                    disabled={!password || (!!secondFactor && !secondFactorOptional && !code) || loading}
                     className="btn-primary btn-sm"
                 >
                     {t('btn.ok')}

@@ -3,9 +3,12 @@
 > **Audience:** AI coding agents and the people directing them. Read this file
 > before changing code.
 >
-> **Scope:** Oyama's HRT Tracker v1.5.4, commit `1491f56`, 2026-11-25. If this
-> file disagrees with the code, the code wins. Update this file in the same
-> pull request when a change makes part of it wrong.
+> **Scope:** Oyama's HRT Tracker v1.6.0 (final release, 2026-12-07; rc10 was
+> the final candidate). Production stays on `v1.5.3`; `main` carries the
+> 1.5.4 line until the agreed 1.6.0 integration. If this
+> file disagrees with the code, the code wins.
+> Update this file in the same pull request when a change makes part of it
+> wrong.
 >
 > **Language:** English only, deliberately. `README.md` and `CONTRIBUTING.md`
 > stay bilingual for human readers. This page is the shared machine-readable
@@ -79,39 +82,39 @@ Important product constraints:
 
 ### Source and entry points
 
-| Path                      | Responsibility                                                                                                                              |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `index.tsx`               | Browser entry; mounts `src/App.tsx`.                                                                                                        |
-| `src/App.tsx`             | Provider composition only; mounts `src/app/AppContent`.                                                                                     |
-| `src/app/`                | App shell: providers, data/navigation composition, view switch, guards, preferences, account flows, backup actions, plan logging.           |
-| `src/pages/`              | One file or subfolder per screen. Admin lives in `src/pages/admin/`.                                                                        |
-| `src/components/`         | Shared UI, charts, forms, icons, and doodles.                                                                                               |
-| `src/contexts/`           | React context: auth, language, HRT mode, dialogs, pixel cat.                                                                                |
-| `src/hooks/`              | App data, cloud sync, navigation, live-share sync, and small UI hooks.                                                                      |
-| `src/routes/lazyPages.ts` | Lazy page imports and chunk-retry wrapper; Home, Onboarding, and PublicShare stay eager.                                                    |
-| `src/services/`           | API client and client-side auth, backup, sharing, crypto, export, F2F, HRT, and admin calls.                                                |
-| `src/utils/`              | Shared helpers: backup import/export/merge, plan/regimen, crypto compatibility, units, formatting, and UI utilities.                        |
-| `src/utils/sync/`         | Tombstone, normalize, merge, and fingerprint helpers for cloud revisions; `syncMerge.ts` is a façade.                                       |
-| `src/i18n/`               | `locales/` (one UI-string pack per language), `translations.ts` (aggregator), `share.ts` (share-page copy), `locale.ts` (locale detection). |
-| `src/data/developers.ts`  | Credits data for the developer wall.                                                                                                        |
-| `src/constants.ts`        | Shared UI constants.                                                                                                                        |
-| `logic.ts`                | Compatibility façade for the pharmacokinetic model; implementation lives in `src/domain/`.                                                  |
-| `src/domain/`             | Dose/lab types, PK modules, calibration, simulation, hormone features, advisory rules, crypto, and model validation.                        |
-| `shbg.ts`                 | Optional estradiol protein binding and dynamic SHBG turnover model. Pure, not wired into the UI; off by default.                            |
-| `worker.ts`               | Worker entry: static assets, middleware, auth gate, rate limits, `/api/*` dispatch, D1/R2 access, and `scheduled()`.                        |
-| `src/server/routes/`      | Route handlers for public, auth, user profile, sessions, 2FA, passkeys, shares, content, and admin APIs.                                    |
-| `toolApi.ts`              | `/api/tool/v1/*` contract: version, login fields, snapshot routes.                                                                          |
-| `contentStore.ts`         | Content-row SQL shared by the website and tool APIs, including retention pruning.                                                           |
-| `backupPolicy.ts`         | Cloud-backup size cap, revision count, and retention horizons. Shared by client and Worker.                                                 |
-| `passwordStrength.ts`     | Password length/byte limits and strength estimate. Shared by client and Worker.                                                             |
-| `shareExpiry.ts`          | Share-link expiry bounds and the security-window check. Shared by client and Worker.                                                        |
-| `shareSnapshotSchema.ts`  | Rebuilds and validates a share snapshot from untrusted input; used before encryption and after decryption.                                  |
-| `f2f.ts`                  | F2F cohort registry: seats, member keys, CLI codes, and escrow envelopes.                                                                   |
-| `hrtPairing.ts`           | `hrt://` pairing, device fingerprints, holds, and trusted IPs.                                                                              |
-| `requestInput.ts`         | Client-address extraction and bounded JSON body reads for the Worker.                                                                       |
-| `workerUtil.ts`           | JSON/error responses, SHA-256, hex and base64, and constant-time compare for the Worker modules.                                            |
-| `communityVote.ts`        | Community funding vote constants, option ids, window, and tally rules. Shared by the page and the Worker.                                   |
-| `communityVoteServer.ts`  | `/api/vote` handlers: public tally, account eligibility, and ballot upsert.                                                                 |
+| Path                      | Responsibility                                                                                                                                  |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `index.tsx`               | Browser entry; mounts `src/App.tsx`.                                                                                                            |
+| `src/App.tsx`             | Provider composition only; mounts `src/app/AppContent`.                                                                                         |
+| `src/app/`                | App shell: providers, data/navigation composition, view switch, guards, preferences, account flows, backup actions, plan logging.               |
+| `src/pages/`              | One file or subfolder per screen. Admin lives in `src/pages/admin/`.                                                                            |
+| `src/components/`         | Shared UI, charts, forms, icons, and doodles.                                                                                                   |
+| `src/contexts/`           | React context: auth, language, HRT mode, dialogs, pixel cat.                                                                                    |
+| `src/hooks/`              | App data, cloud sync, navigation, live-share sync, and small UI hooks.                                                                          |
+| `src/routes/lazyPages.ts` | Lazy page imports and chunk-retry wrapper; Home, Onboarding, and PublicShare stay eager.                                                        |
+| `src/services/`           | API client and client-side auth, backup, sharing, crypto, export, F2F, HRT, and admin calls.                                                    |
+| `src/utils/`              | Shared helpers: backup import/export/merge, plan/regimen, crypto compatibility, units, formatting, and UI utilities.                            |
+| `src/utils/sync/`         | Tombstone, normalize, merge, and fingerprint helpers for cloud revisions; `syncMerge.ts` is a façade.                                           |
+| `src/i18n/`               | `locales/` (one UI-string pack per language), `translations.ts` (aggregator), `share.ts` (share-page copy), `locale.ts` (locale detection).     |
+| `src/data/developers.ts`  | Credits data for the developer wall.                                                                                                            |
+| `src/constants.ts`        | Shared UI constants.                                                                                                                            |
+| `logic.ts`                | Compatibility façade for the pharmacokinetic model; implementation lives in `src/domain/`.                                                      |
+| `src/domain/`             | Dose/lab types, PK modules, calibration, simulation, hormone features, advisory rules, crypto, and model validation.                            |
+| `shbg.ts`                 | constant binding used by the default simulation (free/bioavailable E2) plus an opt-in dynamic SHBG turnover model; pure, not wired into the UI. |
+| `worker.ts`               | Worker entry: static assets, middleware, auth gate, rate limits, `/api/*` dispatch, D1/R2 access, and `scheduled()`.                            |
+| `src/server/routes/`      | Route handlers for public, auth, user profile, sessions, 2FA, passkeys, shares, content, and admin APIs.                                        |
+| `toolApi.ts`              | `/api/tool/v1/*` contract: version, login fields, snapshot routes.                                                                              |
+| `contentStore.ts`         | Content-row SQL shared by the website and tool APIs, including retention pruning.                                                               |
+| `backupPolicy.ts`         | Cloud-backup size cap, revision count, and retention horizons. Shared by client and Worker.                                                     |
+| `passwordStrength.ts`     | Password length/byte limits and strength estimate. Shared by client and Worker.                                                                 |
+| `shareExpiry.ts`          | Share-link expiry bounds and the security-window check. Shared by client and Worker.                                                            |
+| `shareSnapshotSchema.ts`  | Rebuilds and validates a share snapshot from untrusted input; used before encryption and after decryption.                                      |
+| `f2f.ts`                  | F2F cohort registry: seats, member keys, CLI codes, and escrow envelopes.                                                                       |
+| `hrtPairing.ts`           | `hrt://` pairing, device fingerprints, holds, and trusted IPs.                                                                                  |
+| `requestInput.ts`         | Client-address extraction and bounded JSON body reads for the Worker.                                                                           |
+| `workerUtil.ts`           | JSON/error responses, SHA-256, hex and base64, and constant-time compare for the Worker modules.                                                |
+| `communityVote.ts`        | Community funding vote constants, option ids, window, and tally rules. Shared by the page and the Worker.                                       |
+| `communityVoteServer.ts`  | `/api/vote` handlers: public tally, account eligibility, and ballot upsert.                                                                     |
 
 ### Supporting directories
 
@@ -119,7 +122,7 @@ Important product constraints:
 | ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
 | `migrations/`                                               | D1 schema history. `0000`–`0019` exist at this snapshot. Add the next number; never edit a shipped migration.         |
 | `wrangler.toml`                                             | Worker entry, assets binding, D1/R2 bindings, rate-limit bindings, and cron trigger.                                  |
-| `src-tauri/`                                                | Tauri 1.8 desktop shell (Rust). It wraps the same web build; it is not a second frontend.                             |
+| `src-tauri/`                                                | Tauri 2.x desktop shell (Rust). It wraps the same web build; it is not a second frontend.                             |
 | `hrt-server/`                                               | Optional Node 22 raw TLS adapter for the `hrt/1` protocol. Disabled unless `HRT_RAW_ENABLED=1`.                       |
 | `docker/`, `Dockerfile`, `compose.yaml`                     | Self-hosted image and startup/migration reconciliation.                                                               |
 | `tests/`                                                    | Vitest tests (`tests/**/*.test.ts`, Node environment).                                                                |
@@ -260,7 +263,7 @@ handlers live in `src/server/routes/` and the root server modules listed below.
 | Tool           | protected `/api/tool/v1/*`                                                                                 | `toolApi.ts`                        |
 | F2F            | `/api/f2f/*`                                                                                               | `f2f.ts`                            |
 | HRT pairing    | `/api/hrt/*`                                                                                               | `hrtPairing.ts`                     |
-| Scheduled      | `scheduled()` every 6 hours: expired sessions, shares, pairing rows, F2F sweep                             | `worker.ts`                         |
+| Scheduled      | `scheduled()` every 6 hours: expired sessions, shares, WebAuthn challenges, F2F sweep                      | `worker.ts`                         |
 
 ### Shared server helpers
 
@@ -300,16 +303,16 @@ handlers live in `src/server/routes/` and the root server modules listed below.
 The implementation lives in `src/domain/`; `logic.ts` only re-exports the public
 surface for existing imports and tests. Key concepts:
 
-| Concept             | Meaning                                                                                 |
-| ------------------- | --------------------------------------------------------------------------------------- |
-| `Route`             | `sublingual`, `injection`, `patchApply`, `patchRemove`, `gel`, `oral`.                  |
-| `Ester`             | Estradiol esters, CPA, unmodelled adjunct drugs, and testosterone esters.               |
-| `DoseEvent`         | A dose at a time in hours, with route, ester, amount, and route-specific extras.        |
-| `SimulationResult`  | Sampled concentration curves for E2, CPA, and T.                                        |
-| `LabResult`         | A measured level with unit, assay, and time.                                            |
-| `CalibrationMethod` | `off`, `ekf`, `ou_kalman`, `mipd`, `bayes`; calibration fits E2 to the user's own labs. |
-| `PKCustomParams`    | User-editable model parameters, validated by `sanitizePKParams`.                        |
-| `UNMODELLED_DRUGS`  | Adjunct drugs with no level model; they appear in logs but draw no curve.               |
+| Concept             | Meaning                                                                                                                                                           |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Route`             | `sublingual`, `injection`, `patchApply`, `patchRemove`, `gel`, `oral`, `nasal`, `sc`, `pellet`.                                                                   |
+| `Ester`             | Estradiol esters, CPA, unmodelled adjunct drugs, and testosterone esters.                                                                                         |
+| `DoseEvent`         | A dose at a time in hours, with route, ester, amount, and route-specific extras.                                                                                  |
+| `SimulationResult`  | Sampled concentration curves plus optional SHBG/HPG/body-composition/lipid/VTE/transmasculine fields; the exact default shape is under review in audit F-09/F-10. |
+| `LabResult`         | A measured level with unit, assay, and time.                                                                                                                      |
+| `CalibrationMethod` | `off`, `ekf`, `ou_kalman`, `mipd`, `bayes`; calibration fits E2 to the user's own labs.                                                                           |
+| `PKCustomParams`    | User-editable model parameters, validated by `sanitizePKParams`.                                                                                                  |
+| `UNMODELLED_DRUGS`  | Adjunct drugs with no level model; they appear in logs but draw no curve.                                                                                         |
 
 Rules for model changes:
 
@@ -318,8 +321,12 @@ Rules for model changes:
   code) in the pull request and explain how the curve changes.
 - Do not tune parameters to make a test pass. Tests are evidence, not a target.
 - `tests/literature.test.ts` contains `it.fails` cases for known gaps against
-  published data. When a change fixes one, the test starts failing; change
-  `it.fails` to `it`.
+  published data. Every expected-failure test must carry a
+  `TRACKED GAP F11-0N (important)` annotation next to it and be listed in the
+  rc1 audit (`docs/superpowers/2026-11-27-1.6-rc1-audit.md`); the guard test
+  `tests/literatureGapTracking.test.ts` keeps the two in sync. When a change
+  fixes one, the test starts failing; change `it.fails` to `it` and remove the
+  tracked-gap entry only after the fix has its own cited evidence.
 - The model is shared by the UI and tests. Keep it free of React and DOM code.
 
 ### Browser storage and backups
@@ -552,6 +559,8 @@ PR template instead of replacing it.
 | [`wiki/Deployment-Docker.md`](../wiki/Deployment-Docker.md)                                       | Docker install and operations.                                       |
 | [`wiki/Deployment-VPS.md`](../wiki/Deployment-VPS.md)                                             | VPS and reverse-proxy setup.                                         |
 | [`wiki/Recent-Updates.md`](../wiki/Recent-Updates.md)                                             | Last 40 merged pull requests and security-relevant changes.          |
+| [`wiki/AI-Contributors.md`](../wiki/AI-Contributors.md)                                           | Short contributor and commit checklist.                              |
+| [`docs/superpowers/2026-11-27-1.6-rc1-audit.md`](./superpowers/2026-11-27-1.6-rc1-audit.md)       | Actionable 1.6-rc1 audit findings, severity, and fix windows.        |
 | [`docs/tool-interface/TOOL_API.md`](./tool-interface/TOOL_API.md)                                 | `/api/tool/v1` contract.                                             |
 | [`docs/hrt-protocol/F2F_SERVICE.md`](./hrt-protocol/F2F_SERVICE.md)                               | F2F cohort service and raw protocol.                                 |
 | [`docs/backup-schema-audit/BACKUP_TEST_VECTORS.md`](./backup-schema-audit/BACKUP_TEST_VECTORS.md) | Website/tools backup acceptance vectors.                             |
@@ -580,6 +589,72 @@ PR template instead of replacing it.
 - **Tool API** — `/api/tool/v1`, the HTTP surface for the CLI.
 - **Escrow** — an operator-provisioned OpenPGP key pair whose private part is
   stored as an AES-GCM envelope under `HRT_ESCROW_KEY`.
+
+## 12. The 1.6 release-candidate train
+
+`main` is the stable line and stays at 1.5.4 during the rc cycle, except for
+the explicitly agreed rc10 final integration. Work for 1.6
+happens on `release/1.6-rc`, a beta line that is allowed to be unstable. Merge
+`main` into the rc branch in small, frequent steps; do not save up one large
+conflict for the end. **Do not merge the rc line into `main` during the rc
+cycle except the explicitly agreed rc10 final integration.** `main` auto-deploys the live site; an unstable rc reaching production
+would be a disservice to users. Another maintainer has stated they will reject
+any PR that merges an rc into `main` and revert direct commits to `main`. The
+final release is a separate, explicitly agreed event — not an automatic step
+after rc10.
+
+The ten stages are tags on that one branch, not ten branches:
+
+| Stage     | What happens                                                                                                                                                       |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| rc1       | Baseline and full audit only. No findings are fixed; they are written to the audit file.                                                                           |
+| rc2 – rc5 | Fix the prioritized findings: technical debt, AI-generated cruft, and security work.                                                                               |
+| rc6       | Add the bilingual HRT medicines, effects and safety guide in Settings → About.                                                                                     |
+| rc7       | Bring signed-out record import and read-only local storage diagnostics to the rc line.                                                                             |
+| rc8       | Redesign the community-vote donation card: Monero QR, grouped address, quieter Trocador section.                                                                   |
+| rc9       | Post-quantum and compatibility transition: versioned envelopes, hybrid hrt/1 device auth, Tor/I2P fixes. No unrelated churn.                                       |
+| rc10      | Final candidate: integrate `main`, close the release blockers, cut `1.6.0-rc.10`. Released as `1.6.0`. Merging into `main` requires explicit maintainer agreement. |
+
+Current stage 1.6.0 (final release; rc10 was the final candidate): the release
+merges `main`
+into the rc line so the release carries both the rc7–rc9 work and main's UI
+work (update log, one-tap pickers, forecast chip, Tauri 2.x), then closes the
+release blockers: WebAuthn user verification, step-up for TOTP enrolment,
+HRT pairing rate limits, passkey-option throttling, the Admin-name timing
+oracle, account-deletion cleanup, quick-dose/supply tombstones, and the
+passkey-option lookup bucket. Cloud uploads stay compatible with older
+clients: a cleartext backup is accepted with `warning: PLAINTEXT_BACKUP` and
+encrypted on the next save, while `ENFORCE_ENCRYPTED_BACKUPS=1` restores the
+strict reject. This stage does not change envelopes or device-auth formats.
+`release/1.6-rc8.5` follows the `release/1.6-rc5.5` checkpoint precedent: a
+version bump with no tag or release.
+
+Rules for agents working on this train:
+
+1. rc1 produces evidence and a ranked list, not patches. The audit file is
+   [`docs/superpowers/2026-11-27-1.6-rc1-audit.md`](./superpowers/2026-11-27-1.6-rc1-audit.md);
+   it is the single source of truth for findings, severity, and fix window.
+2. Implement rc2 – rc5 work in small commits under the theme of one finding.
+   Every fix carries its test and the verification command in the audit file.
+3. Do not pull later-stage work forward without a maintainer's explicit call.
+   Slow stages are a feature, not dead time.
+4. Deployments use the latest published stable tag (`v1.5.3` today; `main` is
+   1.5.4 but has no 1.5.4 tag until 1.6.0 merges) until the final 1.6.0 release. Never deploy `main`
+   or the rc branch to a production instance.
+5. `scripts/set_version.py` only accepts `X.Y.Z` in `--update` mode and
+   `.github/workflows/release.yml` only matches `vX.Y.Z` tags. The rc tag names
+   (`v1.6-rc1` … `v1.6-rc10`) are intentionally outside that pattern, so rc
+   stages do not fire a release. Do not "fix" this to trigger a publish.
+   The supported RC bump is manual: update all six version fields
+   (`package.json`, the two `version` fields in `package-lock.json`,
+   `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml`, and the app package in
+   `src-tauri/Cargo.lock`), then run `python3 scripts/set_version.py --check`.
+   Never pass an rc string to `--update`, and do not widen the release tag
+   pattern to publish an rc.
+6. Untracked work in `.planning/`, `.playwright-mcp/`, and
+   `docs/superpowers/plans|specs/` belongs to the maintainer. Read it if
+   relevant, never modify or delete it. A root checkout containing those
+   directories may fail `format:check`; the isolated rc worktree does not.
 
 ---
 

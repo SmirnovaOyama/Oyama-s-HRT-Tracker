@@ -23,11 +23,16 @@ export function sanitizeTombstoneMap(raw: unknown): TombstoneMap {
 
 export function sanitizeTombstones(raw: unknown): Tombstones {
     const src = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
-    return {
+    const out: Tombstones = {
         events: sanitizeTombstoneMap(src.events),
         labResults: sanitizeTombstoneMap(src.labResults),
         doseTemplates: sanitizeTombstoneMap(src.doseTemplates),
     };
+    // Local-only kinds stay absent unless the stored value actually had them,
+    // so exports and cloud payloads keep their historical shape.
+    if ('quickDoses' in src) out.quickDoses = sanitizeTombstoneMap(src.quickDoses);
+    if ('supplies' in src) out.supplies = sanitizeTombstoneMap(src.supplies);
+    return out;
 }
 
 /** Drop expired entries, then the oldest ones once the per-kind ceiling is hit. */
@@ -43,11 +48,14 @@ export function pruneTombstoneMap(map: TombstoneMap, now: number): TombstoneMap 
 }
 
 export function pruneTombstones(t: Tombstones, now: number): Tombstones {
-    return {
+    const out: Tombstones = {
         events: pruneTombstoneMap(t.events, now),
         labResults: pruneTombstoneMap(t.labResults, now),
         doseTemplates: pruneTombstoneMap(t.doseTemplates, now),
     };
+    if (t.quickDoses) out.quickDoses = pruneTombstoneMap(t.quickDoses, now);
+    if (t.supplies) out.supplies = pruneTombstoneMap(t.supplies, now);
+    return out;
 }
 
 export function mergeTombstoneMaps(a: TombstoneMap, b: TombstoneMap): TombstoneMap {

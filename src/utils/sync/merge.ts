@@ -153,6 +153,10 @@ export function mergeSyncStates(local: SyncState, remote: SyncState | null): Mer
                 local.modes[m].deletions.doseTemplates,
                 remote.modes[m].deletions.doseTemplates,
             ),
+            // Per-device lists are not synced; their tombstones must survive a
+            // cloud merge or a deleted shortcut comes back on the next persist.
+            quickDoses: local.modes[m].deletions.quickDoses,
+            supplies: local.modes[m].deletions.supplies,
         };
         merged.modes[m] = {
             events: mergeKind('events', local.modes[m].events, remote.modes[m].events, deletions.events, stats),
@@ -184,7 +188,17 @@ export function mergeSyncStates(local: SyncState, remote: SyncState | null): Mer
         }
     }
 
-    const weight = resolveScalar(local.weight, local.weightUpdatedAt, remote.weight, remote.weightUpdatedAt);
+    // A fresh device reports 70 kg with the floor stamp. That is the form
+    // default, not a measurement, so it must not beat a real unstamped weight.
+    // Keep it when it is all either side has, so merging two defaults is still
+    // a no-op instead of dropping the value from the merged state.
+    const localIsDefaultWeight = local.weightUpdatedAt <= 1 && local.weight === 70;
+    const remoteIsDefaultWeight = remote.weightUpdatedAt <= 1 && remote.weight === 70;
+    const localWeight =
+        localIsDefaultWeight && remote.weight !== undefined && !remoteIsDefaultWeight ? undefined : local.weight;
+    const remoteWeight =
+        remoteIsDefaultWeight && local.weight !== undefined && !localIsDefaultWeight ? undefined : remote.weight;
+    const weight = resolveScalar(localWeight, local.weightUpdatedAt, remoteWeight, remote.weightUpdatedAt);
     merged.weight = weight.value;
     merged.weightUpdatedAt = weight.at;
 

@@ -417,6 +417,9 @@ export const JA = {
     'route.oral': '経口 (Oral)',
     'route.sublingual': '舌下 (Sublingual)',
     'route.gel': 'ジェル',
+    'route.nasal': '点鼻',
+    'route.sc': '皮下注射',
+    'route.pellet': 'ペレット',
 
     'gel.site.arm': '腕 (Arm)',
     'gel.site.thigh': '大腿 (Thigh)',
@@ -426,9 +429,6 @@ export const JA = {
     'patch.remove_hint': '除去時刻のみ記録すれば、用量は貼付時間に基づいて自動計算されます。',
     'route.patchApply': 'パッチ貼付',
     'route.patchRemove': 'パッチ除去',
-    'route.nasal': '点鼻',
-    'route.sc': '皮下注射',
-    'route.pellet': 'ペレット',
 
     'ester.E2': 'エストラジオール (E2)',
     'ester.EV': '吉草酸エストラジオール (EV)',
@@ -855,6 +855,8 @@ export const JA = {
     'sync.error.STORAGE_FULL':
         'サーバーの保存容量が上限に達しています。管理者の対応が必要です。データはこの端末に安全に保存されています。',
     'sync.error.UNREADABLE': 'クラウド上のバックアップが破損していて読み込めません。',
+    'sync.error.UNSUPPORTED_ENCRYPTION':
+        'このクラウドバックアップは新しいバージョンで作成されました。アプリを更新してから読み込んでください。',
     'sync.error.SCHEMA_OUTDATED':
         'サーバーのデータベースが更新されていません。管理者の対応が必要です。データはこの端末に安全に保存されています。',
     'sync.last_synced': '最終同期 {time}',

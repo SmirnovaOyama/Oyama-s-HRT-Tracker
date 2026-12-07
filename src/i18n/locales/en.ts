@@ -617,6 +617,9 @@ export const EN_BASE = {
     'route.oral': 'Oral',
     'route.sublingual': 'Sublingual',
     'route.gel': 'Gel',
+    'route.nasal': 'Nasal spray',
+    'route.sc': 'Subcutaneous',
+    'route.pellet': 'Pellet',
 
     'gel.site.arm': 'Arm',
     'gel.site.thigh': 'Thigh',
@@ -635,9 +638,6 @@ export const EN_BASE = {
     'patch.remove_hint': 'You only need to record the removal time; dose is derived from wear duration.',
     'route.patchApply': 'Patch apply',
     'route.patchRemove': 'Patch remove',
-    'route.nasal': 'Nasal spray',
-    'route.sc': 'Subcutaneous injection',
-    'route.pellet': 'Pellet',
 
     'ester.E2': 'Estradiol (E2)',
     'ester.EV': 'Estradiol valerate (EV)',
@@ -950,6 +950,42 @@ export const EN_BASE = {
         "Your records stay on this device with your account, and come back when you sign in again. While you're signed out, the app shows only what you record after signing out.",
     'account.sign_out_confirm_clear':
         'Signing out removes this account\u2019s local health records from this device. Encrypted cloud backups stay in your account and can be restored after you sign in again.',
+    'account.local_import_title': 'Import records saved while signed out',
+    'account.local_import_desc':
+        'This device has {n} items saved while you were signed out. If they are yours, importing merges them into this account; the signed-out copy stays on this device.',
+    'account.local_import_empty': 'No signed-out records found on this device.',
+    'account.local_import_prompt':
+        'This device has {n} items saved while you were signed out. If they are yours, import them into this account. They will be merged with what you already have here.',
+    'account.local_import_confirm': 'Import',
+    'account.local_import_success':
+        'Imported the signed-out records into this account. The signed-out copy is still on this device.',
+    'account.local_import_nothing': 'Nothing new to import.',
+    'account.local_import_failed': 'Could not import the signed-out records.',
+    'account.storage_diagnostics_title': 'Storage diagnostics',
+    'account.storage_diagnostics_desc':
+        'See what this browser still holds and download a raw recovery snapshot. Read-only.',
+    'diagnostics.title': 'Storage diagnostics',
+    'diagnostics.warning':
+        'This page only reads this browser. The export contains unencrypted health records, so keep the file private. Do not clear site data before saving it.',
+    'diagnostics.local_title': 'Signed-out records on this device',
+    'diagnostics.current_account_title': 'This account on this device',
+    'diagnostics.other_accounts_title': 'Other accounts on this device',
+    'diagnostics.no_current_account': 'This account has no local health keys on this device.',
+    'diagnostics.no_other_accounts': 'No other account health data was found in this browser.',
+    'diagnostics.account_label': 'Account',
+    'diagnostics.events': 'Dose records',
+    'diagnostics.lab_results': 'Lab results',
+    'diagnostics.dose_templates': 'Dose templates',
+    'diagnostics.plan': 'Plan items',
+    'diagnostics.quick_doses': 'Quick doses',
+    'diagnostics.supplies': 'Supplies',
+    'diagnostics.total_items': 'Items in signed-out storage',
+    'diagnostics.keys': 'Stored keys',
+    'diagnostics.empty': 'No health data was found in the signed-out storage of this browser.',
+    'diagnostics.export_title': 'Download recovery snapshot',
+    'diagnostics.export_desc':
+        'Downloads a JSON file with the raw values of health keys only. It does not import or upload anything.',
+    'diagnostics.export_btn': 'Download JSON',
     'auth.sign_in': 'Sign in',
     'auth.sign_up': 'Sign up',
     'auth.username': 'Username',
@@ -984,6 +1020,10 @@ export const EN_BASE = {
     'account.change_password_backups_note':
         'Backups saved before the change open only with your old password; the next sync saves a fresh one under the new password. Other devices will be signed out.',
     'account.change_password_done': 'Password changed. Other devices have been signed out.',
+    'account.change_password_backup_warning':
+        'Password changed, but the cloud backup could not be re-encrypted with the new password. Keep your old password, or export your data before you sign out everywhere.',
+    'account.change_password_share_warning':
+        'Password changed, but some live share links could not be re-sealed with the new password. They will stop updating; open each link again or create a new one.',
     'avatar.change': 'Change',
     'avatar.remove': 'Remove',
     'avatar.remove_confirm': 'Remove your avatar? Nobody will be able to see it any more.',
@@ -1052,6 +1092,8 @@ export const EN_BASE = {
     'account.delete_backup_confirm': 'Delete this backup?',
     'account.delete_backup_failed': 'Failed to delete backup.',
     'account.load_backup_failed': 'Failed to load backup.',
+    'account.plaintext_backup_warning':
+        'This older backup is stored without encryption. This device will encrypt it on its next save. If you did not create it, delete it.',
     'account.danger_zone': 'Danger zone',
     'account.backup_doses': 'Doses',
     'account.backup_weight': 'Weight',
@@ -1100,6 +1142,10 @@ export const EN_BASE = {
     'account.2fa_verify': 'Open your authenticator app and enter the 6-digit code shown:',
     'account.2fa_code': 'Verification code',
     'account.step_up_hint': 'Enter an authenticator code, or use a single-use backup code instead.',
+    'account.reauth_title': 'Confirm it’s you',
+    'account.reauth_desc':
+        'Enter your current password. If two-factor authentication is on, enter a current authenticator or backup code too.',
+    'account.reauth_error': 'The password or verification code was not accepted. Please try again.',
     'account.2fa_enable_btn': 'Enable 2FA',
     'account.2fa_enabled_success': 'Two-factor authentication enabled!',
     'account.2fa_disabled_success': 'Two-factor authentication disabled.',
@@ -1247,6 +1293,7 @@ export const EN_BASE = {
     'sync.error.STORAGE_FULL':
         'The server is out of storage; the operator needs to act. Your data is safe on this device.',
     'sync.error.UNREADABLE': 'The backup in the cloud is damaged and can’t be read.',
+    'sync.error.UNSUPPORTED_ENCRYPTION': 'This cloud backup was made by a newer version. Update the app to read it.',
     'sync.error.SCHEMA_OUTDATED':
         'The server database needs an update; the operator needs to act. Your data is safe on this device.',
     'sync.last_synced': 'Last synced {time}',
@@ -1417,14 +1464,16 @@ export const EN_BASE = {
     'vote.tally.final_note': 'This is an advisory vote; the maintainers will carry out the result.',
     'vote.donation.title': 'Donate',
     'vote.donation.body':
-        'Monero and Bitcoin are the defaults. You can search for another coin below; it is converted to Monero before payout, so the project only holds Monero. Donations are split according to the final result above.',
+        'Monero and Bitcoin are supported directly. Donations are split according to the final result above.',
     'vote.donation.copy': 'Copy',
     'vote.donation.copied': 'Copied',
     'vote.donation.direct_note': 'Direct transfer, no swap. Check the first and last four characters before sending.',
     'vote.donation.bitcoin': 'Donate with Bitcoin',
     'vote.donation.other': 'Other currencies',
-    'vote.donation.ticker_placeholder': 'Coin (e.g. eth, usdt)',
-    'vote.donation.network_placeholder': 'Network (e.g. Mainnet, TRC20)',
+    'vote.donation.ticker_label': 'Coin',
+    'vote.donation.network_label': 'Network',
+    'vote.donation.ticker_placeholder': 'e.g. eth, usdt',
+    'vote.donation.network_placeholder': 'e.g. Mainnet, TRC20',
     'vote.donation.continue': 'Continue to Trocador',
     'vote.donation.creating': 'Creating order…',
     'vote.donation.invoice_failed': 'Could not create the swap order. Please try again later.',
@@ -1455,5 +1504,4 @@ export const EN_BASE = {
 
 export const EN = {
     ...EN_BASE,
-    'app.title': 'HRT Tracker',
 } as const;

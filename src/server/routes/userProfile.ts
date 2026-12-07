@@ -108,7 +108,7 @@ export async function handleUserProfileRoute(
                 'Retry-After': '60',
             });
         if (typeof password !== 'string') return jsonError('INVALID_CREDENTIALS', 'Incorrect password', 401);
-        const user = (await env.DB.prepare('SELECT password_hash, created_at FROM users WHERE id = ?')
+        const user = (await env.DB.prepare('SELECT password_hash, created_at, username FROM users WHERE id = ?')
             .bind(userId)
             .first()) as any;
 
@@ -139,6 +139,11 @@ export async function handleUserProfileRoute(
             env.DB.prepare('DELETE FROM backup_codes WHERE user_id = ?').bind(userId),
             env.DB.prepare('DELETE FROM f2f_cli_codes WHERE user_id = ?').bind(userId),
             env.DB.prepare('DELETE FROM community_vote_ballots WHERE user_id = ?').bind(userId),
+            env.DB.prepare('DELETE FROM hrt_devices WHERE user_id = ?').bind(userId),
+            env.DB.prepare('DELETE FROM hrt_trusted_ips WHERE user_id = ?').bind(userId),
+            env.DB.prepare('DELETE FROM hrt_pair_requests WHERE user_id = ?').bind(userId),
+            env.DB.prepare('DELETE FROM login_backoff WHERE account = ?').bind(String(user.username).toLowerCase()),
+            env.DB.prepare('DELETE FROM hrt_holds WHERE username_key = ?').bind(String(user.username).toLowerCase()),
             env.DB.prepare(
                 "UPDATE f2f_keys SET status = 'revoked', public_key = '', revoked_at = ?, updated_at = ? WHERE user_id = ?",
             ).bind(deletedAt, deletedAt, userId),

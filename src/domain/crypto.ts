@@ -1,5 +1,16 @@
 import { aesGcmDecrypt, aesGcmEncrypt, pbkdf2Sha256, randomBytes } from '../utils/cryptoCompat';
 import { MAX_DECOMPRESSED_BACKUP_BYTES, decompressGzipWithLimit } from '../services/boundedDecompression';
+import {
+    BACKUP_EXPORT_ENVELOPE_VERSION,
+    BACKUP_EXPORT_SUITE,
+    CLOUD_ENVELOPE_ITERATIONS,
+    CLOUD_ENVELOPE_KDF,
+    CLOUD_ENVELOPE_SUITE,
+    CLOUD_ENVELOPE_VERSION,
+    isSupportedExportEnvelope,
+    readBackupEnvelope,
+    type CloudEnvelope,
+} from '../../backupEnvelope';
 
 // --- Compression Utilities ---
 
@@ -37,12 +48,14 @@ export async function encryptData(text: string, customPassword?: string): Promis
     const password = customPassword || buffToBase64(randomBytes(12));
     const salt = randomBytes(16);
     const iv = randomBytes(12);
-    const iterations = 600000;
+    const iterations = CLOUD_ENVELOPE_ITERATIONS;
     const key = await generateKey(password, salt, iterations);
     const encrypted = await aesGcmEncrypt(key, iv, new TextEncoder().encode(text));
 
     const bundle = {
         encrypted: true,
+        v: BACKUP_EXPORT_ENVELOPE_VERSION,
+        suite: BACKUP_EXPORT_SUITE,
         iv: buffToBase64(iv),
         salt: buffToBase64(salt),
         iter: iterations,
@@ -58,6 +71,11 @@ export async function decryptData(jsonString: string, password: string): Promise
     try {
         const bundle = JSON.parse(jsonString);
         if (!bundle.encrypted) return jsonString;
+
+        // A future/foreign suite must fail closed. Treating an unknown suite
+        // as the legacy AES-GCM shape would only produce a confusing auth
+        // failure, or worse, invite a fallback that silently downgrades.
+        if (!isSupportedExportEnvelope(bundle)) return null;
 
         const salt = base64ToBuff(bundle.salt);
         const iv = base64ToBuff(bundle.iv);
@@ -91,31 +109,40 @@ export async function decryptData(jsonString: string, password: string): Promise
 // The salt is the user's stable id, so the key is consistent across devices
 // and survives username changes (a password change re-derives a new key).
 
-export interface CloudBundle {
-    cloud: 1;
-    iv: string;
-    data: string;
-}
+export type CloudBundle = CloudEnvelope;
 
 // Derive the AES-GCM key from the password + a stable per-user salt,
 // returning the raw key bytes (base64) for caching on this device. The raw key
 // can decrypt backups but cannot be used to authenticate, so caching it is
 // strictly safer than caching the password itself.
-export async function deriveCloudKey(password: string, userId: string): Promise<string> {
+export async function deriveCloudKey(
+    password: string,
+    userId: string,
+    iterations: number = CLOUD_ENVELOPE_ITERATIONS,
+): Promise<string> {
     const enc = new TextEncoder();
-    const raw = await pbkdf2Sha256(enc.encode(password), enc.encode(`hrt-cloud-v1:${userId}`), 600000, 32);
+    const safeIterations =
+        Number.isSafeInteger(iterations) && iterations >= 100000 && iterations <= 1000000
+            ? iterations
+            : CLOUD_ENVELOPE_ITERATIONS;
+    const raw = await pbkdf2Sha256(enc.encode(password), enc.encode(`hrt-cloud-v1:${userId}`), safeIterations, 32);
     return buffToBase64(raw);
 }
 
 export function isCloudEncrypted(obj: any): obj is CloudBundle {
-    return !!(obj && obj.cloud === 1 && typeof obj.iv === 'string' && typeof obj.data === 'string');
+    return readBackupEnvelope(obj).kind === 'encrypted';
 }
 
 export async function encryptCloudPayload(plaintext: string, rawKeyB64: string): Promise<CloudBundle> {
     const iv = randomBytes(12);
     const encrypted = await aesGcmEncrypt(base64ToBuff(rawKeyB64), iv, new TextEncoder().encode(plaintext));
     return {
+        // Frozen legacy discriminator: older clients only recognise `cloud: 1`.
         cloud: 1,
+        v: CLOUD_ENVELOPE_VERSION,
+        suite: CLOUD_ENVELOPE_SUITE,
+        kdf: CLOUD_ENVELOPE_KDF,
+        iter: CLOUD_ENVELOPE_ITERATIONS,
         iv: buffToBase64(iv),
         data: buffToBase64(encrypted),
     };
@@ -123,7 +150,8 @@ export async function encryptCloudPayload(plaintext: string, rawKeyB64: string):
 
 export async function decryptCloudPayload(bundle: any, rawKeyB64: string): Promise<string | null> {
     try {
-        if (!isCloudEncrypted(bundle)) return null;
+        const envelope = readBackupEnvelope(bundle);
+        if (envelope.kind !== 'encrypted') return null;
         const decrypted = await aesGcmDecrypt(
             base64ToBuff(rawKeyB64),
             base64ToBuff(bundle.iv),

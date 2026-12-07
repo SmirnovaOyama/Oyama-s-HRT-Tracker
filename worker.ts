@@ -3,7 +3,7 @@ import bcrypt from 'bcryptjs';
 import { MAX_CLOUD_BACKUP_BYTES } from './backupPolicy';
 import { getContent, listContent, storeContent } from './contentStore';
 import { addToolLoginFields, handleToolProtected } from './toolApi';
-import { handleHrtWeb, hrtDeviceMatchesToken } from './hrtPairing';
+import { handleHrtWeb, hrtDeviceMatchesToken, sweepHrtPairing } from './hrtPairing';
 import { handleF2fWeb, sweepF2fCohorts } from './f2f';
 import {
     DosageShareSnapshot,
@@ -53,9 +53,9 @@ export type { Env } from './src/server/env';
 // switched itself off.
 //
 // Every caller asks for some requests-per-minute ceiling; the binding whose
-// class matches is used. A missing binding is a configuration hole, not a
-// runtime condition, and it fails OPEN so a mis-deployed self-hosted instance
-// still serves — it is logged once per isolate so it can't stay quiet.
+// class matches is used. A missing binding is a configuration hole, logged once
+// per isolate; local and self-hosted instances fall back to a per-isolate memory
+// limiter instead of disabling throttling. A binding error denies the request.
 import { checkRateLimit } from './src/server/rateLimit';
 import {
     allowedPasskeyOrigins,
@@ -176,6 +176,9 @@ export type ApiErrorCode =
     | 'STORAGE_FULL'
     | 'SCHEMA_OUTDATED'
     | 'MIGRATION_REQUIRED'
+    | 'ENCRYPTION_REQUIRED'
+    | 'UNSUPPORTED_ENCRYPTION'
+    | 'INVALID_ENCRYPTION'
     | 'SERVICE_UNAVAILABLE'
     | 'UNAVAILABLE'
     | 'UPSTREAM_ERROR'
@@ -648,6 +651,19 @@ export default {
 
                 // --- hrt pairing web UI (same session auth) ---
                 if (url.pathname.startsWith('/api/hrt/')) {
+                    // Pairing approval asks for the account password and a
+                    // second factor; without a bucket this became an
+                    // unthrottled oracle for both.
+                    if (!(await checkRateLimit(env, `hrt:${userId}`, 10))) {
+                        return jsonError(
+                            'RATE_LIMITED',
+                            'Too many HRT pairing requests. Please try again later.',
+                            429,
+                            {
+                                'Retry-After': '60',
+                            },
+                        );
+                    }
                     const userRow = (await env.DB.prepare('SELECT id, username FROM users WHERE id = ?')
                         .bind(userId)
                         .first()) as { id: string; username: string } | null;
@@ -655,6 +671,7 @@ export default {
                     const hrtResponse = await handleHrtWeb(request, env, url, {
                         userId: String(userRow.id),
                         username: String(userRow.username),
+                        jwtSecret,
                     });
                     if (hrtResponse) return withSecurityHeaders(hrtResponse);
                     return jsonError('NOT_FOUND', 'Not found', 404);
@@ -693,6 +710,7 @@ export default {
                     const f2fResponse = await handleF2fWeb(request, env, url, {
                         userId: String(userRow.id),
                         username: String(userRow.username),
+                        jwtSecret,
                     });
                     if (f2fResponse) return withSecurityHeaders(f2fResponse);
                     return jsonError('NOT_FOUND', 'Not found', 404);
@@ -950,6 +968,11 @@ export default {
                     await sweepF2fCohorts(env);
                 } catch (e) {
                     console.error('Failed to sweep F2F cohorts:', e);
+                }
+                try {
+                    await sweepHrtPairing(env);
+                } catch (e) {
+                    console.error('Failed to sweep HRT pairing state:', e);
                 }
             })(),
         );

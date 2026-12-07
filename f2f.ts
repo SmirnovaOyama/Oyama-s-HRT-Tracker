@@ -16,6 +16,7 @@ import * as openpgp from 'openpgp';
 import { getClientIP, readSmallJsonBody } from './requestInput';
 import type { Env } from './worker';
 import { isMemorialAccount } from './src/server/userHelpers';
+import { checkReauth } from './src/server/stepUp';
 import { b64decode, b64encode, constantTimeEqual, error, json, nowSeconds, randomHex, sha256Hex } from './workerUtil';
 
 const COHORT_SIZE = 100;
@@ -41,6 +42,7 @@ const encoder = new TextEncoder();
 export interface F2fUser {
     userId: string;
     username: string;
+    jwtSecret: string;
 }
 
 class F2fError extends Error {
@@ -365,6 +367,15 @@ async function uploadKey(env: Env, request: Request, user: F2fUser): Promise<Res
     const parsed = await readBody(request, MAX_PUBLIC_KEY_BYTES + 8 * 1024);
     if ('response' in parsed) return parsed.response;
 
+    const reauth = await checkReauth(env, user.userId, user.jwtSecret, parsed.value);
+    if (reauth !== 'ok') {
+        return error(
+            reauth === 'required' ? 'STEP_UP_REQUIRED' : 'STEP_UP_INVALID',
+            'current password and second factor are required to change keys',
+            403,
+        );
+    }
+
     const publicKey = normalizePublicKey(parsed.value.public_key);
     const fingerprint = normalizeFingerprint(parsed.value.fingerprint);
     if (!publicKey || !fingerprint) {
@@ -415,7 +426,10 @@ async function uploadKey(env: Env, request: Request, user: F2fUser): Promise<Res
         return error('KEY_EXISTS', 'this fingerprint is already registered', 409);
     }
 
-    const count = await env.DB.prepare('SELECT COUNT(*) AS n FROM f2f_keys WHERE user_id = ?')
+    // Retired keys remain for decrypting old cohort messages. Only active keys
+    // consume the rotation allowance, so 20 rotations cannot lock the account
+    // out of ever registering again.
+    const count = await env.DB.prepare("SELECT COUNT(*) AS n FROM f2f_keys WHERE user_id = ? AND status = 'active'")
         .bind(user.userId)
         .first();
     if (Number(count?.n ?? 0) >= MAX_KEYS_PER_USER) {
@@ -458,6 +472,14 @@ async function changeKeyStatus(
 ): Promise<Response> {
     const parsed = await readBody(request, 8 * 1024);
     if ('response' in parsed) return parsed.response;
+    const reauth = await checkReauth(env, user.userId, user.jwtSecret, parsed.value);
+    if (reauth !== 'ok') {
+        return error(
+            reauth === 'required' ? 'STEP_UP_REQUIRED' : 'STEP_UP_INVALID',
+            'current password and second factor are required to change keys',
+            403,
+        );
+    }
     const keyId = typeof parsed.value.key_id === 'string' ? parsed.value.key_id.trim().toLowerCase() : '';
     if (!KEY_ID.test(keyId)) {
         return error('INVALID_REQUEST', 'a valid key id is required', 400);

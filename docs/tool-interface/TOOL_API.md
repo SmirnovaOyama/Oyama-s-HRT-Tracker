@@ -131,7 +131,10 @@ account is `404` `NO_SNAPSHOT`, never `403` and never the row.
 
 Stores `{ "data": <opaque JSON> }` as a new revision and prunes with the same
 retention policy as `/api/content`. The 2 MiB body cap and the
-`content-write:<userId>` rate limit (20/min) apply.
+`content-write:<userId>` rate limit (20/min) apply. The tool API keeps the
+payload opaque: it accepts the encrypted `{cloud:1,...}` bundle, a legacy
+plaintext snapshot, or any JSON, and it does not apply
+`ENFORCE_ENCRYPTED_BACKUPS`. Clients should send ciphertext.
 
 Optional conditional write:
 

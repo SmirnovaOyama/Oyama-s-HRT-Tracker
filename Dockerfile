@@ -27,6 +27,7 @@ COPY --from=build /app/toolApi.ts ./toolApi.ts
 COPY --from=build /app/hrtPairing.ts ./hrtPairing.ts
 COPY --from=build /app/f2f.ts ./f2f.ts
 COPY --from=build /app/backupPolicy.ts ./backupPolicy.ts
+COPY --from=build /app/backupEnvelope.ts ./backupEnvelope.ts
 COPY --from=build /app/shareSnapshotSchema.ts ./shareSnapshotSchema.ts
 COPY --from=build /app/passwordStrength.ts ./passwordStrength.ts
 COPY --from=build /app/requestInput.ts ./requestInput.ts
@@ -59,6 +60,7 @@ COPY --from=build /app/src/server/storageBudget.ts ./src/server/storageBudget.ts
 COPY --from=build /app/src/server/webauthn.ts ./src/server/webauthn.ts
 COPY --from=build /app/src/server/webauthnChallenges.ts ./src/server/webauthnChallenges.ts
 COPY --from=build /app/src/server/validation.ts ./src/server/validation.ts
+COPY --from=build /app/src/utils/username.ts ./src/utils/username.ts
 COPY --from=build /app/src/server/userHelpers.ts ./src/server/userHelpers.ts
 COPY --from=build /app/migrations ./migrations
 COPY --from=build /app/dist ./dist
@@ -66,6 +68,12 @@ COPY --from=build /app/hrt-server ./hrt-server
 COPY docker/mark-applied-migrations.sql ./docker/mark-applied-migrations.sql
 COPY docker/reconcile.mjs ./docker/reconcile.mjs
 COPY docker/entrypoint.sh ./docker/entrypoint.sh
+
+# workerd loads its trust store from the system; the slim base image ships
+# without one, so `wrangler dev` aborts with "No CA certificates were loaded".
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
 
 RUN mkdir -p /data \
     && chmod +x ./docker/entrypoint.sh \

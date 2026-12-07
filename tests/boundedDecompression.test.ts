@@ -1,10 +1,16 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { gzipSync } from 'node:zlib';
-import { decompressGzipWithLimit } from '../src/services/boundedDecompression';
+import { decompressGzipWithLimit, setDecompressionFallbackForTests } from '../src/services/boundedDecompression';
 
 const gzip = (text: string): Uint8Array => new Uint8Array(gzipSync(Buffer.from(text)));
 
-describe('bounded gzip decompression', () => {
+describe.each([
+    ['native streams', false],
+    ['fflate fallback', true],
+])('bounded gzip decompression (%s)', (_label, fallback) => {
+    beforeEach(() => setDecompressionFallbackForTests(fallback));
+    afterEach(() => setDecompressionFallbackForTests(false));
+
     it('returns the output when it is exactly at the limit', async () => {
         const output = await decompressGzipWithLimit(gzip('hello'), 5);
         expect(new TextDecoder().decode(output)).toBe('hello');
@@ -12,6 +18,10 @@ describe('bounded gzip decompression', () => {
 
     it('rejects the first byte over the limit', async () => {
         await expect(decompressGzipWithLimit(gzip('hello'), 4)).rejects.toThrow('decompressed output is too large');
+    });
+
+    it('rejects malformed gzip input instead of hanging', async () => {
+        await expect(decompressGzipWithLimit(new Uint8Array([1, 2, 3]), 10)).rejects.toBeTruthy();
     });
 
     it('applies the limit to the total output of concatenated gzip members', async () => {

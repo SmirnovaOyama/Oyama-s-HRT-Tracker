@@ -1,7 +1,7 @@
 import { SignJWT, jwtVerify } from 'jose';
 import bcrypt from 'bcryptjs';
 
-import { checkRateLimit } from '../rateLimit';
+import { checkRateLimit, passwordCheckAllowed } from '../rateLimit';
 import { getClientIP, MAX_JSON_BODY_BYTES, readSmallBody, readSmallJsonBody } from '../../../requestInput';
 import { sha256Hex } from '../../../workerUtil';
 import { isJsonObject, sanitizeEncryptedShareSnapshot } from '../../../shareSnapshotSchema';
@@ -233,9 +233,15 @@ export async function handleSharesRoute(
                 typeof update.id !== 'string' ||
                 update.id.length < 1 ||
                 update.id.length > 64 ||
+                typeof update.baseUpdatedAt !== 'number' ||
+                !Number.isFinite(update.baseUpdatedAt) ||
+                update.baseUpdatedAt < 0 ||
                 seenIds.has(update.id)
             ) {
-                return shareJson({ code: 'INVALID_REQUEST', message: 'Each update needs a unique id' }, 400);
+                return shareJson(
+                    { code: 'INVALID_REQUEST', message: 'Each update needs a unique id and baseUpdatedAt' },
+                    400,
+                );
             }
             seenIds.add(update.id);
             const sealed = sanitizeEncryptedShareSnapshot(update.encryptedSnapshot);
@@ -247,20 +253,32 @@ export async function handleSharesRoute(
                     `UPDATE dosage_shares
                SET snapshot_json = ?, updated_at = ?
                WHERE id = ? AND user_id = ? AND is_live = 1 AND encrypted = 1
-                 AND (expires_at IS NULL OR expires_at > ?)`,
-                ).bind(JSON.stringify(sealed.envelope), nowSeconds, update.id, userId, nowSeconds),
+                 AND updated_at = ? AND (expires_at IS NULL OR expires_at > ?)`,
+                ).bind(
+                    JSON.stringify(sealed.envelope),
+                    nowSeconds,
+                    update.id,
+                    userId,
+                    Math.floor(update.baseUpdatedAt / 1000),
+                    nowSeconds,
+                ),
             );
         }
         const results = statements.length > 0 ? await env.DB.batch(statements) : [];
         const updated = results.reduce((count, result) => count + (result.meta.changes ?? 0), 0);
-        return shareJson({ updated, updatedAt: nowSeconds * 1000 });
+        const conflicts = results
+            .map((result, index) => ((result.meta.changes ?? 0) === 0 ? (body.updates as any[])[index].id : null))
+            .filter((id): id is string => id !== null);
+        return shareJson({ updated, updatedAt: nowSeconds * 1000, conflicts });
     }
 
     // Re-seal live link keys after a password change. The cloud key that
     // seals them comes from the password, so without this every live
     // link would stop updating from the owner's devices.
     if (url.pathname === '/api/shares/keys' && request.method === 'PUT') {
-        if (!(await checkRateLimit(env, `share-live-update:${userId}`, 30))) {
+        // This route rechecks the owner password, so use the shared password
+        // bucket rather than the 30/min live-update quota.
+        if (!(await passwordCheckAllowed(env, userId))) {
             return shareJson({ code: 'RATE_LIMITED', message: 'Too many requests. Please try again later.' }, 429, {
                 'Retry-After': '60',
             });
