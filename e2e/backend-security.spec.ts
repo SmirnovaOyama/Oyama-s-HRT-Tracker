@@ -44,11 +44,12 @@ test.describe('local Worker security contract (L3 browser harness)', () => {
         const user = await registerUser(request, 'avatar');
 
         // An account with no avatar must not make the browser log a 404 every
-        // time Account renders; an unknown username still gets a plain 404.
+        // time Account renders. An unknown username gets the same empty
+        // response, so the status is not an account-existence oracle.
         const missing = await request.get(`${API_ORIGIN}/api/user/avatar/${user.user.username}`);
         expect(missing.status()).toBe(204);
         const unknown = await request.get(`${API_ORIGIN}/api/user/avatar/no-such-user-${Date.now()}`);
-        expect(unknown.status()).toBe(404);
+        expect(unknown.status()).toBe(204);
 
         const jpeg = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00]);
         const put = await request.put(`${API_ORIGIN}/api/user/avatar`, {
@@ -89,9 +90,9 @@ test.describe('local Worker security contract (L3 browser harness)', () => {
         expect(anonymous.status()).toBe(401);
 
         const traversal = await request.get(`${API_ORIGIN}/api/user/avatar/..%2F..%2Fetc%2Fpasswd`);
-        expect(traversal.status()).toBe(404);
+        expect(traversal.status()).toBe(204);
         const scriptName = await request.get(`${API_ORIGIN}/api/user/avatar/%3Cscript%3Ealert(1)%3C%2Fscript%3E`);
-        expect(scriptName.status()).toBe(404);
+        expect(scriptName.status()).toBe(204);
         expect(await scriptName.text()).not.toContain('<script>');
     });
 

@@ -86,8 +86,9 @@ token's `sub` to own the rows.
 
 ### `POST /logout`
 
-Deletes the session row named by the token's `sid` (and only that row). A
-token with no `sid` (the admin token) is a no-op. `200`:
+Deletes the session row named by the token's `sid` (and only that row).
+Operator tokens carry a `sid` too, so signing out revokes them. A token
+with no `sid` is rejected before this route runs. `200`:
 
 ```json
 { "ok": true }

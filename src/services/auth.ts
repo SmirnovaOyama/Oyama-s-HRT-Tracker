@@ -399,13 +399,32 @@ export const authService = {
         return await res.json();
     },
 
-    async passkeyAuthVerify(challengeToken: string, credential: object): Promise<AuthResponse> {
+    async passkeyAuthVerify(
+        challengeToken: string,
+        credential: object,
+        totpCode?: string,
+        backupCode?: string,
+    ): Promise<AuthResponse> {
         const res = await apiFetch('/api/auth/passkey-verify', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ challengeToken, credential }),
+            body: JSON.stringify({
+                challengeToken,
+                credential,
+                ...(totpCode ? { totp_code: totpCode } : {}),
+                ...(backupCode ? { backup_code: backupCode } : {}),
+            }),
         });
-        if (!res.ok) throw await apiErrorFrom(res);
+        if (!res.ok) {
+            const err = await apiErrorFrom(res);
+            if (err.code === 'TWO_FACTOR_REQUIRED') {
+                const challenge = new Error('2FA_REQUIRED') as Error & { needs2FA?: boolean; method?: string };
+                challenge.needs2FA = true;
+                challenge.method = 'totp';
+                throw challenge;
+            }
+            throw err;
+        }
         return (await res.json()) as AuthResponse;
     },
 };

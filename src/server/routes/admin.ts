@@ -307,9 +307,8 @@ export async function handleAdminRoute(ctx: RequestContext, payload: any): Promi
         // last_used_at so the idle timeout never fired either — the one
         // recovery path an operator has left the foothold in place. The
         // self-service change already does this, and so does the 2FA reset
-        // below. Unqualified DELETE is right here: the caller is the admin,
-        // whose token carries no `sid` and skips the session lookup, so this
-        // cannot sign the operator out.
+        // below. The delete is scoped to the target account, so resetting
+        // someone else does not remove the operator's own session row.
         // Counted before the batch — D1 exposes no portable per-statement
         // row count, and the admin UI reports what was removed.
         const sessRow = await env.DB.prepare(

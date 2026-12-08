@@ -10,7 +10,7 @@ edition = "2021"
 tauri-build = { version = "^1.5", features = [] }
 
 [dependencies]
-tauri = { version = "^1.8", features = ["shell-open"] }
+tauri = { version = "^1.8", features = [] }
 
 [features]
 default = ["custom-protocol"]

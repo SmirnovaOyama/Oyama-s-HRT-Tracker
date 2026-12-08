@@ -14,7 +14,7 @@ import {
     verifyPasskeyAssertion,
 } from '../webauthn';
 import { timingSafeEqual } from '../security';
-import { signLoginDevicePass, loginDevicePassValid } from '../loginDevice';
+import { adminCredentialBinding, signLoginDevicePass, loginDevicePassValid } from '../loginDevice';
 import { addToolLoginFields, toolVersionBody } from '../../../toolApi';
 import { handleHrtService } from '../../../hrtPairing';
 import { handleF2fService } from '../../../f2f';
@@ -195,15 +195,27 @@ export async function handleAuthRoute(ctx: RequestContext, jwtSecret: string): P
         };
 
         if (isAdminName && timingSafeEqual(password, adminP!)) {
+            const sessionId = crypto.randomUUID();
+            const userAgent = (request.headers.get('User-Agent') || 'Unknown').slice(0, 500);
+            const loginIP = getClientIP(request, env) ?? 'unknown';
+            await env.DB.prepare(
+                "INSERT OR IGNORE INTO users (id, username, password_hash) VALUES ('admin', 'Admin', 'env_managed')",
+            ).run();
+            await env.DB.prepare('INSERT INTO sessions (id, user_id, device_info, ip) VALUES (?, ?, ?, ?)')
+                .bind(sessionId, 'admin', userAgent, loginIP)
+                .run();
             const secret = new TextEncoder().encode(jwtSecret);
-            const token = await new SignJWT({ sub: 'admin', username: 'Admin', role: 'admin' })
+            const token = await new SignJWT({
+                sub: 'admin',
+                username: 'Admin',
+                role: 'admin',
+                sid: sessionId,
+                apw: await adminCredentialBinding(jwtSecret, adminP!),
+            })
                 .setProtectedHeader({ alg: 'HS256' })
                 .setIssuedAt()
                 .setExpirationTime('1d')
                 .sign(secret);
-            await env.DB.prepare(
-                "INSERT OR IGNORE INTO users (id, username, password_hash) VALUES ('admin', 'Admin', 'env_managed')",
-            ).run();
             await clearMisses();
             const adminDevicePass = await signLoginDevicePass(jwtSecret, account, `admin:${adminP}`);
             const adminBody = {
@@ -412,7 +424,7 @@ export async function handleAuthRoute(ctx: RequestContext, jwtSecret: string): P
                 ? jsonError('TOO_LARGE', 'Request body is too large', 413)
                 : jsonError('INVALID_REQUEST', 'Invalid JSON body', 400);
         }
-        const { challengeToken, credential } = parsedVerifyBody.value ?? {};
+        const { challengeToken, credential, totp_code, backup_code } = parsedVerifyBody.value ?? {};
         if (!challengeToken || !credential?.id || !credential?.response) {
             return jsonError('INVALID_REQUEST', 'Missing data', 400);
         }
@@ -454,8 +466,9 @@ export async function handleAuthRoute(ctx: RequestContext, jwtSecret: string): P
             }
         })();
 
+        let newCounter: number;
         try {
-            const newCounter = await verifyPasskeyAssertion(
+            newCounter = await verifyPasskeyAssertion(
                 credential.response.clientDataJSON,
                 credential.response.authenticatorData,
                 credential.response.signature,
@@ -466,10 +479,41 @@ export async function handleAuthRoute(ctx: RequestContext, jwtSecret: string): P
                 expectedRpId,
                 challengePayload.challenge as string,
             );
-            await env.DB.prepare('UPDATE passkeys SET counter = ? WHERE id = ?').bind(newCounter, passkeyRow.id).run();
         } catch {
             return jsonError('INVALID_CREDENTIALS', 'Passkey verification failed', 401);
         }
+
+        // A passkey does not replace TOTP. Hold the counter update until the
+        // second factor succeeds, so the same assertion can be submitted again
+        // with the code.
+        if (userRow.totp_secret) {
+            if (!totp_code && !backup_code) {
+                return withSecurityHeaders(
+                    new Response(
+                        JSON.stringify({
+                            code: 'TWO_FACTOR_REQUIRED',
+                            message: 'A second factor is required',
+                            needs2FA: true,
+                            method: 'totp',
+                        }),
+                        {
+                            status: 401,
+                            headers: {
+                                ...corsHeaders,
+                                'Content-Type': 'application/json',
+                                'Cache-Control': 'no-store',
+                            },
+                        },
+                    ),
+                );
+            }
+            const twoFAValid = backup_code
+                ? await verifyAndConsumeBackupCode(env, userRow.id, String(backup_code), jwtSecret)
+                : await consumeTOTP(env, userRow.id, userRow.totp_secret, String(totp_code));
+            if (!twoFAValid) return jsonError('TWO_FACTOR_INVALID', 'Invalid 2FA code', 401);
+        }
+
+        await env.DB.prepare('UPDATE passkeys SET counter = ? WHERE id = ?').bind(newCounter, passkeyRow.id).run();
 
         const sessionId = crypto.randomUUID();
         const userAgent = (request.headers.get('User-Agent') || 'Unknown').slice(0, 500);

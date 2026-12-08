@@ -69,38 +69,25 @@ export async function handleSharesRoute(
         }
         const live = body.live === true;
 
-        // Current clients send `encryptedSnapshot`, sealed in the browser.
-        // A plaintext `snapshot` is still accepted from app versions cached
-        // before encryption shipped, so their share button keeps working
-        // until they update.
-        const encrypted = body.encryptedSnapshot !== undefined;
-        let sealedSnapshotJson: string | null = null;
+        // Current clients seal the snapshot in the browser. Plaintext creates
+        // used to be accepted for app versions cached before encryption
+        // shipped. New links no longer take that path: the server must not be
+        // asked to store a dosage snapshot it can read. Existing plaintext
+        // rows stay readable until they expire.
+        if (body.encryptedSnapshot === undefined) {
+            return shareJson({ code: 'INVALID_SNAPSHOT', message: 'Share snapshots must be encrypted' }, 400);
+        }
+        const sealed = sanitizeEncryptedShareSnapshot(body.encryptedSnapshot);
+        if (!sealed.envelope) {
+            return shareJson({ code: 'INVALID_SNAPSHOT', message: sealed.error || 'Invalid share snapshot' }, 400);
+        }
+        const sealedSnapshotJson = JSON.stringify(sealed.envelope);
         let keyWrapped: string | null = null;
-        let legacySnapshot: DosageShareSnapshot | null = null;
-        if (encrypted) {
-            const sealed = sanitizeEncryptedShareSnapshot(body.encryptedSnapshot);
-            if (!sealed.envelope) {
-                return shareJson({ code: 'INVALID_SNAPSHOT', message: sealed.error || 'Invalid share snapshot' }, 400);
+        if (live) {
+            keyWrapped = sanitizeWrappedShareKey(body.wrappedKey);
+            if (!keyWrapped) {
+                return shareJson({ code: 'INVALID_REQUEST', message: 'A live encrypted share needs wrappedKey' }, 400);
             }
-            sealedSnapshotJson = JSON.stringify(sealed.envelope);
-            if (live) {
-                keyWrapped = sanitizeWrappedShareKey(body.wrappedKey);
-                if (!keyWrapped) {
-                    return shareJson(
-                        { code: 'INVALID_REQUEST', message: 'A live encrypted share needs wrappedKey' },
-                        400,
-                    );
-                }
-            }
-        } else {
-            const sanitized = sanitizeShareSnapshot(body.snapshot);
-            if (!sanitized.snapshot) {
-                return shareJson(
-                    { code: 'INVALID_SNAPSHOT', message: sanitized.error || 'Invalid share snapshot' },
-                    400,
-                );
-            }
-            legacySnapshot = sanitized.snapshot;
         }
 
         let password: string | null = null;
@@ -136,11 +123,9 @@ export async function handleSharesRoute(
             return shareJson({ code: 'INVALID_EXPIRATION', message: 'expiresAt must be before the end of 2100' }, 400);
         }
 
-        // Treat the server receipt time as the snapshot provenance time;
-        // clients cannot backdate or future-date a public snapshot. For an
-        // encrypted share the page shows the row's own created_at instead.
-        if (legacySnapshot) legacySnapshot.createdAt = nowSeconds * 1000;
-        const snapshotJson = legacySnapshot ? JSON.stringify(legacySnapshot) : sealedSnapshotJson!;
+        // The page shows the row's own created_at. The sealed payload is not
+        // rewritten here, because this worker cannot read it.
+        const snapshotJson = sealedSnapshotJson;
         if (new TextEncoder().encode(snapshotJson).byteLength > MAX_SHARE_REQUEST_BYTES) {
             return shareJson({ code: 'SNAPSHOT_TOO_LARGE', message: 'Share snapshot exceeds the 2 MiB limit' }, 413);
         }
@@ -189,10 +174,10 @@ export async function handleSharesRoute(
                 expiresAtSeconds,
                 live ? 1 : 0,
                 // The mode of an encrypted share stays inside its wrapped key.
-                legacySnapshot?.mode ?? null,
+                null,
                 nowSeconds,
                 nowSeconds,
-                encrypted ? 1 : 0,
+                1,
                 keyWrapped,
             )
             .run();
@@ -203,8 +188,8 @@ export async function handleSharesRoute(
                 token: rawShareToken,
                 url: `${shareOriginFor(url, env)}/share/#${rawShareToken}`,
                 live,
-                mode: legacySnapshot?.mode ?? null,
-                encrypted,
+                mode: null,
+                encrypted: true,
                 wrappedKey: keyWrapped ? JSON.parse(keyWrapped) : null,
                 createdAt: nowSeconds * 1000,
                 updatedAt: nowSeconds * 1000,

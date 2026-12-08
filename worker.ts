@@ -17,7 +17,7 @@ import { getClientIP, MAX_JSON_BODY_BYTES, readSmallJsonBody } from './requestIn
 import { sha256Hex } from './workerUtil';
 import { MAX_SHARE_EXPIRY_MS } from './shareExpiry';
 import { timingSafeEqual } from './src/server/security';
-import { signLoginDevicePass, loginDevicePassValid } from './src/server/loginDevice';
+import { adminCredentialBinding, signLoginDevicePass, loginDevicePassValid } from './src/server/loginDevice';
 import { sanitizeWrappedShareKey, sweepExpiredShares } from './src/server/shareHelpers';
 import {
     MAX_ACTIVE_SHARES_PER_USER,
@@ -228,7 +228,10 @@ function validateJWTSecret(secret: string | undefined): string {
 
 let cachedJWTSecret: string | null = null;
 function getValidatedJWTSecret(env: Env): string {
-    if (cachedJWTSecret === null) cachedJWTSecret = validateJWTSecret(env.JWT_SECRET);
+    // A warm isolate must not keep verifying tokens with the secret it saw on
+    // its first request. Operators rotate JWT_SECRET without a process restart.
+    const configured = env.JWT_SECRET;
+    if (cachedJWTSecret !== configured) cachedJWTSecret = validateJWTSecret(configured);
     return cachedJWTSecret;
 }
 
@@ -541,16 +544,29 @@ export default {
                 if (tokenScope !== undefined && tokenScope !== 'f2f') {
                     return sessionInvalid('Invalid token');
                 }
-                // Every session token minted by this worker carries a `sid` (login,
-                // register and passkey-verify all insert a sessions row first); the
-                // admin token is the one deliberate exception.
-                if (payload.role !== 'admin' && !sessionId) {
+                // Every session token minted by this worker carries a `sid`,
+                // including the operator account. A token with no row to delete
+                // cannot be revoked.
+                if (!sessionId) {
                     return sessionInvalid('Invalid token');
                 }
                 const userId = payload.sub as string;
 
-                // Session validation (only for user JWTs with a session ID)
-                if (sessionId && payload.role !== 'admin') {
+                // The operator password lives in the environment, not in the
+                // sessions table. Bind the token to it so changing
+                // ADMIN_PASSWORD ends tokens that are already signed.
+                if (payload.role === 'admin') {
+                    const adminPassword = env.ADMIN_PASSWORD;
+                    const expected = adminPassword ? await adminCredentialBinding(jwtSecret, adminPassword) : '';
+                    const presented = typeof (payload as { apw?: unknown }).apw === 'string' ? payload.apw : '';
+                    if (!adminPassword || !timingSafeEqual(presented, expected)) {
+                        ctx.waitUntil(env.DB.prepare('DELETE FROM sessions WHERE id = ?').bind(sessionId).run());
+                        return sessionInvalid('Invalid token');
+                    }
+                }
+
+                // Session validation
+                if (sessionId) {
                     const session = (await env.DB.prepare(
                         'SELECT last_used_at FROM sessions WHERE id = ? AND user_id = ?',
                     )

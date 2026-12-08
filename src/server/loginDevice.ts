@@ -7,6 +7,12 @@ const LOGIN_DEVICE_PASS_TTL = '90d';
 const loginDeviceBinding = (jwtSecret: string, credential: string) =>
     hmacSha256Hex(jwtSecret, `login-device:${credential}`).then(hex => hex.slice(0, 32));
 
+/** Binds an operator token to the current ADMIN_PASSWORD. A password change
+ *  makes every previously issued admin token fail this check. */
+export function adminCredentialBinding(jwtSecret: string, adminPassword: string): Promise<string> {
+    return hmacSha256Hex(jwtSecret, `admin-password:${adminPassword}`).then(hex => hex.slice(0, 32));
+}
+
 export async function signLoginDevicePass(jwtSecret: string, account: string, credential: string): Promise<string> {
     return new SignJWT({ purpose: 'login-device', account, pw: await loginDeviceBinding(jwtSecret, credential) })
         .setProtectedHeader({ alg: 'HS256' })

@@ -45,7 +45,7 @@ never needs a library that can decrypt a backup.
 
 ## Desktop
 
-`src-tauri/Cargo.toml` depends on `tauri ^1.8` with the `shell-open` feature,
+`src-tauri/Cargo.toml` depends on `tauri ^1.8` with no extra features,
 and `tauri-build ^1.5` at build time. The release profile uses LTO, strips
 symbols, and builds one codegen unit. Tauri 2 is intentionally not adopted yet;
 Dependabot is configured not to propose that major upgrade.

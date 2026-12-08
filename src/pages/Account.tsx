@@ -174,6 +174,9 @@ const Account: React.FC<AccountProps> = ({
     const [useBackupCode, setUseBackupCode] = useState(false);
     const [backupCode, setBackupCode] = useState('');
     const [passkeyLoading, setPasskeyLoading] = useState(false);
+    // A passkey ceremony that still needs the account's TOTP code. The
+    // assertion is kept so the person can type the code without starting over.
+    const pendingPasskeyRef = useRef<{ challengeToken: string; credential: object } | null>(null);
     // The password the server accepted before it asked for a second factor.
     // The passkey retry button needs it too, or that sign-in leaves this
     // device without a cloud key and sync stuck on locked.
@@ -456,12 +459,24 @@ const Account: React.FC<AccountProps> = ({
         setAuthLoading(true);
         try {
             if (isLogin) {
-                await login(
-                    username,
-                    password,
-                    needsTOTP && twoFAMethod === 'totp' && !useBackupCode ? totpCode : undefined,
-                    needsTOTP && useBackupCode ? backupCode : undefined,
-                );
+                const pending = pendingPasskeyRef.current;
+                if (pending && needsTOTP) {
+                    const result = await authService.passkeyAuthVerify(
+                        pending.challengeToken,
+                        pending.credential,
+                        twoFAMethod === 'totp' && !useBackupCode ? totpCode : undefined,
+                        useBackupCode ? backupCode : undefined,
+                    );
+                    pendingPasskeyRef.current = null;
+                    await loginWithToken(result);
+                } else {
+                    await login(
+                        username,
+                        password,
+                        needsTOTP && twoFAMethod === 'totp' && !useBackupCode ? totpCode : undefined,
+                        needsTOTP && useBackupCode ? backupCode : undefined,
+                    );
+                }
             } else {
                 if (newPasswordBlocked) {
                     setAuthError(t(newPassword === 'tooLong' ? 'pw.too_long' : 'pw.too_weak'));
@@ -472,6 +487,7 @@ const Account: React.FC<AccountProps> = ({
             }
             setUsername('');
             setPassword('');
+            pendingPasskeyRef.current = null;
             setNeedsTOTP(false);
             setTwoFAMethod(null);
             setTotpCode('');
@@ -520,15 +536,25 @@ const Account: React.FC<AccountProps> = ({
                         id: b64url2ab(id),
                     })),
                     timeout: 60000,
-                    userVerification: 'preferred',
+                    userVerification: 'required',
                 },
             })) as PublicKeyCredential | null;
             if (!credential) return;
-            const result = await authService.passkeyAuthVerify(
-                opts.challengeToken,
-                serializeAssertionCredential(credential),
-            );
-            await loginWithToken(result, verified);
+            const serialized = serializeAssertionCredential(credential);
+            try {
+                const result = await authService.passkeyAuthVerify(opts.challengeToken, serialized);
+                pendingPasskeyRef.current = null;
+                await loginWithToken(result, verified);
+            } catch (err: any) {
+                if (err?.needs2FA) {
+                    pendingPasskeyRef.current = { challengeToken: opts.challengeToken, credential: serialized };
+                    setNeedsTOTP(true);
+                    setTwoFAMethod('totp');
+                    setAuthError(null);
+                    return;
+                }
+                throw err;
+            }
         } catch (e: any) {
             if (e.name !== 'NotAllowedError') {
                 setAuthError(e.message || t('auth.passkey_failed'));
@@ -1220,6 +1246,7 @@ const Account: React.FC<AccountProps> = ({
                             setIsLogin(id === 'sign-in');
                             setAuthError(null);
                             setNeedsTOTP(false);
+                            pendingPasskeyRef.current = null;
                         }}
                         className="mb-5"
                     />
