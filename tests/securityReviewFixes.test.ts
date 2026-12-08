@@ -298,6 +298,20 @@ describe('desktop shell policy', () => {
         expect(typeof csp).toBe('string');
         expect(csp).toContain("script-src 'self'");
         expect(csp).not.toContain('unsafe-eval');
+        // The packaged app loads avatars from VITE_API_ORIGIN, which is a
+        // different origin from the tauri:// bundle. Without an https source
+        // here, every avatar is blocked by the CSP.
+        const imgSrc = csp
+            .split(';')
+            .map(directive => directive.trim())
+            .find(directive => directive.startsWith('img-src'));
+        expect(imgSrc).toContain('https:');
+        // Tauri falls back to the production csp during `tauri dev`, where
+        // Vite injects an inline React refresh preamble. Relax only the dev
+        // policy; the packaged app keeps script-src 'self'.
+        const devCsp = config.tauri.security.devCsp as string;
+        expect(typeof devCsp).toBe('string');
+        expect(devCsp).toContain("script-src 'self' 'unsafe-inline'");
         expect(config.tauri.allowlist.shell.open).toBe(false);
         expect(cargo).not.toContain('shell-open');
     });
