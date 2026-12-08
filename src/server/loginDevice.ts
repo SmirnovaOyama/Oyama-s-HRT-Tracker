@@ -7,6 +7,15 @@ const LOGIN_DEVICE_PASS_TTL = '90d';
 const loginDeviceBinding = (jwtSecret: string, credential: string) =>
     hmacSha256Hex(jwtSecret, `login-device:${credential}`).then(hex => hex.slice(0, 32));
 
+/**
+ * The operator password is not stored in D1, so an admin token cannot be
+ * revoked by a session row alone. Bind the token to the password that minted
+ * it: rotating ADMIN_PASSWORD changes this value and invalidates every older
+ * admin token on its next request.
+ */
+export const adminCredentialBinding = (jwtSecret: string, adminPassword: string) =>
+    hmacSha256Hex(jwtSecret, `admin-password:${adminPassword}`).then(hex => hex.slice(0, 32));
+
 export async function signLoginDevicePass(jwtSecret: string, account: string, credential: string): Promise<string> {
     return new SignJWT({ purpose: 'login-device', account, pw: await loginDeviceBinding(jwtSecret, credential) })
         .setProtectedHeader({ alg: 'HS256' })

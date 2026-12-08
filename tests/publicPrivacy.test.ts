@@ -30,14 +30,14 @@ describe.skipIf(!hasSqlite)('public privacy surface', () => {
         } as unknown as Env;
     });
 
-    it('returns the same 404 for an unknown user and a user with no avatar', async () => {
+    it('returns the same empty 204 for an unknown user and a user with no avatar', async () => {
         const existing = await call('/api/user/avatar/Alice');
         const unknown = await call('/api/user/avatar/Nobody');
 
-        expect(existing.response.status).toBe(404);
-        expect(unknown.response.status).toBe(404);
-        expect(existing.body?.code).toBe('NOT_FOUND');
-        expect(unknown.body?.code).toBe('NOT_FOUND');
+        expect(existing.response.status).toBe(204);
+        expect(unknown.response.status).toBe(204);
+        expect(existing.body).toBeNull();
+        expect(unknown.body).toBeNull();
     });
 
     it('publishes registration times without a UUID-derived identifier', async () => {

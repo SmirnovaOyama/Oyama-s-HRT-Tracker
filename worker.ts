@@ -17,7 +17,7 @@ import { getClientIP, MAX_JSON_BODY_BYTES, readSmallJsonBody } from './requestIn
 import { sha256Hex } from './workerUtil';
 import { MAX_SHARE_EXPIRY_MS } from './shareExpiry';
 import { timingSafeEqual } from './src/server/security';
-import { signLoginDevicePass, loginDevicePassValid } from './src/server/loginDevice';
+import { adminCredentialBinding, signLoginDevicePass, loginDevicePassValid } from './src/server/loginDevice';
 import { sanitizeWrappedShareKey, sweepExpiredShares } from './src/server/shareHelpers';
 import {
     MAX_ACTIVE_SHARES_PER_USER,
@@ -249,8 +249,14 @@ function validateJWTSecret(secret: string | undefined): string {
 // the avatar route special-cases it, and 'ADMIN' would be just as confusing.
 
 let cachedJWTSecret: string | null = null;
+let cachedJWTSecretSource: string | undefined;
 function getValidatedJWTSecret(env: Env): string {
-    if (cachedJWTSecret === null) cachedJWTSecret = validateJWTSecret(env.JWT_SECRET);
+    // A warm isolate must not keep verifying tokens with the secret it saw on
+    // its first request. Operators rotate JWT_SECRET without a process restart.
+    if (cachedJWTSecret === null || env.JWT_SECRET !== cachedJWTSecretSource) {
+        cachedJWTSecret = validateJWTSecret(env.JWT_SECRET);
+        cachedJWTSecretSource = env.JWT_SECRET;
+    }
     return cachedJWTSecret;
 }
 
@@ -570,6 +576,20 @@ export default {
                     return sessionInvalid('Invalid token');
                 }
                 const userId = payload.sub as string;
+
+                // The operator password is env-only, so a stolen admin token
+                // would otherwise outlive a password rotation until its eight
+                // hour expiry. Re-derive the binding on every request and drop
+                // the session when ADMIN_PASSWORD no longer matches.
+                if (payload.role === 'admin') {
+                    const adminPassword = env.ADMIN_PASSWORD;
+                    const expected = adminPassword ? await adminCredentialBinding(jwtSecret, adminPassword) : '';
+                    const presented = typeof payload.apw === 'string' ? payload.apw : '';
+                    if (!adminPassword || !timingSafeEqual(presented, expected)) {
+                        ctx.waitUntil(env.DB.prepare('DELETE FROM sessions WHERE id = ?').bind(sessionId).run());
+                        return sessionInvalid('Invalid token');
+                    }
+                }
 
                 // Session validation applies to admin sessions too, so logout
                 // and revocation actually end an admin token's life.
