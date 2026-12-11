@@ -180,6 +180,7 @@ const valueAt = (
     data: { t: number; p: number | null; s: number | null }[],
     key: 'p' | 's',
     time: number,
+    fittedStart?: { t: number; p: number },
 ): number | null => {
     if (!data.length) return null;
     let lo = 0,
@@ -191,10 +192,16 @@ const valueAt = (
         if (data[mid].t <= time) lo = mid;
         else hi = mid;
     }
-    const a = data[lo][key],
-        b = data[hi][key];
+    let startTime = data[lo].t;
+    let a = data[lo][key];
+    const b = data[hi][key];
+    if (key === 'p' && fittedStart && startTime <= fittedStart.t && fittedStart.t < data[hi].t) {
+        if (time < fittedStart.t) return time === startTime ? a : null;
+        startTime = fittedStart.t;
+        a = fittedStart.p;
+    }
     if (a == null || b == null) return a ?? b;
-    const f = (time - data[lo].t) / (data[hi].t - data[lo].t || 1);
+    const f = (time - startTime) / (data[hi].t - startTime || 1);
     return a + (b - a) * f;
 };
 
@@ -221,6 +228,7 @@ const ResultChart = ({
     showAhead = false,
     onShowAheadChange,
     ahead = null,
+    predictionE2,
     aheadBasis = 'none',
     events,
     labResults = [],
@@ -243,6 +251,8 @@ const ResultChart = ({
     onShowAheadChange?: (on: boolean) => void;
     /** `sim` run on with the doses `aheadBasis` expects; drawn in its place after "now". */
     ahead?: SimulationResult | null;
+    /** Fitted E2 samples on the projected schedule's time grid. */
+    predictionE2?: number[];
     aheadBasis?: AheadBasis;
     events: DoseEvent[];
     labResults?: LabResult[];
@@ -350,6 +360,30 @@ const ResultChart = ({
         return () => clearInterval(id);
     }, []);
 
+    const nowH = now / HOUR;
+    // The solid curve and current markers share the recorded-dose estimate.
+    const nowVal = useMemo(() => {
+        if (!sim) return null;
+        if (primaryIsCPA) return interpolateConcentration_CPA(sim, nowH);
+        const v = isTransmasc
+            ? interpolateConcentration_T(sim, nowH)
+            : (() => {
+                  const e = interpolateConcentration_E2(sim, nowH);
+                  return e == null ? null : e * calibrationFn(nowH);
+              })();
+        return v != null && Number.isFinite(v) ? v : null;
+    }, [sim, nowH, isTransmasc, primaryIsCPA, calibrationFn]);
+    const nowValS = useMemo(
+        () => (sim && hasSecondary ? interpolateConcentration_CPA(sim, nowH) : null),
+        [sim, nowH, hasSecondary],
+    );
+    const fittedE2AtNow = useMemo(() => {
+        if (!showAhead || !ahead || !predictionE2 || isTransmasc || primaryIsCPA) return null;
+        const { timeH } = ahead;
+        if (!timeH.length || nowH < timeH[0] || nowH > timeH[timeH.length - 1]) return null;
+        return interpolateConcentration_E2({ ...ahead, concPGmL_E2: predictionE2 }, nowH);
+    }, [showAhead, ahead, predictionE2, isTransmasc, primaryIsCPA, nowH]);
+
     // Resample the simulation into the (time, primary, secondary) shape we
     // plot, `f` marking samples after "now". Those come from `ahead` when
     // there is one, up to where `sim` itself ends, so the window spans the
@@ -360,29 +394,45 @@ const ResultChart = ({
     const data = useMemo(() => {
         type Pt = { t: number; p: number | null; s: number | null; f: boolean };
         if (!sim || sim.timeH.length === 0) return [] as Pt[];
-        const nowH = now / HOUR;
-        const point = (src: SimulationResult, i: number): Pt => {
+        const point = (src: SimulationResult, i: number, projected: boolean): Pt => {
             const h = src.timeH[i];
             const time = h * HOUR;
             const f = showAhead && h > nowH;
             if (isTransmasc) return { t: time, p: src.concNGdL_T?.[i] ?? 0, s: null, f };
             const cpa = src.concPGmL_CPA[i] ?? 0;
             if (primaryIsCPA) return { t: time, p: cpa, s: null, f };
-            return { t: time, p: src.concPGmL_E2[i] * calibrationFn(h), s: hasSecondary ? cpa : null, f };
+            const fitted = projected ? predictionE2?.[i] : undefined;
+            return { t: time, p: fitted ?? src.concPGmL_E2[i] * calibrationFn(h), s: hasSecondary ? cpa : null, f };
         };
         const out: Pt[] = [];
         for (let i = 0; i < sim.timeH.length; i++) {
-            if (showAhead && ahead && sim.timeH[i] > nowH) break;
-            out.push(point(sim, i));
+            if (showAhead && ahead && sim.timeH[i] >= nowH) {
+                if (sim.timeH[0] <= nowH) out.push({ t: now, p: nowVal, s: nowValS, f: false });
+                break;
+            }
+            out.push(point(sim, i, false));
         }
         if (showAhead && ahead) {
             const endH = sim.timeH[sim.timeH.length - 1];
             for (let i = 0; i < ahead.timeH.length && ahead.timeH[i] <= endH; i++) {
-                if (ahead.timeH[i] > nowH) out.push(point(ahead, i));
+                if (ahead.timeH[i] > nowH) out.push(point(ahead, i, true));
             }
         }
         return out;
-    }, [sim, showAhead, ahead, now, calibrationFn, isTransmasc, primaryIsCPA, hasSecondary]);
+    }, [
+        sim,
+        showAhead,
+        ahead,
+        predictionE2,
+        now,
+        nowH,
+        nowVal,
+        nowValS,
+        calibrationFn,
+        isTransmasc,
+        primaryIsCPA,
+        hasSecondary,
+    ]);
 
     const fullMin = data.length ? data[0].t : now;
     const fullMax = data.length ? data[data.length - 1].t : now;
@@ -505,9 +555,15 @@ const ResultChart = ({
                 e.sHi = Math.max(e.sHi, v);
             }
         };
+        const fittedStart = fittedE2AtNow === null ? undefined : { t: now, p: fittedE2AtNow };
         for (const time of [t0, t1]) {
-            take('p', valueAt(data, 'p', time));
+            take('p', valueAt(data, 'p', time, fittedStart));
             take('s', valueAt(data, 's', time));
+        }
+        if (now >= t0 && now <= t1) {
+            take('p', nowVal);
+            take('p', fittedE2AtNow);
+            take('s', nowValS);
         }
         for (const d of data) {
             if (d.t < t0 || d.t > t1) continue;
@@ -517,7 +573,7 @@ const ResultChart = ({
         for (const l of allLabPoints) if (l.t >= t0 && l.t <= t1) take('p', l.v);
         for (const m of allMarkers) if (m.t >= t0 && m.t <= t1) take(m.axis, m.v);
         return e;
-    }, [data, allLabPoints, allMarkers, t0, t1]);
+    }, [data, allLabPoints, allMarkers, fittedE2AtNow, now, nowVal, nowValS, t0, t1]);
 
     // With cyproterone beside estradiol the chart splits in two, estradiol
     // above and cyproterone below, each on its own axis: on one shared plot
@@ -591,8 +647,7 @@ const ResultChart = ({
     const YP = (v: number) => mT + pH - ((v - vy0) / (vy1 - vy0)) * pH;
     const YS = (v: number) => sTop + sH - ((v - vs0) / (vs1 - vs0)) * sH;
 
-    // One series, either the run up to "now" or the run after it. The run
-    // after starts from the last sample before, so the two meet at the line.
+    // A fitted run starts at its own estimate at the cutoff.
     const linePath = (key: 'p' | 's', after: boolean) => {
         let d = '';
         let xs: number[] = [];
@@ -604,7 +659,13 @@ const ResultChart = ({
         };
         for (let i = 0; i < slice.length; i++) {
             const pt = slice[i];
-            const inRun = after ? pt.f || !!slice[i + 1]?.f : !pt.f;
+            const lastBefore = !pt.f && !!slice[i + 1]?.f;
+            if (after && key === 'p' && lastBefore && fittedE2AtNow !== null) {
+                xs.push(X(now));
+                ys.push(YP(fittedE2AtNow));
+                continue;
+            }
+            const inRun = after ? pt.f || lastBefore : !pt.f;
             const val = pt[key];
             if (!inRun || val == null || !Number.isFinite(val)) {
                 flush();
@@ -661,26 +722,6 @@ const ResultChart = ({
     // read; the numbers wait until there is room to hold them.
     const roomFor = (vals: number[], y: (v: number) => number, gap = 26) =>
         vals.length < 2 || Math.abs(y(vals[0]) - y(vals[1])) >= gap * ui;
-
-    // "Now" position on the primary curve.
-    const nowVal = useMemo(() => {
-        if (!sim) return null;
-        const h = now / HOUR;
-        if (primaryIsCPA) return interpolateConcentration_CPA(sim, h);
-        const v = isTransmasc
-            ? interpolateConcentration_T(sim, h)
-            : (() => {
-                  const e = interpolateConcentration_E2(sim, h);
-                  return e == null ? null : e * calibrationFn(h);
-              })();
-        return v != null && Number.isFinite(v) ? v : null;
-    }, [sim, now, isTransmasc, primaryIsCPA, calibrationFn]);
-
-    // "Now" position on the secondary (CPA) curve.
-    const nowValS = useMemo(
-        () => (sim && hasSecondary ? interpolateConcentration_CPA(sim, now / HOUR) : null),
-        [sim, now, hasSecondary],
-    );
 
     // Hover lookup — nearest sample to the pointer.
     const updateHover = (clientX: number) => {
