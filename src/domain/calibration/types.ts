@@ -1,4 +1,4 @@
-import type { LabAssay, LabResult, Route, SimulationResult } from '../types';
+import type { DoseEvent, LabAssay, LabResult, Route, SimulationResult } from '../types';
 import { convertToPgMl, isT_LabUnit } from '../labs';
 import { interpolateConcentration_E2 } from '../simulation/interpolate';
 
@@ -128,5 +128,8 @@ export interface CalibrationResult {
     /** Personal PK only: worst split R-hat over the sampled parameters (near 1 = the chains agree). */
     rHat?: number;
 }
+
+/** Calibrated E2 in pg/mL for a new dose schedule, aligned to its simulation grid. */
+export type ProjectCalibratedE2 = (simulation: SimulationResult, events: DoseEvent[]) => number[];
 
 export type BayesDriftFamily = 'none' | 'weeks' | 'months' | 'year';

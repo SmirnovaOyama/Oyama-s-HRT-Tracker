@@ -1,5 +1,11 @@
-import type { BayesDriftFamily, CalibrationHistoryMode, CalibrationPoint, CalibrationResult } from './types';
-import type { LabAssay, SimulationResult } from '../types';
+import type {
+    BayesDriftFamily,
+    CalibrationHistoryMode,
+    CalibrationPoint,
+    CalibrationResult,
+    ProjectCalibratedE2,
+} from './types';
+import type { DoseEvent, LabAssay, SimulationResult } from '../types';
 import { interpolateConcentration_E2 } from '../simulation/interpolate';
 import type { ClearanceField } from './estimators';
 import {
@@ -17,6 +23,7 @@ import {
     fieldGSlope,
     fieldLogConcAt,
     knotLogConc,
+    projectedE2At,
 } from './estimators';
 
 // --- Full Bayes ---------------------------------------------------------------
@@ -597,7 +604,8 @@ export function bayesCalibrate(
     field: ClearanceField,
     points: CalibrationPoint[],
     historyMode: CalibrationHistoryMode,
-): Omit<CalibrationResult, 'method' | 'n' | 'fitErrPct' | 'points'> {
+    projectField: (simulation: SimulationResult, events: DoseEvent[]) => ClearanceField,
+): Omit<CalibrationResult, 'method' | 'n' | 'fitErrPct' | 'points'> & { projectE2: ProjectCalibratedE2 } {
     const n = points.length;
     const labTimes = points.map(p => p.timeH);
     const sigma = points.map(p => labLogSd(field.baselineSim, p));
@@ -650,6 +658,27 @@ export function bayesCalibrate(
     return {
         factorFn,
         factorSdFn,
+        projectE2: (simulation, projectedEvents) => {
+            const curves = projectField(simulation, projectedEvents);
+            return simulation.timeH.map((t, i) => {
+                const mix = mixAt(t);
+                if (!mix?.fits.length) return simulation.concPGmL_E2[i];
+                let logScale = 0;
+                let logShape = 0;
+                let hasLevel = false;
+                mix.fits.forEach((fit, h) => {
+                    const weight = mix.weights[h];
+                    if (weight < 1e-12) return;
+                    const level = projectedE2At(curves, fit.k, i);
+                    hasLevel ||= level > 0;
+                    logScale += weight * bayesMean(curves, fit, t, false);
+                    logShape += weight * Math.log(Math.max(level, 1e-6));
+                });
+                // Keep the log-space mixture while preserving exactly zero
+                // exposure when every supported curve has washed out.
+                return hasLevel ? clampFactor(Math.exp(logScale)) * Math.exp(logShape) : 0;
+            });
+        },
         scale: clampFactor(Math.exp(ampMean)),
         latestInterval: [
             clampFactor(Math.exp(levelMean - Z90 * levelSd)),

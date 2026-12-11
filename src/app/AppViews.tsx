@@ -105,6 +105,7 @@ const AppViews = ({ shell }: { shell: AppShell }) => {
         currentT,
         currentStatus,
         simulationAhead,
+        predictionE2,
         groupedEvents,
         addEvent,
         addEvents,
@@ -254,6 +255,7 @@ const AppViews = ({ shell }: { shell: AppShell }) => {
                                 events={events}
                                 simulation={simulation}
                                 simulationAhead={simulationAhead}
+                                predictionE2={predictionE2}
                                 showPrediction={showPrediction}
                                 setShowPrediction={setShowPrediction}
                                 labResults={labResults}

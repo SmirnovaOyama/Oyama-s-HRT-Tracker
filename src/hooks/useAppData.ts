@@ -8,7 +8,6 @@ import {
     interpolateConcentration_CPA,
     interpolateConcentration_T,
     LabResult,
-    computeCalibration,
     CalibrationMethod,
     CalibrationHistoryMode,
     normalizeCalibrationMethod,
@@ -17,6 +16,7 @@ import {
     sanitizePKParams,
     isPlausibleBirthYear,
 } from '../../logic';
+import { fitCalibration } from '../domain/calibration';
 import { createDayLabelFormatter, toDayKey } from '../utils/helpers';
 import { detectRegimens, dosesAhead, normalizeSupply, Supply } from '../utils/regimen';
 import { PlanItem, normalizePlanItem, legacyCpaItem, regimensFromPlan } from '../utils/plan';
@@ -460,20 +460,24 @@ export const useAppData = (showDialog: ShowDialog, { withPrediction = false }: {
         return dosesAhead(regimens, nowH, simulation.timeH[simulation.timeH.length - 1]);
     }, [withPrediction, simulation, regimens, currentTime]);
     const dosesKey = doses.map(e => `${e.route}|${e.ester}|${e.doseMG}|${e.timeH}`).join(',');
-    const simulationAhead = useMemo<SimulationResult | null>(() => {
-        if (!doses.length) return null;
+    const projectionSchedule = useMemo(() => {
+        if (!doses.length) return [];
         const fromH = Math.min(...doses.map(e => e.timeH)) - 120 * 24;
-        return runSimulation([...events.filter(e => e.timeH >= fromH), ...doses], weight, modelBirthYear);
+        return [...events.filter(e => e.timeH >= fromH), ...doses];
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [dosesKey, events, weight, modelBirthYear]);
+    }, [dosesKey, events]);
+    const simulationAhead = useMemo(
+        () => (projectionSchedule.length ? runSimulation(projectionSchedule, weight, modelBirthYear) : null),
+        [projectionSchedule, weight, modelBirthYear],
+    );
 
     // --- Derived State ---
     // Self-learning calibration: fits a personal amplitude (+ clearance, for the
     // EKF/MIPD models) to the user's labs via the selected estimator and history
     // mode. Returns the scale function plus the learned parameters and per-lab
     // comparison used by the Lab page UI.
-    const calibration = useMemo(() => {
-        return computeCalibration(
+    const { calibration, projectE2 } = useMemo(() => {
+        return fitCalibration(
             simulation,
             events,
             weight,
@@ -484,6 +488,10 @@ export const useAppData = (showDialog: ShowDialog, { withPrediction = false }: {
         );
     }, [simulation, events, weight, modelBirthYear, labResults, calibrationMethod, calibrationHistoryMode]);
     const calibrationFn = calibration.factorFn;
+    const predictionE2 = useMemo(
+        () => (simulationAhead && projectE2 ? projectE2(simulationAhead, projectionSchedule) : undefined),
+        [simulationAhead, projectE2, projectionSchedule],
+    );
 
     const currentLevel = useMemo(() => {
         if (!simulation) return 0;
@@ -1033,6 +1041,7 @@ export const useAppData = (showDialog: ShowDialog, { withPrediction = false }: {
         currentT,
         currentStatus,
         simulationAhead,
+        predictionE2,
         groupedEvents,
         addEvent,
         addEvents,
