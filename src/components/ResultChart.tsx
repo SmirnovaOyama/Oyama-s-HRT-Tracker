@@ -902,6 +902,7 @@ const ResultChart = ({
                 colour: c.primary,
                 dotted: isMono && primaryIsCPA,
                 now: nowVal,
+                fittedStart: fittedE2AtNow,
             },
             secondary: hasSecondary
                 ? {
