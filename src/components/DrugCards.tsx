@@ -105,23 +105,27 @@ const DrugCards = ({
             rec.doses[i] += 1;
         }
 
-        return [...byEster.entries()]
-            .map(([ester, rec]) => {
-                // Amount when there is one, so a double dose reads deeper than a single;
-                // a dose logged with no amount still lights its day.
-                const score = rec.mg.map((mg, i) => (mg > 0 ? mg : rec.doses[i]));
-                const max = Math.max(0, ...score);
-                const levels = score.map(s => (s <= 0 || max <= 0 ? 0 : s >= max ? 3 : s >= max * 0.6 ? 2 : 1));
-                // A drug can run as two regimens at once (a daily tablet and a weekly
-                // double); the ring follows whichever dose comes next.
-                // Any dose of the drug restarts the wait, whichever regimen it was logged under.
-                const mine = regimens
-                    .filter(r => r.ester === ester)
-                    .map(r => ({ ...r, nextH: Math.max(r.nextH, rec.lastH + r.intervalH) }))
-                    .sort((a, b) => a.nextH - b.nextH);
-                return { ester, lastH: rec.lastH, count: rec.count, levels, regimen: mine[0] ?? null };
-            })
-            .sort((a, b) => b.lastH - a.lastH);
+        return (
+            [...byEster.entries()]
+                .map(([ester, rec]) => {
+                    // Amount when there is one, so a double dose reads deeper than a single;
+                    // a dose logged with no amount still lights its day.
+                    const score = rec.mg.map((mg, i) => (mg > 0 ? mg : rec.doses[i]));
+                    const max = Math.max(0, ...score);
+                    const levels = score.map(s => (s <= 0 || max <= 0 ? 0 : s >= max ? 3 : s >= max * 0.6 ? 2 : 1));
+                    // A drug can run as two regimens at once (a daily tablet and a weekly
+                    // double); the ring follows whichever dose comes next.
+                    // Any dose of the drug restarts the wait, whichever regimen it was logged under.
+                    const mine = regimens
+                        .filter(r => r.ester === ester)
+                        .map(r => ({ ...r, nextH: Math.max(r.nextH, rec.lastH + r.intervalH) }))
+                        .sort((a, b) => a.nextH - b.nextH);
+                    return { ester, lastH: rec.lastH, count: rec.count, levels, regimen: mine[0] ?? null };
+                })
+                // A drug not taken in the window would be an empty card.
+                .filter(card => card.count > 0)
+                .sort((a, b) => b.lastH - a.lastH)
+        );
     }, [events, regimens, nowH]);
 
     if (cards.length === 0) return null;
@@ -131,7 +135,7 @@ const DrugCards = ({
     return (
         <section className={className} aria-label={t('drugs.title')}>
             <h2 className="text-sm text-[var(--text-muted)] mb-3">{t('drugs.title')}</h2>
-            <div className="grid grid-cols-1 min-[22rem]:grid-cols-2 xl:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 min-[22rem]:grid-cols-2 sm:grid-cols-[repeat(auto-fill,minmax(14rem,1fr))] gap-3">
                 {cards.map(card => {
                     const ramp = RAMPS[hormoneOf(card.ester)][isDarkMode ? 'dark' : 'light'];
                     return (
@@ -150,7 +154,7 @@ const DrugCards = ({
                                 </p>
                             </div>
                             <div className="mt-3 flex items-baseline gap-1.5">
-                                <span className="text-4xl font-light tabular-nums leading-none text-[var(--text)]">
+                                <span className="text-5xl font-light tabular-nums leading-none text-[var(--text)]">
                                     {card.count}
                                 </span>
                                 <span className="text-sm text-[var(--text-muted)]">
@@ -158,8 +162,8 @@ const DrugCards = ({
                                 </span>
                             </div>
                             <div
-                                className="mt-4 grid gap-y-[3px] gap-x-[3px] justify-between"
-                                style={{ gridTemplateColumns: `repeat(${PER_ROW}, minmax(0, 1.125rem))` }}
+                                className="mt-4 grid gap-y-[3px] gap-x-[3px]"
+                                style={{ gridTemplateColumns: `repeat(${PER_ROW}, minmax(0, 1fr))` }}
                                 aria-hidden
                             >
                                 {card.levels.map((lv, i) => (
@@ -195,7 +199,7 @@ const DrugCards = ({
             ? fill(t('drugs.ring_late'), { when: dueLabel(regimen.nextH, lang, true, now) })
             : fill(t('drugs.ring_next'), { when: dueLabel(regimen.nextH, lang, true, now) });
         return (
-            <div className="relative float-right ml-2 mb-1 w-10 h-10" title={label} role="img" aria-label={label}>
+            <div className="relative float-right ml-2 mb-1 w-11 h-11" title={label} role="img" aria-label={label}>
                 <svg viewBox="0 0 36 36" className="w-full h-full -rotate-90">
                     <circle cx="18" cy="18" r={r} fill="none" stroke="var(--border)" strokeWidth="2.5" />
                     <circle
@@ -213,8 +217,8 @@ const DrugCards = ({
                     className="absolute inset-0 flex flex-col items-center justify-center leading-none tabular-nums"
                     style={{ color: stroke }}
                 >
-                    <span className="text-[0.8rem] font-medium">{value}</span>
-                    {unit && <span className="text-[0.5rem] mt-px">{unit}</span>}
+                    <span className="text-sm font-medium">{value}</span>
+                    {unit && <span className="text-[0.625rem] mt-px">{unit}</span>}
                 </span>
             </div>
         );
