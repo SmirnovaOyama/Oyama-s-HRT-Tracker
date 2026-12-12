@@ -26,10 +26,6 @@ export const WeightSettings = lazyWithRetry(() => import('../pages/WeightSetting
 export const AgeSettings = lazyWithRetry(() => import('../pages/AgeSettings'), 'AgeSettings');
 export const ExportSettings = lazyWithRetry(() => import('../pages/ExportSettings'), 'ExportSettings');
 export const ImportSettings = lazyWithRetry(() => import('../pages/ImportSettings'), 'ImportSettings');
-export const TransparencySettings = lazyWithRetry(
-    () => import('../pages/TransparencySettings'),
-    'TransparencySettings',
-);
 export const Credits = lazyWithRetry(() => import('../pages/Credits'), 'Credits');
 export const Updates = lazyWithRetry(() => import('../pages/Updates'), 'Updates');
 export const CommunityVote = lazyWithRetry(() => import('../pages/CommunityVote'), 'CommunityVote');

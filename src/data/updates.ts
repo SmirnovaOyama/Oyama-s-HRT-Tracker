@@ -23,6 +23,16 @@ export interface UpdateDay {
 
 export const UPDATES: UpdateDay[] = [
     {
+        date: '2026-12-12',
+        lines: [
+            {
+                en: 'The Transparency page has been taken down and no longer appears under Settings › About.',
+                zh: '透明度页面已下架，设置 › 关于中不再显示。',
+                'zh-TW': '透明度頁面已下架，設定 › 關於中不再顯示。',
+            },
+        ],
+    },
+    {
         date: '2026-12-07',
         lines: [
             {
