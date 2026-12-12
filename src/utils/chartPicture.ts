@@ -7,6 +7,8 @@
    The chart keeps the latest of these against its own element; the picture
    asks for the one belonging to the chart it was given. */
 
+import type { LevelPicture } from './levelPicture';
+
 export type PictureRange = '7d' | '30d' | 'all';
 
 export interface PictureSeries {
@@ -43,3 +45,12 @@ const pictures = new WeakMap<Element, () => ChartPicture>();
 
 export const keepChartPicture = (el: Element, read: () => ChartPicture) => pictures.set(el, read);
 export const chartPicture = (el: Element): ChartPicture | null => pictures.get(el)?.() ?? null;
+
+/* The Overview's picture as it was when "Save as image" was tapped, held for
+   the page that saves it (pages/PicturePage.tsx): that page replaces the
+   Overview, and the chart with it, so it draws from this copy instead. */
+let held: LevelPicture | null = null;
+export const holdPicture = (p: LevelPicture) => {
+    held = p;
+};
+export const heldPicture = () => held;

@@ -18,6 +18,7 @@ import {
 export type ViewKey =
     | 'home'
     | 'share'
+    | 'picture'
     | 'history'
     | 'lab'
     | 'lab-calibration'
@@ -65,6 +66,7 @@ const VIEW_TAB: Partial<Record<ViewKey, ViewKey>> = {
     forecast: 'home',
     plan: 'home',
     share: 'home',
+    picture: 'home',
     'lab-calibration': 'lab',
     'lab-calibration-guide': 'lab',
     'settings-hrt-mode': 'settings',
@@ -131,6 +133,7 @@ const VIEW_ORDER: ViewKey[] = [
     'plan',
     'forecast',
     'share',
+    'picture',
     'history',
     'lab',
     'lab-calibration',

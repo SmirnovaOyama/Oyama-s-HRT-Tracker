@@ -26,6 +26,11 @@ export const UPDATES: UpdateDay[] = [
         date: '2026-12-12',
         lines: [
             {
+                en: 'Save as image on the Overview now opens a preview: choose the range and what the image shows, such as the current levels, target range, lab results, doses or forecast, and see it change before you save.',
+                zh: '概览页的「保存为图片」现在会先打开预览：可以选择时间范围，以及图片里显示什么，比如当前浓度、目标范围、化验结果、用药记录或预测，保存前就能看到效果。',
+                'zh-TW': '總覽頁的「儲存為圖片」現在會先打開預覽：可以選擇時間範圍，以及圖片裡顯示什麼，比如目前濃度、目標範圍、檢驗結果、用藥記錄或預測，儲存前就能看到效果。',
+            },
+            {
                 en: 'The Christmas lights stay still when you change pages, and keep blinking in step instead of starting over.',
                 zh: '切换页面时圣诞彩灯不再跟着移动，闪烁也会接着上一页继续，不再从头开始。',
                 'zh-TW': '切換頁面時聖誕彩燈不再跟著移動，閃爍也會接著上一頁繼續，不再從頭開始。',

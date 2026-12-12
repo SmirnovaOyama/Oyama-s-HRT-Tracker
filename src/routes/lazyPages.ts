@@ -2,6 +2,7 @@ import { lazyWithRetry } from '../utils/lazyWithRetry';
 
 export const Plan = lazyWithRetry(() => import('../pages/Plan'), 'Plan');
 export const Forecast = lazyWithRetry(() => import('../pages/Forecast'), 'Forecast');
+export const PicturePage = lazyWithRetry(() => import('../pages/PicturePage'), 'PicturePage');
 export const Supplies = lazyWithRetry(() => import('../pages/Supplies'), 'Supplies');
 export const History = lazyWithRetry(() => import('../pages/History'), 'History');
 export const Lab = lazyWithRetry(() => import('../pages/Lab'), 'Lab');

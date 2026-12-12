@@ -29,6 +29,7 @@ import {
     ExportSettings,
     F2fPage,
     Forecast,
+    PicturePage,
     History,
     HRTModeSettings,
     HrtGuide,
@@ -280,6 +281,7 @@ const AppViews = ({ shell }: { shell: AppShell }) => {
                                 supplies={supplies}
                                 nowH={nowH}
                                 onNavigateToForecast={() => handleViewChange('forecast')}
+                                onNavigateToPicture={() => handleViewChange('picture')}
                                 supplyLeadDays={supplyLeadDays}
                                 onNavigateToCommunityVote={() => openCommunityVote('home')}
                                 onCommunityVoteSignIn={() => signInForCommunityVote('home')}
@@ -312,6 +314,8 @@ const AppViews = ({ shell }: { shell: AppShell }) => {
                                 onSaveTemplate={addTemplate}
                             />
                         )}
+
+                        {currentView === 'picture' && <PicturePage onBack={() => handleViewChange('home')} />}
 
                         {currentView === 'share' && token && (
                             <ShareSettings
