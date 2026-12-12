@@ -89,7 +89,12 @@ const DrugCards = ({
             if (e.route === Route.patchRemove || e.timeH > nowH) continue;
             let rec = byEster.get(e.ester);
             if (!rec) {
-                rec = { lastH: -Infinity, count: 0, mg: new Array(WINDOW_DAYS).fill(0), doses: new Array(WINDOW_DAYS).fill(0) };
+                rec = {
+                    lastH: -Infinity,
+                    count: 0,
+                    mg: new Array(WINDOW_DAYS).fill(0),
+                    doses: new Array(WINDOW_DAYS).fill(0),
+                };
                 byEster.set(e.ester, rec);
             }
             rec.lastH = Math.max(rec.lastH, e.timeH);

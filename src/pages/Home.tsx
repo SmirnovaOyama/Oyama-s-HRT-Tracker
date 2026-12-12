@@ -851,7 +851,13 @@ const Home: React.FC<HomeProps> = ({
                     </div>
                 )}
                 {events.length > 0 && (
-                    <DrugCards events={events} regimens={regimens} nowH={nowH} isDarkMode={isDarkMode} className="mt-8" />
+                    <DrugCards
+                        events={events}
+                        regimens={regimens}
+                        nowH={nowH}
+                        isDarkMode={isDarkMode}
+                        className="mt-8"
+                    />
                 )}
                 {events.length > 0 && (
                     <div className="mt-6 -mr-2 flex justify-end">
