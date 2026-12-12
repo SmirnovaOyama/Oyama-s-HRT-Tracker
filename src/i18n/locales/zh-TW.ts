@@ -163,7 +163,6 @@ export const ZH_TW = {
     'picture.title_7d': '過去7天激素濃度變化',
     'picture.title_30d': '過去30天激素濃度變化',
     'picture.title_all': '全部記錄的激素濃度變化',
-    'picture.close': '關閉',
     'picture.preview': '圖片預覽',
     'picture.range': '時間範圍',
     'picture.show': '顯示內容',

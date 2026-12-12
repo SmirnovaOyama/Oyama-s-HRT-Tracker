@@ -176,7 +176,6 @@ export const RU = {
     'picture.title_7d': 'Уровень гормонов за последние 7 дней',
     'picture.title_30d': 'Уровень гормонов за последние 30 дней',
     'picture.title_all': 'Уровень гормонов с первой дозы',
-    'picture.close': 'Закрыть',
     'picture.preview': 'Предпросмотр изображения',
     'picture.range': 'Период',
     'picture.show': 'Показывать',

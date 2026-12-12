@@ -167,7 +167,6 @@ export const ZH = {
     'picture.title_7d': '过去7天激素浓度变化',
     'picture.title_30d': '过去30天激素浓度变化',
     'picture.title_all': '全部记录的激素浓度变化',
-    'picture.close': '关闭',
     'picture.preview': '图片预览',
     'picture.range': '时间范围',
     'picture.show': '显示内容',

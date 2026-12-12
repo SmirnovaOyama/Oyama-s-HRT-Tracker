@@ -23,11 +23,13 @@
    each part above on or off. Left out, a part takes no room. */
 
 import { dayOf, monotonePath } from './chartGeometry';
-import { chartPicture, type ChartPicture, type PictureRange, type PictureSeries } from './chartPicture';
+import { type ChartPicture, type PictureRange, type PictureSeries } from './chartPicture';
 
 export interface LevelPicture {
-    /** The chart's box on the page: [data-picture="chart"] in ResultChart. */
-    chart: HTMLElement;
+    /** What the chart on the page had (utils/chartPicture.ts), read when the picture was asked for. */
+    read: ChartPicture;
+    /** The chart's width on the page, in CSS pixels. */
+    width: number;
     /** The hormone the reading is of, as the Overview names it. */
     hormone: string;
     value: string;
@@ -163,8 +165,8 @@ function valueAt(data: ChartPicture['data'], key: 'p' | 's', time: number): numb
 /** The picture, as a PNG. */
 export async function drawLevelPicture(p: LevelPicture, options: Partial<PictureOptions> = {}): Promise<Blob> {
     const o: PictureOptions = { ...DEFAULT_PICTURE, ...options };
-    const read = chartPicture(p.chart);
-    if (!read || read.data.length === 0) throw new Error('No chart on the page');
+    const read = p.read;
+    if (read.data.length === 0) throw new Error('No chart on the page');
     const range = o.range ?? read.range;
     // The parts turned off are taken out of what was read, so the axes and
     // gutters are worked out as if they were never there.
@@ -180,7 +182,7 @@ export async function drawLevelPicture(p: LevelPicture, options: Partial<Picture
     const logo = await loadImage('/pwa-192x192.png').catch(() => null);
 
     // As wide as the chart's column on the page, within what reads as a card.
-    const W = Math.round(Math.min(600, Math.max(340, p.chart.getBoundingClientRect().width + PAD * 2)));
+    const W = Math.round(Math.min(600, Math.max(340, p.width + PAD * 2)));
     const canvas = document.createElement('canvas');
     const ctx = canvas.getContext('2d');
     if (!ctx) throw new Error('No canvas');

@@ -175,7 +175,6 @@ export const EN_BASE = {
     'picture.title_7d': 'Hormone levels over the past 7 days',
     'picture.title_30d': 'Hormone levels over the past 30 days',
     'picture.title_all': 'Hormone levels since the first dose',
-    'picture.close': 'Close',
     'picture.preview': 'Preview of the image',
     'picture.range': 'Range',
     'picture.show': 'Show',

@@ -174,7 +174,6 @@ export const JA = {
     'picture.title_7d': '過去7日間のホルモン濃度',
     'picture.title_30d': '過去30日間のホルモン濃度',
     'picture.title_all': 'これまでのホルモン濃度',
-    'picture.close': '閉じる',
     'picture.preview': '画像のプレビュー',
     'picture.range': '期間',
     'picture.show': '表示する項目',

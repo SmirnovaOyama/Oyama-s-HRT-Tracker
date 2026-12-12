@@ -157,7 +157,6 @@ export const KO = {
     'picture.title_7d': '지난 7일간 호르몬 수치',
     'picture.title_30d': '지난 30일간 호르몬 수치',
     'picture.title_all': '전체 기간 호르몬 수치',
-    'picture.close': '닫기',
     'picture.preview': '이미지 미리보기',
     'picture.range': '기간',
     'picture.show': '표시 항목',

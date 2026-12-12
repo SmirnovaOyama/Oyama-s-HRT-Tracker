@@ -34,6 +34,7 @@ import PageHeader, { PAGE_COLUMN, headerAction, headerActionAccent } from '../co
 import SavePicture from '../components/SavePicture';
 import { LOCALE_MAP } from '../utils/helpers';
 import type { LevelPicture } from '../utils/levelPicture';
+import { chartPicture } from '../utils/chartPicture';
 
 interface HomeProps {
     t: (key: string) => string;
@@ -62,6 +63,7 @@ interface HomeProps {
     supplies: Supply[];
     nowH: number;
     onNavigateToForecast: () => void;
+    onNavigateToPicture: () => void;
     supplyLeadDays: number;
     /** The medication plan; each item gets a line saying where today stands, and a button that logs its dose. */
     plan: PlanItem[];
@@ -101,6 +103,7 @@ const Home: React.FC<HomeProps> = ({
     supplies,
     nowH,
     onNavigateToForecast,
+    onNavigateToPicture,
     supplyLeadDays,
     plan,
     onLogPlanItem,
@@ -339,10 +342,12 @@ const Home: React.FC<HomeProps> = ({
     // reading and the chart as they are drawn here (utils/levelPicture.ts).
     const makePicture = (): LevelPicture | null => {
         const chart = document.querySelector<HTMLElement>('.main-view [data-picture="chart"]');
-        if (!chart) return null;
+        const read = chart && chartPicture(chart);
+        if (!chart || !read) return null;
         const now = new Date();
         return {
-            chart,
+            read,
+            width: chart.getBoundingClientRect().width,
             hormone: primary.label,
             value: primary.value.toFixed(primary.decimals),
             unit: primary.unit,
@@ -368,7 +373,7 @@ const Home: React.FC<HomeProps> = ({
     };
     const headerActions = hasReading ? (
         <>
-            <SavePicture make={makePicture} />
+            <SavePicture make={makePicture} onOpen={onNavigateToPicture} />
             {shareAction}
         </>
     ) : undefined;

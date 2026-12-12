@@ -191,7 +191,6 @@ export const YUE = {
     'picture.title_7d': '過去7日激素濃度變化',
     'picture.title_30d': '過去30日激素濃度變化',
     'picture.title_all': '全部記錄嘅激素濃度變化',
-    'picture.close': '閂',
     'picture.preview': '圖片預覽',
     'picture.range': '時間範圍',
     'picture.show': '顯示乜嘢',

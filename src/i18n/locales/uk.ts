@@ -175,7 +175,6 @@ export const UK = {
     'picture.title_7d': 'Рівень гормонів за останні 7 днів',
     'picture.title_30d': 'Рівень гормонів за останні 30 днів',
     'picture.title_all': 'Рівень гормонів від першої дози',
-    'picture.close': 'Закрити',
     'picture.preview': 'Попередній перегляд зображення',
     'picture.range': 'Період',
     'picture.show': 'Показувати',
