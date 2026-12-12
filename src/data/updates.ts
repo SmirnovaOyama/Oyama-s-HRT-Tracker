@@ -23,6 +23,16 @@ export interface UpdateDay {
 
 export const UPDATES: UpdateDay[] = [
     {
+        date: '2026-12-12',
+        lines: [
+            {
+                en: 'The Christmas lights stay still when you change pages, and keep blinking in step instead of starting over.',
+                zh: '切换页面时圣诞彩灯不再跟着移动，闪烁也会接着上一页继续，不再从头开始。',
+                'zh-TW': '切換頁面時聖誕彩燈不再跟著移動，閃爍也會接著上一頁繼續，不再從頭開始。',
+            },
+        ],
+    },
+    {
         date: '2026-12-07',
         lines: [
             {
