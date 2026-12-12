@@ -23,6 +23,16 @@ export interface UpdateDay {
 
 export const UPDATES: UpdateDay[] = [
     {
+        date: '2026-12-12',
+        lines: [
+            {
+                en: 'On phones, pages no longer bounce past their top or bottom edge when you scroll.',
+                zh: '在手机上滚动时，页面不会再越过顶部或底部回弹。',
+                'zh-TW': '在手機上捲動時，頁面不會再越過頂部或底部回彈。',
+            },
+        ],
+    },
+    {
         date: '2026-12-07',
         lines: [
             {

@@ -131,6 +131,8 @@
 
 .main-view {
     view-transition-name: main-view;
+    /* The page scroller stops at its edges instead of bouncing past them. */
+    overscroll-behavior-y: none;
 }
 
 ::view-transition-old(root),
