@@ -26,6 +26,11 @@ export const UPDATES: UpdateDay[] = [
         date: '2026-12-12',
         lines: [
             {
+                en: 'The Christmas lights stay still when you change pages, and keep blinking in step instead of starting over.',
+                zh: '切换页面时圣诞彩灯不再跟着移动，闪烁也会接着上一页继续，不再从头开始。',
+                'zh-TW': '切換頁面時聖誕彩燈不再跟著移動，閃爍也會接著上一頁繼續，不再從頭開始。',
+            },
+            {
                 en: 'The Transparency page has been taken down and no longer appears under Settings › About.',
                 zh: '透明度页面已下架，设置 › 关于中不再显示。',
                 'zh-TW': '透明度頁面已下架，設定 › 關於中不再顯示。',

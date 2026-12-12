@@ -553,11 +553,18 @@ const Settings: React.FC<SettingsProps> = ({
         <div className="relative md:pb-32">
             {/* ── Mobile: the category list, then one category ─────────── */}
             <div className="md:hidden">
+                {/* The title bar stays put while the page under it changes:
+                    inside the sliding part it took the Christmas lights along,
+                    and they jumped back as each step settled. */}
+                {mobileView === 'list' ? (
+                    <PageHeader title={t('nav.settings')} />
+                ) : (
+                    <PageHeader onBack={exitMobileCat} title={cats.find(c => c.id === mobileView)?.label} />
+                )}
                 {/* Keyed so drilling in slides forward and backing out slides back. */}
                 <div key={mobileView} className={mobileAnim}>
                     {mobileView === 'list' ? (
                         <>
-                            <PageHeader title={t('nav.settings')} />
                             <div className={`${PAGE_COLUMN} mt-3 ${section}`}>
                                 {accountRow}
                                 {cats.map(({ id, label, Icon, hint }) => (
@@ -586,10 +593,7 @@ const Settings: React.FC<SettingsProps> = ({
                             </div>
                         </>
                     ) : (
-                        <>
-                            <PageHeader onBack={exitMobileCat} title={cats.find(c => c.id === mobileView)?.label} />
-                            <div className={`${PAGE_COLUMN} mt-3`}>{catContent(mobileView as SettingsCat)}</div>
-                        </>
+                        <div className={`${PAGE_COLUMN} mt-3`}>{catContent(mobileView as SettingsCat)}</div>
                     )}
                 </div>
             </div>
