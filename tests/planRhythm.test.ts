@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { Ester, Route, type DoseEvent } from '../logic';
+import {
+    DEFAULT_PK_PARAMS,
+    Ester,
+    ExtraKey,
+    Route,
+    applyPKOverrides,
+    sublingualThetaFromHold,
+    type DoseEvent,
+} from '../logic';
 import {
     customSeed,
     draftToItem,
@@ -7,6 +15,7 @@ import {
     itemToDraft,
     normalizePlanItem,
     parseFrequency,
+    planEvent,
     type PlanItem,
 } from '../src/utils/plan';
 import { planToCalendar } from '../src/utils/planCalendar';
@@ -57,6 +66,41 @@ describe('custom plan rhythms', () => {
     it('no longer accepts an endless rhythm from storage', () => {
         expect(normalizePlanItem({ ...item(), everyDays: Infinity })).toBeNull();
         expect(normalizePlanItem({ ...item(), everyDays: 4 })).toMatchObject({ everyDays: 4 });
+    });
+});
+
+describe('editing a custom sublingual plan', () => {
+    const custom = (theta: number) =>
+        item({
+            route: Route.sublingual,
+            ester: Ester.E2,
+            extras: { [ExtraKey.sublingualTheta]: theta },
+        });
+
+    it.each([0.81, 0.123456, 0])('keeps the stored fraction %f when only dose and rhythm change', theta => {
+        const original = custom(theta);
+        const draft = itemToDraft(original);
+        const saved = draftToItem({ ...draft, dose: '1.5', freq: 'd2' }, original.id)!;
+        expect(saved).toMatchObject({ doseMG: 1.5, timesPerDay: 2, extras: original.extras });
+        expect(planEvent(saved, 'logged', 0).extras).toEqual(original.extras);
+    });
+
+    it('uses the original hold for comparison even if the model changes during editing', () => {
+        const original = custom(DEFAULT_PK_PARAMS.e2_sl_standard);
+        const draft = itemToDraft(original);
+        expect(draft.slHold).toBe(10);
+        try {
+            applyPKOverrides({ ...DEFAULT_PK_PARAMS, e2_sl_standard: 0.15 });
+            expect(draftToItem(draft, original.id)?.extras).toEqual(original.extras);
+            expect(draftToItem({ ...draft, slHold: 8.5 }, original.id)?.extras).toEqual({
+                [ExtraKey.sublingualTheta]: sublingualThetaFromHold(8.5),
+            });
+            expect(draftToItem({ ...draft, slHold: null, slTier: 1 }, original.id)?.extras).toEqual({
+                [ExtraKey.sublingualTier]: 1,
+            });
+        } finally {
+            applyPKOverrides(null);
+        }
     });
 });
 
