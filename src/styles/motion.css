@@ -1143,6 +1143,27 @@ path.ink-draw {
     container-type: size;
     -webkit-mask-image: linear-gradient(to bottom, #000 50%, transparent);
     mask-image: linear-gradient(to bottom, #000 50%, transparent);
+    view-transition-name: pixel-snow;
+}
+/* Like the lights below: on a page move the snow stays where it is, over
+   both pages, and goes on from the arriving page's own snow, which is falling
+   in step with the last. */
+::view-transition-group(pixel-snow) {
+    z-index: 2;
+    animation: none;
+}
+::view-transition-new(pixel-snow) {
+    animation: none;
+    mix-blend-mode: normal;
+}
+::view-transition-old(pixel-snow) {
+    display: none;
+}
+.view-in-push .pixel-snow {
+    animation: settle-from-start var(--duration-slow) var(--ease-out);
+}
+.view-in-pop .pixel-snow {
+    animation: settle-from-end var(--duration-slow) var(--ease-out);
 }
 .pixel-flake {
     position: absolute;
@@ -1230,6 +1251,8 @@ path.ink-draw {
     .view-in-pop,
     .view-in-push .pixel-lights,
     .view-in-pop .pixel-lights,
+    .view-in-push .pixel-snow,
+    .view-in-pop .pixel-snow,
     .view-enter-forward,
     .view-enter-backward,
     .m-appear,

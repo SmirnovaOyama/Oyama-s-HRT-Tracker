@@ -36,6 +36,11 @@ export const UPDATES: UpdateDay[] = [
                 'zh-TW': '切換頁面時聖誕彩燈不再跟著移動，閃爍也會接著上一頁繼續，不再從頭開始。',
             },
             {
+                en: 'The snow in the title bar no longer starts over or slides away when you change pages; it keeps falling where it was.',
+                zh: '切换页面时标题栏里的雪花不再重新开始，也不会跟着页面滑走，会接着原来的样子继续飘。',
+                'zh-TW': '切換頁面時標題列裡的雪花不再重新開始，也不會跟著頁面滑走，會接著原來的樣子繼續飄。',
+            },
+            {
                 en: 'The Transparency page has been taken down and no longer appears under Settings › About.',
                 zh: '透明度页面已下架，设置 › 关于中不再显示。',
                 'zh-TW': '透明度頁面已下架，設定 › 關於中不再顯示。',
