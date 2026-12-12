@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page, type BrowserContext } from '@playwright/test';
 import {
     computeCalibration,
     DEFAULT_PK_PARAMS,
@@ -60,38 +60,111 @@ test('Overview uses fitted estradiol clearance after the recorded dose has washe
     );
     await page.goto('/');
     await page.getByRole('tab', { name: 'All', exact: true }).click();
-    const forecast = page.locator('path[stroke-dasharray="5 4"][d^="M"]');
-    await expect(forecast).toBeVisible();
-    const plotted = await forecast.evaluate((element, recordAgeH) => {
-        const path = element as SVGPathElement;
-        const svg = path.ownerSVGElement!;
-        const nowLine = [...svg.querySelectorAll<SVGLineElement>('line[stroke-dasharray="2 4"]')].find(
-            line => line.x1.baseVal.value === line.x2.baseVal.value,
-        )!;
-        const nowX = nowLine.x1.baseVal.value;
-        const doseX = svg.querySelector<SVGCircleElement>('[data-dose-marker] circle')!.cx.baseVal.value;
-        const x = nowX + (18 * (nowX - doseX)) / recordAgeH;
-        const ticks = [...svg.querySelectorAll<SVGLineElement>('line:not([stroke-dasharray])')]
-            .flatMap(line => {
-                const label = line.nextElementSibling;
-                const y = line.y1.baseVal.value;
-                return label?.tagName === 'text' && y === line.y2.baseVal.value
-                    ? [{ y, value: Number(label.textContent) }]
-                    : [];
-            })
-            .filter(tick => Number.isFinite(tick.value))
-            .sort((a, b) => a.y - b.y);
-        const top = ticks[0];
-        const bottom = ticks.at(-1)!;
-        let lo = 0;
-        let hi = path.getTotalLength();
-        for (let i = 0; i < 24; i++) {
-            const mid = (lo + hi) / 2;
-            if (path.getPointAtLength(mid).x < x) lo = mid;
-            else hi = mid;
-        }
-        const y = path.getPointAtLength((lo + hi) / 2).y;
-        return top.value + ((y - top.y) / (bottom.y - top.y)) * (bottom.value - top.value);
-    }, nowH - dose.timeH);
+    const plotted = await forecastAt(page, nowH - dose.timeH, 18);
     expect(Math.abs(plotted - expected), `Plotted ${plotted} pg/mL, reference ${expected} pg/mL`).toBeLessThan(1.5);
 });
+
+async function forecastAt(page: Page, recordAgeH: number, offsetH: number) {
+    const forecast = page.locator('path[stroke-dasharray="5 4"][d^="M"]');
+    await expect(forecast).toBeVisible();
+    return forecast.evaluate(
+        (element, { recordAgeH, offsetH }) => {
+            const path = element as SVGPathElement;
+            const svg = path.ownerSVGElement!;
+            const nowLine = [...svg.querySelectorAll<SVGLineElement>('line[stroke-dasharray="2 4"]')].find(
+                line => line.x1.baseVal.value === line.x2.baseVal.value,
+            )!;
+            const nowX = nowLine.x1.baseVal.value;
+            const doseX = svg.querySelector<SVGCircleElement>('[data-dose-marker] circle')!.cx.baseVal.value;
+            const x = nowX + (offsetH * (nowX - doseX)) / recordAgeH;
+            const ticks = [...svg.querySelectorAll<SVGLineElement>('line:not([stroke-dasharray])')]
+                .flatMap(line => {
+                    const label = line.nextElementSibling;
+                    const y = line.y1.baseVal.value;
+                    return label?.tagName === 'text' && y === line.y2.baseVal.value
+                        ? [{ y, value: Number(label.textContent) }]
+                        : [];
+                })
+                .filter(tick => Number.isFinite(tick.value))
+                .sort((a, b) => a.y - b.y);
+            const top = ticks[0];
+            const bottom = ticks.at(-1)!;
+            let lo = 0;
+            let hi = path.getTotalLength();
+            for (let i = 0; i < 24; i++) {
+                const mid = (lo + hi) / 2;
+                if (path.getPointAtLength(mid).x < x) lo = mid;
+                else hi = mid;
+            }
+            const y = path.getPointAtLength((lo + hi) / 2).y;
+            return top.value + ((y - top.y) / (bottom.y - top.y)) * (bottom.value - top.value);
+        },
+        { recordAgeH, offsetH },
+    );
+}
+
+async function openPatchForecast(context: BrowserContext, page: Page, withPlan: boolean, method = 'mipd') {
+    const nowH = nowHours();
+    const patch = {
+        id: 'record',
+        route: Route.patchApply,
+        ester: Ester.E2,
+        doseMG: 0,
+        timeH: nowH - 82,
+        extras: { releaseRateUGPerDay: 100, patchWearH: 72 },
+    };
+    const plan = { ...patch, id: 'plan', everyDays: 7, timesPerDay: 1, extras: { ...patch.extras, patchWearH: 168 } };
+    const reference = runSimulationWithParams([patch], 70, {
+        ...DEFAULT_PK_PARAMS,
+        e2_kClear: DEFAULT_PK_PARAMS.e2_kClear * 0.5,
+    })!;
+    const labs = [24, 73, 81].map(offset => {
+        const timeH = patch.timeH + offset;
+        return { id: String(offset), timeH, concValue: interpolateConcentration_E2(reference, timeH)!, unit: 'pg/ml' };
+    });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.clock.setFixedTime(nowH * 3_600_000);
+    await seedStorage(
+        context,
+        baseStorage({
+            'app-show-prediction': 'true',
+            'hrt-weight': '70',
+            'hrt-cal-method': method,
+            'hrt-events': JSON.stringify([patch]),
+            'hrt-lab-results': JSON.stringify(labs),
+            'hrt-plan': JSON.stringify(withPlan ? [plan] : []),
+        }),
+    );
+    await page.goto('/');
+    await page.getByRole('tab', { name: 'All', exact: true }).click();
+    return plan;
+}
+
+test('editing only the patch release rate updates the forecast without a reload', async ({ context, page }) => {
+    await openPatchForecast(context, page, true);
+    const before = await forecastAt(page, 82, 120);
+    expect(before).toBeGreaterThan(100);
+    await page.getByRole('button', { name: 'Medication plan', exact: true }).click();
+    await page.getByRole('button', { name: /100/ }).click();
+    await page.getByRole('spinbutton', { name: /Rate/ }).fill('200');
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+    await page.getByRole('button', { name: /Back$/ }).click();
+    await page.getByRole('tab', { name: 'All', exact: true }).click();
+    expect(Math.abs((await forecastAt(page, 82, 120)) - 2 * before)).toBeLessThan(1.5);
+});
+
+for (const method of ['mipd', 'ekf', 'bayes', 'mcmc']) {
+    test(method + ' keeps fitted patch washout with no further doses', async ({ context, page }) => {
+        const plan = await openPatchForecast(context, page, false, method);
+        await expect(page.getByText('Ahead: no more doses')).toBeVisible();
+        const tail = await forecastAt(page, 82, 6);
+        expect(tail).toBeGreaterThan(1);
+
+        // A patch due in 86 hours cannot affect the next six hours.
+        await page.evaluate(item => localStorage.setItem('hrt-plan', JSON.stringify([item])), plan);
+        await page.reload();
+        await page.getByRole('tab', { name: 'All', exact: true }).click();
+        await expect(page.getByText('Ahead: your plan')).toBeVisible();
+        expect(Math.abs((await forecastAt(page, 82, 6)) - tail)).toBeLessThan(0.5);
+    });
+}

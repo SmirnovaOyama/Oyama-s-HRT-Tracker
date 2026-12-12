@@ -459,7 +459,8 @@ export const useAppData = (showDialog: ShowDialog, { withPrediction = false }: {
         const nowH = currentTime.getTime() / 3600000;
         return dosesAhead(regimens, nowH, simulation.timeH[simulation.timeH.length - 1]);
     }, [withPrediction, simulation, regimens, currentTime]);
-    const dosesKey = doses.map(e => `${e.route}|${e.ester}|${e.doseMG}|${e.timeH}`).join(',');
+    // A patch's strength lives in extras, as do gel site and sublingual absorption.
+    const dosesKey = JSON.stringify(doses);
     const projectionSchedule = useMemo(() => {
         if (!doses.length) return [];
         const fromH = Math.min(...doses.map(e => e.timeH)) - 120 * 24;
@@ -488,10 +489,11 @@ export const useAppData = (showDialog: ShowDialog, { withPrediction = false }: {
         );
     }, [simulation, events, weight, modelBirthYear, labResults, calibrationMethod, calibrationHistoryMode]);
     const calibrationFn = calibration.factorFn;
-    const predictionE2 = useMemo(
-        () => (simulationAhead && projectE2 ? projectE2(simulationAhead, projectionSchedule) : undefined),
-        [simulationAhead, projectE2, projectionSchedule],
-    );
+    const predictionE2 = useMemo(() => {
+        if (!withPrediction || !projectE2 || !simulation) return undefined;
+        // With no new doses, the recorded schedule still has a fitted washout tail.
+        return simulationAhead ? projectE2(simulationAhead, projectionSchedule) : projectE2(simulation, events);
+    }, [withPrediction, projectE2, simulationAhead, projectionSchedule, simulation, events]);
 
     const currentLevel = useMemo(() => {
         if (!simulation) return 0;

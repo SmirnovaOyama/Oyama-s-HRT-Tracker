@@ -85,7 +85,9 @@ export function fitCalibration(
     const field = buildClearanceField(baselineSim, events, bodyWeightKG, labTimes, birthYear);
     const pkParams = getActivePKParams();
     const projectField = (simulation: SimulationResult, projectedEvents: DoseEvent[]) =>
-        buildClearanceField(simulation, projectedEvents, bodyWeightKG, [], birthYear, pkParams);
+        simulation === baselineSim && projectedEvents === events
+            ? field
+            : buildClearanceField(simulation, projectedEvents, bodyWeightKG, [], birthYear, pkParams);
 
     if (method === 'bayes') {
         const { projectE2, ...out } = bayesCalibrate(field, points, historyMode, projectField);
