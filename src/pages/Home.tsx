@@ -368,10 +368,7 @@ const Home: React.FC<HomeProps> = ({
     };
     const headerActions = hasReading ? (
         <>
-            <SavePicture
-                make={makePicture}
-                signature={`${events.length}:${labResults.length}:${primary.value.toFixed(primary.decimals)}:${theme}:${lang}`}
-            />
+            <SavePicture make={makePicture} />
             {shareAction}
         </>
     ) : undefined;

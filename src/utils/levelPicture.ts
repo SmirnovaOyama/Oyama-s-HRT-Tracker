@@ -17,7 +17,10 @@
    The window is the days just past up to "now", then a short stretch after
    it drawn dashed, as the page draws what the model expects next. Flat throughout: no
    gradient, glow or shadow. The page hands over its words already in the
-   reader's language; nothing here translates. */
+   reader's language; nothing here translates.
+
+   What it shows is the reader's to choose (PictureOptions): the range, and
+   each part above on or off. Left out, a part takes no room. */
 
 import { dayOf, monotonePath } from './chartGeometry';
 import { chartPicture, type ChartPicture, type PictureRange, type PictureSeries } from './chartPicture';
@@ -42,6 +45,42 @@ export interface LevelPicture {
     host: string;
     file: string;
 }
+
+/** What the picture shows. Every part is on unless turned off. */
+export interface PictureOptions {
+    /** The days it covers. Left out, the range the chart is showing. */
+    range?: PictureRange;
+    /** The readings at the top. */
+    reading: boolean;
+    /** The time under them. */
+    time: boolean;
+    /** The heading over the chart. */
+    heading: boolean;
+    /** Cyproterone's plot and reading, when it is logged. */
+    secondary: boolean;
+    /** The target band. */
+    target: boolean;
+    /** Lab results as diamonds. */
+    labs: boolean;
+    /** Dose ticks under the baseline. */
+    doses: boolean;
+    /** The dashed stretch after now. */
+    ahead: boolean;
+    /** The app's icon, name and address at the foot. */
+    footer: boolean;
+}
+
+export const DEFAULT_PICTURE: PictureOptions = {
+    reading: true,
+    time: true,
+    heading: true,
+    secondary: true,
+    target: true,
+    labs: true,
+    doses: true,
+    ahead: true,
+    footer: true,
+};
 
 /** Three times the page's own size: a phone's page comes out about the
  *  journal's 1080 wide, sharp on a phone's screen. */
@@ -122,9 +161,21 @@ function valueAt(data: ChartPicture['data'], key: 'p' | 's', time: number): numb
 }
 
 /** The picture, as a PNG. */
-export async function drawLevelPicture(p: LevelPicture): Promise<Blob> {
-    const c = chartPicture(p.chart);
-    if (!c || c.data.length === 0) throw new Error('No chart on the page');
+export async function drawLevelPicture(p: LevelPicture, options: Partial<PictureOptions> = {}): Promise<Blob> {
+    const o: PictureOptions = { ...DEFAULT_PICTURE, ...options };
+    const read = chartPicture(p.chart);
+    if (!read || read.data.length === 0) throw new Error('No chart on the page');
+    const range = o.range ?? read.range;
+    // The parts turned off are taken out of what was read, so the axes and
+    // gutters are worked out as if they were never there.
+    const c: ChartPicture = {
+        ...read,
+        range,
+        secondary: o.secondary ? read.secondary : null,
+        target: o.target ? read.target : null,
+        labs: o.labs ? read.labs : [],
+        doses: o.doses ? read.doses.filter(d => o.secondary || d.axis === 'p') : [],
+    };
     const T = tokens();
     const logo = await loadImage('/pwa-192x192.png').catch(() => null);
 
@@ -147,7 +198,8 @@ export async function drawLevelPicture(p: LevelPicture): Promise<Blob> {
     const nowT = Math.min(Math.max(c.now, first), last);
     let lo = Math.max(first, nowT - SPAN[c.range]);
     if (nowT - lo < HOUR) lo = nowT - DAY;
-    const hi = Math.min(last, nowT + (nowT - lo) * 0.2);
+    let hi = o.ahead ? Math.min(last, nowT + (nowT - lo) * 0.2) : nowT;
+    if (hi - lo < HOUR) hi = Math.min(last, lo + DAY);
     const inWindow = (t: number) => t >= lo && t <= hi;
 
     // Each plot's axis, from the samples in the window and its edges.
@@ -241,29 +293,36 @@ export async function drawLevelPicture(p: LevelPicture): Promise<Blob> {
         let size = secValue ? 36 : 44;
         while (size > 24 && !pair(size).fits) size -= 2;
         const { sw } = pair(size);
-        if (draw) {
-            text(p.hormone, PAD, y + 13, 400, 13, T.muted);
-            if (sec && secValue) text(sec.label, W - PAD, y + 13, 400, 13, T.muted, 'right');
-        }
-        y += 13 + 8;
-        if (draw) {
-            const vw = measure(p.value, 300, size, T.display);
-            text(p.value, PAD, y + size, 300, size, T.text, 'left', T.display);
-            text(p.unit, PAD + vw + 6, y + size, 400, 14, T.muted);
-            if (sec && secValue) {
-                const x = W - PAD - sw;
-                const w = measure(secValue, 300, size, T.display);
-                text(secValue, x, y + size, 300, size, T.text, 'left', T.display);
-                text(sec.unit, x + w + 6, y + size, 400, 14, T.muted);
+        if (o.reading) {
+            if (draw) {
+                text(p.hormone, PAD, y + 13, 400, 13, T.muted);
+                if (sec && secValue) text(sec.label, W - PAD, y + 13, 400, 13, T.muted, 'right');
             }
+            y += 13 + 8;
+            if (draw) {
+                const vw = measure(p.value, 300, size, T.display);
+                text(p.value, PAD, y + size, 300, size, T.text, 'left', T.display);
+                text(p.unit, PAD + vw + 6, y + size, 400, 14, T.muted);
+                if (sec && secValue) {
+                    const x = W - PAD - sw;
+                    const w = measure(secValue, 300, size, T.display);
+                    text(secValue, x, y + size, 300, size, T.text, 'left', T.display);
+                    text(sec.unit, x + w + 6, y + size, 400, 14, T.muted);
+                }
+            }
+            y += size + 10;
         }
-        y += size + 10;
-        if (draw) text(p.when, PAD, y + 12, 400, 12, T.muted);
-        y += 12 + 24;
+        if (o.time) {
+            if (draw) text(p.when, PAD, y + 12, 400, 12, T.muted);
+            y += 12;
+        }
+        if (o.reading || o.time) y += 24;
 
         // The heading, the range folded in.
-        if (draw) text(p.titles[c.range], PAD, y + 14, 500, 14, T.text);
-        y += 14 + 16;
+        if (o.heading) {
+            if (draw) text(p.titles[c.range], PAD, y + 14, 500, 14, T.text);
+            y += 14 + 16;
+        }
 
         plots.forEach((pl, i) => {
             // A caption names the plot when there are two; one alone needs only its unit.
@@ -408,7 +467,7 @@ export async function drawLevelPicture(p: LevelPicture): Promise<Blob> {
                     ctx.stroke();
                 }
             }
-            y = base + 9;
+            y = base + (c.doses.some(d => d.axis === pl.key) ? 9 : 2);
             if (i < plots.length - 1) y += 22;
         });
 
@@ -421,7 +480,9 @@ export async function drawLevelPicture(p: LevelPicture): Promise<Blob> {
                 text(tk.label, x, y + AXIS, 400, AXIS, c.colours.axis, 'center');
             }
         }
-        y += AXIS + 20;
+        y += AXIS;
+        if (!o.footer) return y + PAD;
+        y += 20;
 
         // A hairline, then the app's icon, name and address.
         if (draw) {
