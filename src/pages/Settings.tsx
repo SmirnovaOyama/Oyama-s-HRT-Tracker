@@ -29,7 +29,6 @@ interface SettingsProps {
     onNavigateToPKDemos?: () => void;
     onNavigateToModelGuide: () => void;
     onShowIntro: () => void;
-    onNavigateToTransparency: () => void;
     onNavigateToCredits: () => void;
     onNavigateToUpdates: () => void;
     onNavigateToCommunity: () => void;
@@ -169,7 +168,6 @@ const Settings: React.FC<SettingsProps> = ({
     onNavigateToPKDemos,
     onNavigateToModelGuide,
     onShowIntro,
-    onNavigateToTransparency,
     onNavigateToCredits,
     onNavigateToUpdates,
     onNavigateToCommunity,
@@ -274,7 +272,7 @@ const Settings: React.FC<SettingsProps> = ({
             id: 'about',
             label: t('settings.group.about'),
             Icon: Info,
-            hint: [t('drawer.model_title'), t('transparency.title')].join(t('list.sep')),
+            hint: [t('drawer.model_title'), t('drawer.disclaimer')].join(t('list.sep')),
         },
     ];
 
@@ -501,7 +499,6 @@ const Settings: React.FC<SettingsProps> = ({
                         )
                     }
                 />
-                <NavRow label={t('transparency.title')} onClick={() => navTo(onNavigateToTransparency, 'about')} />
                 <NavRow label="Credits" onClick={() => navTo(onNavigateToCredits, 'about')} />
                 <NavRow label={t('drawer.disclaimer')} onClick={() => navTo(onNavigateToDisclaimer, 'about')} />
                 <NavRow label={t('hrt_guide.title')} onClick={() => navTo(onNavigateToHrtGuide, 'about')} />
