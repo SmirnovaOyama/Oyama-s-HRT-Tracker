@@ -70,7 +70,7 @@ export const MCMC_THIN = 5;
 /** Draws used to build the curve and its band. */
 export const MCMC_CURVE_DRAWS = 400;
 export const MCMC_SD_DRAWS = 150;
-/** Most grid knots the drawn curve evaluates over the whole timeline. */
+/** Maximum grid knots per fitted segment, including in forward mode. */
 export const MCMC_MAX_KNOTS = 16;
 
 const LOG_K_MIN = Math.log(KMUL_MIN);
@@ -429,6 +429,36 @@ interface CurveDraw {
     cs: [number, number][];
 }
 
+const knotCoords = (c: number) => [Math.floor(c / MCMC_ABS_STEPS), c % MCMC_ABS_STEPS];
+
+// Choose knots from this prefix alone. Pooling posterior mass across prefixes
+// would let later observations evict knots used to draw an earlier segment.
+function restrictDraws(list: CurveDraw[]): CurveDraw[] {
+    const mass = new Map<number, number>();
+    for (const d of list) for (const [c, w] of d.cs) mass.set(c, (mass.get(c) ?? 0) + w / list.length);
+    const keptKnots = [...mass.entries()]
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, MCMC_MAX_KNOTS)
+        .map(([c]) => c);
+    const keptSet = new Set(keptKnots);
+    // A draw whose corners fall outside the kept knots moves its weight onto the
+    // kept ones it does touch, or else onto the nearest kept knot.
+    const restrict = (d: CurveDraw): CurveDraw => {
+        const inside = d.cs.filter(([c]) => keptSet.has(c));
+        const total = inside.reduce((acc, [, w]) => acc + w, 0);
+        if (total > 1e-9) return { ...d, cs: inside.map(([c, w]) => [c, w / total]) };
+        const [main] = d.cs.reduce((best, x) => (x[1] > best[1] ? x : best));
+        const [mk, ma] = knotCoords(main);
+        const nearest = keptKnots.reduce((best, c) => {
+            const [ck, ca] = knotCoords(c);
+            const [bk, ba] = knotCoords(best);
+            return (ck - mk) ** 2 + (ca - ma) ** 2 < (bk - mk) ** 2 + (ba - ma) ** 2 ? c : best;
+        });
+        return { ...d, cs: [[nearest, 1]] };
+    };
+    return list.map(restrict);
+}
+
 export function mcmcCalibrate(
     baselineSim: SimulationResult,
     events: DoseEvent[],
@@ -459,60 +489,7 @@ export function mcmcCalibrate(
             return { amps, sharedAmp: Math.exp(s), cs: corners(k, a) };
         }),
     );
-    const mass = new Map<number, number>();
-    for (const list of curveDraws)
-        for (const d of list) for (const [c, w] of d.cs) mass.set(c, (mass.get(c) ?? 0) + w / list.length);
-    const keptKnots = [...mass.entries()]
-        .sort((a, b) => b[1] - a[1])
-        .slice(0, MCMC_MAX_KNOTS)
-        .map(([c]) => c);
-    const keptSet = new Set(keptKnots);
-    const knotCoords = (c: number) => [Math.floor(c / MCMC_ABS_STEPS), c % MCMC_ABS_STEPS];
-    // A draw whose corners fall outside the kept knots moves its weight onto the
-    // kept ones it does touch, or else onto the nearest kept knot.
-    const restrict = (d: CurveDraw): CurveDraw => {
-        const inside = d.cs.filter(([c]) => keptSet.has(c));
-        const total = inside.reduce((acc, [, w]) => acc + w, 0);
-        if (total > 1e-9) return { ...d, cs: inside.map(([c, w]) => [c, w / total]) };
-        const [main] = d.cs.reduce((best, x) => (x[1] > best[1] ? x : best));
-        const [mk, ma] = knotCoords(main);
-        const nearest = keptKnots.reduce((best, c) => {
-            const [ck, ca] = knotCoords(c);
-            const [bk, ba] = knotCoords(best);
-            return (ck - mk) ** 2 + (ca - ma) ** 2 < (bk - mk) ** 2 + (ba - ma) ** 2 ? c : best;
-        });
-        return { ...d, cs: [[nearest, 1]] };
-    };
-    const segDraws = curveDraws.map(list => list.map(restrict));
-
-    const pkParams = getActivePKParams();
-    const buildCurves = (schedule: DoseEvent[], times: number[], routes: Route[]) => {
-        const previous = getActivePKParams();
-        try {
-            setActivePKParams(pkParams);
-            const curves = new Map<number, RouteCurves>();
-            for (const c of keptKnots) {
-                const [jk, ja] = knotCoords(c);
-                curves.set(
-                    c,
-                    e2RouteCurves(
-                        schedule,
-                        bodyWeightKG,
-                        birthYear,
-                        times,
-                        Math.exp(MCMC_LOG_K[jk]),
-                        Math.exp(MCMC_LOG_A[ja]),
-                        routes,
-                    ),
-                );
-            }
-            return curves;
-        } finally {
-            setActivePKParams(previous);
-        }
-    };
-    const times = baselineSim.timeH;
-    const knotCurves = buildCurves(events, times, grid.routes);
+    const segDraws = curveDraws.map(restrictDraws);
 
     // Sum both sets of knot coefficients during fitting so only the draws
     // used for uncertainty need to survive. Bound the forecast amplitudes
@@ -538,6 +515,44 @@ export function mcmcCalibrate(
         return coef;
     });
 
+    const pkParams = getActivePKParams();
+    const buildCurves = (schedule: DoseEvent[], times: number[], routes: Route[]) => {
+        const previous = getActivePKParams();
+        try {
+            setActivePKParams(pkParams);
+            // Keep at most 16 curves per sample, plus the two neighbours
+            // needed to interpolate across each lab boundary.
+            let boundary = 0;
+            return coefs.map((coef, seg) => {
+                const from = Math.max(0, boundary - 1);
+                const until = seg + 1 < coefs.length ? labTimes[seg + 1] : Infinity;
+                while (boundary < times.length && times[boundary] < until) boundary++;
+                const samples = coefs.length === 1 ? times : times.slice(from, boundary + 1);
+                const curves = new Map<number, RouteCurves>();
+                for (const c of coef.keys()) {
+                    const [jk, ja] = knotCoords(c);
+                    curves.set(
+                        c,
+                        e2RouteCurves(
+                            schedule,
+                            bodyWeightKG,
+                            birthYear,
+                            samples,
+                            Math.exp(MCMC_LOG_K[jk]),
+                            Math.exp(MCMC_LOG_A[ja]),
+                            routes,
+                        ),
+                    );
+                }
+                return { from, curves };
+            });
+        } finally {
+            setActivePKParams(previous);
+        }
+    };
+    const times = baselineSim.timeH;
+    const knotCurves = buildCurves(events, times, grid.routes);
+
     // Index and weight of t on the baseline time grid.
     const locate = (t: number): [number, number] | null => {
         if (!times.length || t < times[0] || t > times[times.length - 1]) return null;
@@ -551,14 +566,16 @@ export function mcmcCalibrate(
         const span = times[hi] - times[lo];
         return [lo, span > 0 ? (t - times[lo]) / span : 0];
     };
-    const at = (arr: ArrayLike<number>, pos: [number, number]) =>
-        pos[1] === 0 ? arr[pos[0]] : arr[pos[0]] * (1 - pos[1]) + arr[pos[0] + 1] * pos[1];
+    const at = (arr: ArrayLike<number>, [index, weight]: [number, number], from = 0) => {
+        const i = index - from;
+        return weight === 0 ? arr[i] : arr[i] * (1 - weight) + arr[i + 1] * weight;
+    };
     const baselineAt = (pos: [number, number]) => at(baselineSim.concPGmL_E2, pos);
-    const drawValue = (d: CurveDraw, pos: [number, number]) => {
+    const drawValue = (seg: number, d: CurveDraw, pos: [number, number]) => {
         let sum = 0;
         for (const [c, w] of d.cs) {
-            const curves = knotCurves.get(c)!;
-            for (let r = 0; r < R; r++) sum += w * d.amps[r] * at(curves.conc[r], pos);
+            const curves = knotCurves[seg].curves.get(c)!;
+            for (let r = 0; r < R; r++) sum += w * d.amps[r] * at(curves.conc[r], pos, knotCurves[seg].from);
         }
         return sum;
     };
@@ -586,8 +603,8 @@ export function mcmcCalibrate(
         if (!pos || b < 1) return clampFactor(levelOnly[seg]);
         let mean = 0;
         for (const [c, { baseline }] of coefs[seg]) {
-            const curves = knotCurves.get(c)!;
-            for (let r = 0; r < R; r++) mean += baseline[r] * at(curves.conc[r], pos);
+            const curves = knotCurves[seg].curves.get(c)!;
+            for (let r = 0; r < R; r++) mean += baseline[r] * at(curves.conc[r], pos, knotCurves[seg].from);
         }
         return clampFactor(mean / b);
     });
@@ -600,22 +617,26 @@ export function mcmcCalibrate(
         const logs = sdDraws[seg].map(d =>
             !pos || b < 1
                 ? Math.log(d.amps.reduce((x, y) => x + y, 0) / R)
-                : Math.log(Math.max(drawValue(d, pos), 1e-9) / b),
+                : Math.log(Math.max(drawValue(seg, d, pos), 1e-9) / b),
         );
         const m = logs.reduce((a, x) => a + x, 0) / logs.length;
         return Math.sqrt(logs.reduce((a, x) => a + (x - m) ** 2, 0) / Math.max(1, logs.length - 1));
     });
     const projectE2: ProjectCalibratedE2 = (simulation, schedule) => {
         const routes = [...grid.routes, ...e2Routes(schedule).filter(route => !grid.routes.includes(route))];
-        const curves = buildCurves(schedule, simulation.timeH, routes);
+        const segments =
+            simulation === baselineSim && schedule === events
+                ? knotCurves
+                : buildCurves(schedule, simulation.timeH, routes);
         return simulation.timeH.map((t, i) => {
             const seg = segmentAt(t);
             if (seg < 0) return simulation.concPGmL_E2[i];
             let mean = 0;
             for (const [c, { projection }] of coefs[seg]) {
-                const { conc } = curves.get(c)!;
+                const { conc } = segments[seg].curves.get(c)!;
                 // Routes absent from the log use the fitted shared amplitude.
-                for (let r = 0; r < routes.length; r++) mean += projection[Math.min(r, R)] * conc[r][i];
+                for (let r = 0; r < routes.length; r++)
+                    mean += projection[Math.min(r, R)] * conc[r][i - segments[seg].from];
             }
             return mean;
         });
