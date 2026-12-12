@@ -204,6 +204,14 @@ export const EN_BASE = {
     'heatmap.doses': '{n} doses',
     'heatmap.dose_one': '1 dose',
     'heatmap.none': 'No doses',
+    'drugs.title': 'Medications',
+    'drugs.last': 'Last {when}',
+    'drugs.unit': 'doses',
+    'drugs.unit_one': 'dose',
+    'drugs.ring_days': 'd',
+    'drugs.ring_hours': 'h',
+    'drugs.ring_next': 'Next dose {when}',
+    'drugs.ring_late': 'Due since {when}',
     'advisory.e2.body':
         "Your recent estradiol dose looks a bit high. Going higher won't work any faster, and it can add a little extra clotting risk. Please don't worry, this app's estimate could be off. A hormone blood test at a clinic can help calibrate the numbers, and it's worth keeping an eye on your recent dosing.",
     'advisory.t.body':

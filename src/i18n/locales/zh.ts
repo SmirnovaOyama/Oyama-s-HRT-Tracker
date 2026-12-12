@@ -196,6 +196,14 @@ export const ZH = {
     'heatmap.doses': '{n} 次用药',
     'heatmap.dose_one': '1 次用药',
     'heatmap.none': '没有用药',
+    'drugs.title': '药物',
+    'drugs.last': '上次 {when}',
+    'drugs.unit': '次',
+    'drugs.unit_one': '次',
+    'drugs.ring_days': '天',
+    'drugs.ring_hours': '时',
+    'drugs.ring_next': '下次用药：{when}',
+    'drugs.ring_late': '{when} 就该用药了',
     'advisory.e2.body':
         '最近雌二醇的用量看起来有点高。再往上加，效果不会更快，反而可能增加一些血栓方面的负担。请不要着急，这可能是本软件估测不准，可以去医院测一下激素六项校准数值，并注意最近的用药剂量。',
     'advisory.t.body':

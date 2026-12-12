@@ -192,6 +192,14 @@ export const ZH_TW = {
     'heatmap.doses': '{n} 次用藥',
     'heatmap.dose_one': '1 次用藥',
     'heatmap.none': '沒有用藥',
+    'drugs.title': '藥物',
+    'drugs.last': '上次 {when}',
+    'drugs.unit': '次',
+    'drugs.unit_one': '次',
+    'drugs.ring_days': '天',
+    'drugs.ring_hours': '時',
+    'drugs.ring_next': '下次用藥：{when}',
+    'drugs.ring_late': '{when} 就該用藥了',
     'advisory.e2.body':
         '最近雌二醇的用量看起來有點高。再往上加，效果不會更快，反而可能增加一些血栓方面的負擔。請不要著急，這可能是本軟體估測不準，可以去醫院測一下激素六項校準數值，並注意最近的用藥劑量。',
     'advisory.t.body':

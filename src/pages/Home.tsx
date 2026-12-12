@@ -13,6 +13,7 @@ import {
 } from '../../logic';
 import ResultChart from '../components/ResultChart';
 import DoseHeatmap from '../components/DoseHeatmap';
+import DrugCards from '../components/DrugCards';
 import DoseAdvisoryNotice from '../components/DoseAdvisory';
 import RollingNumber from '../components/RollingNumber';
 import LevelRail from '../components/LevelRail';
@@ -848,6 +849,9 @@ const Home: React.FC<HomeProps> = ({
                             className="min-w-0 xl:flex-1 xl:min-w-[16rem] xl:max-w-[26rem]"
                         />
                     </div>
+                )}
+                {events.length > 0 && (
+                    <DrugCards events={events} regimens={regimens} nowH={nowH} isDarkMode={isDarkMode} className="mt-8" />
                 )}
                 {events.length > 0 && (
                     <div className="mt-6 -mr-2 flex justify-end">
