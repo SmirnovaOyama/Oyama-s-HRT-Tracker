@@ -293,6 +293,10 @@ const Account: React.FC<AccountProps> = ({
     // The passkey retry button needs it too, or that sign-in leaves this
     // device without a cloud key and sync stuck on locked.
     const acceptedPasswordRef = useRef<string | null>(null);
+    // A passkey assertion the server verified but that still needs TOTP.
+    // The same challenge token is retried with the code; the worker consumes
+    // it only after both factors succeed.
+    const pendingPasskeyRef = useRef<{ challengeToken: string; credential: object } | null>(null);
     const formId = useId();
     const { login, register, loginWithToken, weakPassword } = useAuth();
     // The worker refuses the same passwords on register; this says why before
@@ -561,12 +565,26 @@ const Account: React.FC<AccountProps> = ({
         setAuthLoading(true);
         try {
             if (isLogin) {
-                await login(
-                    username,
-                    password,
-                    needsTOTP && twoFAMethod === 'totp' && !useBackupCode ? totpCode : undefined,
-                    needsTOTP && useBackupCode ? backupCode : undefined,
-                );
+                const pendingPasskey = pendingPasskeyRef.current;
+                if (pendingPasskey && needsTOTP) {
+                    // The passkey assertion is already verified; this submit
+                    // only adds the second factor and finishes the sign-in.
+                    const result = await authService.passkeyAuthVerify(
+                        pendingPasskey.challengeToken,
+                        pendingPasskey.credential,
+                        useBackupCode ? undefined : totpCode,
+                        useBackupCode ? backupCode : undefined,
+                    );
+                    pendingPasskeyRef.current = null;
+                    await loginWithToken(result);
+                } else {
+                    await login(
+                        username,
+                        password,
+                        needsTOTP && twoFAMethod === 'totp' && !useBackupCode ? totpCode : undefined,
+                        needsTOTP && useBackupCode ? backupCode : undefined,
+                    );
+                }
             } else {
                 if (newPasswordBlocked) {
                     setAuthError(t(newPassword === 'tooLong' ? 'pw.too_long' : 'pw.too_weak'));
@@ -588,9 +606,11 @@ const Account: React.FC<AccountProps> = ({
                 setNeedsTOTP(true);
                 setTwoFAMethod(method);
                 setAuthError(null);
-                acceptedPasswordRef.current = password;
-                if (method === 'passkey') {
-                    setTimeout(() => handlePasskeyLogin(password), 100);
+                if (!pendingPasskeyRef.current) {
+                    acceptedPasswordRef.current = password;
+                    if (method === 'passkey') {
+                        setTimeout(() => handlePasskeyLogin(password), 100);
+                    }
                 }
             } else {
                 setAuthError(describeAuthError(err, t, lang));
@@ -629,11 +649,25 @@ const Account: React.FC<AccountProps> = ({
                 },
             })) as PublicKeyCredential | null;
             if (!credential) return;
-            const result = await authService.passkeyAuthVerify(
-                opts.challengeToken,
-                serializeAssertionCredential(credential),
-            );
-            await loginWithToken(result, verified);
+            const assertion = serializeAssertionCredential(credential);
+            try {
+                const result = await authService.passkeyAuthVerify(opts.challengeToken, assertion);
+                await loginWithToken(result, verified);
+            } catch (e: any) {
+                if (e.needs2FA) {
+                    // Keep the verified assertion so the TOTP form can finish
+                    // this sign-in without asking for the authenticator again.
+                    pendingPasskeyRef.current = { challengeToken: opts.challengeToken, credential: assertion };
+                    setNeedsTOTP(true);
+                    setTwoFAMethod('totp');
+                    setTotpCode('');
+                    setUseBackupCode(false);
+                    setBackupCode('');
+                    setAuthError(null);
+                    return;
+                }
+                throw e;
+            }
         } catch (e: any) {
             if (apiErrorCode(e) === 'ACCOUNT_MEMORIAL') {
                 setAuthError(t('auth.account_memorial'));
@@ -1354,6 +1388,8 @@ const Account: React.FC<AccountProps> = ({
                             setIsLogin(id === 'sign-in');
                             setAuthError(null);
                             setNeedsTOTP(false);
+                            setTwoFAMethod(null);
+                            pendingPasskeyRef.current = null;
                         }}
                         className="mb-5"
                     />
