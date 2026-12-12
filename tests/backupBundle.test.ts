@@ -1320,6 +1320,89 @@ describe('complete backup bundle data layer', () => {
 });
 
 describe('complete backup age-model settings round trip', () => {
+    it.each([
+        [1000, 'skipped', 'skipped'],
+        [2000, 'conflict', 'blocked'],
+    ] as const)('keeps local calibration when incoming model settings at %i are %s', (at, modelAction, action) => {
+        const source = seed();
+        source.setItem('hrt-model-settings-at', String(at));
+        source.setItem('hrt-age-beta', 'true');
+        const bundle = build(source);
+        const target = new MemoryStorage();
+        target.setItem('hrt-cal-method', 'mipd');
+        target.setItem('hrt-cal-history-mode', 'retrospective');
+        target.setItem('hrt-age-beta', 'false');
+        target.setItem('hrt-model-settings-at', '2000');
+
+        const preview = inspectCompleteBackupBundle(bundle, context(target));
+        expect(preview.scalars.modelSettings?.action).toBe(modelAction);
+        const result = mergeCompleteBackupBundleToStorage(bundle, context(target));
+        expect(target.getItem('hrt-cal-method')).toBe('mipd');
+        expect(target.getItem('hrt-cal-history-mode')).toBe('retrospective');
+        expect(target.getItem('hrt-age-beta')).toBe('false');
+        expect(target.getItem('hrt-model-settings-at')).toBe('2000');
+        expect(preview.scalars.calibration?.action).toBe(action);
+        expect(result.skipped).toContain('calibration');
+        expect(result.calibration).toBeUndefined();
+        expect(result.modelSettings).toBeUndefined();
+        expect(result.modes.transfem?.events).toHaveLength(1);
+    });
+
+    it('does not turn matching stored settings into a new edit while the active view catches up', () => {
+        const storage = seed();
+        storage.setItem('hrt-model-settings-at', '2000');
+        const bundle = build(storage);
+        const stale = context(storage, 'transfem', { ...activeFrom(storage, 'transfem'), calibrationMethod: 'bayes' });
+        const preview = inspectCompleteBackupBundle(bundle, stale);
+        expect(preview.scalars.modelSettings?.action).toBe('unchanged');
+        expect(preview.scalars.calibration?.action).toBe('unchanged');
+        expect(mergeCompleteBackupBundleToStorage(bundle, stale).calibration).toBeUndefined();
+    });
+
+    it('exports matching calibration fields when active state lags behind stored model settings', () => {
+        const source = seed();
+        const active = activeFrom(source, 'transfem');
+        source.setItem('hrt-cal-method', 'bayes');
+        const bundle = buildCompleteBackupBundleFromStorage(source, OWNER, 'transfem', active, CREATED_AT, NOW);
+        expect(bundle.modelSettings?.calibrationMethod).toBe('bayes');
+        expect(bundle.calibration.method).toBe('bayes');
+    });
+
+    it('does not treat a model timestamp without settings as a calibration-only legacy file', () => {
+        const bundle = build(seed());
+        delete bundle.modelSettings;
+        const target = new MemoryStorage();
+        const result = mergeCompleteBackupBundleToStorage(bundle, context(target));
+        expect(result.blocked).toContain('modelSettings');
+        expect(result.calibration).toBeUndefined();
+        expect(target.getItem('hrt-cal-method')).toBeNull();
+    });
+
+    it('blocks the calibration copy when model settings are malformed', () => {
+        const bundle = { ...build(seed()), modelSettings: { ageBeta: 'invalid' } };
+        const target = new MemoryStorage();
+        const preview = inspectCompleteBackupBundle(bundle, context(target));
+        expect(preview.blocked).toContain('calibration');
+        expect(preview.scalars.calibration?.action).toBe('blocked');
+        const result = mergeCompleteBackupBundleToStorage(bundle, context(target));
+        expect(result.calibration).toBeUndefined();
+        expect(target.getItem('hrt-cal-method')).toBeNull();
+    });
+
+    it('uses the winning model settings for both calibration consent and storage when the copies disagree', () => {
+        const bundle = build(seed());
+        bundle.calibration = { method: 'mipd', historyMode: 'retrospective' };
+        const target = new MemoryStorage();
+        expect(inspectCompleteBackupBundle(bundle, context(target)).scalars.calibration).toMatchObject({
+            action: 'overwrite',
+            incoming: { method: 'ekf', historyMode: 'forward' },
+        });
+        const result = mergeCompleteBackupBundleToStorage(bundle, context(target));
+        expect(result.calibration).toEqual({ method: 'ekf', historyMode: 'forward' });
+        expect(target.getItem('hrt-cal-method')).toBe('ekf');
+        expect(target.getItem('hrt-cal-history-mode')).toBe('forward');
+    });
+
     it('restores birth year and age beta on merge', () => {
         const source = seed();
         source.setItem('hrt-birth-year', '1990');
