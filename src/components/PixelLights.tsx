@@ -11,6 +11,12 @@ import { useChristmas } from '../lib/season';
  * Every other bulb catches the light in turn, a slow on-off in whole steps
  * rather than a fade, which is how a pixel lamp blinks. With reduced motion
  * asked for, the string stays lit as it is.
+ *
+ * Every page has its own title bar, so a new string is made on each page
+ * change. Two things keep it looking like the same string hanging still: the
+ * blinking keeps time with the clock rather than starting over with each new
+ * string, and a page move leaves it out of the sliding page (motion.css,
+ * "Christmas lights").
  */
 
 const TILE = 60; // pixels per stretch, hook to hook
@@ -41,9 +47,16 @@ function wire(): React.ReactNode[] {
 
 const WIRE = wire();
 
+/** One full blink, on and off, in ms (motion.css's pixel-glint). */
+const BLINK = 3200;
+
 const PixelLights: React.FC = () => {
     const { on } = useChristmas();
     const id = React.useId().replace(/:/g, '');
+    // How far into the blink the clock already is, taken once, when this
+    // string is hung: a string on a new page then lights the same bulbs the
+    // last one had lit, instead of starting the blink over.
+    const [phase] = React.useState(() => Date.now() % BLINK);
     if (!on) return null;
     const glint = (odd: boolean) =>
         BULBS.filter((_, i) => i % 2 === (odd ? 1 : 0)).map(x => (
@@ -75,8 +88,20 @@ const PixelLights: React.FC = () => {
                 </pattern>
             </defs>
             <rect width="100%" height="100%" fill={`url(#${id}-string)`} />
-            <rect className="pixel-glint-a" width="100%" height="100%" fill={`url(#${id}-a)`} />
-            <rect className="pixel-glint-b" width="100%" height="100%" fill={`url(#${id}-b)`} />
+            <rect
+                className="pixel-glint-a"
+                style={{ animationDelay: `${-phase}ms` }}
+                width="100%"
+                height="100%"
+                fill={`url(#${id}-a)`}
+            />
+            <rect
+                className="pixel-glint-b"
+                style={{ animationDelay: `${-phase - BLINK / 2}ms` }}
+                width="100%"
+                height="100%"
+                fill={`url(#${id}-b)`}
+            />
         </svg>
     );
 };

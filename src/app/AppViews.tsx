@@ -49,7 +49,6 @@ import {
     Simulator,
     StorageDiagnostics,
     Supplies,
-    TransparencySettings,
     TwoFactorPage,
     WeightSettings,
 } from '../routes/lazyPages';
@@ -404,7 +403,6 @@ const AppViews = ({ shell }: { shell: AppShell }) => {
                                 onNavigateToHrtGuide={() => handleViewChange('settings-hrt-guide')}
                                 onNavigateToOpSec={() => handleViewChange('settings-opsec')}
                                 onShowIntro={() => setShowOnboarding(true)}
-                                onNavigateToTransparency={() => handleViewChange('settings-transparency')}
                                 onNavigateToCredits={() => handleViewChange('settings-credits')}
                                 onNavigateToUpdates={() => handleViewChange('settings-updates')}
                                 onNavigateToCommunity={() => openCommunityVote('settings')}
@@ -572,10 +570,6 @@ const AppViews = ({ shell }: { shell: AppShell }) => {
                                 token={token}
                                 onBack={() => handleViewChange('account')}
                             />
-                        )}
-
-                        {currentView === 'settings-transparency' && (
-                            <TransparencySettings onBack={() => handleViewChange('settings')} />
                         )}
 
                         {currentView === 'settings-credits' && <Credits onBack={() => handleViewChange('settings')} />}
