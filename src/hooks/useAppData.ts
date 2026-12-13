@@ -888,8 +888,8 @@ export const useAppData = (showDialog: ShowDialog, { withPrediction = false }: {
             setCalibrationMethodState(result.modelSettings.calibrationMethod);
             setCalibrationHistoryModeState(result.modelSettings.calibrationHistoryMode);
             setAgeBetaState(result.modelSettings.ageBeta);
-        }
-        if (result.calibration) {
+        } else if (result.calibration) {
+            // Only a legacy calibration-only merge is a new local edit.
             setCalibrationMethodState(result.calibration.method);
             setCalibrationHistoryModeState(result.calibration.historyMode);
             touchModelSettings();

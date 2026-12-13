@@ -136,6 +136,41 @@ test.describe('complete backup export (L3 browser)', () => {
 });
 
 test.describe('complete backup import (L3 browser)', () => {
+    for (const newer of [false, true]) {
+        test(`merges records with ${newer ? 'newer' : 'older'} model settings and keeps the winning timestamp`, async ({
+            page,
+            context,
+        }) => {
+            const localAt = stamp();
+            const fileAt = stamp(newer ? 60_000 : 7_200_000);
+            await seedStorage(
+                context,
+                baseStorage({ 'hrt-model-settings-at': String(localAt), 'hrt-age-beta': 'false' }),
+            );
+            const incoming = {
+                ...makeBundle({
+                    modes: { transfem: { events: [event('new-dose', 2, fileAt)] }, transmasc: {} },
+                    calibration: { method: 'off', historyMode: 'forward' },
+                }),
+                modelSettings: { calibrationMethod: 'off', calibrationHistoryMode: 'forward', ageBeta: true },
+                modelSettingsUpdatedAt: fileAt,
+            };
+            await gotoApp(page);
+            await pasteAndImport(page, JSON.stringify(incoming));
+            await confirmDialog(page, 'Merge');
+            if (newer) await confirmDialog(page, "Use the backup's");
+            await expect(page.locator('[data-prompt="alert"]')).toContainText('Backup merged.');
+            await dismissAlert(page);
+            await page.reload();
+            await expect(page.getByRole('button', { name: 'Settings', exact: true })).toBeVisible();
+            expect(await readStorage(page, 'hrt-model-settings-at')).toBe(newer ? fileAt : localAt);
+            expect(await readStorage(page, 'hrt-cal-method')).toBe(newer ? 'off' : 'ekf');
+            expect(await readStorage(page, 'hrt-cal-history-mode')).toBe(newer ? 'forward' : 'retrospective');
+            expect(await readStorage(page, 'hrt-age-beta')).toBe(newer);
+            expect(await readStorage(page, 'hrt-events')).toMatchObject([{ id: 'new-dose' }]);
+        });
+    }
+
     test('previews, merges records and scalars, confirms calibration, then reloads and re-exports identically', async ({
         page,
         context,
