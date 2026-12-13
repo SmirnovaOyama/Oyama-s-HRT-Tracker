@@ -23,6 +23,26 @@ export interface UpdateDay {
 
 export const UPDATES: UpdateDay[] = [
     {
+        date: '2026-12-13',
+        lines: [
+            {
+                en: 'With a forecast shown on the Overview, the dashed line now uses the clearance fitted from your lab results, also after earlier doses have worn off. With no planned doses it shows how the recorded ones wear off.',
+                zh: '概览页显示预测时，虚线现在会沿用根据化验结果拟合出的清除率，之前的剂量消退后也一样。没有计划剂量时，虚线会显示已记录剂量的消退过程。',
+                'zh-TW': '總覽頁顯示預測時，虛線現在會沿用根據檢驗結果擬合出的清除率，之前的劑量消退後也一樣。沒有計畫劑量時，虛線會顯示已記錄劑量的消退過程。',
+            },
+            {
+                en: 'Editing only the dose or frequency of a sublingual plan item keeps its custom absorption as it was.',
+                zh: '编辑舌下含服计划时，只改剂量或频率不会再改动原来的自定义吸收比例。',
+                'zh-TW': '編輯舌下含服計畫時，只改劑量或頻率不會再改動原來的自訂吸收比例。',
+            },
+            {
+                en: 'Merging an older complete backup no longer switches your calibration method or history mode back to the backup’s older settings.',
+                zh: '合并较旧的完整备份时，不会再把校准方法和历史模式改回备份里的旧设置。',
+                'zh-TW': '合併較舊的完整備份時，不會再把校準方法和歷史模式改回備份裡的舊設定。',
+            },
+        ],
+    },
+    {
         date: '2026-12-12',
         lines: [
             {
