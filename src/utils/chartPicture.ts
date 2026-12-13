@@ -21,6 +21,8 @@ export interface PictureSeries {
     dotted: boolean;
     /** The level at "now", or null where the model has none. */
     now: number | null;
+    /** A fitted forecast can start at a different level from the current reading. */
+    fittedStart?: number | null;
 }
 
 export interface ChartPicture {

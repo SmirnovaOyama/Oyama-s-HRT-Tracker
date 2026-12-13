@@ -162,6 +162,18 @@ function valueAt(data: ChartPicture['data'], key: 'p' | 's', time: number): numb
     return prev?.[key] ?? null;
 }
 
+// Only the fitted primary curve has two values at the cutoff. Keep the
+// other series continuous and clip the same path on each side as before.
+export function pictureCurves(data: ChartPicture['data'], now: number, fittedStart?: number | null) {
+    if (fittedStart == null) return { history: data, forecast: data };
+    const next = data.findIndex(d => d.t > now);
+    if (next < 0) return { history: data, forecast: data };
+    return {
+        history: data.slice(0, next),
+        forecast: [{ t: now, p: fittedStart, s: null }, ...data.slice(next)],
+    };
+}
+
 /** The picture, as a PNG. */
 export async function drawLevelPicture(p: LevelPicture, options: Partial<PictureOptions> = {}): Promise<Blob> {
     const o: PictureOptions = { ...DEFAULT_PICTURE, ...options };
@@ -206,19 +218,20 @@ export async function drawLevelPicture(p: LevelPicture, options: Partial<Picture
 
     // Each plot's axis, from the samples in the window and its edges.
     const plotOf = (key: 'p' | 's', series: PictureSeries, height: number) => {
+        const { history, forecast } = pictureCurves(c.data, nowT, series.fittedStart);
         let peak = 0;
         for (const d of c.data) {
             const v = d[key];
             if (v != null && Number.isFinite(v) && inWindow(d.t)) peak = Math.max(peak, v);
         }
-        for (const v of [valueAt(c.data, key, lo), valueAt(c.data, key, hi), series.now])
+        for (const v of [valueAt(history, key, lo), valueAt(forecast, key, hi), series.now, series.fittedStart])
             if (v != null && Number.isFinite(v)) peak = Math.max(peak, v);
         const labs = key === 'p' ? c.labs.filter(l => inWindow(l.t)).map(l => l.v) : [];
         peak = Math.max(peak, ...labs);
         const target = key === 'p' ? c.target : null;
         // Cyproterone's axis never spans less than 1 ng/mL, as on the page.
         const top = axisTop(key === 's' ? Math.max(peak, 1) : peak, target);
-        return { key, series, height, top, target };
+        return { key, series, height, top, target, history, forecast };
     };
     const two = !!c.secondary;
     const plots = [plotOf('p', c.primary, two ? 170 : 200), ...(c.secondary ? [plotOf('s', c.secondary, 84)] : [])];
@@ -372,31 +385,36 @@ export async function drawLevelPicture(p: LevelPicture, options: Partial<Picture
                 }
 
                 // The curve, cut at the plot's edges.
-                const xs: number[] = [];
-                const ys: number[] = [];
-                const paths: string[] = [];
-                const flush = () => {
-                    if (xs.length)
-                        paths.push(
-                            monotonePath(
-                                xs.map(v => v * S),
-                                ys.map(v => v * S),
-                            ),
-                        );
-                    xs.length = 0;
-                    ys.length = 0;
+                const pathsFor = (data: ChartPicture['data']) => {
+                    const xs: number[] = [];
+                    const ys: number[] = [];
+                    const paths: string[] = [];
+                    const flush = () => {
+                        if (xs.length)
+                            paths.push(
+                                monotonePath(
+                                    xs.map(v => v * S),
+                                    ys.map(v => v * S),
+                                ),
+                            );
+                        xs.length = 0;
+                        ys.length = 0;
+                    };
+                    data.forEach((d, k) => {
+                        const v = d[pl.key];
+                        const near =
+                            inWindow(d.t) ||
+                            (data[k + 1] && data[k + 1].t >= lo && d.t < lo) ||
+                            (data[k - 1] && data[k - 1].t <= hi && d.t > hi);
+                        if (!near || v == null || !Number.isFinite(v)) return flush();
+                        xs.push(X(d.t));
+                        ys.push(Y(v));
+                    });
+                    flush();
+                    return paths;
                 };
-                c.data.forEach((d, k) => {
-                    const v = d[pl.key];
-                    const near =
-                        inWindow(d.t) ||
-                        (c.data[k + 1] && c.data[k + 1].t >= lo && d.t < lo) ||
-                        (c.data[k - 1] && c.data[k - 1].t <= hi && d.t > hi);
-                    if (!near || v == null || !Number.isFinite(v)) return flush();
-                    xs.push(X(d.t));
-                    ys.push(Y(v));
-                });
-                flush();
+                const solid = pathsFor(pl.history);
+                const dashed = pl.forecast === pl.history ? solid : pathsFor(pl.forecast);
                 // Solid up to now; after it dashed and a step back, as on the page.
                 const xNow = X(nowT);
                 for (const after of [false, true]) {
@@ -412,7 +430,7 @@ export async function drawLevelPicture(p: LevelPicture, options: Partial<Picture
                     ctx.lineJoin = 'round';
                     ctx.lineCap = 'round';
                     ctx.setLineDash(pl.series.dotted ? [2 * S, 5 * S] : after ? [5 * S, 4 * S] : []);
-                    for (const d of paths) ctx.stroke(new Path2D(d));
+                    for (const d of after ? dashed : solid) ctx.stroke(new Path2D(d));
                     ctx.restore();
                 }
                 ctx.save();
