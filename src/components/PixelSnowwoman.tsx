@@ -4,7 +4,8 @@ import { useChristmas } from '../lib/season';
 /**
  * A pixel snowwoman beside the Overview's title, in December: a little dopey
  * on purpose, with dot eyes set wide apart, rosy cheeks, a stub of a carrot
- * nose, a pink bow on her head and the hat's red for her scarf. Pixels are 2px, like the lights, the snow and
+ * nose, a pink bow on her head and a wide scarf in the hat's red
+ * wrapped over most of her. Pixels are 2px, like the lights, the snow and
  * the larger cats, and the colours are theirs, so she dims with them in the
  * dark theme. She stands on the title's line and is a little taller than it,
  * reaching up toward the lights without making the bar any taller.
@@ -12,26 +13,24 @@ import { useChristmas } from '../lib/season';
 
 /* One letter a pixel, top row first. */
 const ROWS = [
-    '..........PP.PP...',
-    '.........PpPKPpP..',
+    '...........PP.P...',
+    '..........PpKpP...',
     '......oooooooo....',
-    '.....owwwwwwwwo...',
-    '....owwwwwwwwwwo..',
-    '...owwwwwwwwwwwso.',
-    '...owwwwwwwwwwwso.',
-    '...owwewwwwwewwso.',
-    '...owcwwwnnwwcwso.',
-    '...owwwwwwwwwwwso.',
-    '....owwwwwwwwwso..',
-    '.....RRRRRRRRRR...',
-    '......rrrrrrRRo...',
-    '....owwwwwwwRRwo..',
+    '....oowwwwwwwwoo..',
     '...owwwwwwwwwwwso.',
     '..owwwwwwwwwwwwwso',
+    '..owwewwwwwwewwwso',
+    '..owcwwwwnwwwwcwso',
     '..owwwwwwwwwwwwwso',
-    '..owwwwwwwwwwwwwso',
-    '...owwwwwwwwwwwso.',
-    '....ooooooooooo...',
+    '...owwwwwmmwwwwso.',
+    '...RRRRRRRRRRRRR..',
+    '....rrrrrrrrrRRso.',
+    '...owwwwwwwwwRRwso',
+    '..owwwwwwwwwwwwwwso',
+    '..owwwwwwwwwwwwwwso',
+    '..owwwwwwwwwwwwwwso',
+    '...owwwwwwwwwwwwso.',
+    '....oooooooooooo..',
 ];
 
 const FILL: Record<string, string> = {
