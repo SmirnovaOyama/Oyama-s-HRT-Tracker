@@ -187,7 +187,9 @@ svg.ink-icon {
 html {
     font-size: calc(16px * var(--ui-scale));
     height: 100%;
-    overscroll-behavior-y: contain;
+    /* No rubber-band past the top or bottom of the page: on iOS the bounce
+       drags the whole view down and shows empty space above the header. */
+    overscroll-behavior: none;
     /* No page-level pinch or double-tap zoom: the layout is already responsive,
        so scaling it strands the user inside a viewport they then have to pinch
        back out of. Blink and Gecko honour this; Safari needs its gesture
@@ -223,7 +225,7 @@ body {
     background: var(--bg);
     height: 100%;
     margin: 0;
-    overscroll-behavior-y: contain;
+    overscroll-behavior: none;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
 }
