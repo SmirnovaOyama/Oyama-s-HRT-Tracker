@@ -2,9 +2,9 @@ import React from 'react';
 import { useChristmas } from '../lib/season';
 
 /**
- * A pixel snowwoman beside the Overview's title, in December: a pink bow on
- * her head, lashes, rosy cheeks, a carrot nose, the hat's red for her scarf
- * and holly for her buttons. Pixels are 2px, like the lights, the snow and
+ * A pixel snowwoman beside the Overview's title, in December: a little dopey
+ * on purpose, with dot eyes set wide apart, rosy cheeks, a stub of a carrot
+ * nose, a pink bow on her head and the hat's red for her scarf. Pixels are 2px, like the lights, the snow and
  * the larger cats, and the colours are theirs, so she dims with them in the
  * dark theme. She stands on the title's line and is a little taller than it,
  * reaching up toward the lights without making the bar any taller.
@@ -12,26 +12,26 @@ import { useChristmas } from '../lib/season';
 
 /* One letter a pixel, top row first. */
 const ROWS = [
-    '......PP.PP.....',
-    '.....PpPKPpP....',
-    '......oooooo....',
-    '.....owwwwwwo...',
-    '....owwwwwwwso..',
-    '....olwwwwwlso..',
-    '....owewwwewso..',
-    '....ocwwnnnwco..',
-    '.....owwwwwso...',
-    '....RRRRRRRRR...',
-    '.....rrrrrrRR...',
-    '....owwwwwwRso..',
-    'T..owwwwwwwRwsoT',
-    '.TTowwwwgwwwwsTT',
-    '...owwwwwwwwwso.',
-    '...owwwwgwwwwso.',
-    '...owwwwwwwwwso.',
-    '...owwwwgwwwwso.',
-    '....owwwwwwwso..',
-    '.....ooooooo....',
+    '..........PP.PP...',
+    '.........PpPKPpP..',
+    '......oooooooo....',
+    '.....owwwwwwwwo...',
+    '....owwwwwwwwwwo..',
+    '...owwwwwwwwwwwso.',
+    '...owwwwwwwwwwwso.',
+    '...owwewwwwwewwso.',
+    '...owcwwwnnwwcwso.',
+    '...owwwwwwwwwwwso.',
+    '....owwwwwwwwwso..',
+    '.....RRRRRRRRRR...',
+    '......rrrrrrRRo...',
+    '....owwwwwwwRRwo..',
+    '...owwwwwwwwwwwso.',
+    '..owwwwwwwwwwwwwso',
+    '..owwwwwwwwwwwwwso',
+    '..owwwwwwwwwwwwwso',
+    '...owwwwwwwwwwwso.',
+    '....ooooooooooo...',
 ];
 
 const FILL: Record<string, string> = {
@@ -45,6 +45,7 @@ const FILL: Record<string, string> = {
     l: 'var(--pixel-eye)',
     c: 'var(--pixel-pink)',
     n: 'var(--pixel-fish)',
+    m: 'var(--pixel-zzz)',
     R: 'var(--pixel-hat)',
     r: 'var(--pixel-hat-shade)',
     T: 'var(--pixel-wire)',
@@ -72,7 +73,7 @@ const PixelSnowwoman: React.FC = () => {
     if (!on) return null;
     return (
         // A 32px slot on the title's line; she stands in it and rises above it.
-        <span aria-hidden="true" className="relative block h-8 w-8 shrink-0">
+        <span aria-hidden="true" className="relative block h-8 w-9 shrink-0">
             <svg
                 className="absolute bottom-0 left-0"
                 width={W * 2}
