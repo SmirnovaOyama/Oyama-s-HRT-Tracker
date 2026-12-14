@@ -2,6 +2,7 @@ import { lazyWithRetry } from '../utils/lazyWithRetry';
 
 export const Plan = lazyWithRetry(() => import('../pages/Plan'), 'Plan');
 export const Forecast = lazyWithRetry(() => import('../pages/Forecast'), 'Forecast');
+export const PicturePage = lazyWithRetry(() => import('../pages/PicturePage'), 'PicturePage');
 export const Supplies = lazyWithRetry(() => import('../pages/Supplies'), 'Supplies');
 export const History = lazyWithRetry(() => import('../pages/History'), 'History');
 export const Lab = lazyWithRetry(() => import('../pages/Lab'), 'Lab');
@@ -26,10 +27,6 @@ export const WeightSettings = lazyWithRetry(() => import('../pages/WeightSetting
 export const AgeSettings = lazyWithRetry(() => import('../pages/AgeSettings'), 'AgeSettings');
 export const ExportSettings = lazyWithRetry(() => import('../pages/ExportSettings'), 'ExportSettings');
 export const ImportSettings = lazyWithRetry(() => import('../pages/ImportSettings'), 'ImportSettings');
-export const TransparencySettings = lazyWithRetry(
-    () => import('../pages/TransparencySettings'),
-    'TransparencySettings',
-);
 export const Credits = lazyWithRetry(() => import('../pages/Credits'), 'Credits');
 export const Updates = lazyWithRetry(() => import('../pages/Updates'), 'Updates');
 export const CommunityVote = lazyWithRetry(() => import('../pages/CommunityVote'), 'CommunityVote');

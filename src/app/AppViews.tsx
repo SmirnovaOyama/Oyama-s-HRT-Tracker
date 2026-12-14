@@ -29,6 +29,7 @@ import {
     ExportSettings,
     F2fPage,
     Forecast,
+    PicturePage,
     History,
     HRTModeSettings,
     HrtGuide,
@@ -48,7 +49,6 @@ import {
     Simulator,
     StorageDiagnostics,
     Supplies,
-    TransparencySettings,
     TwoFactorPage,
     WeightSettings,
 } from '../routes/lazyPages';
@@ -105,6 +105,7 @@ const AppViews = ({ shell }: { shell: AppShell }) => {
         currentT,
         currentStatus,
         simulationAhead,
+        predictionE2,
         groupedEvents,
         addEvent,
         addEvents,
@@ -254,6 +255,7 @@ const AppViews = ({ shell }: { shell: AppShell }) => {
                                 events={events}
                                 simulation={simulation}
                                 simulationAhead={simulationAhead}
+                                predictionE2={predictionE2}
                                 showPrediction={showPrediction}
                                 setShowPrediction={setShowPrediction}
                                 labResults={labResults}
@@ -281,6 +283,7 @@ const AppViews = ({ shell }: { shell: AppShell }) => {
                                 supplies={supplies}
                                 nowH={nowH}
                                 onNavigateToForecast={() => handleViewChange('forecast')}
+                                onNavigateToPicture={() => handleViewChange('picture')}
                                 supplyLeadDays={supplyLeadDays}
                                 onNavigateToCommunityVote={() => openCommunityVote('home')}
                                 onCommunityVoteSignIn={() => signInForCommunityVote('home')}
@@ -313,6 +316,8 @@ const AppViews = ({ shell }: { shell: AppShell }) => {
                                 onSaveTemplate={addTemplate}
                             />
                         )}
+
+                        {currentView === 'picture' && <PicturePage onBack={() => handleViewChange('home')} />}
 
                         {currentView === 'share' && token && (
                             <ShareSettings
@@ -400,7 +405,6 @@ const AppViews = ({ shell }: { shell: AppShell }) => {
                                 onNavigateToHrtGuide={() => handleViewChange('settings-hrt-guide')}
                                 onNavigateToOpSec={() => handleViewChange('settings-opsec')}
                                 onShowIntro={() => setShowOnboarding(true)}
-                                onNavigateToTransparency={() => handleViewChange('settings-transparency')}
                                 onNavigateToCredits={() => handleViewChange('settings-credits')}
                                 onNavigateToUpdates={() => handleViewChange('settings-updates')}
                                 onNavigateToCommunity={() => openCommunityVote('settings')}
@@ -568,10 +572,6 @@ const AppViews = ({ shell }: { shell: AppShell }) => {
                                 token={token}
                                 onBack={() => handleViewChange('account')}
                             />
-                        )}
-
-                        {currentView === 'settings-transparency' && (
-                            <TransparencySettings onBack={() => handleViewChange('settings')} />
                         )}
 
                         {currentView === 'settings-credits' && <Credits onBack={() => handleViewChange('settings')} />}

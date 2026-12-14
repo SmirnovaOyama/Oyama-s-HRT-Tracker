@@ -34,6 +34,7 @@ import PageHeader, { PAGE_COLUMN, headerAction, headerActionAccent } from '../co
 import SavePicture from '../components/SavePicture';
 import { LOCALE_MAP } from '../utils/helpers';
 import type { LevelPicture } from '../utils/levelPicture';
+import { chartPicture } from '../utils/chartPicture';
 
 interface HomeProps {
     t: (key: string) => string;
@@ -45,6 +46,7 @@ interface HomeProps {
     simulation: SimulationResult | null;
     /** The same model with the regimens' next doses added: what the chart draws, dashed, after "now". */
     simulationAhead: SimulationResult | null;
+    predictionE2?: number[];
     /** Whether the chart carries on past "now" at all (Settings, off by default). */
     showPrediction: boolean;
     /** Turns the prediction curve on or off from the chart's own header. */
@@ -62,6 +64,7 @@ interface HomeProps {
     supplies: Supply[];
     nowH: number;
     onNavigateToForecast: () => void;
+    onNavigateToPicture: () => void;
     supplyLeadDays: number;
     /** The medication plan; each item gets a line saying where today stands, and a button that logs its dose. */
     plan: PlanItem[];
@@ -86,6 +89,7 @@ const Home: React.FC<HomeProps> = ({
     events,
     simulation,
     simulationAhead,
+    predictionE2,
     showPrediction,
     setShowPrediction,
     labResults,
@@ -101,6 +105,7 @@ const Home: React.FC<HomeProps> = ({
     supplies,
     nowH,
     onNavigateToForecast,
+    onNavigateToPicture,
     supplyLeadDays,
     plan,
     onLogPlanItem,
@@ -339,10 +344,12 @@ const Home: React.FC<HomeProps> = ({
     // reading and the chart as they are drawn here (utils/levelPicture.ts).
     const makePicture = (): LevelPicture | null => {
         const chart = document.querySelector<HTMLElement>('.main-view [data-picture="chart"]');
-        if (!chart) return null;
+        const read = chart && chartPicture(chart);
+        if (!chart || !read) return null;
         const now = new Date();
         return {
-            chart,
+            read,
+            width: chart.getBoundingClientRect().width,
             hormone: primary.label,
             value: primary.value.toFixed(primary.decimals),
             unit: primary.unit,
@@ -368,10 +375,7 @@ const Home: React.FC<HomeProps> = ({
     };
     const headerActions = hasReading ? (
         <>
-            <SavePicture
-                make={makePicture}
-                signature={`${events.length}:${labResults.length}:${primary.value.toFixed(primary.decimals)}:${theme}:${lang}`}
-            />
+            <SavePicture make={makePicture} onOpen={onNavigateToPicture} />
             {shareAction}
         </>
     ) : undefined;
@@ -829,7 +833,8 @@ const Home: React.FC<HomeProps> = ({
                                 sim={simulation}
                                 showAhead={showPrediction}
                                 onShowAheadChange={setShowPrediction}
-                                ahead={simulationAhead}
+                                ahead={simulationAhead ?? (predictionE2 ? simulation : null)}
+                                predictionE2={predictionE2}
                                 aheadBasis={simulationAhead ? (plan.length ? 'plan' : 'rhythm') : 'none'}
                                 events={events}
                                 onPointClick={onEditEvent}

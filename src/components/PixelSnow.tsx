@@ -8,6 +8,11 @@ import { useChristmas } from '../lib/season';
  * grain as the cats at their larger sizes; most flakes are one pixel, a few
  * are the five-pixel cross. With reduced motion asked for, they stay where
  * they are.
+ *
+ * Every page has its own title bar and so its own snow. Each flake's fall
+ * keeps time with the clock, so the next page's snow carries on from where
+ * the last page's had got to instead of starting over, and a page move leaves
+ * the snow out of the sliding page (motion.css, as the Christmas lights).
  */
 
 const DOT = <rect x={1} y={1} width={1} height={1} />;
@@ -41,6 +46,9 @@ const FLAKES = flakes(30);
 
 const PixelSnow: React.FC = () => {
     const { on } = useChristmas();
+    // The clock, in seconds, when this snow started falling: each flake is
+    // put as far into its fall as the clock says it is.
+    const [now] = React.useState(() => Date.now() / 1000);
     if (!on) return null;
     return (
         <div className="pixel-snow" aria-hidden="true">
@@ -58,7 +66,7 @@ const PixelSnow: React.FC = () => {
                         {
                             left: `${(f.left * 100).toFixed(1)}%`,
                             animationDuration: `${f.dur.toFixed(1)}s`,
-                            animationDelay: `${f.delay.toFixed(1)}s`,
+                            animationDelay: `${(-((now - f.delay) % f.dur)).toFixed(2)}s`,
                             '--drift': `${f.drift * 4}px`,
                             '--rest': `${f.rest}px`,
                         } as React.CSSProperties

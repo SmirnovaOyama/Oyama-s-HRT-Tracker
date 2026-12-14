@@ -1145,6 +1145,27 @@ path.ink-draw {
     container-type: size;
     -webkit-mask-image: linear-gradient(to bottom, #000 50%, transparent);
     mask-image: linear-gradient(to bottom, #000 50%, transparent);
+    view-transition-name: pixel-snow;
+}
+/* Like the lights below: on a page move the snow stays where it is, over
+   both pages, and goes on from the arriving page's own snow, which is falling
+   in step with the last. */
+::view-transition-group(pixel-snow) {
+    z-index: 2;
+    animation: none;
+}
+::view-transition-new(pixel-snow) {
+    animation: none;
+    mix-blend-mode: normal;
+}
+::view-transition-old(pixel-snow) {
+    display: none;
+}
+.view-in-push .pixel-snow {
+    animation: settle-from-start var(--duration-slow) var(--ease-out);
+}
+.view-in-pop .pixel-snow {
+    animation: settle-from-end var(--duration-slow) var(--ease-out);
 }
 .pixel-flake {
     position: absolute;
@@ -1171,18 +1192,44 @@ path.ink-draw {
 }
 
 /* Christmas lights along the title bar's top edge (PixelLights). Alternate
-   bulbs catch the light in turn, in whole steps. */
+   bulbs catch the light in turn, in whole steps; PixelLights sets each
+   string's delay so the blink keeps time across pages.
+
+   The lights hang over the window, not the page: on a page move they are
+   captured on their own and stay where they are while the page slides under
+   them. Inside the sliding page they slid across with it and then jumped back
+   to where the next page's string was. The old string's picture is dropped,
+   since the new one hangs in the same place. Where the arriving page settles
+   on its own (.view-in-*), the string moves the other way by as much, at the
+   same pace, and so holds still. */
 .pixel-lights {
     position: absolute;
     inset-inline: 0;
     top: 0;
     pointer-events: none;
+    view-transition-name: pixel-lights;
 }
-.pixel-glint-a {
-    animation: pixel-glint 3.2s steps(1) infinite;
+::view-transition-group(pixel-lights) {
+    /* Above both pages, the one going back up included (z-index 1). */
+    z-index: 2;
+    animation: none;
 }
+::view-transition-new(pixel-lights) {
+    animation: none;
+    mix-blend-mode: normal;
+}
+::view-transition-old(pixel-lights) {
+    display: none;
+}
+.view-in-push .pixel-lights {
+    animation: settle-from-start var(--duration-slow) var(--ease-out);
+}
+.view-in-pop .pixel-lights {
+    animation: settle-from-end var(--duration-slow) var(--ease-out);
+}
+.pixel-glint-a,
 .pixel-glint-b {
-    animation: pixel-glint 3.2s steps(1) -1.6s infinite;
+    animation: pixel-glint 3.2s steps(1) infinite;
 }
 @keyframes pixel-glint {
     0% {
@@ -1204,6 +1251,10 @@ path.ink-draw {
     }
     .view-in-push,
     .view-in-pop,
+    .view-in-push .pixel-lights,
+    .view-in-pop .pixel-lights,
+    .view-in-push .pixel-snow,
+    .view-in-pop .pixel-snow,
     .view-enter-forward,
     .view-enter-backward,
     .m-appear,

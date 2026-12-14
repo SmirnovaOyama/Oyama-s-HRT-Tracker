@@ -142,10 +142,16 @@ const Admin: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
             {/* ── Phone: the four rows, then one of them ─────────────── */}
             {!wide && (
                 <div>
+                    {/* The title bar stays put while the page under it changes,
+                        Christmas lights and all. */}
+                    {mobileView === 'list' ? (
+                        <PageHeader title="Admin" onBack={onBack} />
+                    ) : (
+                        <PageHeader onBack={exitMobileCat} title={cats.find(c => c.id === mobileView)?.label} />
+                    )}
                     <div key={mobileView} className={mobileAnim}>
                         {mobileView === 'list' ? (
                             <>
-                                <PageHeader title="Admin" onBack={onBack} />
                                 <div className={`${PAGE_COLUMN} mt-3 ${settingsSection}`}>
                                     {cats.map(({ id, label, Icon, hint }) => (
                                         <button
@@ -172,10 +178,7 @@ const Admin: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
                                 </div>
                             </>
                         ) : (
-                            <>
-                                <PageHeader onBack={exitMobileCat} title={cats.find(c => c.id === mobileView)?.label} />
-                                <div className={`${PAGE_COLUMN} mt-3`}>{catContent(mobileView as AdminCat)}</div>
-                            </>
+                            <div className={`${PAGE_COLUMN} mt-3`}>{catContent(mobileView as AdminCat)}</div>
                         )}
                     </div>
                 </div>

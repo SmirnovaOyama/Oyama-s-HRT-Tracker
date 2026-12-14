@@ -3,6 +3,7 @@ import {
     CalibrationMethod,
     DEFAULT_PK_PARAMS,
     Ester,
+    ExtraKey,
     Route,
     applyPKOverrides,
     computeCalibration,
@@ -13,7 +14,8 @@ import {
     runSimulation,
     runSimulationWithParams,
 } from '../logic';
-import { BW, NOW_H, lab, regimen, relErr } from './helpers';
+import { fitCalibration } from '../src/domain/calibration';
+import { BW, NOW_H, dose, lab, regimen, relErr } from './helpers';
 
 const E2 = interpolateConcentration_E2;
 
@@ -86,6 +88,40 @@ describe('normalizeCalibrationMethod', () => {
         expect(normalizeCalibrationMethod(null)).toBe('mipd');
         expect(normalizeCalibrationMethod('something-else')).toBe('mipd');
     });
+});
+
+describe('fitCalibration forecast', () => {
+    it.each(['mipd', 'ekf', 'bayes', 'mcmc'] as const)(
+        '%s preserves a fitted patch tail after the nominal forecast has washed out',
+        method => {
+            const timeH = NOW_H - 30 * 24;
+            const patch = dose(Route.patchApply, Ester.E2, 0.1, timeH, {
+                [ExtraKey.releaseRateUGPerDay]: 100,
+                [ExtraKey.patchWearH]: 72,
+            });
+            const recorded = runSimulation([patch], BW)!;
+            const labReference = runSimulationWithParams([patch], BW, {
+                ...DEFAULT_PK_PARAMS,
+                e2_kClear: DEFAULT_PK_PARAMS.e2_kClear * 0.5,
+            })!;
+            const labs = [24, 73, 81].map(offset => lab(timeH + offset, E2(labReference, timeH + offset)!));
+            const fit = fitCalibration(recorded, [patch], BW, labs, method);
+            const future = dose(patch.route, patch.ester, patch.doseMG, NOW_H + 72, patch.extras);
+            const schedule = [patch, future];
+            const nominal = runSimulation(schedule, BW)!;
+            const projected = fit.projectE2!(nominal, schedule);
+            const tail = nominal.timeH.findIndex((t, i) => t > future.timeH + 72 && nominal.concPGmL_E2[i] < 0.95);
+            const nominalZero = nominal.timeH.findIndex(
+                (t, i) => t > future.timeH + 72 && nominal.concPGmL_E2[i] === 0,
+            );
+
+            expect(fit.calibration.kMul).toBeLessThan(0.8);
+            expect(projected[tail]).toBeGreaterThan(3);
+            expect(projected[tail]).toBeLessThan(30);
+            expect(projected[nominalZero]).toBeGreaterThan(0);
+            expect(projected.at(-1)).toBe(0);
+        },
+    );
 });
 
 describe('computeCalibration', () => {

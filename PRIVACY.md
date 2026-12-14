@@ -28,10 +28,9 @@ image yourself, that operator is the one holding the data described below.
 All records stay in your browser's `localStorage`. Nothing about your doses is
 sent anywhere.
 
-The app still talks to the server for two public, anonymous endpoints:
-`/api/notice` (the site announcement banner, fetched when the app loads) and
-`/api/transparency` (only when you open the Transparency page). These requests
-carry no personal data, but like any web request they reveal your IP address to
+The app still talks to the server for one public, anonymous endpoint:
+`/api/notice` (the site announcement banner, fetched when the app loads). This
+request carries no personal data, but like any web request it reveals your IP address to
 Cloudflare and the server.
 
 The page loads no third-party scripts, fonts, analytics or trackers. The

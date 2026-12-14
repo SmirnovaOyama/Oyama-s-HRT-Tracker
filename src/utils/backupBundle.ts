@@ -187,7 +187,7 @@ export interface CompleteBackupScalarsPreview {
     birthYear?: ScalarPreview<number | null>;
     modelSettings?: ScalarPreview<ModelSettings>;
     calibration?: {
-        action: 'unchanged' | 'overwrite' | 'blocked';
+        action: 'unchanged' | 'overwrite' | 'skipped' | 'blocked';
         current: CompleteBackupCalibration;
         incoming: CompleteBackupCalibration;
     };
@@ -757,6 +757,11 @@ const readLocalTombstones = (storage: StorageLike, owner: string, mode: ModeKey)
     };
 };
 
+const calibrationFrom = (settings: ModelSettings): CompleteBackupCalibration => ({
+    method: settings.calibrationMethod,
+    historyMode: settings.calibrationHistoryMode,
+});
+
 const validateCalibration = (raw: unknown): { value?: CompleteBackupCalibration; errors: string[] } => {
     if (!isObject(raw)) return { errors: ['calibration must be an object'] };
     const errors: string[] = [];
@@ -1112,10 +1117,7 @@ export function buildCompleteBackupBundleReportFromStorage(
             ...(birthYear !== undefined ? { birthYear } : {}),
             ...(birthYearUpdatedAt !== undefined ? { birthYearUpdatedAt } : {}),
             ...(model ? { modelSettings: model.value, modelSettingsUpdatedAt: model.at } : {}),
-            calibration: {
-                method: active.calibrationMethod,
-                historyMode: active.calibrationHistoryMode,
-            },
+            calibration: calibrationFrom(model?.value ?? active),
             preferences: readPortablePreferences(storage),
         },
         issues,
@@ -1351,8 +1353,13 @@ const parseBundle = (raw: unknown, now: number): ParsedBundle => {
                 ...(categoryErrors.modelSettings ?? []),
                 `modelSettingsUpdatedAt: ${stamp.error}`,
             ];
+        else if (stamp.value !== undefined && raw.modelSettings === undefined)
+            categoryErrors.modelSettings = ['modelSettingsUpdatedAt requires modelSettings'];
         else modelSettingsUpdatedAt = stamp.value;
     }
+    // Older readers need calibration. When both fields are valid, preview
+    // and restore the same method and history mode as the full settings.
+    if (calibration && modelSettings) calibration = calibrationFrom(modelSettings);
 
     return {
         errors,
@@ -1733,7 +1740,6 @@ const planScalars = (
     pkParams?: { action: ScalarPreviewAction; value: PKCustomParams | null; stamp?: number };
     birthYear?: { action: ScalarPreviewAction; value: number | null; stamp?: number };
     modelSettings?: { action: ScalarPreviewAction; value: ModelSettings; stamp?: number };
-    calibration?: { action: 'unchanged' | 'overwrite' | 'blocked' };
 } => {
     const conflicts: string[] = [];
     const preview: CompleteBackupScalarsPreview = {};
@@ -1863,6 +1869,7 @@ const planScalars = (
         let action: ScalarPreviewAction;
         if (blocked.has('modelSettings') || blocked.has('calibration')) {
             action = 'blocked';
+            blocked.add('modelSettings');
         } else if (!local) {
             action = 'added';
         } else if (incomingAt < localAt) {
@@ -1886,19 +1893,19 @@ const planScalars = (
         }
     }
 
-    let calibrationPlan: { action: 'unchanged' | 'overwrite' | 'blocked' } | undefined;
+    // The compatibility copy must not override a losing or invalid model.
+    if (blocked.has('modelSettings')) blocked.add('calibration');
     if (parsed.calibration) {
-        const current: CompleteBackupCalibration = {
-            method: context.active.calibrationMethod,
-            historyMode: context.active.calibrationHistoryMode,
-        };
-        const action: 'unchanged' | 'overwrite' | 'blocked' = blocked.has('calibration')
+        const current = calibrationFrom(context.active);
+        const modelAction = preview.modelSettings?.action;
+        const action = blocked.has('calibration')
             ? 'blocked'
-            : sameCalibration(current, parsed.calibration)
-              ? 'unchanged'
-              : 'overwrite';
+            : modelAction === 'skipped' || modelAction === 'unchanged'
+              ? modelAction
+              : sameCalibration(current, parsed.calibration)
+                ? 'unchanged'
+                : 'overwrite';
         preview.calibration = { action, current, incoming: parsed.calibration };
-        calibrationPlan = { action };
     }
 
     return {
@@ -1908,7 +1915,6 @@ const planScalars = (
         pkParams: pkPlan,
         birthYear: birthYearPlan,
         modelSettings: modelSettingsPlan,
-        calibration: calibrationPlan,
     };
 };
 
@@ -2280,12 +2286,15 @@ export function mergeCompleteBackupBundleToStorage(
     } else if (reconciled.scalars.modelSettings?.action === 'skipped') {
         result.skipped.push('modelSettings');
     }
-    if (parsed.calibration && scalarPlan.calibration?.action === 'overwrite') {
-        writes.push({ key: nsFor(context.owner, 'cal-method'), value: parsed.calibration.method });
-        writes.push({ key: nsFor(context.owner, 'cal-history-mode'), value: parsed.calibration.historyMode });
-        result.calibration = parsed.calibration;
+    const calibration = reconciled.scalars.calibration;
+    if (calibration?.action === 'overwrite') {
+        if (!parsed.modelSettings) {
+            writes.push({ key: nsFor(context.owner, 'cal-method'), value: calibration.incoming.method });
+            writes.push({ key: nsFor(context.owner, 'cal-history-mode'), value: calibration.incoming.historyMode });
+        }
+        result.calibration = calibration.incoming;
         result.applied.push('calibration');
-    } else if (scalarPlan.calibration?.action === 'blocked') {
+    } else if (calibration?.action === 'blocked' || calibration?.action === 'skipped') {
         result.skipped.push('calibration');
     }
 

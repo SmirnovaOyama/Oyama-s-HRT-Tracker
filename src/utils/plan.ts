@@ -150,6 +150,8 @@ export interface PlanDraft {
      * the item as its θ, as the dose form stores one. Null on a tier.
      */
     slHold: number | null;
+    /** The hold shown when editing began and the exact fraction it represents. */
+    originalSl?: { hold: number; theta: number };
     /** Index into GEL_SITE_ORDER. */
     gelSite: number;
 }
@@ -175,6 +177,14 @@ export const draftHoldOk = (d: Pick<PlanDraft, 'route' | 'slHold'>) =>
     d.slHold === null ||
     (Number.isFinite(d.slHold) && d.slHold >= SL_HOLD_MIN && d.slHold <= SL_HOLD_MAX);
 
+function sublingualExtras(d: PlanDraft): PlanItem['extras'] {
+    if (d.slHold === null) return { [ExtraKey.sublingualTier]: d.slTier };
+    // The displayed minutes are rounded and capped at 60. Converting them
+    // back can change a saved fraction even when only the dose was edited.
+    const theta = d.originalSl?.hold === d.slHold ? d.originalSl.theta : sublingualThetaFromHold(d.slHold);
+    return { [ExtraKey.sublingualTheta]: theta };
+}
+
 export const draftToItem = (d: PlanDraft, id: string): PlanItem | null => {
     const dose = parseFloat(d.dose);
     const f = parseFrequency(d.freq);
@@ -183,9 +193,7 @@ export const draftToItem = (d: PlanDraft, id: string): PlanItem | null => {
     const extras: PlanItem['extras'] = isPatch
         ? { [ExtraKey.releaseRateUGPerDay]: dose, [ExtraKey.patchWearH]: f.everyDays * 24 }
         : d.route === Route.sublingual
-          ? d.slHold !== null
-              ? { [ExtraKey.sublingualTheta]: sublingualThetaFromHold(d.slHold) }
-              : { [ExtraKey.sublingualTier]: d.slTier }
+          ? sublingualExtras(d)
           : d.route === Route.gel
             ? { [ExtraKey.gelSite]: d.gelSite }
             : {};
@@ -200,20 +208,25 @@ export const draftToItem = (d: PlanDraft, id: string): PlanItem | null => {
     };
 };
 
-export const itemToDraft = (i: PlanItem): PlanDraft => ({
-    route: i.route,
-    ester: i.ester,
-    dose: String(
-        i.route === Route.patchApply ? (i.extras[ExtraKey.releaseRateUGPerDay] ?? 0) : Number(i.doseMG.toFixed(3)),
-    ),
-    freq: frequencyKey(i),
-    slTier: i.extras[ExtraKey.sublingualTier] ?? 2,
-    slHold:
-        i.extras[ExtraKey.sublingualTheta] !== undefined
-            ? sublingualHoldFromTheta(i.extras[ExtraKey.sublingualTheta]!)
-            : null,
-    gelSite: i.extras[ExtraKey.gelSite] ?? 0,
-});
+export const itemToDraft = (i: PlanItem): PlanDraft => {
+    const theta = i.extras[ExtraKey.sublingualTheta];
+    const originalSl =
+        i.route === Route.sublingual && typeof theta === 'number' && theta >= 0 && theta <= 1
+            ? { hold: sublingualHoldFromTheta(theta), theta }
+            : undefined;
+    return {
+        route: i.route,
+        ester: i.ester,
+        dose: String(
+            i.route === Route.patchApply ? (i.extras[ExtraKey.releaseRateUGPerDay] ?? 0) : Number(i.doseMG.toFixed(3)),
+        ),
+        freq: frequencyKey(i),
+        slTier: i.extras[ExtraKey.sublingualTier] ?? 2,
+        slHold: originalSl?.hold ?? null,
+        originalSl,
+        gelSite: i.extras[ExtraKey.gelSite] ?? 0,
+    };
+};
 
 export const normalizePlanItem = (raw: any): PlanItem | null => {
     if (!raw || typeof raw !== 'object' || typeof raw.id !== 'string') return null;

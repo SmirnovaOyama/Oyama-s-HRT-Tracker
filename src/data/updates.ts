@@ -23,12 +23,57 @@ export interface UpdateDay {
 
 export const UPDATES: UpdateDay[] = [
     {
-        date: '2026-12-12',
+        date: '2026-12-14',
         lines: [
             {
                 en: 'On phones, pages no longer bounce past their top or bottom edge when you scroll.',
                 zh: '在手机上滚动时，页面不会再越过顶部或底部回弹。',
                 'zh-TW': '在手機上捲動時，頁面不會再越過頂部或底部回彈。',
+            },
+        ],
+    },
+    {
+        date: '2026-12-13',
+        lines: [
+            {
+                en: 'With a forecast shown on the Overview, the dashed line now uses the clearance fitted from your lab results, also after earlier doses have worn off. With no planned doses it shows how the recorded ones wear off.',
+                zh: '概览页显示预测时，虚线现在会沿用根据化验结果拟合出的清除率，之前的剂量消退后也一样。没有计划剂量时，虚线会显示已记录剂量的消退过程。',
+                'zh-TW': '總覽頁顯示預測時，虛線現在會沿用根據檢驗結果擬合出的清除率，之前的劑量消退後也一樣。沒有計畫劑量時，虛線會顯示已記錄劑量的消退過程。',
+            },
+            {
+                en: 'Editing only the dose or frequency of a sublingual plan item keeps its custom absorption as it was.',
+                zh: '编辑舌下含服计划时，只改剂量或频率不会再改动原来的自定义吸收比例。',
+                'zh-TW': '編輯舌下含服計畫時，只改劑量或頻率不會再改動原來的自訂吸收比例。',
+            },
+            {
+                en: 'Merging an older complete backup no longer switches your calibration method or history mode back to the backup’s older settings.',
+                zh: '合并较旧的完整备份时，不会再把校准方法和历史模式改回备份里的旧设置。',
+                'zh-TW': '合併較舊的完整備份時，不會再把校準方法和歷史模式改回備份裡的舊設定。',
+            },
+        ],
+    },
+    {
+        date: '2026-12-12',
+        lines: [
+            {
+                en: 'Save as image on the Overview now opens a preview: choose the range and what the image shows, such as the current levels, target range, lab results, doses or forecast, and see it change before you save.',
+                zh: '概览页的「保存为图片」现在会先打开预览：可以选择时间范围，以及图片里显示什么，比如当前浓度、目标范围、化验结果、用药记录或预测，保存前就能看到效果。',
+                'zh-TW': '總覽頁的「儲存為圖片」現在會先打開預覽：可以選擇時間範圍，以及圖片裡顯示什麼，比如目前濃度、目標範圍、檢驗結果、用藥記錄或預測，儲存前就能看到效果。',
+            },
+            {
+                en: 'The Christmas lights stay still when you change pages, and keep blinking in step instead of starting over.',
+                zh: '切换页面时圣诞彩灯不再跟着移动，闪烁也会接着上一页继续，不再从头开始。',
+                'zh-TW': '切換頁面時聖誕彩燈不再跟著移動，閃爍也會接著上一頁繼續，不再從頭開始。',
+            },
+            {
+                en: 'The snow in the title bar no longer starts over or slides away when you change pages; it keeps falling where it was.',
+                zh: '切换页面时标题栏里的雪花不再重新开始，也不会跟着页面滑走，会接着原来的样子继续飘。',
+                'zh-TW': '切換頁面時標題列裡的雪花不再重新開始，也不會跟著頁面滑走，會接著原來的樣子繼續飄。',
+            },
+            {
+                en: 'The Transparency page has been taken down and no longer appears under Settings › About.',
+                zh: '透明度页面已下架，设置 › 关于中不再显示。',
+                'zh-TW': '透明度頁面已下架，設定 › 關於中不再顯示。',
             },
         ],
     },
