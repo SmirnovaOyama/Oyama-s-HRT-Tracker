@@ -7,30 +7,25 @@ import { useChristmas } from '../lib/season';
  * nose, a pink bow on her head and a wide scarf in the hat's red
  * wrapped over most of her. Pixels are 2px, like the lights, the snow and
  * the larger cats, and the colours are theirs, so she dims with them in the
- * dark theme. She stands on the title's line and is a little taller than it,
- * reaching up toward the lights without making the bar any taller.
+ * dark theme. She stands on the title's line, a little shorter than the title.
  */
 
 /* One letter a pixel, top row first. */
 const ROWS = [
-    '...........PP.P...',
-    '..........PpKpP...',
-    '......oooooooo....',
-    '....oowwwwwwwwoo..',
-    '...owwwwwwwwwwwso.',
-    '..owwwwwwwwwwwwwso',
-    '..owwewwwwwwewwwso',
-    '..owcwwwwnwwwwcwso',
-    '..owwwwwwwwwwwwwso',
-    '...owwwwwmmwwwwso.',
-    '...RRRRRRRRRRRRR..',
-    '....rrrrrrrrrRRso.',
-    '...owwwwwwwwwRRwso',
-    '..owwwwwwwwwwwwwwso',
-    '..owwwwwwwwwwwwwwso',
-    '..owwwwwwwwwwwwwwso',
-    '...owwwwwwwwwwwwso.',
-    '....oooooooooooo..',
+    '.........PP.P',
+    '........PpKpP',
+    '...ooooooo...',
+    '..owwwwwwwso.',
+    '.owwwwwwwwwso',
+    '.owewwwwwewso',
+    '.ocwwwnwwwcso',
+    '.owwwwwwwwwso',
+    '.RRRRRRRRRRR.',
+    '..rrrrrrrRRo.',
+    '.owwwwwwwRRso',
+    '.owwwwwwwwwso',
+    '.owwwwwwwwwso',
+    '..ooooooooo..',
 ];
 
 const FILL: Record<string, string> = {
@@ -72,7 +67,7 @@ const PixelSnowwoman: React.FC = () => {
     if (!on) return null;
     return (
         // A 32px slot on the title's line; she stands in it and rises above it.
-        <span aria-hidden="true" className="relative block h-8 w-9 shrink-0">
+        <span aria-hidden="true" className="relative block h-8 w-7 shrink-0">
             <svg
                 className="absolute bottom-0 left-0"
                 width={W * 2}
