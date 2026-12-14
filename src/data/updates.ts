@@ -26,6 +26,16 @@ export const UPDATES: UpdateDay[] = [
         date: '2026-12-14',
         lines: [
             {
+                en: 'A little pixel snowwoman, with a pink bow and a red scarf, now stands beside the Overview title for the holidays.',
+                zh: '概览标题旁多了一个戴粉色蝴蝶结、围红围巾的像素雪人姑娘，陪你过节。',
+                'zh-TW': '概覽標題旁多了一個戴粉紅蝴蝶結、圍紅圍巾的像素雪人姑娘，陪你過節。',
+            },
+            {
+                en: 'On the Overview, the "Current estimated level" heading is gone. A small "Est." beside the first reading opens the same explanation, so the numbers sit higher on the screen.',
+                zh: '概览页去掉了“当前估算血药浓度”这一行标题，改为第一个读数旁的小字“估算”，点开仍是同样的说明，数字也因此往上挪了一些。',
+                'zh-TW': '概覽頁拿掉了「目前估算濃度」這一行標題，改為第一個讀數旁的小字「估算」，點開仍是同樣的說明，數字也因此往上移了一些。',
+            },
+            {
                 en: 'On phones, pages no longer bounce past their top or bottom edge when you scroll.',
                 zh: '在手机上滚动时，页面不会再越过顶部或底部回弹。',
                 'zh-TW': '在手機上捲動時，頁面不會再越過頂部或底部回彈。',

@@ -142,6 +142,7 @@ export const UK = {
     'nav.settings': 'Параметри',
     'nav.back': 'Назад',
     'status.estimate': 'Поточний розрахунковий рівень',
+    'status.estimate_short': 'Розрахунок',
     'status.read_me': 'Прочитайте',
     'status.weight': 'Вага',
     'status.level.male': 'У чоловічому діапазоні',

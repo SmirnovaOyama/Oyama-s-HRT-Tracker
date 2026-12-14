@@ -144,6 +144,7 @@ export const TR = {
     'nav.account': 'Hesap',
 
     'status.estimate': 'Tahmini mevcut konsantrasyon',
+    'status.estimate_short': 'Tahmini',
     'status.read_me': 'Önemli',
     'status.weight': 'Vücut ağırlığı',
 

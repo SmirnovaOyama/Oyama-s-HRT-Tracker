@@ -136,6 +136,7 @@ export const KO = {
     'nav.account': '계정',
 
     'status.estimate': '현재 예상 농도',
+    'status.estimate_short': '추정',
     'status.read_me': '읽어주세요',
     'status.weight': '체중',
 

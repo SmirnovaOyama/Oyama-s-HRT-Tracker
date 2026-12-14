@@ -131,6 +131,7 @@ export const ZH = {
     'nav.back': '返回',
 
     'status.estimate': '当前估算血药浓度',
+    'status.estimate_short': '估算',
     'status.read_me': '重要提示',
     'status.weight': '体重',
 
