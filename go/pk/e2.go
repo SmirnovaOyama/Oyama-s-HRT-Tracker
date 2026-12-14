@@ -9,8 +9,12 @@ type Route string
 type Ester string
 
 const (
-	Injection Route = "injection"
-	Oral      Route = "oral"
+	Injection   Route = "injection"
+	Oral        Route = "oral"
+	Sublingual  Route = "sublingual"
+	Gel         Route = "gel"
+	PatchApply  Route = "patchApply"
+	PatchRemove Route = "patchRemove"
 
 	E2 Ester = "E2"
 	EB Ester = "EB"
@@ -20,17 +24,32 @@ const (
 	EU Ester = "EU"
 )
 
-// DoseEvent is one logged dose. TimeH is hours since 1970-01-01 UTC.
+// DoseEvent is one logged dose. TimeH is hours since 1970-01-01 UTC. Extras
+// uses the same keys as the TypeScript ExtraKey enum (sublingualTheta,
+// sublingualTier, gelSite, releaseRateUGPerDay, patchWearH, ...).
 type DoseEvent struct {
-	Route  Route   `json:"route"`
-	Ester  Ester   `json:"ester"`
-	DoseMG float64 `json:"doseMG"`
-	TimeH  float64 `json:"timeH"`
+	ID     string             `json:"id"`
+	Route  Route              `json:"route"`
+	Ester  Ester              `json:"ester"`
+	DoseMG float64            `json:"doseMG"`
+	TimeH  float64            `json:"timeH"`
+	Extras map[string]float64 `json:"extras,omitempty"`
+}
+
+func (ev DoseEvent) extra(key string) (float64, bool) {
+	v, ok := ev.Extras[key]
+	if !ok || math.IsNaN(v) || math.IsInf(v, 0) {
+		return 0, false
+	}
+	return v, true
 }
 
 // Params are the resolved rate constants for one dose (PKParams in TS).
+// K2Slow and K3Fast are only set for sublingual doses; RateMGh only for a
+// patch with a labelled release rate.
 type Params struct {
-	FracFast, K1Fast, K1Slow, K2, K3, F float64
+	FracFast, K1Fast, K1Slow, K2, K3, F   float64
+	K2Slow, K3Fast, FFast, FSlow, RateMGh float64
 }
 
 // Model constants, copied from src/domain/constants.ts.
@@ -42,6 +61,10 @@ const (
 	oralBio      = 0.03
 	oralKAbsE2   = 0.32
 	oralKAbsEV   = 0.05
+	slKAbs       = 1.8
+	slKElim      = 1.2
+	gelK1        = 0.0193
+	patchK1      = 0.0075
 	refWeightKG  = 70
 	ageRefYears  = 54
 	ageMaxYears  = 75
@@ -61,6 +84,11 @@ var (
 	depotK1Fast = map[Ester]float64{EB: 0.144, EV: 0.0216, EC: 0.005035046, EN: 0.001, EU: 0.006, E2: 0.5}
 	depotK1Slow = map[Ester]float64{EB: 0.114, EV: 0.0138, EC: 0.004510574, EN: 0.005, EU: 0.0022, E2: 0}
 	esterK2     = map[Ester]float64{EB: 0.09, EV: 0.07, EC: 0.045, EN: 0.015, EU: 0.012, E2: 0}
+
+	// Sublingual tiers quick, casual, standard, strict (DEFAULT_PK_PARAMS.e2_sl_*).
+	slTierTheta = []float64{0.01, 0.04, 0.11, 0.18}
+	// Gel sites arm, thigh, scrotal (DEFAULT_PK_PARAMS.e2_gel_*).
+	gelSiteBio = []float64{0.05, 0.05, 0.25}
 
 	e2AgeSlope       = math.Log(1/0.75) / (79 - 27)
 	e2AdultClearAt19 = math.Exp(-e2AgeSlope * (19 - ageRefYears))
@@ -124,40 +152,127 @@ func ResolveParams(ev DoseEvent, birthYear *int, weightKG float64) (Params, erro
 		return Params{}, fmt.Errorf("pk: ester %q is not ported yet", ev.Ester)
 	}
 	k3 := e2Clearance(ev, birthYear, weightKG)
+	toE2 := toE2Factor(ev.Ester)
 	switch ev.Route {
 	case Injection:
+		F := injFF[ev.Ester] * toE2
 		return Params{
 			FracFast: depotFrac[ev.Ester],
 			K1Fast:   depotK1Fast[ev.Ester] * depotK1Corr,
 			K1Slow:   depotK1Slow[ev.Ester] * depotK1Corr,
 			K2:       esterK2[ev.Ester],
 			K3:       k3,
-			F:        injFF[ev.Ester] * toE2Factor(ev.Ester),
+			F:        F, FFast: F, FSlow: F,
 		}, nil
 	case Oral:
 		k1, k2 := oralKAbsE2, oralKE1Pool
 		if ev.Ester == EV {
 			k1, k2 = oralKAbsEV, 0
 		}
-		return Params{FracFast: 1, K1Fast: k1, K2: k2, K3: k3, F: oralBio * toE2Factor(ev.Ester)}, nil
+		F := oralBio * toE2
+		return Params{FracFast: 1, K1Fast: k1, K2: k2, K3: k3, F: F, FFast: F, FSlow: F}, nil
+	case Sublingual:
+		theta := slTierTheta[2]
+		if v, ok := ev.Extras["sublingualTheta"]; ok {
+			if !math.IsNaN(v) && !math.IsInf(v, 0) {
+				theta = math.Min(1, math.Max(0, v))
+			}
+		} else if v, ok := ev.extra("sublingualTier"); ok {
+			theta = slTierTheta[clampIndex(v, len(slTierTheta))]
+		}
+		p := Params{
+			FracFast: theta,
+			K1Fast:   slKAbs,
+			K1Slow:   oralKAbsE2,
+			K2:       esterK2[ev.Ester],
+			K2Slow:   oralKE1Pool,
+			K3:       k3,
+			FFast:    toE2,
+			FSlow:    oralBio * toE2,
+		}
+		if ev.Ester == EV {
+			p.K1Slow, p.K2Slow = oralKAbsEV, 0
+		}
+		p.F = theta*p.FFast + (1-theta)*p.FSlow
+		p.K3Fast = k3
+		if p.K2 == 0 {
+			// Plain estradiol's mucosal share declines faster than clearance.
+			p.K3Fast = k3 * (slKElim / kClear)
+		}
+		return p, nil
+	case Gel:
+		site := 0
+		if v, ok := ev.extra("gelSite"); ok {
+			site = clampIndex(v, len(gelSiteBio))
+		}
+		F := gelSiteBio[site] * toE2
+		return Params{FracFast: 1, K1Fast: gelK1, K3: k3, F: F, FFast: F, FSlow: F}, nil
+	case PatchRemove:
+		return Params{K3: k3}, nil
+	case PatchApply:
+		F := toE2
+		p := Params{FracFast: 1, K3: k3, F: F, FFast: F, FSlow: F}
+		if r, ok := ev.extra("releaseRateUGPerDay"); ok && r > 0 {
+			p.RateMGh = r / 24 / 1000 * F
+		} else {
+			p.K1Fast = patchK1
+		}
+		return p, nil
 	}
 	return Params{}, fmt.Errorf("pk: route %q is not ported yet", ev.Route)
 }
 
-// Amount is the estradiol in the central compartment (mg) from one dose at timeH.
-func Amount(ev DoseEvent, p Params, timeH float64) float64 {
+// clampIndex rounds v like Math.round and clamps it to [0, n).
+func clampIndex(v float64, n int) int {
+	i := int(math.Floor(v + 0.5))
+	return max(0, min(n-1, i))
+}
+
+// Amount is the estradiol in the central compartment (mg) from one dose at
+// timeH. wearH is the patch's resolved wear time; other routes ignore it.
+func Amount(ev DoseEvent, p Params, timeH, wearH float64) float64 {
 	tau := timeH - ev.TimeH
 	if tau < 0 {
 		return 0
 	}
-	if ev.Route == Oral {
+	dose := ev.DoseMG
+	switch ev.Route {
+	case Oral, Gel:
 		if p.K2 > 0 {
-			return analytic3C(tau, ev.DoseMG, p.F, p.K1Fast, p.K2, p.K3)
+			return analytic3C(tau, dose, p.F, p.K1Fast, p.K2, p.K3)
 		}
-		return analytic2C(tau, ev.DoseMG, p.F, p.K1Fast, p.K3)
+		return analytic2C(tau, dose, p.F, p.K1Fast, p.K3)
+	case Sublingual:
+		fd, sd := dose*p.FracFast, dose*(1-p.FracFast)
+		var fast, slow float64
+		if p.K2 > 0 {
+			fast = analytic3C(tau, fd, p.FFast, p.K1Fast, p.K2, p.K3Fast)
+		} else {
+			fast = analytic2C(tau, fd, p.FFast, p.K1Fast, p.K3Fast)
+		}
+		if p.K2Slow > 0 {
+			slow = analytic3C(tau, sd, p.FSlow, p.K1Slow, p.K2Slow, p.K3)
+		} else {
+			slow = analytic2C(tau, sd, p.FSlow, p.K1Slow, p.K3)
+		}
+		return fast + slow
+	case PatchRemove:
+		return 0
+	case PatchApply:
+		if p.RateMGh > 0 {
+			if tau <= wearH {
+				return p.RateMGh / p.K3 * (1 - math.Exp(-p.K3*tau))
+			}
+			atRemoval := p.RateMGh / p.K3 * (1 - math.Exp(-p.K3*wearH))
+			return atRemoval * math.Exp(-p.K3*(tau-wearH))
+		}
+		if tau > wearH {
+			return analytic2C(wearH, dose, p.F, p.K1Fast, p.K3) * math.Exp(-p.K3*(tau-wearH))
+		}
+		return analytic2C(tau, dose, p.F, p.K1Fast, p.K3)
 	}
-	fast := ev.DoseMG * p.FracFast
-	slow := ev.DoseMG * (1 - p.FracFast)
+	// Injection: two-part depot.
+	fast, slow := dose*p.FracFast, dose*(1-p.FracFast)
 	if p.K2 > 0 {
 		return analytic3C(tau, fast, p.F, p.K1Fast, p.K2, p.K3) +
 			analytic3C(tau, slow, p.F, p.K1Slow, p.K2, p.K3)
@@ -170,6 +285,7 @@ func Amount(ev DoseEvent, p Params, timeH float64) float64 {
 type Curve struct {
 	events   []DoseEvent
 	params   []Params
+	wearH    []float64
 	volumeML float64
 }
 
@@ -185,6 +301,7 @@ func NewCurve(events []DoseEvent, birthYear *int, weightKG float64) (*Curve, err
 		}
 		c.params = append(c.params, p)
 	}
+	c.wearH = patchWearTimes(events)
 	return c, nil
 }
 
@@ -192,7 +309,7 @@ func NewCurve(events []DoseEvent, birthYear *int, weightKG float64) (*Curve, err
 func (c *Curve) E2(timeH float64) float64 {
 	total := 0.0
 	for i, ev := range c.events {
-		total += Amount(ev, c.params[i], timeH)
+		total += Amount(ev, c.params[i], timeH, c.wearH[i])
 	}
 	return total * 1e9 / c.volumeML
 }

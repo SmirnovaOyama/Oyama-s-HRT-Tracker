@@ -1,7 +1,7 @@
 // Package pk is a Go port of the estradiol pharmacokinetic core in
 // src/domain (shared/math.ts, shared/amounts.ts, transfem/e2-injection.ts,
-// transfem/e2-oral.ts). It is a trial: only estradiol injections and oral
-// estradiol are ported so far, and the numbers are checked against the
+// transfem/e2-*.ts, shared/patch.ts). It is a trial: only the estradiol
+// routes are ported so far, and the numbers are checked against the
 // TypeScript engine in pk_test.go.
 package pk
 
