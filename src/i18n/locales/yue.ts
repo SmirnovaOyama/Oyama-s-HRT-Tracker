@@ -170,6 +170,7 @@ export const YUE = {
     'nav.settings': '設定',
 
     'status.estimate': '而家估算濃度',
+    'status.estimate_short': '估算',
     'status.weight': '體重',
 
     'status.level.male': '喺男性參考範圍內',

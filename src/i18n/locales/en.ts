@@ -139,6 +139,7 @@ export const EN_BASE = {
     'nav.back': 'Back',
 
     'status.estimate': 'Current estimated level',
+    'status.estimate_short': 'Est.',
     'status.read_me': 'Read me',
     'status.weight': 'Weight',
 

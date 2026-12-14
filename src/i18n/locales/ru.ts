@@ -143,6 +143,7 @@ export const RU = {
     'nav.settings': 'Настройки',
     'nav.back': 'Назад',
     'status.estimate': 'Текущий расчётный уровень',
+    'status.estimate_short': 'Расчёт',
     'status.read_me': 'Прочтите',
     'status.weight': 'Вес',
     'status.level.male': 'В мужском диапазоне',

@@ -103,8 +103,10 @@ const PageHeader: React.FC<{
     subtitle?: React.ReactNode;
     onBack?: () => void;
     actions?: React.ReactNode;
+    /** Something small that stands just after the title, such as the Overview's snowwoman. */
+    decoration?: React.ReactNode;
     columnClassName?: string;
-}> = ({ title, subtitle, onBack, actions, columnClassName = PAGE_COLUMN }) => {
+}> = ({ title, subtitle, onBack, actions, decoration, columnClassName = PAGE_COLUMN }) => {
     const { t } = useTranslation();
     // The lights hang 18px into the bar; a little more room above the title
     // keeps the bulbs from brushing its cap height.
@@ -134,7 +136,7 @@ const PageHeader: React.FC<{
                         between the title and the line under it, level with
                         neither. */}
                     <div className="flex items-center justify-between gap-4">
-                        <div className="min-w-0 flex-1">
+                        <div className={`min-w-0 flex-1 ${decoration ? 'flex items-end gap-2' : ''}`}>
                             {onBack ? (
                                 <button
                                     onClick={onBack}
@@ -147,6 +149,7 @@ const PageHeader: React.FC<{
                             ) : (
                                 <FitTitle as="h1">{title}</FitTitle>
                             )}
+                            {decoration}
                         </div>
                         {actions && <div className="flex items-center gap-1 -mr-2 shrink-0">{actions}</div>}
                     </div>

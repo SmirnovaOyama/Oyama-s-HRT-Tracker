@@ -30,6 +30,7 @@ import { getShareCopy } from '../i18n/share';
 import { Regimen, Supply, supplyStatus } from '../utils/regimen';
 import { PlanItem, planStatus, matchesItem } from '../utils/plan';
 import { planItemLabel, supplyLabel, dueLabel, fill, fillNodes } from '../utils/regimenText';
+import PixelSnowwoman from '../components/PixelSnowwoman';
 import PageHeader, { PAGE_COLUMN, headerAction, headerActionAccent } from '../components/PageHeader';
 import SavePicture from '../components/SavePicture';
 import { LOCALE_MAP } from '../utils/helpers';
@@ -386,6 +387,7 @@ const Home: React.FC<HomeProps> = ({
                 one: the Overview was the one page here without. */}
             <PageHeader
                 title={t('nav.home')}
+                decoration={<PixelSnowwoman />}
                 actions={headerActions}
                 columnClassName={`${PAGE_COLUMN} ${overviewColumn}`}
             />
@@ -403,54 +405,28 @@ const Home: React.FC<HomeProps> = ({
                     <div className={`mx-auto px-6 md:px-8 max-w-2xl ${overviewColumn}`}>
                         {hasReading && (
                             <>
-                                {/* Title row. The whole title unfolds the explainer under
-                    it, not just the 13px icon after it. */}
-                                <div className="flex items-center justify-between gap-3 mb-4">
-                                    <button
-                                        type="button"
-                                        onClick={() => setIsEstimateInfoOpen(open => !open)}
-                                        aria-expanded={isEstimateInfoOpen}
-                                        aria-controls="estimate-explainer"
-                                        className={`tap-target group inline-flex min-w-0 items-center gap-1.5 text-left text-sm ${isEstimateInfoOpen ? 'text-[var(--text)]' : muted} hover:text-[var(--text)]`}
-                                        title={t('status.read_me')}
-                                    >
-                                        <span className="truncate">{t('status.estimate')}</span>
-                                        <Info
-                                            size={13}
-                                            className="shrink-0 opacity-70 transition-opacity group-hover:opacity-100"
-                                        />
-                                    </button>
-                                </div>
-
-                                {/* What the number is, unfolded in place under the
-                    title that asked. It used to open as a dialog. */}
-                                <div
-                                    id="estimate-explainer"
-                                    className="disclosure"
-                                    data-open={isEstimateInfoOpen}
-                                    {...(isEstimateInfoOpen ? {} : { inert: '' })}
-                                >
-                                    <div className="disclosure-inner">
-                                        <div className="pb-5 space-y-3 text-sm leading-relaxed text-[var(--text-muted)] max-w-prose">
-                                            <p>{t('modal.estimate.p1')}</p>
-                                            <p className="callout text-[var(--text)] font-medium">
-                                                {t('modal.estimate.p2')}
-                                            </p>
-                                            <p>{t('modal.estimate.p3')}</p>
-                                            <p className="text-xs">
-                                                {t('modal.estimate.source')}{' '}
-                                                <a
-                                                    href="https://transfemscience.org"
-                                                    target="_blank"
-                                                    rel="noopener noreferrer"
-                                                    className="text-[var(--accent-ink)] underline underline-offset-2"
-                                                >
-                                                    transfemscience.org
-                                                </a>
-                                            </p>
-                                        </div>
+                                {/* The title row is kept only where the readings move into
+                    the sidebar (a phone turned sideways). Elsewhere it took a
+                    whole row of the phone's first screen to say "estimate", so
+                    that word now rides beside the first reading's label. */}
+                                {sideStatus && (
+                                    <div className="hidden touch-short:flex items-center justify-between gap-3 mb-4">
+                                        <button
+                                            type="button"
+                                            onClick={() => setIsEstimateInfoOpen(open => !open)}
+                                            aria-expanded={isEstimateInfoOpen}
+                                            aria-controls="estimate-explainer"
+                                            className={`tap-target group inline-flex min-w-0 items-center gap-1.5 text-left text-sm ${isEstimateInfoOpen ? 'text-[var(--text)]' : muted} hover:text-[var(--text)]`}
+                                            title={t('status.read_me')}
+                                        >
+                                            <span className="truncate">{t('status.estimate')}</span>
+                                            <Info
+                                                size={13}
+                                                className="shrink-0 opacity-70 transition-opacity group-hover:opacity-100"
+                                            />
+                                        </button>
                                     </div>
-                                </div>
+                                )}
 
                                 {/* Readings. A grid rather than two flex columns so each row
                     lines up on its own: the labels share a baseline, and so do
@@ -469,8 +445,26 @@ const Home: React.FC<HomeProps> = ({
                             add one rides beside the label of the reading it would
                             correct: as a line of its own under the scale it took
                             a row of the header to say so. */}
-                                        <div className="col-start-1 row-start-1 flex min-w-0 items-baseline gap-3">
+                                        <div className="col-span-2 col-start-1 row-start-1 flex min-w-0 items-baseline gap-2.5">
                                             <p className={`shrink-0 text-xs font-medium ${muted}`}>{primary.label}</p>
+                                            {/* "Estimate" beside the label, as small as the
+                                label, unfolds what the number is. It was a
+                                row of its own above the readings. */}
+                                            <button
+                                                type="button"
+                                                onClick={() => setIsEstimateInfoOpen(open => !open)}
+                                                aria-expanded={isEstimateInfoOpen}
+                                                aria-controls="estimate-explainer"
+                                                aria-label={t('status.estimate')}
+                                                className={`tap-target group -ml-1 inline-flex shrink-0 items-center gap-1 text-xs ${isEstimateInfoOpen ? 'text-[var(--text)]' : muted} hover:text-[var(--text)]`}
+                                                title={t('status.read_me')}
+                                            >
+                                                {t('status.estimate_short')}
+                                                <Info
+                                                    size={11}
+                                                    className="shrink-0 self-center opacity-70 transition-opacity group-hover:opacity-100"
+                                                />
+                                            </button>
                                             {showCalibrate && (
                                                 <button
                                                     type="button"
@@ -479,6 +473,13 @@ const Home: React.FC<HomeProps> = ({
                                                 >
                                                     {t('advisory.calibrate.cta')}
                                                 </button>
+                                            )}
+                                            {companion?.label && (
+                                                <p
+                                                    className={`ml-auto shrink-0 pl-2 text-right text-xs font-medium ${muted}`}
+                                                >
+                                                    {companion.label}
+                                                </p>
                                             )}
                                         </div>
 
@@ -537,13 +538,6 @@ const Home: React.FC<HomeProps> = ({
 
                                         {companion && (
                                             <>
-                                                {companion.label && (
-                                                    <p
-                                                        className={`col-start-2 row-start-1 text-right text-xs font-medium ${muted}`}
-                                                    >
-                                                        {companion.label}
-                                                    </p>
-                                                )}
                                                 <span
                                                     className={`${readingSlot} ${pairedSize} col-start-2 row-start-2 justify-end whitespace-nowrap`}
                                                     style={{ minWidth: slotWidth(2, companion.decimals) }}
@@ -569,6 +563,36 @@ const Home: React.FC<HomeProps> = ({
                                                 </span>
                                             </>
                                         )}
+                                    </div>
+                                </div>
+
+                                {/* What the number is, unfolded in place under the
+                    readings whose label asked. It used to open as a dialog. */}
+                                <div
+                                    id="estimate-explainer"
+                                    className="disclosure"
+                                    data-open={isEstimateInfoOpen}
+                                    {...(isEstimateInfoOpen ? {} : { inert: '' })}
+                                >
+                                    <div className="disclosure-inner">
+                                        <div className="pt-4 space-y-3 text-sm leading-relaxed text-[var(--text-muted)] max-w-prose">
+                                            <p>{t('modal.estimate.p1')}</p>
+                                            <p className="callout text-[var(--text)] font-medium">
+                                                {t('modal.estimate.p2')}
+                                            </p>
+                                            <p>{t('modal.estimate.p3')}</p>
+                                            <p className="text-xs">
+                                                {t('modal.estimate.source')}{' '}
+                                                <a
+                                                    href="https://transfemscience.org"
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    className="text-[var(--accent-ink)] underline underline-offset-2"
+                                                >
+                                                    transfemscience.org
+                                                </a>
+                                            </p>
+                                        </div>
                                     </div>
                                 </div>
                             </>

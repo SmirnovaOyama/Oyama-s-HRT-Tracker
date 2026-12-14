@@ -142,6 +142,7 @@ export const ZH_TW = {
     'nav.back': '返回',
 
     'status.estimate': '目前估算濃度',
+    'status.estimate_short': '估算',
     'status.read_me': '重要提示',
     'status.weight': '體重',
 

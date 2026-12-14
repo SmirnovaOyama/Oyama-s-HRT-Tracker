@@ -137,6 +137,7 @@ export const JA = {
     'nav.back': '戻る',
 
     'status.estimate': '現在の推定濃度',
+    'status.estimate_short': '推定',
     'status.read_me': '重要事項',
     'status.weight': '体重',
 
