@@ -1,0 +1,711 @@
+{
+  "schemaVersion": 1,
+  "stressTool": {
+    "name": "pk_stress_runner",
+    "version": "1.0.0"
+  },
+  "generatedDate": "2026-12-15",
+  "config": {
+    "masterSeed": 20261215,
+    "seedAlgorithm": "xmur3(masterSeed|mode|round)>>>0 -> mulberry32",
+    "rounds": 10,
+    "runsPerRound": 5000,
+    "modes": ["transfem_pk", "transmasc_pk", "pd_feedback", "boundary_extremes"],
+    "frozenClock": true,
+    "evaluationNowH": 499260,
+    "evaluationNowIso": "2026-12-15T12:00:00Z"
+  },
+  "modelProvenance": {
+    "frozenModelCommit": "c0a9669",
+    "modelFixCommit": "c0a9669",
+    "baseBranch": "feat/pk-stress-test",
+    "baseCommit": "527820f",
+    "baseBranchInfo": "feat/pk-stress-test at 527820f (includes model wiring fixes c0a9669 and PubMed literature-validation package)",
+    "modelWiringFix": "c0a9669 fix(pk): drive dynamic SHBG from swallowed E2 and treat SC as depot route",
+    "parametersPolicy": "Frozen DEFAULT_PK_PARAMS from src/domain/constants.ts at commit c0a9669; model behaviour, constants and parameter values unchanged; no overrides, calibration or tuning applied.",
+    "parameterOverrides": false,
+    "calibrationApplied": false,
+    "tuningApplied": false
+  },
+  "criteria": {
+    "common": [
+      "runSimulation returns a non-null result and does not throw for valid inputs",
+      "timeH is finite, strictly increasing, has 2,000..100,000 points, and spans firstDose-24h through max(lastDose+14d, evaluationClock+24h)",
+      "all required concentration and PD arrays exist, have the same length as timeH, contain only finite values, and stay within sanity bounds",
+      "concentration arrays are nonnegative within 1e-9 floating tolerance and below 1e12",
+      "AUC is finite and nonnegative; free/bioavailable fractions satisfy 0 <= free <= bioavailable <= total",
+      "interpolated E2, CPA, total/free/bioavailable T, free/bioavailable E2, SHBG and dynamic free E2 values at sampled times are finite and nonnegative",
+      "PD outputs satisfy physical bounds: Hct 0.2..0.7, amenorrhea probability and VTE risk 0..1, HPG activity 0..1, body-composition variables 0..10, LDL 0..1000, SHBG 0.001..1000",
+      "generated inputs stay inside model/app bounds: body weight 20..400 kg, dose 0..10000 mg, event time 0..1,500,000 h, supported route/ester pairs, valid extras",
+      "simulation clock is frozen at NOW_H = 499260 h (2026-12-15T12:00:00Z); no Math.random or wall-clock timestamps in generated cases"
+    ],
+    "modes": {
+      "transfem_pk": [
+        "random valid oral/sublingual/injection/gel/patch E2 regimens across E2/EB/EV/EC/EN/EU, oral CPA, and E2+CPA combinations",
+        "optional baseline-T suppression options exercise anchored endogenous T, free/bioavailable T and derived PD arrays",
+        "interpolated E2/CPA and free/bioavailable T checked at dose, clock and grid sample times"
+      ],
+      "transmasc_pk": [
+        "random valid injection/gel/patch/nasal/sc/pellet/oral regimens across T/TC/TE/TU where supported",
+        "interpolated total T and free/bioavailable T checked; Hct, amenorrhea, DHT and endogenous E2 arrays checked when present"
+      ],
+      "pd_feedback": [
+        "random oral or injection E2 regimens with dynamicShbg:true; swallowed E2 is positive/equal to total for oral and zero for injection, using the c0a9669 wiring",
+        "SHBG stays within physical induction bounds [40, 160] nmol/L (oral) or [40, 120] nmol/L (injection), aliases agree, and dynamic free E2 stays <= total E2",
+        "random baseline-T options exercise Hct/amenorrhea curves; pure free T, bioavailable T, hctStep, bodyCompStep and amenorrheaHazard probes stay finite and within physical bounds"
+      ],
+      "boundary_extremes": [
+        "deterministic edge cases cover every supported route/ester combination at low/high dose, zero dose, min/max body weight, single vs many doses, min/max dosing intervals, short/long horizons, event-time bounds, extras edges, patch removal and dynamic SHBG",
+        "seeded boundary cases sample low/high doses, extreme weights, minimum/maximum intervals, many doses, extras edges and long horizons inside valid bounds"
+      ]
+    }
+  },
+  "modes": {
+    "transfem_pk": {
+      "description": "Random valid transfeminine estradiol/CPA regimens across oral, sublingual, injection, gel and patch routes and E2/EB/EV/EC/EN/EU/CPA.",
+      "rounds": [
+        {
+          "round": 1,
+          "seed": 2562731805,
+          "runs": 5000,
+          "failures": 0,
+          "failureRate": 0,
+          "durationMs": 21789.648,
+          "meanMs": 4.353,
+          "p50Ms": 3.892,
+          "p95Ms": 7.177,
+          "p99Ms": 14.41,
+          "maxMs": 65.485
+        },
+        {
+          "round": 2,
+          "seed": 779725183,
+          "runs": 5000,
+          "failures": 0,
+          "failureRate": 0,
+          "durationMs": 23193.476,
+          "meanMs": 4.634,
+          "p50Ms": 4.06,
+          "p95Ms": 7.91,
+          "p99Ms": 14.379,
+          "maxMs": 74.023
+        },
+        {
+          "round": 3,
+          "seed": 2485799646,
+          "runs": 5000,
+          "failures": 0,
+          "failureRate": 0,
+          "durationMs": 23338.323,
+          "meanMs": 4.662,
+          "p50Ms": 4.079,
+          "p95Ms": 8.36,
+          "p99Ms": 14.929,
+          "maxMs": 62.191
+        },
+        {
+          "round": 4,
+          "seed": 190557031,
+          "runs": 5000,
+          "failures": 0,
+          "failureRate": 0,
+          "durationMs": 23341.393,
+          "meanMs": 4.663,
+          "p50Ms": 4.07,
+          "p95Ms": 8.334,
+          "p99Ms": 15.531,
+          "maxMs": 67.03
+        },
+        {
+          "round": 5,
+          "seed": 35964016,
+          "runs": 5000,
+          "failures": 0,
+          "failureRate": 0,
+          "durationMs": 22135.63,
+          "meanMs": 4.421,
+          "p50Ms": 3.988,
+          "p95Ms": 7.23,
+          "p99Ms": 11.373,
+          "maxMs": 69.35
+        },
+        {
+          "round": 6,
+          "seed": 1687726904,
+          "runs": 5000,
+          "failures": 0,
+          "failureRate": 0,
+          "durationMs": 21601.711,
+          "meanMs": 4.314,
+          "p50Ms": 3.871,
+          "p95Ms": 7.295,
+          "p99Ms": 12.335,
+          "maxMs": 77.682
+        },
+        {
+          "round": 7,
+          "seed": 3197070915,
+          "runs": 5000,
+          "failures": 0,
+          "failureRate": 0,
+          "durationMs": 21720.205,
+          "meanMs": 4.339,
+          "p50Ms": 3.869,
+          "p95Ms": 7.415,
+          "p99Ms": 13.205,
+          "maxMs": 84.486
+        },
+        {
+          "round": 8,
+          "seed": 3081160611,
+          "runs": 5000,
+          "failures": 0,
+          "failureRate": 0,
+          "durationMs": 22228.122,
+          "meanMs": 4.441,
+          "p50Ms": 3.988,
+          "p95Ms": 7.38,
+          "p99Ms": 11.734,
+          "maxMs": 61.791
+        },
+        {
+          "round": 9,
+          "seed": 1705638173,
+          "runs": 5000,
+          "failures": 0,
+          "failureRate": 0,
+          "durationMs": 23629.773,
+          "meanMs": 4.721,
+          "p50Ms": 4.107,
+          "p95Ms": 8.558,
+          "p99Ms": 15.439,
+          "maxMs": 87.794
+        },
+        {
+          "round": 10,
+          "seed": 795736615,
+          "runs": 5000,
+          "failures": 0,
+          "failureRate": 0,
+          "durationMs": 22042.822,
+          "meanMs": 4.403,
+          "p50Ms": 3.896,
+          "p95Ms": 7.57,
+          "p99Ms": 12.452,
+          "maxMs": 92.501
+        }
+      ],
+      "totals": {
+        "runs": 50000,
+        "failures": 0,
+        "failureRate": 0,
+        "durationMs": 225021.103,
+        "meanMs": 4.495,
+        "p50Ms": 3.985,
+        "p95Ms": 7.687,
+        "p99Ms": 13.673,
+        "maxMs": 92.501
+      },
+      "failureSamples": []
+    },
+    "transmasc_pk": {
+      "description": "Random valid transmasculine testosterone regimens across injection, gel, patch, nasal, sc, pellet and oral routes and T/TC/TE/TU.",
+      "rounds": [
+        {
+          "round": 1,
+          "seed": 3301952855,
+          "runs": 5000,
+          "failures": 0,
+          "failureRate": 0,
+          "durationMs": 20364.385,
+          "meanMs": 4.068,
+          "p50Ms": 3.535,
+          "p95Ms": 6.704,
+          "p99Ms": 11.039,
+          "maxMs": 76.201
+        },
+        {
+          "round": 2,
+          "seed": 2962542460,
+          "runs": 5000,
+          "failures": 0,
+          "failureRate": 0,
+          "durationMs": 20543.912,
+          "meanMs": 4.104,
+          "p50Ms": 3.623,
+          "p95Ms": 6.22,
+          "p99Ms": 11.394,
+          "maxMs": 54.266
+        },
+        {
+          "round": 3,
+          "seed": 1049031922,
+          "runs": 5000,
+          "failures": 0,
+          "failureRate": 0,
+          "durationMs": 19031.958,
+          "meanMs": 3.801,
+          "p50Ms": 3.257,
+          "p95Ms": 6.329,
+          "p99Ms": 10.893,
+          "maxMs": 54.553
+        },
+        {
+          "round": 4,
+          "seed": 731008275,
+          "runs": 5000,
+          "failures": 0,
+          "failureRate": 0,
+          "durationMs": 19552.892,
+          "meanMs": 3.906,
+          "p50Ms": 3.379,
+          "p95Ms": 6.398,
+          "p99Ms": 10.921,
+          "maxMs": 45.728
+        },
+        {
+          "round": 5,
+          "seed": 622230754,
+          "runs": 5000,
+          "failures": 0,
+          "failureRate": 0,
+          "durationMs": 19097.751,
+          "meanMs": 3.814,
+          "p50Ms": 3.333,
+          "p95Ms": 5.914,
+          "p99Ms": 10.404,
+          "maxMs": 85.822
+        },
+        {
+          "round": 6,
+          "seed": 1450452738,
+          "runs": 5000,
+          "failures": 0,
+          "failureRate": 0,
+          "durationMs": 19016.109,
+          "meanMs": 3.798,
+          "p50Ms": 3.276,
+          "p95Ms": 6.201,
+          "p99Ms": 10.844,
+          "maxMs": 53.975
+        },
+        {
+          "round": 7,
+          "seed": 3368341834,
+          "runs": 5000,
+          "failures": 0,
+          "failureRate": 0,
+          "durationMs": 20686.674,
+          "meanMs": 4.132,
+          "p50Ms": 3.662,
+          "p95Ms": 6.609,
+          "p99Ms": 10.232,
+          "maxMs": 64.103
+        },
+        {
+          "round": 8,
+          "seed": 1582589276,
+          "runs": 5000,
+          "failures": 0,
+          "failureRate": 0,
+          "durationMs": 19108.434,
+          "meanMs": 3.817,
+          "p50Ms": 3.335,
+          "p95Ms": 5.947,
+          "p99Ms": 10.953,
+          "maxMs": 83.521
+        },
+        {
+          "round": 9,
+          "seed": 3319511438,
+          "runs": 5000,
+          "failures": 0,
+          "failureRate": 0,
+          "durationMs": 19651.626,
+          "meanMs": 3.924,
+          "p50Ms": 3.451,
+          "p95Ms": 6.068,
+          "p99Ms": 10.419,
+          "maxMs": 60.261
+        },
+        {
+          "round": 10,
+          "seed": 1453069755,
+          "runs": 5000,
+          "failures": 0,
+          "failureRate": 0,
+          "durationMs": 18809.148,
+          "meanMs": 3.756,
+          "p50Ms": 3.291,
+          "p95Ms": 5.738,
+          "p99Ms": 10.864,
+          "maxMs": 56.122
+        }
+      ],
+      "totals": {
+        "runs": 50000,
+        "failures": 0,
+        "failureRate": 0,
+        "durationMs": 195862.887,
+        "meanMs": 3.912,
+        "p50Ms": 3.433,
+        "p95Ms": 6.203,
+        "p99Ms": 10.793,
+        "maxMs": 85.822
+      },
+      "failureSamples": []
+    },
+    "pd_feedback": {
+      "description": "Random oral/injection E2 regimens with dynamic SHBG wiring plus free T, Hct, body-composition, amenorrhea hazard and HPG/bounds probes.",
+      "rounds": [
+        {
+          "round": 1,
+          "seed": 442641952,
+          "runs": 5000,
+          "failures": 0,
+          "failureRate": 0,
+          "durationMs": 34179.582,
+          "meanMs": 6.831,
+          "p50Ms": 6.392,
+          "p95Ms": 9.969,
+          "p99Ms": 18.659,
+          "maxMs": 86.316
+        },
+        {
+          "round": 2,
+          "seed": 227376305,
+          "runs": 5000,
+          "failures": 0,
+          "failureRate": 0,
+          "durationMs": 35010.607,
+          "meanMs": 6.997,
+          "p50Ms": 6.566,
+          "p95Ms": 10.107,
+          "p99Ms": 17.482,
+          "maxMs": 105.258
+        },
+        {
+          "round": 3,
+          "seed": 3938138770,
+          "runs": 5000,
+          "failures": 0,
+          "failureRate": 0,
+          "durationMs": 35746.291,
+          "meanMs": 7.144,
+          "p50Ms": 6.641,
+          "p95Ms": 11.375,
+          "p99Ms": 17.027,
+          "maxMs": 105.222
+        },
+        {
+          "round": 4,
+          "seed": 3290265753,
+          "runs": 5000,
+          "failures": 0,
+          "failureRate": 0,
+          "durationMs": 34827.506,
+          "meanMs": 6.96,
+          "p50Ms": 6.482,
+          "p95Ms": 10.371,
+          "p99Ms": 17.964,
+          "maxMs": 190.03
+        },
+        {
+          "round": 5,
+          "seed": 4257071309,
+          "runs": 5000,
+          "failures": 0,
+          "failureRate": 0,
+          "durationMs": 35772.819,
+          "meanMs": 7.149,
+          "p50Ms": 6.534,
+          "p95Ms": 12.012,
+          "p99Ms": 18.819,
+          "maxMs": 84.9
+        },
+        {
+          "round": 6,
+          "seed": 1859443932,
+          "runs": 5000,
+          "failures": 0,
+          "failureRate": 0,
+          "durationMs": 35793.888,
+          "meanMs": 7.153,
+          "p50Ms": 6.65,
+          "p95Ms": 11.442,
+          "p99Ms": 18.282,
+          "maxMs": 79.851
+        },
+        {
+          "round": 7,
+          "seed": 1486728097,
+          "runs": 5000,
+          "failures": 0,
+          "failureRate": 0,
+          "durationMs": 34720.551,
+          "meanMs": 6.938,
+          "p50Ms": 6.485,
+          "p95Ms": 10.675,
+          "p99Ms": 16.847,
+          "maxMs": 136.73
+        },
+        {
+          "round": 8,
+          "seed": 1888146205,
+          "runs": 5000,
+          "failures": 0,
+          "failureRate": 0,
+          "durationMs": 35196.169,
+          "meanMs": 7.034,
+          "p50Ms": 6.512,
+          "p95Ms": 11.203,
+          "p99Ms": 18.039,
+          "maxMs": 112.993
+        },
+        {
+          "round": 9,
+          "seed": 3350011981,
+          "runs": 5000,
+          "failures": 0,
+          "failureRate": 0,
+          "durationMs": 35903.086,
+          "meanMs": 7.175,
+          "p50Ms": 6.582,
+          "p95Ms": 11.915,
+          "p99Ms": 17.56,
+          "maxMs": 90.484
+        },
+        {
+          "round": 10,
+          "seed": 4230128028,
+          "runs": 5000,
+          "failures": 0,
+          "failureRate": 0,
+          "durationMs": 34994.582,
+          "meanMs": 6.994,
+          "p50Ms": 6.499,
+          "p95Ms": 10.895,
+          "p99Ms": 17.108,
+          "maxMs": 112.475
+        }
+      ],
+      "totals": {
+        "runs": 50000,
+        "failures": 0,
+        "failureRate": 0,
+        "durationMs": 352145.08,
+        "meanMs": 7.037,
+        "p50Ms": 6.532,
+        "p95Ms": 11.069,
+        "p99Ms": 17.888,
+        "maxMs": 190.03
+      },
+      "failureSamples": []
+    },
+    "boundary_extremes": {
+      "description": "Deterministic edge cases plus seeded boundary cases across valid dose/weight/time/interval/extras bounds and every supported route/ester pair.",
+      "rounds": [
+        {
+          "round": 1,
+          "seed": 974376497,
+          "runs": 5000,
+          "failures": 0,
+          "failureRate": 0,
+          "durationMs": 24212.43,
+          "meanMs": 4.837,
+          "p50Ms": 3.876,
+          "p95Ms": 9.822,
+          "p99Ms": 15.806,
+          "maxMs": 357.73
+        },
+        {
+          "round": 2,
+          "seed": 2965475404,
+          "runs": 5000,
+          "failures": 0,
+          "failureRate": 0,
+          "durationMs": 24912.774,
+          "meanMs": 4.977,
+          "p50Ms": 3.973,
+          "p95Ms": 10.071,
+          "p99Ms": 15.757,
+          "maxMs": 420.588
+        },
+        {
+          "round": 3,
+          "seed": 2920347468,
+          "runs": 5000,
+          "failures": 0,
+          "failureRate": 0,
+          "durationMs": 24861.648,
+          "meanMs": 4.967,
+          "p50Ms": 3.979,
+          "p95Ms": 9.999,
+          "p99Ms": 15.56,
+          "maxMs": 381.866
+        },
+        {
+          "round": 4,
+          "seed": 870945972,
+          "runs": 5000,
+          "failures": 0,
+          "failureRate": 0,
+          "durationMs": 24284.573,
+          "meanMs": 4.851,
+          "p50Ms": 3.886,
+          "p95Ms": 9.685,
+          "p99Ms": 15.12,
+          "maxMs": 394.498
+        },
+        {
+          "round": 5,
+          "seed": 3187629629,
+          "runs": 5000,
+          "failures": 0,
+          "failureRate": 0,
+          "durationMs": 24427.986,
+          "meanMs": 4.88,
+          "p50Ms": 3.84,
+          "p95Ms": 10.292,
+          "p99Ms": 16.37,
+          "maxMs": 354.519
+        },
+        {
+          "round": 6,
+          "seed": 865860592,
+          "runs": 5000,
+          "failures": 0,
+          "failureRate": 0,
+          "durationMs": 24164.152,
+          "meanMs": 4.828,
+          "p50Ms": 3.833,
+          "p95Ms": 9.89,
+          "p99Ms": 14.787,
+          "maxMs": 353.031
+        },
+        {
+          "round": 7,
+          "seed": 280382951,
+          "runs": 5000,
+          "failures": 0,
+          "failureRate": 0,
+          "durationMs": 25107.045,
+          "meanMs": 5.016,
+          "p50Ms": 3.962,
+          "p95Ms": 10.159,
+          "p99Ms": 16.142,
+          "maxMs": 434.286
+        },
+        {
+          "round": 8,
+          "seed": 4286326938,
+          "runs": 5000,
+          "failures": 0,
+          "failureRate": 0,
+          "durationMs": 24381.531,
+          "meanMs": 4.87,
+          "p50Ms": 3.852,
+          "p95Ms": 10.246,
+          "p99Ms": 15.573,
+          "maxMs": 389.053
+        },
+        {
+          "round": 9,
+          "seed": 2349822230,
+          "runs": 5000,
+          "failures": 0,
+          "failureRate": 0,
+          "durationMs": 21072.873,
+          "meanMs": 4.21,
+          "p50Ms": 3.427,
+          "p95Ms": 9.454,
+          "p99Ms": 15.048,
+          "maxMs": 322.448
+        },
+        {
+          "round": 10,
+          "seed": 139640826,
+          "runs": 5000,
+          "failures": 0,
+          "failureRate": 0,
+          "durationMs": 21029.524,
+          "meanMs": 4.2,
+          "p50Ms": 3.447,
+          "p95Ms": 8.646,
+          "p99Ms": 14.709,
+          "maxMs": 337.164
+        }
+      ],
+      "totals": {
+        "runs": 50000,
+        "failures": 0,
+        "failureRate": 0,
+        "durationMs": 238454.536,
+        "meanMs": 4.764,
+        "p50Ms": 3.812,
+        "p95Ms": 9.894,
+        "p99Ms": 15.572,
+        "maxMs": 434.286
+      },
+      "failureSamples": []
+    }
+  },
+  "totals": {
+    "runs": 200000,
+    "failures": 0,
+    "failureRate": 0,
+    "durationMs": 1011483.606,
+    "meanMs": 5.052,
+    "p50Ms": 4.301,
+    "p95Ms": 9.155,
+    "p99Ms": 15.257,
+    "maxMs": 434.286
+  },
+  "runtimeSummary": {
+    "totalDurationMs": 1011483.606,
+    "wallDurationMs": 257055.549,
+    "byMode": {
+      "transfem_pk": {
+        "durationMs": 225021.103,
+        "meanMs": 4.495,
+        "p50Ms": 3.985,
+        "p95Ms": 7.687,
+        "p99Ms": 13.673,
+        "maxMs": 92.501
+      },
+      "transmasc_pk": {
+        "durationMs": 195862.887,
+        "meanMs": 3.912,
+        "p50Ms": 3.433,
+        "p95Ms": 6.203,
+        "p99Ms": 10.793,
+        "maxMs": 85.822
+      },
+      "pd_feedback": {
+        "durationMs": 352145.08,
+        "meanMs": 7.037,
+        "p50Ms": 6.532,
+        "p95Ms": 11.069,
+        "p99Ms": 17.888,
+        "maxMs": 190.03
+      },
+      "boundary_extremes": {
+        "durationMs": 238454.536,
+        "meanMs": 4.764,
+        "p50Ms": 3.812,
+        "p95Ms": 9.894,
+        "p99Ms": 15.572,
+        "maxMs": 434.286
+      }
+    },
+    "slowestRound": {
+      "mode": "pd_feedback",
+      "round": 9,
+      "durationMs": 35903.086
+    },
+    "roundsPerMode": 10,
+    "runsPerRound": 5000,
+    "totalRuns": 200000
+  },
+  "failureSamples": []
+}
