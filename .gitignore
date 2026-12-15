@@ -47,3 +47,4 @@ test_data_*.json
 playwright-report/
 test-results/
 blob-report/
+docs/validation/.pk_validation_runner.mjs
