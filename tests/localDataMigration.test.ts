@@ -144,7 +144,7 @@ describe('mergeLocalDataIntoAccount', () => {
         setEvents(storage, LOCAL, 'transfem', [event('e1'), event('same', 500002, 2), event('tomb')]);
         setEvents(storage, LOCAL, 'transmasc', [event('m1')]);
         setEvents(storage, ACCOUNT, 'transfem', [event('a1'), event('same', 500003, 5)]);
-        setTombstones(storage, ACCOUNT, 'transfem', { tomb: 1000 });
+        setTombstones(storage, ACCOUNT, 'transfem', { tomb: Date.now() - 1000 });
         storage.setItem(modeKeyFor(LOCAL, 'transfem', 'lab-results'), JSON.stringify([lab('l1')]));
         storage.setItem(modeKeyFor(LOCAL, 'transfem', 'dose-templates'), JSON.stringify([template('t1')]));
         const localBefore = new Map([...storage.map].filter(([key]) => !key.startsWith('hrt-u')));

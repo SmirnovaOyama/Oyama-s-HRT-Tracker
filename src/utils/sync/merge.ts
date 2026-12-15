@@ -1,6 +1,6 @@
 import type { MergeResult, MergeStats, RecordKind, SyncState, TombstoneMap, Tombstones } from './types';
 import { emptySyncState, hasOwn, MODE_KEYS, RECORD_KINDS } from './types';
-import { asTimestamp, mergeTombstoneMaps } from './tombstones';
+import { asTimestamp, mergeTombstoneMaps, pruneTombstones } from './tombstones';
 import { cleanDoseMG } from '../cleanDose';
 
 const CONTENT_FIELDS: Record<RecordKind, readonly string[]> = {
@@ -47,6 +47,28 @@ function recordStamp(record: any): number {
 // --- Merge ------------------------------------------------------------------
 
 function mergeKind(kind: RecordKind, local: any[], remote: any[], tombstones: TombstoneMap, stats: MergeStats): any[] {
+    // A record written after a deletion wins over the tombstone, the same way
+    // explicit imports and complete-backup merges resolve the pair. Clear the
+    // stale tombstone first so it cannot keep hiding that record on this or
+    // another device, while keeping tombstones that are still at least as new
+    // as every copy we can see.
+    const newestRecordAt = new Map<string, number>();
+    for (const record of local) {
+        const id = recordId(record);
+        if (!id) continue;
+        newestRecordAt.set(id, Math.max(newestRecordAt.get(id) ?? 0, recordStamp(record)));
+    }
+    for (const record of remote) {
+        const id = recordId(record);
+        if (!id) continue;
+        newestRecordAt.set(id, Math.max(newestRecordAt.get(id) ?? 0, recordStamp(record)));
+    }
+    for (const id of Object.keys(tombstones)) {
+        if (hasOwn(tombstones, id) && (newestRecordAt.get(id) ?? 0) > asTimestamp(tombstones[id])) {
+            delete tombstones[id];
+        }
+    }
+
     const out = new Map<string, any>();
     const dropped = new Set<string>();
 
@@ -130,7 +152,7 @@ function resolveScalar<T>(
         : { value: localValue, at: localAt };
 }
 
-export function mergeSyncStates(local: SyncState, remote: SyncState | null): MergeResult {
+export function mergeSyncStates(local: SyncState, remote: SyncState | null, now: number = Date.now()): MergeResult {
     const stats: MergeStats = { added: 0, updated: 0, removed: 0 };
 
     if (!remote) {
@@ -146,18 +168,27 @@ export function mergeSyncStates(local: SyncState, remote: SyncState | null): Mer
 
     const merged = emptySyncState();
     for (const m of MODE_KEYS) {
-        const deletions: Tombstones = {
-            events: mergeTombstoneMaps(local.modes[m].deletions.events, remote.modes[m].deletions.events),
-            labResults: mergeTombstoneMaps(local.modes[m].deletions.labResults, remote.modes[m].deletions.labResults),
-            doseTemplates: mergeTombstoneMaps(
-                local.modes[m].deletions.doseTemplates,
-                remote.modes[m].deletions.doseTemplates,
-            ),
-            // Per-device lists are not synced; their tombstones must survive a
-            // cloud merge or a deleted shortcut comes back on the next persist.
-            quickDoses: local.modes[m].deletions.quickDoses,
-            supplies: local.modes[m].deletions.supplies,
-        };
+        // Prune before tombstone decisions, as imports do: an expired deletion
+        // must not hide an older record that will only be written back without
+        // that tombstone afterwards.
+        const deletions: Tombstones = pruneTombstones(
+            {
+                events: mergeTombstoneMaps(local.modes[m].deletions.events, remote.modes[m].deletions.events),
+                labResults: mergeTombstoneMaps(
+                    local.modes[m].deletions.labResults,
+                    remote.modes[m].deletions.labResults,
+                ),
+                doseTemplates: mergeTombstoneMaps(
+                    local.modes[m].deletions.doseTemplates,
+                    remote.modes[m].deletions.doseTemplates,
+                ),
+                // Per-device lists are not synced; their tombstones must survive a
+                // cloud merge or a deleted shortcut comes back on the next persist.
+                quickDoses: local.modes[m].deletions.quickDoses,
+                supplies: local.modes[m].deletions.supplies,
+            },
+            now,
+        );
         merged.modes[m] = {
             events: mergeKind('events', local.modes[m].events, remote.modes[m].events, deletions.events, stats),
             labResults: mergeKind(
