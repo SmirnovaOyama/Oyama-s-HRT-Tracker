@@ -157,8 +157,9 @@ The CLI's side of the protocol is documented in the Tools wiki:
 
 ## Release and deployment
 
-The latest release is `v1.5.3` (2026-10-31). Production deployments use that
-tag, not `main`. A release is built from a tag, checked by CI, and published;
-unreleased commits may contain incomplete features. See
+The latest release is `v1.6.0` (2026-12-07). Production deployments use that
+tag, not `main`; `main` may carry unreleased post-1.6.0 changes. A release is
+built from a tag, checked by CI, and published; unreleased commits may contain
+incomplete features. See
 [Deployment](Deployment) for the three supported deployment paths and
 [AI-Contributors](AI-Contributors) for the commit checklist.

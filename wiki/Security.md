@@ -114,8 +114,8 @@ The deployment pages carry the exact commands; this is the checklist.
 - [ ] Do not run with `ENVIRONMENT=development` on a public instance.
 - [ ] Treat backups and exports as medical data even though they are encrypted.
 - [ ] Keep up with releases. Dependabot and CodeQL watch the repository, and
-      fixes ship in new versions. The latest release is `v1.5.3`; security work
-      merged after a tag stays unreleased until the next version.
+      fixes ship in new versions. The latest release is `v1.6.0` (2026-12-07);
+      security work merged after a tag stays unreleased until the next version.
 
 The Worker sends a strict Content-Security-Policy with `script-src 'self'`.
 Cloudflare features that inject scripts (Web Analytics, the JS

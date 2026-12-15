@@ -3,11 +3,11 @@
 > **Audience:** AI coding agents and the people directing them. Read this file
 > before changing code.
 >
-> **Scope:** Oyama's HRT Tracker v1.6.0 (final release, 2026-12-07; rc10 was
-> the final candidate). Production stays on `v1.5.3`; `main` carries the
-> 1.5.4 line until the agreed 1.6.0 integration. If this
-> file disagrees with the code, the code wins.
-> Update this file in the same pull request when a change makes part of it
+> **Scope:** Oyama's HRT Tracker v1.6.0 (latest published stable release,
+> 2026-12-07; rc10 was the final candidate). Deployments pin the latest published
+> stable tag (`v1.6.0` today), never `main` or an rc tag; `main` may carry
+> unreleased post-1.6.0 changes. If this file disagrees with the code, the code
+> wins. Update this file in the same pull request when a change makes part of it
 > wrong.
 >
 > **Language:** English only, deliberately. `README.md` and `CONTRIBUTING.md`
@@ -120,7 +120,7 @@ Important product constraints:
 
 | Path                                                        | Responsibility                                                                                                        |
 | ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `migrations/`                                               | D1 schema history. `0000`–`0019` exist at this snapshot. Add the next number; never edit a shipped migration.         |
+| `migrations/`                                               | D1 schema history. `0000`–`0020` exist at this snapshot. Add the next number; never edit a shipped migration.         |
 | `wrangler.toml`                                             | Worker entry, assets binding, D1/R2 bindings, rate-limit bindings, and cron trigger.                                  |
 | `src-tauri/`                                                | Tauri 2.x desktop shell (Rust). It wraps the same web build; it is not a second frontend.                             |
 | `hrt-server/`                                               | Optional Node 22 raw TLS adapter for the `hrt/1` protocol. Disabled unless `HRT_RAW_ENABLED=1`.                       |
@@ -590,62 +590,65 @@ PR template instead of replacing it.
 - **Escrow** — an operator-provisioned OpenPGP key pair whose private part is
   stored as an AES-GCM envelope under `HRT_ESCROW_KEY`.
 
-## 12. The 1.6 release-candidate train
+## 12. The 1.6 release-candidate train (historical)
 
-`main` is the stable line and stays at 1.5.4 during the rc cycle, except for
-the explicitly agreed rc10 final integration. Work for 1.6
-happens on `release/1.6-rc`, a beta line that is allowed to be unstable. Merge
-`main` into the rc branch in small, frequent steps; do not save up one large
-conflict for the end. **Do not merge the rc line into `main` during the rc
-cycle except the explicitly agreed rc10 final integration.** `main` auto-deploys the live site; an unstable rc reaching production
-would be a disservice to users. Another maintainer has stated they will reject
-any PR that merges an rc into `main` and revert direct commits to `main`. The
-final release is a separate, explicitly agreed event — not an automatic step
-after rc10.
+The 1.6 line shipped as `v1.6.0` on 2026-12-07 (PR #359); rc10 was the final
+candidate. Work for 1.6 happened on `release/1.6-rc`, a beta line that was
+allowed to be unstable, while `main` stayed at 1.5.4 until the explicitly agreed
+rc10 final integration. `main` was merged into the rc branch in small steps; the
+rc line was not merged into `main` during the cycle except for that rc10
+integration. `main` auto-deploys the live site; an unstable rc reaching
+production would be a disservice to users. The final release was a separate,
+explicitly agreed event, not an automatic step after rc10.
 
-The ten stages are tags on that one branch, not ten branches:
+The ten stages were tags on that one branch, not ten branches:
 
-| Stage     | What happens                                                                                                                                                       |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| rc1       | Baseline and full audit only. No findings are fixed; they are written to the audit file.                                                                           |
-| rc2 – rc5 | Fix the prioritized findings: technical debt, AI-generated cruft, and security work.                                                                               |
-| rc6       | Add the bilingual HRT medicines, effects and safety guide in Settings → About.                                                                                     |
-| rc7       | Bring signed-out record import and read-only local storage diagnostics to the rc line.                                                                             |
-| rc8       | Redesign the community-vote donation card: Monero QR, grouped address, quieter Trocador section.                                                                   |
-| rc9       | Post-quantum and compatibility transition: versioned envelopes, hybrid hrt/1 device auth, Tor/I2P fixes. No unrelated churn.                                       |
-| rc10      | Final candidate: integrate `main`, close the release blockers, cut `1.6.0-rc.10`. Released as `1.6.0`. Merging into `main` requires explicit maintainer agreement. |
+| Stage     | What happened                                                                                                                           |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| rc1       | Baseline and full audit only. No findings were fixed; they were written to the audit file.                                              |
+| rc2 – rc5 | Fixed the prioritized findings: technical debt, AI-generated cruft, and security work.                                                  |
+| rc6       | Added the bilingual HRT medicines, effects and safety guide in Settings → About.                                                        |
+| rc7       | Brought signed-out record import and read-only local storage diagnostics to the rc line.                                                |
+| rc8       | Redesigned the community-vote donation card: Monero QR, grouped address, quieter Trocador section.                                      |
+| rc9       | Post-quantum and compatibility transition: versioned envelope v2, optional hybrid hrt/1 device auth, Tor/I2P fixes. No unrelated churn. |
+| rc10      | Final candidate: integrated `main`, closed the release blockers, and cut `1.6.0-rc.10`. It was merged as `1.6.0` on 2026-12-07.         |
 
-Current stage 1.6.0 (final release; rc10 was the final candidate): the release
-merges `main`
-into the rc line so the release carries both the rc7–rc9 work and main's UI
-work (update log, one-tap pickers, forecast chip, Tauri 2.x), then closes the
-release blockers: WebAuthn user verification, step-up for TOTP enrolment,
-HRT pairing rate limits, passkey-option throttling, the Admin-name timing
-oracle, account-deletion cleanup, quick-dose/supply tombstones, and the
-passkey-option lookup bucket. Cloud uploads stay compatible with older
-clients: a cleartext backup is accepted with `warning: PLAINTEXT_BACKUP` and
-encrypted on the next save, while `ENFORCE_ENCRYPTED_BACKUPS=1` restores the
-strict reject. This stage does not change envelopes or device-auth formats.
-`release/1.6-rc8.5` follows the `release/1.6-rc5.5` checkpoint precedent: a
-version bump with no tag or release.
+The `v1.6.0` release merged `main` into the rc line so it carried both the
+rc7–rc9 work and `main`'s UI work (update log, one-tap pickers, forecast chip,
+Tauri 2.x), then closed the release blockers: WebAuthn user verification,
+step-up for TOTP enrolment, HRT pairing rate limits, passkey-option throttling,
+the Admin-name timing oracle, account-deletion cleanup, quick-dose/supply
+tombstones, and the passkey-option lookup bucket. Cloud uploads stayed
+compatible with older clients: a cleartext backup is accepted with
+`warning: PLAINTEXT_BACKUP` and encrypted on the next save, while
+`ENFORCE_ENCRYPTED_BACKUPS=1` restores the strict reject. rc10 did not change
+envelopes or device-auth formats; rc9 added the versioned envelope v2 and
+optional hybrid ML-DSA-65 device authentication. `release/1.6-rc8.5` followed
+the `release/1.6-rc5.5` checkpoint precedent: a version bump with no tag or
+release.
 
-Rules for agents working on this train:
+The rc line and its tags are now historical artifacts of the 1.6 cycle. `main`
+may carry unreleased post-1.6.0 changes after the release tag; deployments still
+pin the latest published stable tag (`v1.6.0` today) and never deploy `main` or
+an rc branch to production.
 
-1. rc1 produces evidence and a ranked list, not patches. The audit file is
+Rules kept from the train (historical notes plus current deployment rule):
+
+1. rc1 produced evidence and a ranked list, not patches. The audit file is
    [`docs/superpowers/2026-11-27-1.6-rc1-audit.md`](./superpowers/2026-11-27-1.6-rc1-audit.md);
-   it is the single source of truth for findings, severity, and fix window.
-2. Implement rc2 – rc5 work in small commits under the theme of one finding.
-   Every fix carries its test and the verification command in the audit file.
-3. Do not pull later-stage work forward without a maintainer's explicit call.
-   Slow stages are a feature, not dead time.
-4. Deployments use the latest published stable tag (`v1.5.3` today; `main` is
-   1.5.4 but has no 1.5.4 tag until 1.6.0 merges) until the final 1.6.0 release. Never deploy `main`
-   or the rc branch to a production instance.
+   it remains the reference for findings, severity, and fix window.
+2. rc2 – rc5 fixes were implemented in small commits under the theme of one
+   finding. Every fix carried its test and the verification command in the audit
+   file.
+3. Later-stage work was not pulled forward without a maintainer's explicit call.
+4. Deployments use the latest published stable tag (`v1.6.0` today). `main` may
+   carry unreleased post-1.6.0 changes that have not gone through the release
+   checks. Never deploy `main` or an rc branch to a production instance.
 5. `scripts/set_version.py` only accepts `X.Y.Z` in `--update` mode and
-   `.github/workflows/release.yml` only matches `vX.Y.Z` tags. The rc tag names
-   (`v1.6-rc1` … `v1.6-rc10`) are intentionally outside that pattern, so rc
-   stages do not fire a release. Do not "fix" this to trigger a publish.
-   The supported RC bump is manual: update all six version fields
+   `.github/workflows/release.yml` only matches `vX.Y.Z` tags. The historical rc
+   tag names (`v1.6-rc1` … `v1.6-rc10`) were intentionally outside that pattern,
+   so those stages did not fire a release. Do not "fix" this to trigger a
+   publish. RC bumps were manual: update all six version fields
    (`package.json`, the two `version` fields in `package-lock.json`,
    `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml`, and the app package in
    `src-tauri/Cargo.lock`), then run `python3 scripts/set_version.py --check`.
@@ -654,7 +657,7 @@ Rules for agents working on this train:
 6. Untracked work in `.planning/`, `.playwright-mcp/`, and
    `docs/superpowers/plans|specs/` belongs to the maintainer. Read it if
    relevant, never modify or delete it. A root checkout containing those
-   directories may fail `format:check`; the isolated rc worktree does not.
+   directories may fail `format:check`; an isolated worktree does not.
 
 ---
 

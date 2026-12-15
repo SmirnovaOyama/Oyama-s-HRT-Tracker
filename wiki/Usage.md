@@ -82,11 +82,30 @@ count when you refill or correct a mistake.
 ## Backup, export, and import
 
 - **Cloud backup** uploads an end-to-end encrypted copy. The server stores
-  ciphertext; the key stays with the client. Choose a strong backup passphrase
-  and keep it somewhere safe — losing it means the backup cannot be read.
-- **Export** writes a file you can keep offline.
-- **Import** restores records from an export. Review the preview before
-  confirming; importing does not silently merge unrelated data.
+  ciphertext; the key is derived from your account password in the browser and
+  cached on this device. Losing the password means the backup cannot be read. A
+  passwordless passkey sign-in does not derive the cloud key on that device; the
+  Account sync row shows it as locked and offers **Unlock**, which asks for your
+  account password. Signing out clears the cached cloud key from the device.
+- **Export** writes a regular JSON file (optionally encrypted), CSV, or PDF.
+  **Complete backup** writes both therapy modes' records, calibration and model
+  settings, plan items, quick doses, supplies, weight, drug parameters, and
+  display preferences into one JSON file. Complete backups are not encrypted,
+  and the app warns before downloading one.
+- **Import** handles a regular backup by replacing records in the modes the
+  file covers after a warning; it is not a merge, and with cloud sync on the
+  change reaches your other devices. Export a copy first if you want to keep
+  what is here. A **complete backup** merges by default: a preview lists what
+  will be added, updated, skipped, and any deletions recorded in the backup; it
+  does not clear unrelated local records. Overwriting calibration asks for a
+  separate confirmation.
+- **Replace this device from a complete backup** is a separate destructive
+  action on the Import page. It accepts only a complete backup that carries both
+  modes, their records and deletions, and calibration. It asks for confirmation
+  before replacing local records and settings, keeps a crash-recovery journal
+  that restores the previous data if a write fails, and reloads to finish
+  recovery after a partial write. With cloud sync on, the replaced state reaches
+  your other devices.
 - Export files and backups contain health data. Treat them like any other
   medical record.
 
@@ -127,6 +146,23 @@ An account adds:
   also deletes its paired session.
 - **Account deletion**, which removes the account and its server-side data.
   Deletion also requires the current second factor when one is configured.
+- **Sign out** asks first, showing how many of this account's records are on the
+  device and whether they are backed up. **Keep on this device** files them
+  under the account so they come back on the next sign-in; **Remove from this
+  device** deletes those local records, and if they are not backed up they
+  cannot be brought back. Encrypted cloud backups stay in the account either
+  way.
+- **Storage diagnostics** (under Account) opens a read-only page showing the
+  signed-out records on this device, this account's local health data, and
+  counts for any other accounts found in the browser. **Download recovery
+  snapshot** saves the raw values of health keys for the signed-out namespace
+  and the current account only; it never uploads, merges, or deletes anything,
+  and the file is unencrypted. Corrupt stored JSON values are preserved in a
+  recovery snapshot instead of being overwritten with an empty default, and are
+  included in that download.
+- **Import records saved while signed out** appears on Account when the
+  signed-out namespace has records. It merges them into the signed-in account
+  and leaves the signed-out copy on the device.
 
 Sign-in tokens are bound to the deployment's `JWT_SECRET`. Changing that secret
 signs every session out; the app has no previous-secret fallback.
