@@ -31,8 +31,6 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Any, Callable
 
-import numpy as np
-
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_DATASET = ROOT / "docs" / "validation" / "pkpd-targets.json"
 DEFAULT_PREDICTIONS = ROOT / "docs" / "validation" / "predictions.json"
@@ -453,7 +451,12 @@ def eval_rule_py(rule: dict[str, Any], now_h: float, bw: float) -> float:
             if not (c > 0):
                 raise ValueError(f"non-positive concentration in half-life fit at +{rel}h")
             ys.append(math.log(c))
-        slope, _intercept = np.polyfit(np.array(ts), np.array(ys), 1)
+        mean_t = sum(ts) / len(ts)
+        mean_y = sum(ys) / len(ys)
+        sxx = sum((t - mean_t) ** 2 for t in ts)
+        if sxx == 0:
+            raise ValueError("cannot fit half-life slope with zero time variance")
+        slope = sum((t - mean_t) * (y - mean_y) for t, y in zip(ts, ys)) / sxx
         if not (slope < 0):
             raise ValueError(f"half-life slope not negative: {slope}")
         return -math.log(2) / float(slope)
@@ -481,7 +484,8 @@ def shbg_fold_independent(regimen: dict[str, Any], now_h: float, bw: float) -> t
     end = now_h
     dt = 0.5
     n = max(1, int(math.ceil((end - start) / dt)))
-    ts = np.linspace(start, end, n + 1)
+    span = end - start
+    ts = [start + span * i / n for i in range(n)] + [end]
     k = math.log(2) / SHBG_HALF_LIFE_H
     s = SHBG_BASELINE
 
@@ -512,7 +516,8 @@ def hct_delta_independent(regimen: dict[str, Any], now_h: float, bw: float) -> t
     end = now_h
     dt = 0.25
     n = max(1, int(math.ceil((end - start) / dt)))
-    ts = np.linspace(start, end, n + 1)
+    span = end - start
+    ts = [start + span * i / n for i in range(n)] + [end]
     h = HCT0
     k_in = HCT_KOUT * HCT0
     prev_t = float(ts[0])
@@ -984,8 +989,6 @@ def _to_native(value):
         return {key: _to_native(item) for key, item in value.items()}
     if isinstance(value, (list, tuple)):
         return [_to_native(item) for item in value]
-    if isinstance(value, np.generic):
-        return value.item()
     return value
 
 
