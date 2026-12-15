@@ -10,8 +10,8 @@ Does:
      counts, failure rates, runtime fields and provenance metadata; exits
      non-zero on schema errors or any stress failures,
   2. validates the baseline literature accuracy aggregates against its targets,
-  3. writes four deterministic pure-SVG fold-error plots from the 47 literature
-     validation targets (NOT the synthetic stress runs),
+  3. writes four deterministic pure-SVG fold-error plots from the literature
+     validation baseline targets (NOT the synthetic stress runs),
   4. writes docs/validation/pk-stress-report.md with fixed date strings only.
 
 Uses only the Python standard library; no matplotlib/cairosvg or network access.
@@ -432,6 +432,18 @@ def median(values: list[float]) -> float:
     return quantile(values, 0.5)
 
 
+def known_gap_ids(rows: list[dict[str, Any]]) -> list[str]:
+    return sorted({str(row["knownGap"]) for row in rows if row.get("knownGap")})
+
+
+def join_with_and(items: list[str]) -> str:
+    if not items:
+        return ""
+    if len(items) == 1:
+        return items[0]
+    return ", ".join(items[:-1]) + " and " + items[-1]
+
+
 def load_and_validate_accuracy(path: Path) -> tuple[dict[str, Any], list[dict[str, Any]], dict[str, Any]]:
     doc = json.loads(path.read_text(encoding="utf-8"))
     if not isinstance(doc, dict) or doc.get("schemaVersion") != 1:
@@ -630,6 +642,13 @@ def category_legend(
 
 def plot_waterfall(rows: list[dict[str, Any]], dest: Path) -> None:
     ordered = sorted(rows, key=lambda r: (-r["signedLog2"], r["id"]))
+    known_gaps = known_gap_ids(rows)
+    if len(known_gaps) > 1:
+        known_gaps_note = f"known gaps {join_with_and(known_gaps)} are labelled explicitly"
+    elif known_gaps:
+        known_gaps_note = f"known gap {known_gaps[0]} is labelled explicitly"
+    else:
+        known_gaps_note = "no tracked known gaps are flagged"
     width = 1500
     height = 1140
     left = 400
@@ -651,7 +670,7 @@ def plot_waterfall(rows: list[dict[str, Any]], dest: Path) -> None:
         svg_text(
             32,
             58,
-            f"47 PubMed-validated targets; fold = max(predicted/observed, observed/predicted); "
+            f"{len(rows)} PubMed-validated targets; fold = max(predicted/observed, observed/predicted); "
             "positive = overprediction, negative = underprediction",
             size=12.5,
             fill=MUTED_COLOR,
@@ -713,7 +732,7 @@ def plot_waterfall(rows: list[dict[str, Any]], dest: Path) -> None:
             32,
             height - 22,
             "Bars sorted descending by signed log2 fold error. Red labels mark targets outside the predeclared acceptance band "
-            "(known gaps F11-01 and F11-02 are labelled explicitly).",
+            f"({known_gaps_note}).",
             size=10.5,
             fill=MUTED_COLOR,
         )
@@ -723,7 +742,7 @@ def plot_waterfall(rows: list[dict[str, Any]], dest: Path) -> None:
             width,
             height,
             "Baseline accuracy signed log2 fold-error waterfall",
-            "Per-target signed log2 fold error for 47 literature validation targets, sorted descending, with 1.5x and 2x guide lines.",
+            f"Per-target signed log2 fold error for {len(rows)} literature validation targets, sorted descending, with 1.5x and 2x guide lines.",
             body,
         ),
         encoding="utf-8",
@@ -769,7 +788,7 @@ def plot_density(rows: list[dict[str, Any]], overall: dict[str, Any], dest: Path
         svg_text(
             32,
             58,
-            "Signed log2(predicted / observed) across all 47 targets, stacked by category; 1.5x and 2x boundaries shown",
+            f"Signed log2(predicted / observed) across all {len(rows)} targets, stacked by category; 1.5x and 2x boundaries shown",
             size=12.5,
             fill=MUTED_COLOR,
         )
@@ -885,7 +904,7 @@ def plot_density(rows: list[dict[str, Any]], overall: dict[str, Any], dest: Path
             width,
             height,
             "Baseline accuracy log fold-error distribution",
-            "Stacked histogram of signed log2 fold error for 47 literature validation targets with 1.5x and 2x boundaries and median fold annotation.",
+            f"Stacked histogram of signed log2 fold error for {len(rows)} literature validation targets with 1.5x and 2x boundaries and median fold annotation.",
             body,
         ),
         encoding="utf-8",
@@ -1036,7 +1055,7 @@ def plot_box(rows: list[dict[str, Any]], dest: Path) -> None:
             width,
             height,
             "Baseline accuracy fold-error box plots by route",
-            "Box plots of fold error by route for 47 literature validation targets, showing medians, IQRs, whiskers, outliers and n per group.",
+            f"Box plots of fold error by route for {len(rows)} literature validation targets, showing medians, IQRs, whiskers, outliers and n per group.",
             body,
         ),
         encoding="utf-8",
@@ -1078,7 +1097,7 @@ def plot_scatter(rows: list[dict[str, Any]], overall: dict[str, Any], dest: Path
         svg_text(
             32,
             58,
-            "47 PubMed-validated targets on log–log axes (each in its own reported unit); bands show 1.5x and 2x fold-error regions",
+            f"{len(rows)} PubMed-validated targets on log–log axes (each in its own reported unit); bands show 1.5x and 2x fold-error regions",
             size=12.5,
             fill=MUTED_COLOR,
         )
@@ -1269,7 +1288,7 @@ def plot_scatter(rows: list[dict[str, Any]], overall: dict[str, Any], dest: Path
             width,
             height,
             "Baseline accuracy observed vs predicted scatter",
-            "Log-log scatter of observed versus predicted values for 47 literature validation targets, with 1:1, 1.5x and 2x bands.",
+            f"Log-log scatter of observed versus predicted values for {len(rows)} literature validation targets, with 1:1, 1.5x and 2x bands.",
             body,
         ),
         encoding="utf-8",
@@ -1440,14 +1459,19 @@ def write_report(
         lines.append("")
     lines.append("## Baseline literature-validation accuracy")
     lines.append("")
+    known_gaps = known_gap_ids(accuracy_rows)
+    if known_gaps:
+        known_gap_labels = [f"**{gap}**" for gap in known_gaps]
+        known_gap_phrase = f"including the tracked known gaps {join_with_and(known_gap_labels)}"
+    else:
+        known_gap_phrase = "with no tracked known gaps flagged"
     lines.append(
         f"The separate PubMed literature-validation baseline (`docs/validation/results.json`, frozen commit "
         f"`{accuracy_doc.get('frozenModelCommit', EXPECTED_MODEL_COMMIT)}`) contains **{overall['n']} targets** "
         f"from verified PubMed records. **{overall['passCount']}/{overall['n']} targets pass** their predeclared "
         f"acceptance band ({overall['passPct']:.1f}%); median fold error is **{overall['medianFoldError']:.4f}x**; "
         f"**{overall['within1_5xPct']:.1f}%** are within 1.5x and **{overall['within2xPct']:.1f}%** within 2x; "
-        f"**{overall['outsideCount']} targets are outside band**, including the tracked known gaps **F11-01** "
-        "(Doll 2022 sublingual 1 mg Cmax) and **F11-02** (Doll 2022 oral 1 mg at 8 h). No calibration or parameter "
+        f"**{overall['outsideCount']} targets are outside band**, {known_gap_phrase}. No calibration or parameter "
         "tuning was applied; this is the honest baseline."
     )
     lines.append("")
@@ -1490,7 +1514,9 @@ def write_report(
         lines.append("")
     lines.append("## Baseline accuracy plots")
     lines.append("")
-    lines.append("Plots are generated from the 47 literature-validation targets in `docs/validation/results.json`, not from stress runs.")
+    lines.append(
+        f"Plots are generated from the {len(accuracy_rows)} literature-validation targets in `docs/validation/results.json`, not from stress runs."
+    )
     lines.append("")
     plot_specs = [
         (
@@ -1528,10 +1554,19 @@ def write_report(
         "deterministic and within physical PD bounds over valid generated inputs; they say nothing about agreement with "
         "human PK/PD data. The separate literature-validation baseline above is the accuracy measure."
     )
+    if known_gaps:
+        known_gap_sentence = (
+            f"The validation dataset flags tracked known gaps {join_with_and(known_gaps)}; "
+            "other tracked gaps are covered by `tests/literature.test.ts`. "
+        )
+    else:
+        known_gap_sentence = (
+            "No tracked known gaps are flagged in the validation dataset; see `tests/literature.test.ts`. "
+        )
     lines.append(
-        "- **Known gaps remain open.** F11-01, F11-02, F11-03 and F11-04 are tracked in `tests/literature.test.ts`; "
-        "20 of 47 PubMed targets are outside their predeclared acceptance band at the frozen baseline. No calibration, "
-        "parameter tuning or model-behavior change was performed in this stress package."
+        f"- **Known gaps remain open.** {known_gap_sentence}"
+        f"{overall['outsideCount']} of {overall['n']} PubMed targets are outside their predeclared acceptance band "
+        "at the frozen baseline. No calibration, parameter tuning or model-behavior change was performed in this stress package."
     )
     lines.append(
         "- **Model simplification.** The model is a deterministic single-subject curve compared against population means; "
@@ -1568,7 +1603,8 @@ def write_report(
         "Files: `docs/validation/pk-stress-results.json` (stress JSON), `docs/validation/pk-stress-report.md` (this report), "
         "`docs/validation/plots/accuracy-waterfall.svg`, `docs/validation/plots/accuracy-density.svg`, "
         "`docs/validation/plots/accuracy-box.svg`, `docs/validation/plots/accuracy-scatter.svg`, "
-        "`scripts/pk_stress_runner.ts`, `scripts/pk_stress_analysis.py`, `scripts/run_pk_stress.mjs`."
+        "`scripts/pk_stress_runner.ts`, `scripts/pk_stress_analysis.py`, `scripts/run_pk_stress.mjs`, "
+        "`scripts/pk_stress_wrapper_plan.mjs`."
     )
     report_path.parent.mkdir(parents=True, exist_ok=True)
     report_path.write_text("\n".join(lines) + "\n", encoding="utf-8")

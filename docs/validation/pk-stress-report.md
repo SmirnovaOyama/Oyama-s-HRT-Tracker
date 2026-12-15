@@ -64,7 +64,7 @@ No stress failures occurred; both per-mode and top-level failure sample lists ar
 
 ## Baseline literature-validation accuracy
 
-The separate PubMed literature-validation baseline (`docs/validation/results.json`, frozen commit `c0a9669`) contains **47 targets** from verified PubMed records. **27/47 targets pass** their predeclared acceptance band (57.4%); median fold error is **1.4101x**; **55.3%** are within 1.5x and **74.5%** within 2x; **20 targets are outside band**, including the tracked known gaps **F11-01** (Doll 2022 sublingual 1 mg Cmax) and **F11-02** (Doll 2022 oral 1 mg at 8 h). No calibration or parameter tuning was applied; this is the honest baseline.
+The separate PubMed literature-validation baseline (`docs/validation/results.json`, frozen commit `c0a9669`) contains **47 targets** from verified PubMed records. **27/47 targets pass** their predeclared acceptance band (57.4%); median fold error is **1.4101x**; **55.3%** are within 1.5x and **74.5%** within 2x; **20 targets are outside band**, including the tracked known gaps **F11-01** and **F11-02**. No calibration or parameter tuning was applied; this is the honest baseline.
 
 | Category |   N | Median fold | Within 1.5x | Within 2x |   Pass (band) |
 | -------- | --: | ----------: | ----------: | --------: | ------------: |
@@ -106,7 +106,7 @@ Log-log observed versus predicted scatter coloured by category, with 1:1 and 1.5
 ## Interpretation and limitations
 
 - **Synthetic stress is not clinical accuracy.** Zero stress failures mean the model stayed finite, nonnegative, deterministic and within physical PD bounds over valid generated inputs; they say nothing about agreement with human PK/PD data. The separate literature-validation baseline above is the accuracy measure.
-- **Known gaps remain open.** F11-01, F11-02, F11-03 and F11-04 are tracked in `tests/literature.test.ts`; 20 of 47 PubMed targets are outside their predeclared acceptance band at the frozen baseline. No calibration, parameter tuning or model-behavior change was performed in this stress package.
+- **Known gaps remain open.** The validation dataset flags tracked known gaps F11-01 and F11-02; other tracked gaps are covered by `tests/literature.test.ts`. 20 of 47 PubMed targets are outside their predeclared acceptance band at the frozen baseline. No calibration, parameter tuning or model-behavior change was performed in this stress package.
 - **Model simplification.** The model is a deterministic single-subject curve compared against population means; the stress cases are synthetic regimens, not patients. Boundary/extreme cases check robustness inside the app's valid sanitizer bounds, not the plausibility of extreme dosing.
 - **Runtime caveats.** Per-run timings are wall-clock measurements on the machine that produced `docs/validation/pk-stress-results.json`; full runs may execute rounds in parallel, so wall time and summed round time differ. Failure counts, seeds, mode/round invariants and accuracy aggregates are deterministic.
 - **Plots are fold-error summaries.** Log-log scatter mixes targets with different units (concentrations, exposures, half-lives, ratios, fractions, release rate), using each target's own reported unit; use it for relative fold-error inspection, not for cross-unit comparison.
@@ -124,4 +124,4 @@ python3 scripts/pk_stress_analysis.py
 npm run stress:pk -- --runs 50 --rounds 2 --mode transfem_pk --out .pk-stress-tmp/smoke.json
 ```
 
-Files: `docs/validation/pk-stress-results.json` (stress JSON), `docs/validation/pk-stress-report.md` (this report), `docs/validation/plots/accuracy-waterfall.svg`, `docs/validation/plots/accuracy-density.svg`, `docs/validation/plots/accuracy-box.svg`, `docs/validation/plots/accuracy-scatter.svg`, `scripts/pk_stress_runner.ts`, `scripts/pk_stress_analysis.py`, `scripts/run_pk_stress.mjs`.
+Files: `docs/validation/pk-stress-results.json` (stress JSON), `docs/validation/pk-stress-report.md` (this report), `docs/validation/plots/accuracy-waterfall.svg`, `docs/validation/plots/accuracy-density.svg`, `docs/validation/plots/accuracy-box.svg`, `docs/validation/plots/accuracy-scatter.svg`, `scripts/pk_stress_runner.ts`, `scripts/pk_stress_analysis.py`, `scripts/run_pk_stress.mjs`, `scripts/pk_stress_wrapper_plan.mjs`.

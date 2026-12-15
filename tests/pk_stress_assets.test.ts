@@ -4,6 +4,12 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
+    CANONICAL_STRESS_OUT,
+    CANONICAL_STRESS_PLOTS,
+    CANONICAL_STRESS_REPORT,
+    planStressInvocation,
+} from '../scripts/pk_stress_wrapper_plan.mjs';
+import {
     DEFAULT_MASTER_SEED,
     DEFAULT_ROUNDS,
     DEFAULT_RUNS_PER_ROUND,
@@ -187,22 +193,88 @@ describe('committed PK/PD stress artifacts', () => {
     });
 });
 
+describe('stress runner wrapper planning', () => {
+    it('classifies the full default protocol and canonical out as non-smoke canonical runs', () => {
+        for (const args of [
+            [],
+            ['--out', CANONICAL_STRESS_OUT],
+            ['--runs', '5000', '--rounds', '10', '--seed', String(DEFAULT_MASTER_SEED), '--mode', 'all'],
+            ['--out', CANONICAL_STRESS_OUT, '--report', CANONICAL_STRESS_REPORT, '--plots-dir', CANONICAL_STRESS_PLOTS],
+        ]) {
+            const plan = planStressInvocation(args, ROOT);
+            expect(plan.protocolDefault, args.join(' ')).toBe(true);
+            expect(plan.isolatedRun, args.join(' ')).toBe(false);
+            expect(plan.smoke, args.join(' ')).toBe(false);
+            expect(resolve(ROOT, plan.outPath)).toBe(STRESS_JSON);
+        }
+    });
+
+    it('isolates non-canonical full-protocol runs without smoke-mode relaxation', () => {
+        const tempDir = mkdtempSync(join(tmpdir(), 'pk-stress-plan-'));
+        try {
+            const out = join(tempDir, 'full.json');
+            const plan = planStressInvocation(['--out', out], ROOT);
+            expect(plan.protocolDefault).toBe(true);
+            expect(plan.isolatedRun).toBe(true);
+            expect(plan.smoke).toBe(false);
+            expect(plan.reportPath).toBe(join(tempDir, 'full.report.md'));
+            expect(plan.plotsDir).toBe(join(tempDir, 'plots'));
+        } finally {
+            rmSync(tempDir, { recursive: true, force: true });
+        }
+    });
+
+    it('requires custom runs to stay outside docs/validation and marks them as smoke', () => {
+        const tempDir = mkdtempSync(join(tmpdir(), 'pk-stress-plan-'));
+        try {
+            const out = join(tempDir, 'smoke.json');
+            const plan = planStressInvocation(['--runs', '1', '--mode', 'transfem_pk', '--out', out], ROOT);
+            expect(plan.protocolDefault).toBe(false);
+            expect(plan.isolatedRun).toBe(true);
+            expect(plan.smoke).toBe(true);
+            expect(plan.reportPath).toBe(join(tempDir, 'smoke.report.md'));
+            expect(plan.plotsDir).toBe(join(tempDir, 'plots'));
+        } finally {
+            rmSync(tempDir, { recursive: true, force: true });
+        }
+
+        for (const args of [
+            ['--out', 'docs/validation/other.json'],
+            ['--runs', '1', '--out', CANONICAL_STRESS_OUT],
+            ['--smoke', '--out', 'docs/validation/other.json'],
+            ['--out', join(tmpdir(), 'ok.json'), '--report', CANONICAL_STRESS_REPORT],
+            ['--out', join(tmpdir(), 'ok.json'), '--plots-dir', CANONICAL_STRESS_PLOTS],
+        ]) {
+            expect(() => planStressInvocation(args, ROOT), args.join(' ')).toThrow(/outside docs\/validation/);
+        }
+        expect(() => planStressInvocation(['--seed', '123'], ROOT)).toThrow(/require an explicit --out/);
+    });
+});
+
 describe('stress runner wrapper custom-run safety', () => {
     const SCRIPT = resolve(ROOT, 'scripts/run_pk_stress.mjs');
     const CANONICAL = readFileSync(STRESS_JSON, 'utf8');
+    const CANONICAL_REPORT = readFileSync(REPORT_MD, 'utf8');
     const runWrapper = (args: string[]) =>
         spawnSync(process.execPath, [SCRIPT, ...args], { cwd: ROOT, encoding: 'utf8' });
 
-    it('rejects custom runs without --out instead of overwriting the committed baseline', () => {
-        for (const args of [
-            ['--runs', '1', '--rounds', '1', '--mode', 'transfem_pk'],
-            ['--seed', '123'],
-            ['--smoke'],
-        ]) {
-            const result = runWrapper(args);
+    it('rejects custom or isolated runs that target docs/validation or omit --out', () => {
+        for (const [args, message] of [
+            [['--runs', '1', '--rounds', '1', '--mode', 'transfem_pk'], /require an explicit --out/],
+            [['--seed', '123'], /require an explicit --out/],
+            [['--smoke'], /require an explicit --out/],
+            [['--out', 'docs/validation/other.json'], /outside docs\/validation/],
+            [['--runs', '1', '--out', CANONICAL_STRESS_OUT], /outside docs\/validation/],
+            [
+                ['--out', join(tmpdir(), 'pk-stress-ok.json'), '--report', CANONICAL_STRESS_REPORT],
+                /outside docs\/validation/,
+            ],
+        ] as const) {
+            const result = runWrapper([...args]);
             expect(result.status, `${args.join(' ')} should fail`).toBe(1);
-            expect(result.stderr).toContain('require an explicit --out');
+            expect(result.stderr).toMatch(message);
             expect(readFileSync(STRESS_JSON, 'utf8')).toBe(CANONICAL);
+            expect(readFileSync(REPORT_MD, 'utf8')).toBe(CANONICAL_REPORT);
         }
     });
 
@@ -231,6 +303,12 @@ describe('stress runner wrapper custom-run safety', () => {
             expect(config.modes).toEqual(['transfem_pk']);
             expect(existsSync(join(tempDir, 'smoke.report.md'))).toBe(true);
             expect(readFileSync(STRESS_JSON, 'utf8')).toBe(CANONICAL);
+            expect(readFileSync(REPORT_MD, 'utf8')).toBe(CANONICAL_REPORT);
+            for (const plot of PLOTS) {
+                const canonicalPlot = resolve(ROOT, 'docs/validation/plots', plot);
+                expect(existsSync(join(tempDir, 'plots', plot))).toBe(true);
+                expect(statSync(canonicalPlot).size).toBeGreaterThan(2000);
+            }
         } finally {
             rmSync(tempDir, { recursive: true, force: true });
         }
