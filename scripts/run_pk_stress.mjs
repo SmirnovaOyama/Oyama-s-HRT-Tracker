@@ -23,6 +23,7 @@ const argv = process.argv.slice(2);
 const runnerArgs = [];
 const pythonExtraArgs = [];
 let outPath = DEFAULT_OUT;
+let outExplicit = false;
 let customRun = false;
 let reportPath = null;
 let plotsDir = null;
@@ -40,12 +41,17 @@ try {
             const value = takeValue(argv, ++i);
             outPath = value;
             runnerArgs.push('--out', value);
+            outExplicit = true;
             customRun = true;
         } else if (arg === '--runs' || arg === '--rounds' || arg === '--mode') {
             const value = takeValue(argv, ++i);
             runnerArgs.push(arg, value);
             customRun = true;
-        } else if (arg === '--seed' || arg === '--parallel') {
+        } else if (arg === '--seed') {
+            const value = takeValue(argv, ++i);
+            runnerArgs.push(arg, value);
+            customRun = true;
+        } else if (arg === '--parallel') {
             const value = takeValue(argv, ++i);
             runnerArgs.push(arg, value);
         } else if (arg === '--report') {
@@ -59,6 +65,13 @@ try {
         } else {
             runnerArgs.push(arg);
         }
+    }
+
+    if (customRun && !outExplicit) {
+        throw new Error(
+            'custom stress runs (--runs, --rounds, --mode, --seed, --smoke) require an explicit --out path, ' +
+                'e.g. --out .pk-stress-tmp/smoke.json',
+        );
     }
 
     let effectiveReport = reportPath;

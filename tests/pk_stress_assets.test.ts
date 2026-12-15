@@ -1,5 +1,7 @@
-import { existsSync, readFileSync, statSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { existsSync, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
     DEFAULT_MASTER_SEED,
@@ -182,5 +184,55 @@ describe('committed PK/PD stress artifacts', () => {
         expect(report).toContain('F11-02');
         expect(report).toContain('No stress failures occurred');
         expect(report).toContain('Generated date:** 2026-12-15');
+    });
+});
+
+describe('stress runner wrapper custom-run safety', () => {
+    const SCRIPT = resolve(ROOT, 'scripts/run_pk_stress.mjs');
+    const CANONICAL = readFileSync(STRESS_JSON, 'utf8');
+    const runWrapper = (args: string[]) =>
+        spawnSync(process.execPath, [SCRIPT, ...args], { cwd: ROOT, encoding: 'utf8' });
+
+    it('rejects custom runs without --out instead of overwriting the committed baseline', () => {
+        for (const args of [
+            ['--runs', '1', '--rounds', '1', '--mode', 'transfem_pk'],
+            ['--seed', '123'],
+            ['--smoke'],
+        ]) {
+            const result = runWrapper(args);
+            expect(result.status, `${args.join(' ')} should fail`).toBe(1);
+            expect(result.stderr).toContain('require an explicit --out');
+            expect(readFileSync(STRESS_JSON, 'utf8')).toBe(CANONICAL);
+        }
+    });
+
+    it('supports an explicit custom output and seed without touching the committed baseline', () => {
+        const tempDir = mkdtempSync(join(tmpdir(), 'pk-stress-smoke-'));
+        try {
+            const out = join(tempDir, 'smoke.json');
+            const result = runWrapper([
+                '--runs',
+                '1',
+                '--rounds',
+                '1',
+                '--mode',
+                'transfem_pk',
+                '--seed',
+                '123',
+                '--out',
+                out,
+            ]);
+            expect(result.status, result.stderr).toBe(0);
+            const smoke = JSON.parse(readFileSync(out, 'utf8')) as JsonRecord;
+            const config = asRecord(smoke.config, 'config');
+            expect(config.masterSeed).toBe(123);
+            expect(config.rounds).toBe(1);
+            expect(config.runsPerRound).toBe(1);
+            expect(config.modes).toEqual(['transfem_pk']);
+            expect(existsSync(join(tempDir, 'smoke.report.md'))).toBe(true);
+            expect(readFileSync(STRESS_JSON, 'utf8')).toBe(CANONICAL);
+        } finally {
+            rmSync(tempDir, { recursive: true, force: true });
+        }
     });
 });
