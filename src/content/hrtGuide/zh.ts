@@ -139,7 +139,7 @@ const ZH: OpSecContent = {
                     items: [
                         '口服：药物先经肠道与肝脏。血药浓度上升缓慢并保持相对平稳；在一项纳入跨性别女性的研究中，口服 1 mg 后约 8 小时达峰（Doll 等，2022）。',
                         '舌下含服：雌二醇经口腔黏膜吸收，在入血途中不经肝脏。同一研究中，相同的 1 mg 约于 1 小时达峰，峰浓度约为口服的四倍（144 对 35 pg/mL），随后迅速下降，主要发生于 6 小时以内（Price 等，1997；Doll 等，2022）。',
-                        '鉴于舌下途径的浓度升降迅速，日剂量通常分次给予。该研究的作者指出，为抑制睾酮可能需要每日多次给药。',
+                        '鉴于舌下途径的浓度升降迅速，日剂量有时会分次给予。一项纳入 39 人的 2024 年随机试验中，全部受试者同时使用螺内酯；结果显示每日一次与每日两次舌下含服对睾酮抑制并无差异，而经皮雌二醇抑制睾酮更快，且所需雌二醇总量更低（Cortez 等，2024）。',
                         '舌下含服时，应将药片置于舌下，直至完全溶解；不得咀嚼或吞服，药片溶解之前不宜进食或饮水。',
                         '舌下含服属于超说明书用法。测定该途径的研究者明确指出，其适宜剂量、疗效与安全性目前尚不清楚（Doll 等，2022）。',
                         '缓释片不得压碎、掰开或咀嚼，否则可能一次释放过多，说明书亦明确禁止。',
@@ -251,7 +251,7 @@ const ZH: OpSecContent = {
                     type: 'ul',
                     items: [
                         'WPATH 所列的戊酸雌二醇或环戊丙酸雌二醇剂量为每周 2～10 mg，或每两周 5～30 mg（Coleman 等，2022）。',
-                        '2024 年一项针对实测血药浓度的综述认为，上述范围的起始剂量偏高，可使使用者在每个给药周期的大部分时间内高于女性生理范围；该综述建议以每周不超过 5 mg 起始，并依据血液检测调整（Rothman 等，2024）。',
+                        '2024 年一项针对实测血药浓度的综述认为，上述范围的起始剂量偏高，可使使用者在每个给药周期的大部分时间内高于女性生理范围；该综述建议以每周不超过 5 mg 起始，并依据血液检测调整（Rothman 等，2024）。一项纳入 562 名注射用雌二醇使用者的 2025 年研究显示，多数人的血药浓度高于 200 pg/mL；在达到指南范围的每周注射者中，剂量中位数为 4 mg。距末次注射的时间影响血药浓度，而注射途径与酯类对浓度无显著影响（Misakian 等，2025）。',
                         '一项纳入 130 例患者的比较研究显示，肌内注射与皮下注射所达到的雌二醇水平相同（Herndon 等，2023）。药品说明书仅载明肌内注射。',
                         '注射后血药浓度于数日内达峰，其后下降，直至下次给药。周期中点与下次注射前所测得的数值不同，故应注明采血时点。',
                     ],
@@ -296,7 +296,7 @@ const ZH: OpSecContent = {
                         '醋酸环丙孕酮（色普龙）：WPATH 所列剂量为每日 10 mg（Coleman 等，2022）。在作为该剂量依据的研究中，10 mg 降低睾酮的效果与 25、50、100 mg 相当，各剂量组均降至 2 nmol/L 以下，而较低剂量对催乳素的升高作用较小（Kuijpers 等，2021）。常见片剂规格为 50 mg，相当于五日的用量，故须分割后服用。已知风险包括：脑膜瘤，其发生概率随剂量与用药年限而上升；催乳素升高；情绪低落；乏力；以及大剂量时的肝损伤。',
                         '螺内酯：WPATH 所列剂量为每日 100～300 mg（Coleman 等，2022）。该药为利尿剂，可致尿量增多、口渴，偶见起立时头晕。该药可升高血钾，用药期间应避免补钾制剂与“低钠”代盐，并监测血钾与肾功能。一项纳入 318 人的研究中，高钾血症在 45 岁及以下者中的发生率为 1.5%，在 45 岁以上者中为 8.9%（Hayes 等，2022）。',
                         'GnRH 激动剂（如亮丙瑞林、曲普瑞林）：为每 1、3 或 6 个月给药一次的长效注射剂，可抑制内源性睾酮的生成，疗效确切而价格较高。用药最初数周内，睾酮可出现一过性升高，其后下降。',
-                        '比卡鲁胺：该药阻断雄激素受体而不降低睾酮，故血液检测仍显示睾酮处于高水平。该药曾引起罕见但严重的肝损伤（Wilde 等，2024），在跨性别人群中的研究极为有限。WPATH 建议优先选用研究更为充分的药物（Coleman 等，2022）。使用者须定期检查肝功能。',
+                        '比卡鲁胺：该药阻断雄激素受体而不降低睾酮，故血液检测仍显示睾酮处于高水平。该药曾引起罕见但严重的肝损伤（Wilde 等，2024）。一项纳入 84 名跨性别女性青少年及年轻成人的 2025 年回顾性队列研究显示，与采用其他方案者相比，低剂量比卡鲁胺使用约一年内的肝酶未见临床显著升高，但轻度 AST 升高更为常见；监测仍不可少，且 WPATH 建议优先选用研究更为充分的药物（Burgener 等，2025；Coleman 等，2022）。',
                         '不得自行叠加多种抗雄激素药物，亦不得仅因睾酮下降不够快而自行加量。各药各有其风险，联合用药尚未得到研究。',
                     ],
                 },
@@ -318,7 +318,7 @@ const ZH: OpSecContent = {
                         '目前尚无可靠证据表明黄体酮能够改善乳房发育，亦无证据证明其无效。针对该问题的综述仅检索到少数低质量研究（Wierckx 等 2014 年关于乳房发育的综述）。有使用者报告获益，亦有使用者报告情绪恶化。',
                         '口服微粒化黄体酮的常用剂量为 100～200 mg，睡前服用。该药可致嗜睡与头晕，故其说明书规定睡前服用，并就驾驶提出警示。',
                         '部分黄体酮胶囊以花生油为辅料，对花生过敏者不得使用。',
-                        '环丙孕酮本身即为强效孕激素，甲羟孕酮亦属孕激素。加用新的孕激素之前，应先核对已在使用的药物。',
+                        '环丙孕酮本身即为强效孕激素，甲羟孕酮亦属孕激素，故加用新的孕激素之前应先核对已在使用的药物。长期使用部分孕激素（包括环丙孕酮与注射用醋酸甲羟孕酮）与良性脑肿瘤脑膜瘤相关；一项 2026 年荟萃分析未发现微粒化黄体酮或螺内酯存在此信号，但证据仍有限（Hudelist 等，2026）。',
                         '黄体酮胶囊经直肠给药在社区中较为常见，但尚未在跨性别人群中得到研究。',
                         '黄体酮不具有避孕作用，不能可靠地抑制排卵，亦不能防止妊娠。',
                         '黄体酮经肝脏清除。有肝病者应在开始用药前告知处方医师，并按医嘱检查肝功能。',
@@ -383,7 +383,7 @@ const ZH: OpSecContent = {
                     type: 'ul',
                     items: [
                         '时间：用药前检测一次；第一年内每 3 个月一次，每次调整剂量后复查；其后每年一至两次。此为 WPATH 的监测方案（Coleman 等，2022）。',
-                        '女性化治疗：检测雌二醇与睾酮。内分泌学会指南的目标为雌二醇 100～200 pg/mL（367～734 pmol/L）、睾酮低于 50 ng/dL（1.7 nmol/L）（Hembree 等，2017）。使用螺内酯者加测血钾与肾功能，使用环丙孕酮者加测催乳素，使用环丙孕酮、比卡鲁胺或口服片剂者加测肝酶。',
+                        '女性化治疗：检测雌二醇与睾酮。内分泌学会指南的目标为雌二醇 100～200 pg/mL（367～734 pmol/L）、睾酮低于 50 ng/dL（1.7 nmol/L）（Hembree 等，2017）。一项纳入 49 项研究的 2025 年系统综述未发现该雌二醇范围能可靠表明女性化充分或可预防不良事件的证据；该范围是指南目标，而非已被证实的阈值（Winston-McPherson 等，2025）。使用螺内酯者加测血钾与肾功能，使用环丙孕酮者加测催乳素，使用环丙孕酮、比卡鲁胺或口服片剂者加测肝酶。',
                         '男性化治疗：检测睾酮，目标为 400～700 ng/dL（13.9～24.3 nmol/L），于两次注射的中点采血（Hembree 等，2017）。另须检测血细胞比容：用药前一次，第一年内每 3 个月一次，其后每年一至两次。血细胞比容高于 0.50 者须由医师评估。',
                         '单位换算：雌二醇 1 pg/mL 相当于 3.67 pmol/L，睾酮 1 nmol/L 相当于 28.8 ng/dL。比较数值之前应先确认化验单所用的单位。',
                         '采血时点：片剂或凝胶使用者每次应于给药后相同的小时数采血；注射剂使用者应记录采血时处于给药周期的第几日。',
@@ -440,7 +440,7 @@ const ZH: OpSecContent = {
                 },
                 {
                     type: 'p',
-                    text: '就发生比例而言：荷兰的 2616 名跨性别女性中，曾接受乳腺活检者占 5%，其中 88% 为良性病变，以纤维腺瘤最为常见（de Blok 等，2021）。乳腺癌确有发生：使用雌激素者的发病率约为顺性别男性的 46 倍，约为顺性别女性的三分之一（de Blok 等，2019）。作者据此认为，针对顺性别女性的筛查建议同样适用于使用激素的跨性别女性；达到当地筛查年龄者应参加筛查。',
+                    text: '就发生比例而言：荷兰的 2616 名跨性别女性中，曾接受乳腺活检者占 5%，其中 88% 为良性病变，以纤维腺瘤最为常见（de Blok 等，2021）。乳腺癌确有发生：使用雌激素者的发病率约为顺性别男性的 46 倍，约为顺性别女性的三分之一（de Blok 等，2019）。作者据此认为，针对顺性别女性的筛查建议同样适用于使用激素的跨性别女性；达到当地筛查年龄者应参加筛查。一项 2023 年荟萃分析得出方向一致但不确定性较宽的估计：跨性别女性相对顺性别男性的标化发病比约为 22.5，相对顺性别女性为 0.30；跨性别男性相对顺性别男性约为 63，相对顺性别女性为 0.42（Corso 等，2023）。',
                 },
                 {
                     type: 'warn',
@@ -590,7 +590,7 @@ const ZH: OpSecContent = {
                         '头发：使用睾酮多年后，约三分之一出现颞部轻度发际后移，另有约三分之一出现中至重度男性型脱发（Wierckx 等 2014 年关于皮肤效应的研究）。',
                         '月经通常于 6 个月内停止。出血持续不止或停止后复现者应接受检查。',
                         '阴道干涩与黏膜变薄可致性交时疼痛与出血。局部治疗手段是存在的，可向医师咨询。',
-                        '红细胞增多：一项针对跨性别男性的研究中，11% 的受试者血细胞比容升至 0.50 以上；其升高以第一年最为显著。吸烟、体重较高以及使用长效十一酸酯注射剂者更易发生。作者建议的首要措施为戒烟、改用凝胶，以及体重过高者减重（Madsen 等，2021）。',
+                        '红细胞增多：一项针对跨性别男性的研究中，11% 的受试者血细胞比容升至 0.50 以上；其升高以第一年最为显著。吸烟、体重较高以及使用长效十一酸酯注射剂者更易发生。作者建议的首要措施为戒烟、改用凝胶，以及体重过高者减重（Madsen 等，2021）。一项纳入 19 项研究的 2024 年系统综述发现，使用睾酮者红细胞增多症的发生率介于 0 至 29.3%，重度者为 0.5% 至 2.3%，且以第一年最为常见；一项 2025 年综述指出其处理尚无明确共识，肌内注射剂型、较高剂量与年龄较大与风险升高相关（Scala 等，2024；Liu 等，2025）。',
                         '血压可能升高，应定期测量。',
                     ],
                 },
@@ -637,6 +637,7 @@ const ZH: OpSecContent = {
                         '葡萄柚可影响部分口服药物的处置。是否须避免，应查阅说明书或咨询药师。',
                         '吸烟增加血栓风险，饮酒增加肝脏负担，二者均可放大激素治疗的风险。',
                         '接受手术、住院或牙科操作之前，应将正在使用的全部激素、抗雄激素药物、孕激素与抗凝药告知外科医师、麻醉医师与护理人员。是否暂停雌二醇或睾酮，应由外科与麻醉团队决定，不得自行停药。',
+                        'HIV 用药：一项 2024 年综述发现，替诺福韦/恩曲他滨用于暴露前预防时，与女性化激素合用预计仍保持有效；部分抗逆转录病毒药物可升高或降低激素水平，而不含增效剂的整合酶抑制剂及部分其他 HIV 药物预计不会发生相互作用。应将自己的激素用药告知 HIV 专科医师与药师，并留意体重、血脂、心血管与骨骼方面的重叠影响（Senneker，2024）。',
                     ],
                 },
                 {
@@ -658,10 +659,10 @@ const ZH: OpSecContent = {
                 {
                     type: 'ul',
                     items: [
-                        '阴道干涩与性交疼痛可使用水基或硅基润滑剂及阴道保湿剂。应避免阴道冲洗以及含刺激性成分的产品。症状持续或严重者，应向临床医师咨询病因与局部治疗。',
+                        '阴道干涩与性交疼痛可使用水基或硅基润滑剂及阴道保湿剂，并应避免阴道冲洗以及含刺激性成分的产品。英国性健康与艾滋病协会（BASHH）2026 年最佳实践声明指出，睾酮相关外阴阴道炎相当常见，五年内报告率为 64% 至 78%；诊断依据临床表现，症状严重程度与激素水平并不一致。该声明建议检查以排除感染，一线治疗为处方局部雌激素制剂，并应随访以安排长期维持治疗（Smith 等，2026）。',
                         '生育力：雌二醇与睾酮均可抑制生育力，但二者均不能可靠地实现绝育。有生育意愿或尚不确定者，应在开始治疗前咨询精子、卵子或胚胎的保存（Lai 等，2020）。',
-                        '停药后生育力可能恢复，亦可能恢复不全。保存生育力在治疗前安排，较治疗后可选的方案更多。',
-                        '睾酮不具有避孕作用，雌二醇亦不具有避孕作用。即使月经停止或精液量减少，妊娠仍有可能；需要避孕者应与临床医师讨论可靠的方法（Schwartz 等，2019）。',
+                        '停药后生育力可能恢复，亦可能恢复不全。保存生育力在治疗前安排，较治疗后可选的方案更多。一项 2025 年系统综述发现，尽管许多人希望拥有生物学子女，生育力保存的使用率仍然偏低；费用、不适、专业人员有限与咨询不一致是常见障碍，而早期且肯定的咨询有助于决策（Maiorano 等，2025）。美国生殖医学学会（ASRM）2026 年委员会意见将生殖与妇科照护纳入综合性性别肯定照护予以综述（ASRM 等，2026）。',
+                        '睾酮不具有避孕作用，雌二醇亦不具有避孕作用。即使月经停止或精液量减少，妊娠仍有可能；需要避孕者应与临床医师讨论可靠的方法（Schwartz 等，2019）。一项纳入 52 名使用睾酮且无月经的跨性别男性化者的 2024 年研究发现，17 人（33%）有近期排卵的组织学证据，且未发现这一比例与用药时间、睾酮水平或睾酮剂型存在显著相关（Asseler 等，2024）。',
                     ],
                 },
                 {
@@ -722,6 +723,7 @@ const ZH: OpSecContent = {
                         '基于两个英国数据库的绝经期女性研究显示，口服雌激素使血栓的发生比值增加 58%，而贴片与凝胶则完全未增加（比值比 0.93）。在口服制剂中，雌二醇的风险低于结合雌激素（Vinogradova 等，2019）。',
                         '一项针对跨性别女性的实验室研究阐明了分子种类的重要性：炔雌醇使血液对活化蛋白 C（机体自身的抗凝机制之一）产生显著抵抗，而口服或经皮雌二醇的影响甚微（Toorians 等，2003）。',
                         '荷兰一项死亡率随访研究中，当前使用炔雌醇与心血管死亡风险增加至三倍相关（Asscheman 等，2011）。',
+                        '一项纳入 22 项研究的 2024 年荟萃分析发现，跨性别女性的卒中（相对危险度 1.3）与静脉血栓（2.2）发生率高于顺性别男性，而心肌梗死未见明显差异；跨性别男性的卒中（1.3）与血栓（1.4）发生率高于顺性别女性。总体而言，跨性别人群的心血管疾病发生率比出生指定性别相同的顺性别人群高约 40%（van Zijverden 等，2024）。',
                     ],
                 },
                 {
@@ -747,6 +749,7 @@ const ZH: OpSecContent = {
                         '2021 年的一项综述认为，在睾酮被抑制的前提下，更高的雌二醇水平未显示出改善乳房发育或身体成分的作用，关键在于维持睾酮的抑制状态；该综述同时指出，较高的雌二醇水平与较高的骨密度相关（Nolan 和 Cheung，2021）。',
                         '每日 10、25、50 与 100 mg 环丙孕酮所对应的睾酮水平分别为 0.9、0.9、1.1 与 0.9 nmol/L；催乳素随剂量升高，“有益”的高密度脂蛋白胆固醇则随剂量下降（Kuijpers 等，2021）。',
                         '一项关于注射用雌二醇的综述发现，指南所列剂量可使血药浓度在周期的大部分时间内高于生理范围（Rothman 等，2024）。',
+                        '一项纳入 63 人的 2025 年随机试验比较了雌二醇联合螺内酯每日 100 mg 与联合环丙孕酮每日 12.5 mg 共 6 个月的效果。两组乳房大小无差异，但环丙孕酮使睾酮降至 2 nmol/L 以下的比例更高；作者认为选择应取决于不良反应与个人偏好（Angus 等，2025）。',
                     ],
                 },
                 {
@@ -769,6 +772,7 @@ const ZH: OpSecContent = {
                         '该研究的跨性别参与者中，14 460 人年内发生 3 例，即每 10 万人年 20.7 例。',
                         '荷兰一家诊所的数据显示，跨性别女性的脑膜瘤发生率约为欧洲女性的 4 倍（Nota 等，2018）。',
                         '在一项队列中，使用环丙孕酮后催乳素约升高一倍，由约 9 μg/L 升至约 23 μg/L，停药后回落至约 10 μg/L（Defreyne 等，2017）。',
+                        '一项纳入 14 项高质量观察性研究的 2026 年荟萃分析发现，环丙孕酮与脑膜瘤风险升高约 12 倍相关，长效醋酸甲羟孕酮约升高 2.7 倍；微粒化黄体酮、左炔诺孕酮与螺内酯未见风险信号，但证据确定性有限（Hudelist 等，2026）。',
                     ],
                 },
                 {
@@ -806,10 +810,11 @@ const ZH: OpSecContent = {
                 {
                     type: 'ul',
                     items: [
-                        '骨骼的维持依赖性激素。治疗第一年内，使用雌二醇的跨性别女性的骨吸收标志物下降（Vlot 等，2019）。真正的危险在于两种性激素同时缺乏，因此性腺切除后不应处于无性激素的状态。',
+                        '骨骼的维持依赖性激素。治疗第一年内，使用雌二醇的跨性别女性的骨吸收标志物下降（Vlot 等，2019）。一项 2026 年系统综述与荟萃分析发现，使用激素的跨性别女性股骨颈骨密度得以维持，同时脂肪量增加、去脂体重下降，并呼吁在跨性别女性老龄化过程中长期监测骨骼与肌肉（Brown 等，2026）。真正的危险在于两种性激素同时缺乏，因此性腺切除后不应处于无性激素的状态。',
                         '乳房：应参加所在地为顺性别女性提供的乳腺筛查。',
                         '生育力：应于用药前讨论生殖细胞的保存。激素治疗对任何一方而言均不具有避孕作用。',
-                        '心血管：前述美国队列还发现，在随访期间开始使用雌激素的跨性别女性群体中缺血性卒中更为多见（Getahun 等，2018）。随着年限延长，血压、吸烟与血脂的影响愈加重要。',
+                        '心血管：前述美国队列还发现，在随访期间开始使用雌激素的跨性别女性群体中缺血性卒中更为多见（Getahun 等，2018）。一项 2024 年荟萃分析发现跨性别女性与跨性别男性的卒中及血栓发生率均较高（van Zijverden 等，2024）；一项纳入 6251 名使用睾酮的跨性别男性的 2025 年匹配队列研究则未发现五年内明显增多的心血管事件（Bonnet 等，2025）。随着年限延长，血压、吸烟与血脂的影响愈加重要。',
+                        '代谢健康：一项纳入跨性别退伍军人的 2024 年队列研究发现，代谢综合征评分在睾酮治疗的跨性别男性化者中升幅最大，在雌二醇治疗的跨性别女性化者中升幅最小；体重、血压、血糖与血脂均值得常规检查（Hashemi 等，2024）。',
                         '使用睾酮者的血液学监测：血细胞比容高于 0.50 的累积概率在一年后为 10%，十年后为 38%（Madsen 等，2021），故该项检测须终身进行。',
                         '只要仍在使用激素，即应保持每年一至两次的血液检测。',
                     ],
@@ -854,6 +859,7 @@ const ZH: OpSecContent = {
                         'UCSF Gender Affirming Health Program. Guidelines for the Primary and Gender-Affirming Care of Transgender and Gender Nonbinary People（女性化与男性化激素治疗章节）. transcare.ucsf.edu.',
                         '美国 DailyMed（dailymed.nlm.nih.gov）收录的药品说明书：EstroGel、Divigel、Vivelle-Dot、Delestrogen、Depo-Estradiol、Prometrium、Aldactone、Lamictal XR、AndroGel 1.62%、Aveed、Depo-Testosterone。',
                         '英国 electronic medicines compendium（medicines.org.uk）收录的产品特性概要：Oestrogel Pump-Pack、Androcur 50 mg tablets。',
+                        'ASRM Practice Committee. Transgender and gender-diverse care: a committee opinion. Fertil Steril. 2026;126(2):294-311. PMID 42248745.',
                     ],
                 },
                 {
@@ -869,6 +875,7 @@ const ZH: OpSecContent = {
                         'Braunstein GD. Clinical practice. Gynecomastia. N Engl J Med. 2007;357(12):1229-1237. PMID 17881754.',
                         'de Blok CJM, et al. Frequency and outcomes of benign breast biopsies in trans women. Breast. 2021;57:118-122. PMID 33831630.',
                         'de Blok CJM, et al. Breast cancer risk in transgender people receiving hormone treatment. BMJ. 2019;365:l1652. PMID 31088823.',
+                        'Corso G, et al. Risk and incidence of breast cancer in transgender individuals: a systematic review and meta-analysis. Eur J Cancer Prev. 2023;32(3):207-214. PMID 36789830.',
                     ],
                 },
                 {
@@ -899,6 +906,9 @@ const ZH: OpSecContent = {
                         'Defreyne J, et al. Transient Elevated Serum Prolactin in Trans Women Is Caused by Cyproterone Acetate Treatment. LGBT Health. 2017;4(5):328-336. PMID 28880825.',
                         'Hayes H, et al. The Utility of Monitoring Potassium in Transgender, Gender Diverse, and Nonbinary Individuals on Spironolactone. J Endocr Soc. 2022;6(11):bvac133. PMID 36267595.',
                         'Wilde B, et al. Bicalutamide-Induced Hepatotoxicity in a Transgender Male-to-Female Adolescent. J Adolesc Health. 2024;74(1):202-204. PMID 37791922.',
+                        'Burgener K, et al. Bicalutamide does not raise transaminases clinically significantly compared to alternative anti-androgen regimens among transfeminine adolescents and young adults: A retrospective cohort study. Int J Transgend Health. 2025;27(1):503-512. PMID 41625007.',
+                        'Angus LM, et al. Effect of Spironolactone and Cyproterone Acetate on Breast Growth in Transgender People: A Randomized Clinical Trial. J Clin Endocrinol Metab. 2025;110(6):e1874-e1884. PMID 39288020.',
+                        'Hudelist B, et al. Progestogen use and the risk of intracranial meningioma: a systematic review and meta-analysis. EClinicalMedicine. 2026;92:103791. PMID 41732194.',
                     ],
                 },
                 {
@@ -914,6 +924,12 @@ const ZH: OpSecContent = {
                         'Asscheman H, et al. A long-term follow-up study of mortality in transsexuals receiving treatment with cross-sex hormones. Eur J Endocrinol. 2011;164(4):635-642. PMID 21266549.',
                         'Madsen MC, et al. Erythrocytosis in a Large Cohort of Trans Men Using Testosterone. J Clin Endocrinol Metab. 2021;106(6):1710-1717. PMID 33599731.',
                         'Vlot MC, et al. Gender-Affirming Hormone Treatment Decreases Bone Turnover in Transwomen and Older Transmen. J Bone Miner Res. 2019;34(10):1862-1872. PMID 31099910.',
+                        'van Zijverden LM, et al. Cardiovascular disease in transgender people: a systematic review and meta-analysis. Eur J Endocrinol. 2024;190(2):S13-S24. PMID 38302717.',
+                        'Bonnet F, et al. Testosterone therapy and the risk of atrial fibrillation, venous thromboembolism and cardiovascular events in cis men with hypogonadism and trans men. Eur J Endocrinol. 2025;193(3):374-382. PMID 40924869.',
+                        'Scala A, et al. Risk of erythrocytosis in transgender individuals undergoing testosterone therapy: a systematic review. Minerva Endocrinol (Torino). 2024;49(2):205-216. PMID 39028210.',
+                        'Liu J, et al. Diagnosis, management, and outcomes of drug-induced erythrocytosis: a systematic review. Blood Adv. 2025;9(9):2108-2118. PMID 39913688.',
+                        "Brown A, et al. The effects of gender affirming hormone treatment on transgender women's musculoskeletal health: A systematic review and meta-analysis. Int J Transgend Health. 2026;27(6):3271-3298. PMID 43054847.",
+                        'Hashemi L, et al. Gender-Affirming Hormone Treatment and Metabolic Syndrome Among Transgender Veterans. JAMA Netw Open. 2024;7(7):e2419696. PMID 38954413.',
                     ],
                 },
                 {
@@ -930,6 +946,9 @@ const ZH: OpSecContent = {
                         'Spratt DI, et al. Subcutaneous Injection of Testosterone Is an Effective and Preferred Alternative to Intramuscular Injection. J Clin Endocrinol Metab. 2017;102(7):2349-2355. PMID 28379417.',
                         'Irwig MS, Childs K, Hancock AB. Effects of testosterone on the transgender male voice. Andrology. 2017;5(1):107-112. PMID 27643399.',
                         'Wierckx K, et al. Short- and long-term clinical skin effects of testosterone treatment in trans men. J Sex Med. 2014;11(1):222-229. PMID 24344810.',
+                        'Cortez S, et al. Effectiveness and Safety of Different Estradiol Regimens in Transgender Females: A Randomized Controlled Trial. J Endocr Soc. 2024;8(8):bvae108. PMID 38962490.',
+                        'Misakian AL, et al. Injectable Estradiol Use in Transgender and Gender-Diverse Individuals throughout the United States. J Clin Endocrinol Metab. 2025;110(9):e2898-e2907. PMID 39797602.',
+                        'Winston-McPherson GN, et al. Estradiol Concentrations for Adequate Gender-Affirming Feminizing Therapy: A Systematic Review. LGBT Health. 2025;12(7):477-489. PMID 40552461.',
                     ],
                 },
                 {
@@ -948,6 +967,10 @@ const ZH: OpSecContent = {
                         'da Silva ED, et al. Persistent vaginal bleeding during gender-affirming hormone therapy in transgender men. J Endocrinol Invest. 2024;47:2053-2060. PMID 38300501.',
                         'Grimstad FW, et al. Management of breakthrough bleeding in transgender and gender diverse individuals on testosterone. Am J Obstet Gynecol. 2024;231:534.e1-534.e11. PMID 38876414.',
                         'Schwartz AR, et al. Approaches to Vaginal Bleeding and Contraceptive Counseling in Transgender and Gender Nonbinary Patients. Obstet Gynecol. 2019;134:81-90. PMID 31188325.',
+                        'Smith J, et al. BASHH best practice statement on the management of testosterone-associated vulvovaginitis. Int J STD AIDS. 2026;37(9):984-994. PMID 42298790.',
+                        'Asseler JD, et al. One-third of amenorrheic transmasculine people on testosterone ovulate. Cell Rep Med. 2024;5(3):101440. PMID 38402622.',
+                        'Maiorano MFP, et al. Fertility preservation for transgender and non-binary individuals: a systematic review and thematic synthesis of clinical, psychosocial, and structural challenges. Hum Fertil (Camb). 2025;28(1):2527383. PMID 41378696.',
+                        'Senneker T. Drug-drug interactions between gender-affirming hormone therapy and antiretrovirals for treatment/prevention of HIV. Br J Clin Pharmacol. 2024;90(10):2366-2382. PMID 38866600.',
                     ],
                 },
             ],

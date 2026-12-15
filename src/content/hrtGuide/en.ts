@@ -139,7 +139,7 @@ const EN: OpSecContent = {
                     items: [
                         'Swallowed: the tablet passes through the gut and the liver first. The level rises slowly and stays fairly flat; in one study of trans women it peaked about 8 hours after a 1 mg tablet.',
                         'Under the tongue: estradiol is absorbed through the lining of the mouth and skips the liver on the way in. In the same study the same 1 mg peaked after about 1 hour and about four times higher, 144 against 35 pg/mL. Then it falls quickly, mostly within 6 hours.',
-                        'Because the level under the tongue rises and falls so fast, the daily amount is usually split into several doses. The study authors note that more than one dose a day may be needed to keep testosterone down.',
+                        'Because the level under the tongue rises and falls so fast, the daily amount is sometimes split into several doses. A 2024 randomised trial of 39 people, all also taking spironolactone, found no difference in testosterone suppression between one and two sublingual doses a day; transdermal estradiol suppressed testosterone faster and with lower total estradiol doses.',
                         'To take a tablet under the tongue, put it there and leave it until it has fully dissolved. Do not chew or swallow it, and do not eat or drink until it is gone.',
                         'Taking tablets under the tongue is off-label. The researchers who measured it wrote that the right dose, the effect and the safety of this route are still unknown.',
                         'Do not crush, split or chew a slow-release tablet. It can release too much at once, and the label warns against it.',
@@ -251,7 +251,7 @@ const EN: OpSecContent = {
                     type: 'ul',
                     items: [
                         'WPATH lists 2 to 10 mg a week, or 5 to 30 mg every two weeks, of estradiol valerate or cypionate.',
-                        'A 2024 review of measured blood levels concluded that those ranges start too high and keep people above the female range for much of each cycle. It suggests starting at 5 mg a week or less and adjusting by blood test.',
+                        'A 2024 review of measured blood levels concluded that those ranges start too high and keep people above the female range for much of each cycle. It suggests starting at 5 mg a week or less and adjusting by blood test. A 2025 study of 562 people using injectable estradiol found most had levels above 200 pg/mL; among weekly injectors who were in the guideline range, the median dose was 4 mg. Time since the last injection mattered, while injection route and ester did not significantly change levels.',
                         'An injection into muscle and an injection under the skin reached the same estradiol levels in a comparison of 130 patients. The product labels describe injection into muscle only.',
                         'After an injection the level peaks within days and then falls until the next one. A blood test halfway through the cycle and one just before the next injection give different numbers, so note which it was.',
                     ],
@@ -296,7 +296,7 @@ const EN: OpSecContent = {
                         'Cyproterone acetate: WPATH lists 10 mg a day. In the study behind that figure, 10 mg lowered testosterone just as well as 25, 50 or 100 mg, and all of them brought it under 2 nmol/L. The lower dose raised prolactin less. Many tablets are 50 mg, which is five days’ worth, so they are cut. Its known risks are a brain tumour called a meningioma, which grows more likely with dose and with years of use, raised prolactin, low mood, tiredness, and liver injury at high doses.',
                         'Spironolactone: WPATH lists 100 to 300 mg a day. It is a water tablet, so expect to pass more urine, feel thirsty, and sometimes feel dizzy on standing up. It raises potassium. Avoid potassium supplements and “low-sodium” salt substitutes while taking it, and have potassium and kidney function checked. In a study of 318 people, high potassium appeared in 1.5% of those aged 45 or under and in 8.9% of those older.',
                         'GnRH agonists, such as leuprorelin and triptorelin: depot injections every one, three or six months that switch off the body’s own testosterone production. They are effective and expensive. Testosterone can rise briefly in the first weeks before it falls.',
-                        'Bicalutamide: it blocks the testosterone receptor without lowering testosterone, so a blood test goes on showing a high level. It has caused rare but serious liver injury, and it has hardly been studied in trans people. WPATH advises choosing the better-studied medicines. Anyone taking it needs regular liver tests.',
+                        'Bicalutamide: it blocks the testosterone receptor without lowering testosterone, so a blood test goes on showing a high level. It has caused rare but serious liver injury. A 2025 retrospective cohort of 84 trans feminine adolescents and young adults found no clinically significant rise in liver enzymes over about a year compared with other regimens, though mild AST elevation was more common; monitoring is still needed and WPATH advises choosing the better-studied medicines.',
                         'Do not stack several testosterone blockers on your own, and do not raise one because the testosterone is not falling fast enough. Each has its own risks, and the combinations have not been studied.',
                     ],
                 },
@@ -318,7 +318,7 @@ const EN: OpSecContent = {
                         'There is no good evidence that progesterone improves breast development, and no proof that it does not. A review of the question found only a few low-quality studies. Some people report a benefit, and some report a worse mood.',
                         'Micronised progesterone by mouth is usually 100 to 200 mg, taken at bedtime. It causes drowsiness and dizziness, which is why its label says bedtime and warns about driving.',
                         'Some progesterone capsules are made with peanut oil. Do not take them if you are allergic to peanuts.',
-                        'Cyproterone is itself a strong progestogen, and medroxyprogesterone is another. Check what you already take before adding one more.',
+                        'Cyproterone is itself a strong progestogen, and medroxyprogesterone is another, so check what you already take before adding one more. Some progestogens, including cyproterone and injectable medroxyprogesterone acetate, have been linked to a benign brain tumour called meningioma after prolonged use; a 2026 meta-analysis found no signal for micronised progesterone or spironolactone, but the evidence is limited.',
                         'Rectal use of progesterone capsules is common in the community and has not been studied in trans people.',
                         'Progesterone is not contraception. It does not reliably stop ovulation, and it does not protect against pregnancy.',
                         'Progesterone is cleared by the liver. If you have liver disease, tell your prescriber before you start, and have the liver tests they ask for.',
@@ -383,7 +383,7 @@ const EN: OpSecContent = {
                     type: 'ul',
                     items: [
                         'When: before starting, then every 3 months during the first year and after any change of dose, then once or twice a year. That is the WPATH schedule.',
-                        'On feminising therapy: estradiol and testosterone. The Endocrine Society guideline aims for estradiol of 100 to 200 pg/mL (367 to 734 pmol/L) and testosterone under 50 ng/dL (1.7 nmol/L). Add potassium and kidney function on spironolactone, prolactin on cyproterone, and liver enzymes on cyproterone, bicalutamide or tablets.',
+                        'On feminising therapy: estradiol and testosterone. The Endocrine Society guideline aims for estradiol of 100 to 200 pg/mL (367 to 734 pmol/L) and testosterone under 50 ng/dL (1.7 nmol/L). A 2025 systematic review of 49 studies found no evidence that this estradiol range reliably indicates sufficient feminisation or prevents adverse events; it is a guideline target, not a proven threshold. Add potassium and kidney function on spironolactone, prolactin on cyproterone, and liver enzymes on cyproterone, bicalutamide or tablets.',
                         'On masculinising therapy: testosterone, aiming for 400 to 700 ng/dL (13.9 to 24.3 nmol/L), measured halfway between injections. Add hematocrit before starting, every 3 months in the first year, then once or twice a year. A hematocrit above 0.50 needs a clinician’s attention.',
                         'Units: 1 pg/mL of estradiol is 3.67 pmol/L. 1 nmol/L of testosterone is 28.8 ng/dL. Check which unit your report uses before comparing numbers.',
                         'Timing: have blood taken the same number of hours after a tablet or gel each time. With injections, note the day of the cycle.',
@@ -440,7 +440,7 @@ const EN: OpSecContent = {
                 },
                 {
                     type: 'p',
-                    text: 'For a sense of proportion: among 2616 trans women in the Netherlands, 5% ever had a breast biopsy, and 88% of those found something benign, most often a fibroadenoma. Breast cancer does occur. On estrogen it is about 46 times as common as in cis men, and about a third as common as in cis women. The authors conclude that the screening advice for cis women fits trans women on hormones, so take part in your local screening when you reach its age.',
+                    text: 'For a sense of proportion: among 2616 trans women in the Netherlands, 5% ever had a breast biopsy, and 88% of those found something benign, most often a fibroadenoma. Breast cancer does occur. On estrogen it is about 46 times as common as in cis men, and about a third as common as in cis women. The authors conclude that the screening advice for cis women fits trans women on hormones, so take part in your local screening when you reach its age. A 2023 meta-analysis found the same direction with wide uncertainty: in trans women the standardised incidence ratio was about 22.5 compared with cis men and 0.30 compared with cis women, and in trans men about 63 compared with cis men and 0.42 compared with cis women.',
                 },
                 {
                     type: 'warn',
@@ -590,7 +590,7 @@ const EN: OpSecContent = {
                         'Scalp hair: after years on testosterone about a third had mild hair loss at the temples and another third had moderate to severe male-pattern loss.',
                         'Periods usually stop within 6 months. Bleeding that continues, or that comes back after stopping, should be checked.',
                         'Vaginal dryness and thinning can cause soreness and bleeding with sex. Local treatments exist, so ask.',
-                        'Thickened blood: in a study of trans men, hematocrit went above 0.50 in 11%. It rises most in the first year. Smoking, a higher body weight and long-acting undecanoate injections made it more likely. The first steps the authors advise are to stop smoking, switch to gel, and lose weight if it is high.',
+                        'Thickened blood: in a study of trans men, hematocrit went above 0.50 in 11%. It rises most in the first year. Smoking, a higher body weight and long-acting undecanoate injections made it more likely. The first steps the authors advise are to stop smoking, switch to gel, and lose weight if it is high. A 2024 systematic review of 19 studies found erythrocytosis in 0 to 29.3% of people on testosterone, severe in 0.5 to 2.3%, and most often in the first year; a 2025 review found no clear consensus on management and linked higher risk to intramuscular forms, higher doses and older age.',
                         'Blood pressure can rise. Have it measured from time to time.',
                     ],
                 },
@@ -637,6 +637,7 @@ const EN: OpSecContent = {
                         'Grapefruit can change how some oral medicines are handled. Check your label or ask a pharmacist whether you need to avoid it.',
                         'Smoking raises the risk of clots, and alcohol adds work to the liver. Both add to the risks of hormone therapy.',
                         'Before an operation, a hospital stay or a dental procedure, tell the surgeon, the anaesthetist and the nurses about every hormone, blocker, progestogen and anticoagulant you take. Whether to pause estradiol or testosterone is for the surgical and anaesthetic team to decide. Do not stop on your own.',
+                        'HIV care: a 2024 review found that PrEP with tenofovir/emtricitabine is expected to remain effective with feminising hormones, while some antiretroviral medicines can raise or lower hormone levels; unboosted integrase inhibitors and some other HIV medicines are not expected to interact. Tell your HIV clinician and pharmacist about your hormones, and mention overlapping effects on weight, cholesterol, heart and bone.',
                     ],
                 },
                 {
@@ -658,10 +659,10 @@ const EN: OpSecContent = {
                 {
                     type: 'ul',
                     items: [
-                        'Vaginal dryness and pain with sex: water-based or silicone-based lubricant and a vaginal moisturiser can help. Avoid washes and products with perfume or other irritants. If it persists or is severe, ask a clinician about the cause and the local treatments available.',
+                        'Vaginal dryness and pain with sex: water-based or silicone-based lubricant and a vaginal moisturiser can help, and avoid washes and products with perfume or other irritants. A 2026 BASHH best-practice statement says testosterone-associated vulvovaginitis is common, reported in 64 to 78% over five years; diagnosis is clinical and symptom severity does not track hormone levels. It recommends examination to rule out infection and first-line prescribed topical vaginal estrogen, with review for long-term maintenance.',
                         'Fertility: estradiol and testosterone can suppress fertility, but neither reliably makes anyone sterile. If you might want children, or are not sure, ask about sperm, egg or embryo storage before starting.',
-                        'Fertility may recover after stopping, and it may not recover fully. Storage is easier to arrange before treatment than after.',
-                        'Testosterone is not contraception, and estradiol is not contraception. Pregnancy is possible even when periods have stopped or semen volume has fallen; if you need contraception, discuss a reliable method with a clinician.',
+                        'Fertility may recover after stopping, and it may not recover fully. Storage is easier to arrange before treatment than after. A 2025 systematic review found uptake of fertility preservation remains low even though many people want biological children; cost, discomfort, limited expertise and inconsistent counselling are common barriers, and early affirming counselling helps. A 2026 ASRM committee opinion reviews reproductive and gynecologic care as part of comprehensive gender-affirming care.',
+                        'Testosterone is not contraception, and estradiol is not contraception. Pregnancy is possible even when periods have stopped or semen volume has fallen; if you need contraception, discuss a reliable method with a clinician. A 2024 study of 52 transmasculine people on testosterone who had no periods found signs of recent ovulation in 17 (33%), and this was not significantly linked to duration, testosterone level or type of testosterone.',
                     ],
                 },
                 {
@@ -722,6 +723,7 @@ const EN: OpSecContent = {
                         'A study of menopausal women in two British databases found that estrogen tablets raised the odds of a clot by 58%, while patches and gels did not raise them at all (odds ratio 0.93). Among tablets, estradiol carried less risk than conjugated estrogens.',
                         'A laboratory study in trans women showed why the molecule matters. Ethinylestradiol made the blood strongly resistant to activated protein C, one of its own brakes on clotting. Estradiol by mouth or through the skin had only a small effect.',
                         'In a Dutch follow-up of mortality, current use of ethinylestradiol went with a threefold risk of death from cardiovascular disease.',
+                        'A 2024 meta-analysis of 22 studies found trans women had higher rates of stroke (relative risk 1.3) and venous clots (2.2) than cis men, with no clear difference in heart attacks; trans men had higher rates of stroke (1.3) and clots (1.4) than cis women. Overall, cardiovascular disease was about 40% more common in transgender people than in cisgender people of the same birth sex.',
                     ],
                 },
                 {
@@ -747,6 +749,7 @@ const EN: OpSecContent = {
                         'A 2021 review concluded that higher estradiol with suppressed testosterone has not been shown to improve breast development or body composition, and that keeping testosterone suppressed is what matters. It did find higher bone density at higher estradiol levels.',
                         'Cyproterone at 10, 25, 50 and 100 mg a day gave testosterone levels of 0.9, 0.9, 1.1 and 0.9 nmol/L. Prolactin rose with the dose and the “good” HDL cholesterol fell.',
                         'A review of injectable estradiol found that the doses in the guidelines push levels above the physiological range for much of the cycle.',
+                        'A 2025 randomised trial of 63 people compared estradiol with spironolactone 100 mg a day or cyproterone 12.5 mg a day for six months. There was no difference in breast size, although cyproterone suppressed testosterone below 2 nmol/L more often; the authors said the choice should depend on side effects and preference.',
                     ],
                 },
                 {
@@ -769,6 +772,7 @@ const EN: OpSecContent = {
                         'Among the transgender participants in that study there were 3 cases in 14 460 person-years, which is 20.7 per 100 000.',
                         'A Dutch clinic found meningiomas in trans women at about 4 times the rate in European women.',
                         'Prolactin roughly doubled on cyproterone in one cohort, from about 9 to about 23 micrograms per litre, and went back to about 10 after cyproterone was stopped.',
+                        'A 2026 meta-analysis of 14 high-quality observational studies found cyproterone associated with about 12 times higher odds of meningioma, and depot medroxyprogesterone acetate with about 2.7 times higher odds; no signal was seen for micronised progesterone, levonorgestrel or spironolactone, but the certainty of evidence was limited.',
                     ],
                 },
                 {
@@ -806,10 +810,11 @@ const EN: OpSecContent = {
                 {
                     type: 'ul',
                     items: [
-                        'Bones need sex hormones. In the first year of treatment, bone breakdown markers fell in trans women on estradiol. The danger is having neither hormone, which is why nobody should go without both after gonad removal.',
+                        'Bones need sex hormones. In the first year of treatment, bone breakdown markers fell in trans women on estradiol. A 2026 systematic review and meta-analysis found femoral neck bone density was maintained in trans women on hormones, while fat mass rose and fat-free mass fell, and called for long-term bone and muscle monitoring as trans women age. The danger is having neither hormone, which is why nobody should go without both after gonad removal.',
                         'Breasts: follow the breast screening offered to cis women where you live.',
                         'Fertility: discuss storage before starting. Hormone therapy is not birth control, in either direction.',
-                        'Heart and vessels: the same US cohort found more ischaemic strokes among transfeminine people who started estrogen during follow-up. Blood pressure, smoking and cholesterol matter more as the years pass.',
+                        'Heart and vessels: the same US cohort found more ischaemic strokes among transfeminine people who started estrogen during follow-up. A 2024 meta-analysis found higher rates of stroke and clots in both trans women and trans men, while a 2025 matched cohort of 6,251 trans men on testosterone found no clear increase in cardiovascular events over five years; blood pressure, smoking and cholesterol matter more as the years pass.',
+                        'Metabolic health: a 2024 cohort of transgender veterans found metabolic syndrome scores rose most in transmasculine people on testosterone and least in transfeminine people on estradiol; weight, blood pressure, blood sugar and cholesterol are worth routine checks.',
                         'Blood on testosterone: the chance of a hematocrit above 0.50 was 10% after one year and 38% after ten, so the test stays useful for life.',
                         'Keep having blood tests once or twice a year for as long as you take hormones.',
                     ],
@@ -854,6 +859,7 @@ const EN: OpSecContent = {
                         'UCSF Gender Affirming Health Program. Guidelines for the Primary and Gender-Affirming Care of Transgender and Gender Nonbinary People: feminizing and masculinizing hormone therapy. transcare.ucsf.edu.',
                         'Prescribing information from DailyMed (dailymed.nlm.nih.gov): EstroGel, Divigel, Vivelle-Dot, Delestrogen, Depo-Estradiol, Prometrium, Aldactone, Lamictal XR, AndroGel 1.62%, Aveed, Depo-Testosterone.',
                         'Summaries of Product Characteristics from the electronic medicines compendium (medicines.org.uk): Oestrogel Pump-Pack, Androcur 50 mg tablets.',
+                        'ASRM Practice Committee. Transgender and gender-diverse care: a committee opinion. Fertil Steril. 2026;126(2):294-311. PMID 42248745.',
                     ],
                 },
                 {
@@ -869,6 +875,7 @@ const EN: OpSecContent = {
                         'Braunstein GD. Clinical practice. Gynecomastia. N Engl J Med. 2007;357(12):1229-1237. PMID 17881754.',
                         'de Blok CJM, et al. Frequency and outcomes of benign breast biopsies in trans women. Breast. 2021;57:118-122. PMID 33831630.',
                         'de Blok CJM, et al. Breast cancer risk in transgender people receiving hormone treatment. BMJ. 2019;365:l1652. PMID 31088823.',
+                        'Corso G, et al. Risk and incidence of breast cancer in transgender individuals: a systematic review and meta-analysis. Eur J Cancer Prev. 2023;32(3):207-214. PMID 36789830.',
                     ],
                 },
                 {
@@ -899,6 +906,9 @@ const EN: OpSecContent = {
                         'Defreyne J, et al. Transient Elevated Serum Prolactin in Trans Women Is Caused by Cyproterone Acetate Treatment. LGBT Health. 2017;4(5):328-336. PMID 28880825.',
                         'Hayes H, et al. The Utility of Monitoring Potassium in Transgender, Gender Diverse, and Nonbinary Individuals on Spironolactone. J Endocr Soc. 2022;6(11):bvac133. PMID 36267595.',
                         'Wilde B, et al. Bicalutamide-Induced Hepatotoxicity in a Transgender Male-to-Female Adolescent. J Adolesc Health. 2024;74(1):202-204. PMID 37791922.',
+                        'Burgener K, et al. Bicalutamide does not raise transaminases clinically significantly compared to alternative anti-androgen regimens among transfeminine adolescents and young adults: A retrospective cohort study. Int J Transgend Health. 2025;27(1):503-512. PMID 41625007.',
+                        'Angus LM, et al. Effect of Spironolactone and Cyproterone Acetate on Breast Growth in Transgender People: A Randomized Clinical Trial. J Clin Endocrinol Metab. 2025;110(6):e1874-e1884. PMID 39288020.',
+                        'Hudelist B, et al. Progestogen use and the risk of intracranial meningioma: a systematic review and meta-analysis. EClinicalMedicine. 2026;92:103791. PMID 41732194.',
                     ],
                 },
                 {
@@ -914,6 +924,12 @@ const EN: OpSecContent = {
                         'Asscheman H, et al. A long-term follow-up study of mortality in transsexuals receiving treatment with cross-sex hormones. Eur J Endocrinol. 2011;164(4):635-642. PMID 21266549.',
                         'Madsen MC, et al. Erythrocytosis in a Large Cohort of Trans Men Using Testosterone. J Clin Endocrinol Metab. 2021;106(6):1710-1717. PMID 33599731.',
                         'Vlot MC, et al. Gender-Affirming Hormone Treatment Decreases Bone Turnover in Transwomen and Older Transmen. J Bone Miner Res. 2019;34(10):1862-1872. PMID 31099910.',
+                        'van Zijverden LM, et al. Cardiovascular disease in transgender people: a systematic review and meta-analysis. Eur J Endocrinol. 2024;190(2):S13-S24. PMID 38302717.',
+                        'Bonnet F, et al. Testosterone therapy and the risk of atrial fibrillation, venous thromboembolism and cardiovascular events in cis men with hypogonadism and trans men. Eur J Endocrinol. 2025;193(3):374-382. PMID 40924869.',
+                        'Scala A, et al. Risk of erythrocytosis in transgender individuals undergoing testosterone therapy: a systematic review. Minerva Endocrinol (Torino). 2024;49(2):205-216. PMID 39028210.',
+                        'Liu J, et al. Diagnosis, management, and outcomes of drug-induced erythrocytosis: a systematic review. Blood Adv. 2025;9(9):2108-2118. PMID 39913688.',
+                        "Brown A, et al. The effects of gender affirming hormone treatment on transgender women's musculoskeletal health: A systematic review and meta-analysis. Int J Transgend Health. 2026;27(6):3271-3298. PMID 43054847.",
+                        'Hashemi L, et al. Gender-Affirming Hormone Treatment and Metabolic Syndrome Among Transgender Veterans. JAMA Netw Open. 2024;7(7):e2419696. PMID 38954413.',
                     ],
                 },
                 {
@@ -930,6 +946,9 @@ const EN: OpSecContent = {
                         'Spratt DI, et al. Subcutaneous Injection of Testosterone Is an Effective and Preferred Alternative to Intramuscular Injection. J Clin Endocrinol Metab. 2017;102(7):2349-2355. PMID 28379417.',
                         'Irwig MS, Childs K, Hancock AB. Effects of testosterone on the transgender male voice. Andrology. 2017;5(1):107-112. PMID 27643399.',
                         'Wierckx K, et al. Short- and long-term clinical skin effects of testosterone treatment in trans men. J Sex Med. 2014;11(1):222-229. PMID 24344810.',
+                        'Cortez S, et al. Effectiveness and Safety of Different Estradiol Regimens in Transgender Females: A Randomized Controlled Trial. J Endocr Soc. 2024;8(8):bvae108. PMID 38962490.',
+                        'Misakian AL, et al. Injectable Estradiol Use in Transgender and Gender-Diverse Individuals throughout the United States. J Clin Endocrinol Metab. 2025;110(9):e2898-e2907. PMID 39797602.',
+                        'Winston-McPherson GN, et al. Estradiol Concentrations for Adequate Gender-Affirming Feminizing Therapy: A Systematic Review. LGBT Health. 2025;12(7):477-489. PMID 40552461.',
                     ],
                 },
                 {
@@ -948,6 +967,10 @@ const EN: OpSecContent = {
                         'da Silva ED, et al. Persistent vaginal bleeding during gender-affirming hormone therapy in transgender men. J Endocrinol Invest. 2024;47:2053-2060. PMID 38300501.',
                         'Grimstad FW, et al. Management of breakthrough bleeding in transgender and gender diverse individuals on testosterone. Am J Obstet Gynecol. 2024;231:534.e1-534.e11. PMID 38876414.',
                         'Schwartz AR, et al. Approaches to Vaginal Bleeding and Contraceptive Counseling in Transgender and Gender Nonbinary Patients. Obstet Gynecol. 2019;134:81-90. PMID 31188325.',
+                        'Smith J, et al. BASHH best practice statement on the management of testosterone-associated vulvovaginitis. Int J STD AIDS. 2026;37(9):984-994. PMID 42298790.',
+                        'Asseler JD, et al. One-third of amenorrheic transmasculine people on testosterone ovulate. Cell Rep Med. 2024;5(3):101440. PMID 38402622.',
+                        'Maiorano MFP, et al. Fertility preservation for transgender and non-binary individuals: a systematic review and thematic synthesis of clinical, psychosocial, and structural challenges. Hum Fertil (Camb). 2025;28(1):2527383. PMID 41378696.',
+                        'Senneker T. Drug-drug interactions between gender-affirming hormone therapy and antiretrovirals for treatment/prevention of HIV. Br J Clin Pharmacol. 2024;90(10):2366-2382. PMID 38866600.',
                     ],
                 },
             ],
