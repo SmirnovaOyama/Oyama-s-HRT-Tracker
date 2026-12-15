@@ -391,18 +391,16 @@ const ResultChart = ({
     // Cyproterone is drawn as modelled, all the way down, so its curve never
     // breaks off as a dose washes out.
     const data = useMemo(() => {
-        type Pt = { t: number; p: number | null; s: number | null; f: boolean };
+        type Pt = { t: number; p: number | null; s: number | null; f: boolean; primaryOnly?: boolean };
         if (!sim || sim.timeH.length === 0) return [] as Pt[];
-        const point = (src: SimulationResult, i: number, fitted?: E2Projection): Pt => {
-            const h = fitted ? fitted.timeH[i] : src.timeH[i];
+        const point = (src: SimulationResult, i: number, fitted?: number): Pt => {
+            const h = src.timeH[i];
             const time = h * HOUR;
             const f = showAhead && h > nowH;
             if (isTransmasc) return { t: time, p: src.concNGdL_T?.[i] ?? 0, s: null, f };
-            if (primaryIsCPA) return { t: time, p: src.concPGmL_CPA[i] ?? 0, s: null, f };
-            // Forward labs can add E2 points between the original CPA samples.
-            const cpa = hasSecondary && h !== src.timeH[i] ? interpolateConcentration_CPA(src, h) : src.concPGmL_CPA[i];
-            const p = fitted ? fitted.samples[i] : src.concPGmL_E2[i] * calibrationFn(h);
-            return { t: time, p, s: hasSecondary ? (cpa ?? 0) : null, f };
+            const cpa = src.concPGmL_CPA[i] ?? 0;
+            if (primaryIsCPA) return { t: time, p: cpa, s: null, f };
+            return { t: time, p: fitted ?? src.concPGmL_E2[i] * calibrationFn(h), s: hasSecondary ? cpa : null, f };
         };
         const out: Pt[] = [];
         for (let i = 0; i < sim.timeH.length; i++) {
@@ -416,8 +414,20 @@ const ResultChart = ({
             const endH = sim.timeH[sim.timeH.length - 1];
             const fitted = isTransmasc || primaryIsCPA ? undefined : predictionE2;
             const times = fitted?.timeH ?? ahead.timeH;
+            let gridIndex = 0;
             for (let i = 0; i < times.length && times[i] <= endH; i++) {
-                if (times[i] > nowH) out.push(point(ahead, i, fitted));
+                const h = times[i];
+                // At a lab on the grid, only the last value is the original sample.
+                // Extra E2 points need a CPA reading for hover, never a new spline knot.
+                if (fitted && (h !== ahead.timeH[gridIndex] || h === times[i + 1])) {
+                    if (h > nowH) {
+                        const s = hasSecondary ? interpolateConcentration_CPA(ahead, h) : null;
+                        out.push({ t: h * HOUR, p: fitted.samples[i], s, f: true, primaryOnly: true });
+                    }
+                    continue;
+                }
+                if (h > nowH) out.push(point(ahead, gridIndex, fitted?.samples[i]));
+                gridIndex++;
             }
         }
         return out;
@@ -488,6 +498,9 @@ const ResultChart = ({
             hi = data.length - 1;
         while (lo < data.length - 1 && data[lo + 1].t < lo0) lo++;
         while (hi > 0 && data[hi - 1].t > hi0) hi--;
+        // Keep a neighbour for the secondary curve on each side as well.
+        while (lo > 0 && data[lo].primaryOnly) lo--;
+        while (hi < data.length - 1 && data[hi].primaryOnly) hi++;
         return data.slice(Math.max(0, lo), Math.min(data.length, hi + 1));
     }, [data, t0, t1, vt0, vt1]);
 
@@ -661,6 +674,7 @@ const ResultChart = ({
         };
         for (let i = 0; i < slice.length; i++) {
             const pt = slice[i];
+            if (key === 's' && pt.primaryOnly) continue;
             const lastBefore = !pt.f && !!slice[i + 1]?.f;
             if (after && key === 'p' && lastBefore && fittedE2AtNow !== null) {
                 xs.push(X(now));

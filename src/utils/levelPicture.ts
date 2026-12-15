@@ -218,9 +218,11 @@ export async function drawLevelPicture(p: LevelPicture, options: Partial<Picture
 
     // Each plot's axis, from the samples in the window and its edges.
     const plotOf = (key: 'p' | 's', series: PictureSeries, height: number) => {
-        const { history, forecast } = pictureCurves(c.data, nowT, series.fittedStart);
+        // E2 lab steps must not change the secondary curve's control points.
+        const data = key === 's' ? c.data.filter(d => !d.primaryOnly) : c.data;
+        const { history, forecast } = pictureCurves(data, nowT, series.fittedStart);
         let peak = 0;
-        for (const d of c.data) {
+        for (const d of data) {
             const v = d[key];
             if (v != null && Number.isFinite(v) && inWindow(d.t)) peak = Math.max(peak, v);
         }

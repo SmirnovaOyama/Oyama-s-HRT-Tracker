@@ -218,3 +218,32 @@ test('a forward forecast uses the first lab as soon as its time arrives between 
     await page.clock.fastForward(60_000);
     await expect.poll(() => forecastAt(page, 12, 0)).toBeCloseTo(expected(labH), 0);
 });
+
+test('forward E2 lab steps leave the CPA forecast path unchanged', async ({ context, page }) => {
+    const startH = nowHours();
+    const events = [
+        { id: 'e2', route: Route.injection, ester: Ester.EV, doseMG: 4, timeH: startH - 48, extras: {} },
+        { id: 'cpa', route: Route.oral, ester: Ester.CPA, doseMG: 10, timeH: startH - 20, extras: {} },
+    ];
+    const labs = [{ id: 'lab', timeH: startH + 10 / 60, concValue: 216, unit: 'pg/ml' }];
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.clock.setFixedTime(startH * 3_600_000);
+    await seedStorage(
+        context,
+        baseStorage({
+            'app-show-prediction': 'true',
+            'hrt-cal-method': 'bayes',
+            'hrt-cal-history-mode': 'forward',
+            'hrt-events': JSON.stringify(events),
+            'hrt-lab-results': JSON.stringify(labs),
+        }),
+    );
+    const paths = page.locator('path[stroke-dasharray="5 4"][d^="M"]');
+    await page.goto('/');
+    await expect(paths).toHaveCount(2);
+    const cpa = await paths.last().getAttribute('d');
+    await page.evaluate(() => localStorage.removeItem('hrt-lab-results'));
+    await page.reload();
+    await expect(paths).toHaveCount(2);
+    expect(await paths.last().getAttribute('d')).toBe(cpa);
+});

@@ -29,7 +29,7 @@ export interface ChartPicture {
     range: PictureRange;
     now: number;
     /** Every sample the chart has, ms since the epoch: `p` the upper plot, `s` the lower. */
-    data: { t: number; p: number | null; s: number | null }[];
+    data: { t: number; p: number | null; s: number | null; primaryOnly?: boolean }[];
     primary: PictureSeries;
     /** Cyproterone in its own plot under estradiol, when both are logged. */
     secondary: PictureSeries | null;
