@@ -1,0 +1,186 @@
+import { existsSync, readFileSync, statSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import {
+    DEFAULT_MASTER_SEED,
+    DEFAULT_ROUNDS,
+    DEFAULT_RUNS_PER_ROUND,
+    STRESS_DATE,
+    STRESS_MODES,
+    SeededRng,
+    deriveRoundSeed,
+} from '../scripts/pk_stress_runner';
+
+const ROOT = resolve(__dirname, '..');
+const STRESS_JSON = resolve(ROOT, 'docs/validation/pk-stress-results.json');
+const REPORT_MD = resolve(ROOT, 'docs/validation/pk-stress-report.md');
+const PLOTS = ['accuracy-waterfall.svg', 'accuracy-density.svg', 'accuracy-box.svg', 'accuracy-scatter.svg'];
+const RUNTIME_FIELDS = ['durationMs', 'meanMs', 'p50Ms', 'p95Ms', 'p99Ms', 'maxMs'] as const;
+
+type JsonRecord = Record<string, unknown>;
+
+function asRecord(value: unknown, label: string): JsonRecord {
+    expect(value, `${label} should be an object`).toBeTruthy();
+    expect(typeof value, `${label} should be an object`).toBe('object');
+    expect(Array.isArray(value), `${label} should not be an array`).toBe(false);
+    return value as JsonRecord;
+}
+
+function expectRuntime(obj: JsonRecord, label: string): void {
+    for (const field of RUNTIME_FIELDS) {
+        const value = obj[field];
+        expect(typeof value, `${label}.${field} should be numeric`).toBe('number');
+        expect(Number.isFinite(value), `${label}.${field} should be finite`).toBe(true);
+        expect(value as number, `${label}.${field} should be >= 0`).toBeGreaterThanOrEqual(0);
+    }
+    expect(obj.p50Ms as number).toBeLessThanOrEqual((obj.p95Ms as number) + 1e-9);
+    expect(obj.p95Ms as number).toBeLessThanOrEqual((obj.p99Ms as number) + 1e-9);
+    expect(obj.p99Ms as number).toBeLessThanOrEqual((obj.maxMs as number) + 1e-9);
+    expect(obj.meanMs as number).toBeLessThanOrEqual((obj.maxMs as number) + 1e-6);
+}
+
+describe('committed PK/PD stress artifacts', () => {
+    const stress = JSON.parse(readFileSync(STRESS_JSON, 'utf8')) as JsonRecord;
+    const report = readFileSync(REPORT_MD, 'utf8');
+
+    it('records the full deterministic protocol (4 modes x 10 rounds x 5,000 = 50,000 each)', () => {
+        expect(stress.schemaVersion).toBe(1);
+        expect(asRecord(stress.stressTool, 'stressTool')).toEqual({
+            name: 'pk_stress_runner',
+            version: expect.any(String),
+        });
+        expect(stress.generatedDate).toBe(STRESS_DATE);
+        const config = asRecord(stress.config, 'config');
+        expect(config.masterSeed).toBe(DEFAULT_MASTER_SEED);
+        expect(config.rounds).toBe(DEFAULT_ROUNDS);
+        expect(config.runsPerRound).toBe(DEFAULT_RUNS_PER_ROUND);
+        expect(config.modes).toEqual([...STRESS_MODES]);
+        expect(config.frozenClock).toBe(true);
+        expect(config.evaluationNowH).toBe(499260);
+        expect(config.evaluationNowIso).toBe('2026-12-15T12:00:00Z');
+
+        const modes = asRecord(stress.modes, 'modes');
+        expect(Object.keys(modes)).toEqual([...STRESS_MODES]);
+        const seenSeeds = new Set<number>();
+        for (const mode of STRESS_MODES) {
+            const modeObj = asRecord(modes[mode], `modes.${mode}`);
+            expect(typeof modeObj.description).toBe('string');
+            expect(modeObj.description).toBeTruthy();
+            const rounds = modeObj.rounds as JsonRecord[];
+            expect(Array.isArray(rounds)).toBe(true);
+            expect(rounds).toHaveLength(10);
+            let modeFailures = 0;
+            let modeDuration = 0;
+            rounds.forEach((round, idx) => {
+                expect(round.round).toBe(idx + 1);
+                expect(round.runs).toBe(5000);
+                expect(round.failures).toBe(0);
+                expect(round.failureRate).toBe(0);
+                const seed = round.seed as number;
+                expect(Number.isInteger(seed)).toBe(true);
+                expect(seed).toBe(deriveRoundSeed(DEFAULT_MASTER_SEED, mode, idx + 1));
+                expect(seenSeeds.has(seed)).toBe(false);
+                seenSeeds.add(seed);
+                expectRuntime(round, `modes.${mode}.rounds[${idx}]`);
+                modeFailures += round.failures as number;
+                modeDuration += round.durationMs as number;
+            });
+            const totals = asRecord(modeObj.totals, `modes.${mode}.totals`);
+            expect(totals.runs).toBe(50_000);
+            expect(totals.failures).toBe(0);
+            expect(totals.failureRate).toBe(0);
+            expectRuntime(totals, `modes.${mode}.totals`);
+            expect(Math.abs((totals.durationMs as number) - modeDuration)).toBeLessThan(1);
+            expect(modeFailures).toBe(0);
+            const samples = modeObj.failureSamples as unknown[];
+            expect(Array.isArray(samples)).toBe(true);
+            expect(samples).toHaveLength(0);
+        }
+        expect(seenSeeds.size).toBe(40);
+
+        const totals = asRecord(stress.totals, 'totals');
+        expect(totals.runs).toBe(200_000);
+        expect(totals.failures).toBe(0);
+        expect(totals.failureRate).toBe(0);
+        expectRuntime(totals, 'totals');
+        expect(stress.failureSamples).toEqual([]);
+        const runtime = asRecord(stress.runtimeSummary, 'runtimeSummary');
+        expect(runtime.totalRuns).toBe(200_000);
+        expect(runtime.roundsPerMode).toBe(10);
+        expect(runtime.runsPerRound).toBe(5000);
+        expect(typeof runtime.wallDurationMs).toBe('number');
+        expect(Number.isFinite(runtime.wallDurationMs)).toBe(true);
+        expect(runtime.wallDurationMs as number).toBeGreaterThanOrEqual(0);
+        expect(typeof runtime.totalDurationMs).toBe('number');
+        expect(Number.isFinite(runtime.totalDurationMs)).toBe(true);
+        expect(asRecord(runtime.byMode, 'runtimeSummary.byMode').transfem_pk).toBeTruthy();
+        const slowest = asRecord(runtime.slowestRound, 'runtimeSummary.slowestRound');
+        expect(STRESS_MODES).toContain(slowest.mode);
+        expect(typeof slowest.durationMs).toBe('number');
+        expect(Number.isFinite(slowest.durationMs)).toBe(true);
+    });
+
+    it('uses fixed model provenance and no tuning/overrides', () => {
+        const prov = asRecord(stress.modelProvenance, 'modelProvenance');
+        expect(prov.frozenModelCommit).toBe('c0a9669');
+        expect(prov.modelFixCommit).toBe('c0a9669');
+        expect(prov.baseBranch).toBe('feat/pk-stress-test');
+        expect(prov.baseCommit).toBe('527820f');
+        expect(prov.parameterOverrides).toBe(false);
+        expect(prov.calibrationApplied).toBe(false);
+        expect(prov.tuningApplied).toBe(false);
+        expect(String(prov.parametersPolicy)).toMatch(/no overrides/i);
+        const criteria = asRecord(stress.criteria, 'criteria');
+        expect(Array.isArray(criteria.common)).toBe(true);
+        expect((criteria.common as unknown[]).length).toBeGreaterThan(0);
+        const modeCriteria = asRecord(criteria.modes, 'criteria.modes');
+        for (const mode of STRESS_MODES) {
+            expect(Array.isArray(modeCriteria[mode])).toBe(true);
+            expect((modeCriteria[mode] as unknown[]).length).toBeGreaterThan(0);
+        }
+    });
+
+    it('keeps the PRNG deterministic without Math.random in the stress runner', () => {
+        const source = readFileSync(resolve(ROOT, 'scripts/pk_stress_runner.ts'), 'utf8');
+        expect(source).not.toMatch(/Math\.random\s*\(/);
+        const a = new SeededRng(12345);
+        const b = new SeededRng(12345);
+        for (let i = 0; i < 8; i++) expect(a.next()).toBe(b.next());
+        expect(deriveRoundSeed(DEFAULT_MASTER_SEED, 'transfem_pk', 1)).toBe(
+            deriveRoundSeed(DEFAULT_MASTER_SEED, 'transfem_pk', 1),
+        );
+    });
+
+    it('ships four deterministic valid SVG accuracy plots', () => {
+        for (const plot of PLOTS) {
+            const path = resolve(ROOT, 'docs/validation/plots', plot);
+            expect(existsSync(path), `${plot} should exist`).toBe(true);
+            expect(statSync(path).size).toBeGreaterThan(2000);
+            const content = readFileSync(path, 'utf8');
+            expect(content).toContain('<svg');
+            expect(content).toContain('xmlns="http://www.w3.org/2000/svg"');
+            expect(content).toContain('</svg>');
+            expect(content).toContain('<title');
+            expect(content).not.toContain('NaN');
+        }
+    });
+
+    it('report references all four plots and the required stress/baseline numbers', () => {
+        for (const plot of PLOTS) {
+            expect(report).toContain(`![`);
+            expect(report).toContain(`(plots/${plot})`);
+        }
+        expect(report).toContain('5,000 runs per round × 10 rounds = 50,000 runs per mode');
+        expect(report).toContain('200,000 total runs');
+        expect(report).toContain('47');
+        expect(report).toContain('27/47');
+        expect(report).toContain('1.4101x');
+        expect(report).toContain('55.3%');
+        expect(report).toContain('74.5%');
+        expect(report).toContain('20 targets are outside band');
+        expect(report).toContain('F11-01');
+        expect(report).toContain('F11-02');
+        expect(report).toContain('No stress failures occurred');
+        expect(report).toContain('Generated date:** 2026-12-15');
+    });
+});
