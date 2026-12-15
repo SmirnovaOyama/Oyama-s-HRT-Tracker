@@ -150,9 +150,11 @@ describe('Personal PK (MCMC) calibration', () => {
         expect(late.calibration.n).toBe(6);
         const before = early.projectE2!(sim, log);
         const after = late.projectE2!(sim, log);
-        const end = sim.timeH.findIndex(t => t >= times[3]);
-        expect(after.slice(0, end)).toEqual(before.slice(0, end));
+        const end = after.timeH.findIndex(t => t >= times[3]);
+        expect(after.timeH.slice(0, end)).toEqual(before.timeH.slice(0, end));
+        expect(after.samples.slice(0, end)).toEqual(before.samples.slice(0, end));
         for (const t of [times[2], times[2] + 12, times[3] - 0.01]) {
+            expect(after.atTime(t)).toBeCloseTo(before.atTime(t)!, 9);
             expect(late.calibration.factorFn(t)).toBe(early.calibration.factorFn(t));
             expect(late.calibration.factorSdFn!(t)).toBe(early.calibration.factorSdFn!(t));
         }

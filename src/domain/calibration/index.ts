@@ -1,4 +1,5 @@
 import type { CalibrationHistoryMode, CalibrationMethod, CalibrationResult, ProjectCalibratedE2 } from './types';
+import { projectOnGrid } from './projection';
 import { computeCalibrationPoints } from './types';
 import type { DoseEvent, LabResult, SimulationResult } from '../types';
 import { getActivePKParams } from '../shared/activeParams';
@@ -24,6 +25,7 @@ export type {
     CalibrationMethod,
     CalibrationPoint,
     CalibrationResult,
+    E2Projection,
 } from './types';
 export { computeCalibrationPoints, geometricMeanRatio, normalizeCalibrationMethod } from './types';
 
@@ -122,9 +124,7 @@ export function fitCalibration(
             ? {
                   projectE2: (simulation, projectedEvents) => {
                       const curves: ClearanceField = projectField(simulation, projectedEvents);
-                      let segment = forward ? -1 : 0;
-                      return simulation.timeH.map((t, i) => {
-                          while (forward && segment + 1 < n && labTimes[segment + 1] <= t) segment++;
+                      return projectOnGrid(simulation.timeH, forward ? labTimes : null, (segment, _t, i) => {
                           if (segment < 0) return simulation.concPGmL_E2[i];
                           const fit = params[segment];
                           return clampFactor(Math.exp(fit.a)) * projectedE2At(curves, fit.k, i);

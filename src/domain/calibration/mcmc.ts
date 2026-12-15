@@ -1,4 +1,5 @@
 import type { CalibrationHistoryMode, CalibrationPoint, CalibrationResult, ProjectCalibratedE2 } from './types';
+import { indexAtOrBefore, projectOnGrid } from './projection';
 import type { DoseEvent, Route, SimulationResult } from '../types';
 import { getActivePKParams, setActivePKParams } from '../shared/activeParams';
 import {
@@ -580,16 +581,7 @@ export function mcmcCalibrate(
         return sum;
     };
 
-    const segmentAt = (t: number): number => {
-        if (historyMode !== 'forward') return 0;
-        if (t < labTimes[0]) return -1;
-        let idx = 0;
-        for (let i = 0; i < n; i++) {
-            if (labTimes[i] <= t) idx = i;
-            else break;
-        }
-        return idx;
-    };
+    const segmentAt = (t: number) => (historyMode === 'forward' ? indexAtOrBefore(labTimes, t) : 0);
     const levelOnly = segDraws.map(list => {
         const mean = list.reduce((acc, d) => acc + Math.log(d.amps.reduce((x, y) => x + y, 0) / R), 0);
         return Math.exp(mean / list.length);
@@ -628,8 +620,7 @@ export function mcmcCalibrate(
             simulation === baselineSim && schedule === events
                 ? knotCurves
                 : buildCurves(schedule, simulation.timeH, routes);
-        return simulation.timeH.map((t, i) => {
-            const seg = segmentAt(t);
+        return projectOnGrid(simulation.timeH, historyMode === 'forward' ? labTimes : null, (seg, _t, i) => {
             if (seg < 0) return simulation.concPGmL_E2[i];
             let mean = 0;
             for (const [c, { projection }] of coefs[seg]) {

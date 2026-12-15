@@ -5,6 +5,7 @@ import type {
     CalibrationResult,
     ProjectCalibratedE2,
 } from './types';
+import { indexAtOrBefore, projectOnGrid } from './projection';
 import type { DoseEvent, LabAssay, SimulationResult } from '../types';
 import { interpolateConcentration_E2 } from '../simulation/interpolate';
 import type { ClearanceField } from './estimators';
@@ -612,21 +613,9 @@ export function bayesCalibrate(
     const data: BayesData = { field, logObs: points.map(p => Math.log(p.obs)), sigma, labTimes };
 
     const full = bayesMixture(data, n);
-    let mixAt: (t: number) => BayesMixture | null;
-    if (historyMode === 'forward') {
-        const prefixes = Array.from({ length: n }, (_, i) => (i === n - 1 ? full : bayesMixture(data, i + 1)));
-        mixAt = t => {
-            if (t < labTimes[0]) return null;
-            let idx = 0;
-            for (let i = 0; i < n; i++) {
-                if (labTimes[i] <= t) idx = i;
-                else break;
-            }
-            return prefixes[idx];
-        };
-    } else {
-        mixAt = () => full;
-    }
+    const forward = historyMode === 'forward';
+    const mixes = forward ? labTimes.map((_, i) => (i === n - 1 ? full : bayesMixture(data, i + 1))) : [full];
+    const mixAt = (t: number) => (forward ? mixes[indexAtOrBefore(labTimes, t)] : full);
 
     const factorFn = memoByTime((t: number) => {
         const mix = mixAt(t);
@@ -660,8 +649,8 @@ export function bayesCalibrate(
         factorSdFn,
         projectE2: (simulation, projectedEvents) => {
             const curves = projectField(simulation, projectedEvents);
-            return simulation.timeH.map((t, i) => {
-                const mix = mixAt(t);
+            return projectOnGrid(simulation.timeH, forward ? labTimes : null, (segment, t, i) => {
+                const mix = mixes[segment];
                 if (!mix?.fits.length) return simulation.concPGmL_E2[i];
                 let logScale = 0;
                 let logShape = 0;

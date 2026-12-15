@@ -96,7 +96,8 @@ async function forecastAt(page: Page, recordAgeH: number, offsetH: number) {
                 if (path.getPointAtLength(mid).x < x) lo = mid;
                 else hi = mid;
             }
-            const y = path.getPointAtLength((lo + hi) / 2).y;
+            // At the cutoff even subpixel rounding of x can put us on a nearby vertical step.
+            const y = path.getPointAtLength(offsetH === 0 ? 0 : (lo + hi) / 2).y;
             return top.value + ((y - top.y) / (bottom.y - top.y)) * (bottom.value - top.value);
         },
         { recordAgeH, offsetH },
@@ -168,3 +169,52 @@ for (const method of ['mipd', 'ekf', 'bayes', 'mcmc']) {
         expect(Math.abs((await forecastAt(page, 82, 6)) - tail)).toBeLessThan(0.5);
     });
 }
+
+test('a forward forecast uses the first lab as soon as its time arrives between samples', async ({ context, page }) => {
+    const startH = nowHours();
+    const start = startH * 3_600_000;
+    // A long history spaces the next simulation sample more than ten minutes away.
+    const events = [
+        { id: 'early', route: Route.injection, ester: Ester.EV, doseMG: 4, timeH: startH - 3 * 365 * 24, extras: {} },
+        {
+            id: 'patch',
+            route: Route.patchApply,
+            ester: Ester.E2,
+            doseMG: 0,
+            timeH: startH - 12,
+            extras: { releaseRateUGPerDay: 100, patchWearH: 72 },
+        },
+    ];
+    const labs = [{ id: 'lab', timeH: startH + 10 / 60, concValue: 216.27, unit: 'pg/ml' as const }];
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.clock.install({ time: new Date(start - 20_000) });
+    await page.clock.pauseAt(new Date(start));
+    await seedStorage(
+        context,
+        baseStorage({
+            'app-show-prediction': 'true',
+            'hrt-weight': '70',
+            'hrt-cal-method': 'bayes',
+            'hrt-cal-history-mode': 'forward',
+            'hrt-events': JSON.stringify(events),
+            'hrt-lab-results': JSON.stringify(labs),
+        }),
+    );
+    await page.goto('/');
+    await expect(page.getByText('Ahead: no more doses')).toBeVisible();
+
+    // A single lab cannot change clearance, so in this fixture the fitted
+    // start must agree with the current estimate on both sides of the lab.
+    const recorded = runSimulation(events, 70)!;
+    const fit = computeCalibration(recorded, events, 70, labs, 'bayes', 'forward');
+    const labH = labs[0].timeH;
+    const expected = (t: number) => interpolateConcentration_E2(recorded, t)! * fit.factorFn(t);
+    expect(fit.kMul).toBe(1);
+
+    // The first dashed segment must not slope towards a future result either.
+    expect(await forecastAt(page, 12, 5 / 60)).toBeCloseTo(expected(startH + 5 / 60), 0);
+    await page.clock.fastForward(9 * 60_000);
+    await expect.poll(() => forecastAt(page, 12, 0)).toBeCloseTo(expected(labH - 1 / 60), 0);
+    await page.clock.fastForward(60_000);
+    await expect.poll(() => forecastAt(page, 12, 0)).toBeCloseTo(expected(labH), 0);
+});

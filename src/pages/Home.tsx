@@ -11,6 +11,7 @@ import {
     isT_LabUnit,
     CPA_MIN_NGML,
 } from '../../logic';
+import type { E2Projection } from '../domain/calibration';
 import ResultChart from '../components/ResultChart';
 import DoseHeatmap from '../components/DoseHeatmap';
 import DoseAdvisoryNotice from '../components/DoseAdvisory';
@@ -47,7 +48,7 @@ interface HomeProps {
     simulation: SimulationResult | null;
     /** The same model with the regimens' next doses added: what the chart draws, dashed, after "now". */
     simulationAhead: SimulationResult | null;
-    predictionE2?: number[];
+    predictionE2?: E2Projection;
     /** Whether the chart carries on past "now" at all (Settings, off by default). */
     showPrediction: boolean;
     /** Turns the prediction curve on or off from the chart's own header. */

@@ -19,6 +19,7 @@ import {
     isEstradiolEster,
     isUnmodelledDrug,
 } from '../../logic';
+import type { E2Projection } from '../domain/calibration';
 import { useHRTMode } from '../contexts/HRTModeContext';
 import { useElementSize } from '../hooks/useElementSize';
 import Segmented from './Segmented';
@@ -251,8 +252,8 @@ const ResultChart = ({
     onShowAheadChange?: (on: boolean) => void;
     /** `sim` run on with the doses `aheadBasis` expects; drawn in its place after "now". */
     ahead?: SimulationResult | null;
-    /** Fitted E2 samples on the projected schedule's time grid. */
-    predictionE2?: number[];
+    /** Fitted E2 samples, including any jumps at forward lab times. */
+    predictionE2?: E2Projection;
     aheadBasis?: AheadBasis;
     events: DoseEvent[];
     labResults?: LabResult[];
@@ -379,9 +380,7 @@ const ResultChart = ({
     );
     const fittedE2AtNow = useMemo(() => {
         if (!showAhead || !ahead || !predictionE2 || isTransmasc || primaryIsCPA) return null;
-        const { timeH } = ahead;
-        if (!timeH.length || nowH < timeH[0] || nowH > timeH[timeH.length - 1]) return null;
-        return interpolateConcentration_E2({ ...ahead, concPGmL_E2: predictionE2 }, nowH);
+        return predictionE2.atTime(nowH);
     }, [showAhead, ahead, predictionE2, isTransmasc, primaryIsCPA, nowH]);
 
     // Resample the simulation into the (time, primary, secondary) shape we
@@ -394,15 +393,16 @@ const ResultChart = ({
     const data = useMemo(() => {
         type Pt = { t: number; p: number | null; s: number | null; f: boolean };
         if (!sim || sim.timeH.length === 0) return [] as Pt[];
-        const point = (src: SimulationResult, i: number, projected: boolean): Pt => {
-            const h = src.timeH[i];
+        const point = (src: SimulationResult, i: number, fitted?: E2Projection): Pt => {
+            const h = fitted ? fitted.timeH[i] : src.timeH[i];
             const time = h * HOUR;
             const f = showAhead && h > nowH;
             if (isTransmasc) return { t: time, p: src.concNGdL_T?.[i] ?? 0, s: null, f };
-            const cpa = src.concPGmL_CPA[i] ?? 0;
-            if (primaryIsCPA) return { t: time, p: cpa, s: null, f };
-            const fitted = projected ? predictionE2?.[i] : undefined;
-            return { t: time, p: fitted ?? src.concPGmL_E2[i] * calibrationFn(h), s: hasSecondary ? cpa : null, f };
+            if (primaryIsCPA) return { t: time, p: src.concPGmL_CPA[i] ?? 0, s: null, f };
+            // Forward labs can add E2 points between the original CPA samples.
+            const cpa = hasSecondary && h !== src.timeH[i] ? interpolateConcentration_CPA(src, h) : src.concPGmL_CPA[i];
+            const p = fitted ? fitted.samples[i] : src.concPGmL_E2[i] * calibrationFn(h);
+            return { t: time, p, s: hasSecondary ? (cpa ?? 0) : null, f };
         };
         const out: Pt[] = [];
         for (let i = 0; i < sim.timeH.length; i++) {
@@ -410,12 +410,14 @@ const ResultChart = ({
                 if (sim.timeH[0] <= nowH) out.push({ t: now, p: nowVal, s: nowValS, f: false });
                 break;
             }
-            out.push(point(sim, i, false));
+            out.push(point(sim, i));
         }
         if (showAhead && ahead) {
             const endH = sim.timeH[sim.timeH.length - 1];
-            for (let i = 0; i < ahead.timeH.length && ahead.timeH[i] <= endH; i++) {
-                if (ahead.timeH[i] > nowH) out.push(point(ahead, i, true));
+            const fitted = isTransmasc || primaryIsCPA ? undefined : predictionE2;
+            const times = fitted?.timeH ?? ahead.timeH;
+            for (let i = 0; i < times.length && times[i] <= endH; i++) {
+                if (times[i] > nowH) out.push(point(ahead, i, fitted));
             }
         }
         return out;
@@ -738,7 +740,9 @@ const ResultChart = ({
             bestDiff = Infinity;
         for (let i = 0; i < data.length; i++) {
             const diff = Math.abs(data[i].t - time);
-            if (diff < bestDiff) {
+            // At a forward lab both limits share an x coordinate. Show the
+            // new fit from the lab time onward, the old one before it.
+            if (diff < bestDiff || (data[i].t === data[best].t && time >= data[i].t)) {
                 bestDiff = diff;
                 best = i;
             }
