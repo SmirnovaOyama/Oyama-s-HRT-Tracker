@@ -433,8 +433,8 @@
     {
       "id": "zhang2024_oral_ev_1mg_half_life",
       "tsValue": 13.862945871337041,
-      "pythonValue": 13.862943641027263,
-      "relativeDiff": 1.6088281663499217e-07,
+      "pythonValue": 13.862943641027261,
+      "relativeDiff": 1.6088281676312922e-07,
       "tolerance": 0.06,
       "passed": true,
       "pythonDetails": {}
@@ -610,8 +610,8 @@
     {
       "id": "rahimy1999_ec_5mg_terminal_half_life",
       "tsValue": 150.17172366502743,
-      "pythonValue": 150.1717194792401,
-      "relativeDiff": 2.787333880565454e-08,
+      "pythonValue": 150.17171947923998,
+      "relativeDiff": 2.787333956270011e-08,
       "tolerance": 0.06,
       "passed": true,
       "pythonDetails": {}
@@ -628,8 +628,8 @@
     {
       "id": "wiemeyer1986_en_10mg_half_life",
       "tsValue": 4086.587656854811,
-      "pythonValue": 4086.2139856958343,
-      "relativeDiff": 9.143842989639127e-05,
+      "pythonValue": 4086.2139856960302,
+      "relativeDiff": 9.143842984843045e-05,
       "tolerance": 0.06,
       "passed": true,
       "pythonDetails": {}
@@ -646,8 +646,8 @@
     {
       "id": "kuhnz1993_cpa_2mg_terminal_half_life",
       "tsValue": 43.26733764101077,
-      "pythonValue": 43.26743490691258,
-      "relativeDiff": 2.24801636650606e-06,
+      "pythonValue": 43.2674349069126,
+      "relativeDiff": 2.2480163669987223e-06,
       "tolerance": 0.06,
       "passed": true,
       "pythonDetails": {}
@@ -724,8 +724,8 @@
     {
       "id": "behre1999_tu_1000mg_half_life",
       "tsValue": 1209.2552146620624,
-      "pythonValue": 1209.2549272473047,
-      "relativeDiff": 2.3767915501815205e-07,
+      "pythonValue": 1209.2549272472977,
+      "relativeDiff": 2.3767916084701584e-07,
       "tolerance": 0.06,
       "passed": true,
       "pythonDetails": {}
