@@ -239,6 +239,8 @@ export interface CompleteBackupPreview {
     issues: string[];
     conflicts: string[];
     stats: { added: number; updated: number; skipped: number; removed: number };
+    /** The identities behind the counts, so equal counts cannot hide a changed merge. */
+    recordChanges: { path: string; addedIds: string[]; updatedIds: string[] }[];
     preferences: {
         values: PortablePreferences;
         ignored: string[];
@@ -1576,8 +1578,8 @@ const planDeletions = (
 
 interface CategoryMergePlan {
     merged: unknown[];
-    added: number;
-    updated: number;
+    addedIds: string[];
+    updatedIds: string[];
     skipped: number;
     clearedTombstoneIds: string[];
 }
@@ -1626,8 +1628,8 @@ const planCategoryMerge = (
 
     const clearedTombstoneIds: string[] = [];
     const conflicts: string[] = [];
-    let added = 0;
-    let updated = 0;
+    const addedIds: string[] = [];
+    const updatedIds: string[] = [];
     let skipped = 0;
 
     for (const record of incoming) {
@@ -1670,7 +1672,7 @@ const planCategoryMerge = (
         if (!existing) {
             merged.push(record);
             mergedIndexById.set(record.id, merged.length - 1);
-            added++;
+            addedIds.push(record.id);
             continue;
         }
         if (!kind) {
@@ -1694,7 +1696,7 @@ const planCategoryMerge = (
                 merged.push(record);
                 mergedIndexById.set(record.id, merged.length - 1);
             }
-            updated++;
+            updatedIds.push(record.id);
         } else if (incomingStamp < localStamp) {
             skipped++;
         } else if (canonical(record) === canonical(existing)) {
@@ -1707,7 +1709,7 @@ const planCategoryMerge = (
         }
     }
 
-    return { plan: { merged, added, updated, skipped, clearedTombstoneIds }, conflicts };
+    return { plan: { merged, addedIds, updatedIds, skipped, clearedTombstoneIds }, conflicts };
 };
 
 interface ModeReconcileResult {
@@ -1723,7 +1725,7 @@ interface BundleReconcileResult {
     modes: Record<ModeKey, ModeReconcileResult>;
     stats: CompleteBackupPreview['stats'];
     deletionImpact: CompleteBackupDeletionImpact[];
-    scalars: CompleteBackupScalarsPreview;
+    scalarPlan: ReturnType<typeof planScalars>;
 }
 
 const sameCalibration = (a: CompleteBackupCalibration, b: CompleteBackupCalibration): boolean =>
@@ -1861,22 +1863,25 @@ const planScalars = (
         }
     }
 
+    const localModel =
+        parsed.modelSettings || parsed.calibration
+            ? readModelSettingsFromStorage(context.storage, context.owner)
+            : undefined;
     let modelSettingsPlan: { action: ScalarPreviewAction; value: ModelSettings; stamp?: number } | undefined;
     if (parsed.modelSettings) {
-        const local = readModelSettingsFromStorage(context.storage, context.owner);
         const incomingAt = parsed.modelSettingsUpdatedAt ?? UNSTAMPED_SCALAR_AT;
-        const localAt = local?.at ?? UNSTAMPED_SCALAR_AT;
+        const localAt = localModel?.at ?? UNSTAMPED_SCALAR_AT;
         let action: ScalarPreviewAction;
         if (blocked.has('modelSettings') || blocked.has('calibration')) {
             action = 'blocked';
             blocked.add('modelSettings');
-        } else if (!local) {
+        } else if (!localModel) {
             action = 'added';
         } else if (incomingAt < localAt) {
             action = 'skipped';
         } else if (incomingAt > localAt) {
             action = 'updated';
-        } else if (canonical(local.value) === canonical(parsed.modelSettings)) {
+        } else if (canonical(localModel.value) === canonical(parsed.modelSettings)) {
             action = 'unchanged';
         } else {
             action = 'conflict';
@@ -1887,7 +1892,7 @@ const planScalars = (
             );
             blocked.add('modelSettings');
         }
-        preview.modelSettings = { action, current: local?.value, incoming: parsed.modelSettings };
+        preview.modelSettings = { action, current: localModel?.value, incoming: parsed.modelSettings };
         if (action === 'added' || action === 'updated') {
             modelSettingsPlan = { action, value: parsed.modelSettings, stamp: parsed.modelSettingsUpdatedAt };
         }
@@ -1896,13 +1901,16 @@ const planScalars = (
     // The compatibility copy must not override a losing or invalid model.
     if (blocked.has('modelSettings')) blocked.add('calibration');
     if (parsed.calibration) {
-        const current = calibrationFrom(context.active);
+        const active = calibrationFrom(context.active);
+        const current = localModel ? calibrationFrom(localModel.value) : active;
+        // Another tab can persist a calibration change before this view sees it.
+        const unchanged = sameCalibration(current, parsed.calibration) && sameCalibration(active, parsed.calibration);
         const modelAction = preview.modelSettings?.action;
         const action = blocked.has('calibration')
             ? 'blocked'
             : modelAction === 'skipped' || modelAction === 'unchanged'
               ? modelAction
-              : sameCalibration(current, parsed.calibration)
+              : unchanged
                 ? 'unchanged'
                 : 'overwrite';
         preview.calibration = { action, current, incoming: parsed.calibration };
@@ -1995,8 +2003,8 @@ const reconcileBundle = (parsed: ParsedBundle, context: CompleteBackupContext, n
                 }
                 categories[category] = result.plan;
                 conflicts.push(...result.conflicts);
-                added += result.plan.added;
-                updated += result.plan.updated;
+                added += result.plan.addedIds.length;
+                updated += result.plan.updatedIds.length;
                 skipped += result.plan.skipped;
             }
 
@@ -2014,8 +2022,8 @@ const reconcileBundle = (parsed: ParsedBundle, context: CompleteBackupContext, n
                     merged: local.filter(
                         record => !(isObject(record) && typeof record.id === 'string' && removedIds.has(record.id)),
                     ),
-                    added: 0,
-                    updated: 0,
+                    addedIds: [],
+                    updatedIds: [],
                     skipped: 0,
                     clearedTombstoneIds: [],
                 };
@@ -2077,7 +2085,7 @@ const reconcileBundle = (parsed: ParsedBundle, context: CompleteBackupContext, n
         modes,
         stats: { added, updated, skipped, removed },
         deletionImpact,
-        scalars: scalarPlan.preview,
+        scalarPlan,
     };
 };
 
@@ -2089,19 +2097,31 @@ const reconcileBundle = (parsed: ParsedBundle, context: CompleteBackupContext, n
 export function inspectCompleteBackupBundle(raw: unknown, context: CompleteBackupContext): CompleteBackupPreview {
     const now = context.now ?? Date.now();
     const parsed = parseBundle(raw, now);
+    return buildMergePreview(parsed, context, reconcileBundle(parsed, context, now));
+}
+
+function buildMergePreview(
+    parsed: ParsedBundle,
+    context: CompleteBackupContext,
+    reconciled: BundleReconcileResult,
+): CompleteBackupPreview {
     const counts: Record<ModeKey, BundleCounts> = { transfem: zeroCounts(), transmasc: zeroCounts() };
+    const recordChanges: CompleteBackupPreview['recordChanges'] = [];
 
     for (const mode of MODE_KEYS) {
         const block = parsed.modes[mode];
         for (const category of ARRAY_CATEGORIES) {
             const path = `${mode}.${category}`;
             counts[mode][category] = parsed.categoryCounts[path] ?? block?.[category]?.length ?? 0;
+            const plan = reconciled.modes[mode].categories[category];
+            if (plan && !reconciled.blocked.has(path) && (plan.addedIds.length || plan.updatedIds.length)) {
+                recordChanges.push({ path, addedIds: plan.addedIds, updatedIds: plan.updatedIds });
+            }
         }
         counts[mode].deletions =
             parsed.categoryCounts[`${mode}.deletions`] ?? (block?.deletions ? countTombstones(block.deletions) : 0);
     }
 
-    const reconciled = reconcileBundle(parsed, context, now);
     const ownTag = completeBackupAccountTag(context.owner);
 
     return {
@@ -2119,6 +2139,7 @@ export function inspectCompleteBackupBundle(raw: unknown, context: CompleteBacku
         issues: reconciled.issues,
         conflicts: reconciled.conflicts,
         stats: reconciled.stats,
+        recordChanges,
         preferences: parsed.preferences,
         calibration: parsed.calibration,
         weight: parsed.weight,
@@ -2130,7 +2151,7 @@ export function inspectCompleteBackupBundle(raw: unknown, context: CompleteBacku
         modelSettings: parsed.modelSettings,
         modelSettingsUpdatedAt: parsed.modelSettingsUpdatedAt,
         deletionImpact: reconciled.deletionImpact,
-        scalars: reconciled.scalars,
+        scalars: reconciled.scalarPlan.preview,
     };
 }
 
@@ -2155,6 +2176,7 @@ export function completeBackupPreviewFingerprint(preview: CompleteBackupPreview)
         issues: preview.issues,
         conflicts: preview.conflicts,
         stats: preview.stats,
+        recordChanges: preview.recordChanges,
         preferences: preview.preferences,
         calibration: preview.calibration,
         weight: preview.weight,
@@ -2176,7 +2198,9 @@ interface PlannedWrite {
 }
 
 /**
- * Merge the safe categories. Writes are snapshotted before the first write and
+ * When a confirmed preview is supplied, compare it with the very plan we
+ * will write. Return any changed preview for confirmation before writing.
+ * Writes are snapshotted before the first write and
  * rolled back if a later write throws. That rollback is application-level, not
  * a localStorage transaction; if restoring the snapshot also fails, the error
  * message says partial writes may have occurred.
@@ -2184,13 +2208,29 @@ interface PlannedWrite {
 export function mergeCompleteBackupBundleToStorage(
     raw: unknown,
     context: CompleteBackupContext,
-): CompleteBackupMergeResult {
+    confirmed: CompleteBackupPreview,
+): CompleteBackupMergeResult | { preview: CompleteBackupPreview };
+export function mergeCompleteBackupBundleToStorage(
+    raw: unknown,
+    context: CompleteBackupContext,
+): CompleteBackupMergeResult;
+export function mergeCompleteBackupBundleToStorage(
+    raw: unknown,
+    context: CompleteBackupContext,
+    confirmed?: CompleteBackupPreview,
+): CompleteBackupMergeResult | { preview: CompleteBackupPreview } {
     const now = context.now ?? Date.now();
     const parsed = parseBundle(raw, now);
-    if (parsed.errors.length > 0) {
+    if (!confirmed && parsed.errors.length > 0) {
         throw new Error(`Invalid complete backup: ${parsed.errors.join('; ')}`);
     }
     const reconciled = reconcileBundle(parsed, context, now);
+    if (confirmed) {
+        const preview = buildMergePreview(parsed, context, reconciled);
+        if (!preview.ok || completeBackupPreviewFingerprint(preview) !== completeBackupPreviewFingerprint(confirmed)) {
+            return { preview };
+        }
+    }
     const result: CompleteBackupMergeResult = {
         applied: [],
         blocked: [...reconciled.blocked],
@@ -2226,7 +2266,7 @@ export function mergeCompleteBackupBundleToStorage(
         result.modes[mode] = modeResult;
     }
 
-    const scalarPlan = planScalars(parsed, context, new Set(reconciled.blocked));
+    const { scalarPlan } = reconciled;
     if (scalarPlan.weight) {
         const key = nsFor(context.owner, 'weight');
         writes.push({ key, value: String(scalarPlan.weight.value) });
@@ -2236,7 +2276,7 @@ export function mergeCompleteBackupBundleToStorage(
         });
         result.weight = scalarPlan.weight.value;
         result.applied.push('weight');
-    } else if (reconciled.scalars.weight?.action === 'skipped') {
+    } else if (scalarPlan.preview.weight?.action === 'skipped') {
         result.skipped.push('weight');
     }
     if (scalarPlan.pkParams) {
@@ -2250,7 +2290,7 @@ export function mergeCompleteBackupBundleToStorage(
         });
         result.pkParams = scalarPlan.pkParams.value;
         result.applied.push('pkParams');
-    } else if (reconciled.scalars.pkParams?.action === 'skipped') {
+    } else if (scalarPlan.preview.pkParams?.action === 'skipped') {
         result.skipped.push('pkParams');
     }
     if (scalarPlan.birthYear) {
@@ -2264,7 +2304,7 @@ export function mergeCompleteBackupBundleToStorage(
         });
         result.birthYear = scalarPlan.birthYear.value;
         result.applied.push('birthYear');
-    } else if (reconciled.scalars.birthYear?.action === 'skipped') {
+    } else if (scalarPlan.preview.birthYear?.action === 'skipped') {
         result.skipped.push('birthYear');
     }
     if (scalarPlan.modelSettings) {
@@ -2283,10 +2323,10 @@ export function mergeCompleteBackupBundleToStorage(
         });
         result.modelSettings = scalarPlan.modelSettings.value;
         result.applied.push('modelSettings');
-    } else if (reconciled.scalars.modelSettings?.action === 'skipped') {
+    } else if (scalarPlan.preview.modelSettings?.action === 'skipped') {
         result.skipped.push('modelSettings');
     }
-    const calibration = reconciled.scalars.calibration;
+    const calibration = scalarPlan.preview.calibration;
     if (calibration?.action === 'overwrite') {
         if (!parsed.modelSettings) {
             writes.push({ key: nsFor(context.owner, 'cal-method'), value: calibration.incoming.method });

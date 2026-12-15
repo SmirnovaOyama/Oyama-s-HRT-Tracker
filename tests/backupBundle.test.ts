@@ -1313,6 +1313,30 @@ describe('complete backup bundle data layer', () => {
         expect(completeBackupPreviewFingerprint(first)).not.toBe(completeBackupPreviewFingerprint(second));
     });
 
+    it('requires a new preview when a different record would be updated with the same counts', () => {
+        const bundle = build(seed());
+        bundle.modes.transmasc = {
+            events: [tEvent('first', { updatedAt: 2000 }), tEvent('second', { updatedAt: 2000 })],
+        };
+        const target = new MemoryStorage();
+        const eventKey = key('transmasc', 'events');
+        const setDeviceEvents = (firstAt: number, secondAt: number) =>
+            target.setItem(
+                eventKey,
+                JSON.stringify([tEvent('first', { updatedAt: firstAt }), tEvent('second', { updatedAt: secondAt })]),
+            );
+
+        setDeviceEvents(1000, 3000);
+        const confirmed = inspectCompleteBackupBundle(bundle, context(target));
+        setDeviceEvents(3000, 1000);
+        const before = target.snapshot();
+        const result = mergeCompleteBackupBundleToStorage(bundle, context(target), confirmed);
+
+        expect(target.snapshot()).toBe(before);
+        if (!('preview' in result)) throw new Error('Expected a refreshed preview');
+        expect(result.preview.stats).toEqual(confirmed.stats);
+    });
+
     it('truncates long id lists with a +N more suffix', () => {
         expect(formatIds(['a', 'b', 'c', 'd', 'e', 'f', 'g'])).toBe('a, b, c, d, e, +2 more');
         expect(formatIds(['a'])).toBe('a');
@@ -1320,6 +1344,43 @@ describe('complete backup bundle data layer', () => {
 });
 
 describe('complete backup age-model settings round trip', () => {
+    it('requires calibration consent when stored settings differ from the active view and would be overwritten', () => {
+        const bundle = { ...build(seed()), modelSettingsUpdatedAt: NOW };
+        const target = seed();
+        const active = activeFrom(target, 'transfem');
+        target.setItem('hrt-cal-method', 'off');
+        target.setItem('hrt-model-settings-at', String(NOW - 1));
+
+        const preview = inspectCompleteBackupBundle(bundle, context(target, 'transfem', active));
+        expect(preview.scalars.modelSettings?.action).toBe('updated');
+        expect(preview.scalars.calibration).toMatchObject({
+            action: 'overwrite',
+            current: { method: 'off', historyMode: 'forward' },
+            incoming: { method: 'ekf', historyMode: 'forward' },
+        });
+    });
+
+    it('requires a new preview before writing when calibration becomes eligible at the clock-skew boundary', () => {
+        const bundle = { ...build(seed()), modelSettingsUpdatedAt: NOW + ALLOWED_CLOCK_SKEW_MS };
+        const target = new MemoryStorage();
+        target.setItem('hrt-cal-method', 'mipd');
+        target.setItem('hrt-model-settings-at', '2000');
+        const before = target.snapshot();
+        const confirmed = inspectCompleteBackupBundle(bundle, { ...context(target), now: NOW - 1 });
+        expect(confirmed.scalars.calibration?.action).toBe('blocked');
+
+        const changed = mergeCompleteBackupBundleToStorage(bundle, context(target), confirmed);
+        expect(target.snapshot()).toBe(before);
+        if (!('preview' in changed)) throw new Error('Expected a refreshed preview');
+        expect(changed.preview.scalars.calibration?.action).toBe('overwrite');
+
+        const result = mergeCompleteBackupBundleToStorage(bundle, context(target), changed.preview);
+        expect(result).not.toHaveProperty('preview');
+        expect(target.getItem('hrt-cal-method')).toBe('ekf');
+        expect(target.getItem('hrt-model-settings-at')).toBe(String(bundle.modelSettingsUpdatedAt));
+        expect(target.getItem(key('transfem', 'events'))).toContain('tf-e1');
+    });
+
     it.each([
         [1000, 'skipped', 'skipped'],
         [2000, 'conflict', 'blocked'],
