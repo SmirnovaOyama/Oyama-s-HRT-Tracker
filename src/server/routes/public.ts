@@ -271,17 +271,29 @@ export async function handlePublicRoutes(ctx: RequestContext): Promise<Response 
             });
         }
         const username = url.pathname.split('/').pop();
-        const genericNotFound = () => jsonError('NOT_FOUND', 'Not found', 404);
+        // Same empty response for an unknown account and a known account with
+        // no avatar. A 404 here told an unauthenticated caller which usernames
+        // exist.
+        const emptyAvatar = () =>
+            withSecurityHeaders(
+                new Response(null, {
+                    status: 204,
+                    headers: {
+                        'Access-Control-Allow-Origin': '*',
+                        'Cache-Control': 'no-store',
+                    },
+                }),
+            );
 
         try {
             const user = (await env.DB.prepare('SELECT id FROM users WHERE username = ?')
                 .bind(username)
                 .first()) as any;
             const userId = user ? user.id : username === 'Admin' ? 'admin' : null;
-            if (!userId) return genericNotFound();
+            if (!userId) return emptyAvatar();
 
             const object = await env.AVATAR_BUCKET.get(`hrt-tracker-user-avatar/${userId}`);
-            if (!object) return genericNotFound();
+            if (!object) return emptyAvatar();
 
             const headers = new Headers();
             object.writeHttpMetadata(headers);
@@ -289,7 +301,7 @@ export async function handlePublicRoutes(ctx: RequestContext): Promise<Response 
             headers.set('Cache-Control', 'public, max-age=3600');
             return withSecurityHeaders(new Response(object.body, { headers }));
         } catch (e) {
-            return genericNotFound();
+            return emptyAvatar();
         }
     }
 
