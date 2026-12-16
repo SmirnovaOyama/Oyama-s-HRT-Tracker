@@ -235,13 +235,11 @@ const Onboarding: React.FC<OnboardingProps> = ({
             value: 'transfem',
             labelKey: 'mode.transfem',
             descKey: 'onboarding.mode_transfem_desc',
-            doodle: Route.injection,
         },
         {
             value: 'transmasc',
             labelKey: 'mode.transmasc',
             descKey: 'onboarding.mode_transmasc_desc',
-            doodle: Route.gel,
         },
     ] as const;
 
@@ -305,14 +303,13 @@ const Onboarding: React.FC<OnboardingProps> = ({
             body: t('onboarding.mode_subtitle'),
             stage: () => (
                 <div className="w-full">
-                    {modeOptions.map(({ value, labelKey, descKey, doodle }) => (
+                    {modeOptions.map(({ value, labelKey, descKey }) => (
                         <button
                             key={value}
                             onClick={() => setMode(value)}
                             aria-pressed={mode === value}
                             className={`flex w-full items-center gap-3.5 py-4 text-start ${divider} last:border-b-0`}
                         >
-                            <Doodle name={doodle} />
                             <span className="min-w-0 flex-1">
                                 <span className={`block text-sm text-body ${mode === value ? 'font-semibold' : ''}`}>
                                     {t(labelKey)}
@@ -376,12 +373,10 @@ const Onboarding: React.FC<OnboardingProps> = ({
             body: t('onboarding.plan_subtitle'),
             list: true,
             stage: () => (
-                <div className="h-full w-full overflow-y-auto scrollbar-hide">
-                    {plan.length === 0 && (
-                        <div className="flex justify-center pt-2 pb-4">
-                            <Doodle name={isTransmasc ? Route.gel : Route.injection} size={4.5} />
-                        </div>
-                    )}
+                // Empty, the one button sits in the middle of the card rather than at its top.
+                <div
+                    className={`h-full w-full overflow-y-auto scrollbar-hide ${plan.length ? '' : 'flex flex-col justify-center'}`}
+                >
                     {plan.map(item => (
                         <div key={item.id} className={`flex items-center gap-3.5 py-3.5 ${divider}`}>
                             <Doodle name={item.route} />
