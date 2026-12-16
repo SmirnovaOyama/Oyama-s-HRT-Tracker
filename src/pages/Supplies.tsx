@@ -3,7 +3,12 @@ import { v4 as uuidv4 } from 'uuid';
 import { ChevronDown } from '../components/icons';
 import { DoseEvent, Ester, Route } from '../../logic';
 import { AddCancelLabel } from '../components/StableLabel';
-import PageHeader, { PAGE_COLUMN, headerAction, headerActionAccent } from '../components/PageHeader';
+import PageHeader, {
+    PAGE_COLUMN,
+    headerAction,
+    headerActionAccent,
+    headerButtonAccent,
+} from '../components/PageHeader';
 import CustomSelect from '../components/CustomSelect';
 import Segmented from '../components/Segmented';
 import { settingsSection } from '../components/SettingsListItem';
@@ -302,7 +307,7 @@ const Supplies: React.FC<SuppliesProps> = ({
                 onBack={onBack}
                 title={t('supplies.title')}
                 actions={
-                    <button type="button" onClick={() => setAdding(v => !v)} className={`${headerActionAccent}`}>
+                    <button type="button" onClick={() => setAdding(v => !v)} className={`${headerButtonAccent}`}>
                         <AddCancelLabel open={adding} add={t('supplies.add')} cancel={t('btn.cancel')} />
                     </button>
                 }

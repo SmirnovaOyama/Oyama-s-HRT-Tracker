@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { v4 as uuidv4 } from 'uuid';
 import { BODY_WEIGHT_KG_MAX, BODY_WEIGHT_KG_MIN, isPlausibleBodyWeightKG } from '../../logic';
-import PageHeader, { PAGE_COLUMN, headerActionAccent } from '../components/PageHeader';
+import PageHeader, { PAGE_COLUMN, headerButtonAccent } from '../components/PageHeader';
 import Odometer from '../components/Odometer';
 import Doodle from '../components/Doodle';
 import { useScrub } from '../components/scrub';
@@ -125,7 +125,7 @@ const JournalWeight = ({
                 actions={
                     <button
                         type="button"
-                        className={`${headerActionAccent} tap-target`}
+                        className={`${headerButtonAccent} tap-target`}
                         aria-expanded={adding}
                         onClick={() => {
                             setAdding(a => !a);

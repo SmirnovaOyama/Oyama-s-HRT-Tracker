@@ -93,7 +93,7 @@ const Search = ({ onOpenMed, onOpenKind }: { onOpenMed: (med: Med) => void; onOp
                 actions={
                     showCats ? (
                         // The cats sit by the page's title, as they sit by the reading on the journal.
-                        <span className="flex items-end gap-1 pe-2" aria-hidden="true">
+                        <span className="flex items-end gap-1" aria-hidden="true">
                             <PixelCat pose="donut" size={32} />
                             <PixelCat pose="loaf" size={32} />
                         </span>

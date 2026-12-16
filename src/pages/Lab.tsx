@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
-import PageHeader, { PAGE_COLUMN, headerActionAccent } from '../components/PageHeader';
+import PageHeader, { PAGE_COLUMN, headerButtonAccent } from '../components/PageHeader';
 import { ChevronRight } from '../components/icons';
 import {
     LabResult,
@@ -149,7 +149,7 @@ const Lab: React.FC<LabProps> = ({
                 actions={
                     <button
                         onClick={() => setIsQuickAddLabOpen(!isQuickAddLabOpen)}
-                        className={`${headerActionAccent}`}
+                        className={`${headerButtonAccent}`}
                     >
                         <AddCancelLabel open={isQuickAddLabOpen} add={t('lab.add_title')} cancel={t('btn.cancel')} />
                     </button>

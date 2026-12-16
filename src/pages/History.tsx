@@ -1,6 +1,11 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AddCancelLabel } from '../components/StableLabel';
-import PageHeader, { PAGE_COLUMN, headerAction } from '../components/PageHeader';
+import PageHeader, {
+    PAGE_COLUMN,
+    headerButton,
+    headerButtonAccent,
+    headerButtonDanger,
+} from '../components/PageHeader';
 import { Trash, Select, Repeat, ChevronDown } from '../components/icons';
 import Tick from '../components/Tick';
 import Switch from '../components/Switch';
@@ -27,14 +32,13 @@ const hoursNow = () => Date.now() / 3600000;
 
 const muted = 'text-[var(--text-muted)]';
 const on = 'text-[var(--text)]';
-const headerBtn = headerAction;
 
 // On a phone, Select and Select all are only their icon, and Delete only its
 // word. Spelled out in full they cut an English title to "Dose Hist…", and in
 // select mode to "D…" with the count wrapping under it, which grew the header
 // past the 5rem the day labels are pinned at. The rest comes back once there
 // is room, and an icon-only button keeps its words as its aria-label.
-const iconOnNarrow = 'max-sm:w-11 max-sm:justify-center max-sm:px-0';
+const iconOnNarrow = 'max-sm:w-8 max-sm:justify-center max-sm:px-0';
 const labelOnWide = 'max-sm:hidden';
 
 // The add form folds away over --duration-base. The saved row is looked for
@@ -562,7 +566,7 @@ const History: React.FC<HistoryProps> = ({
                                 type="button"
                                 onClick={toggleSelectAll}
                                 aria-label={t('timeline.select_all')}
-                                className={`${headerBtn} ${muted} ${iconOnNarrow} tap-target`}
+                                className={`${headerButton} ${iconOnNarrow} tap-target`}
                             >
                                 <Select size={15} strokeWidth={1.5} />
                                 <span className={labelOnWide}>{t('timeline.select_all')}</span>
@@ -571,7 +575,7 @@ const History: React.FC<HistoryProps> = ({
                                 type="button"
                                 onClick={handleDeleteSelected}
                                 disabled={!selectedIds.size}
-                                className={`${headerBtn} text-[var(--danger)] disabled:opacity-40 tap-target`}
+                                className={`${headerButtonDanger} tap-target`}
                             >
                                 <Trash size={15} strokeWidth={1.5} className={labelOnWide} />
                                 <span>
@@ -579,11 +583,7 @@ const History: React.FC<HistoryProps> = ({
                                     {selectedIds.size ? ` (${selectedIds.size})` : ''}
                                 </span>
                             </button>
-                            <button
-                                type="button"
-                                onClick={exitSelectMode}
-                                className={`${headerBtn} ${muted} tap-target`}
-                            >
+                            <button type="button" onClick={exitSelectMode} className={`${headerButton} tap-target`}>
                                 <span>{t('btn.cancel')}</span>
                             </button>
                         </>
@@ -594,7 +594,7 @@ const History: React.FC<HistoryProps> = ({
                                     type="button"
                                     onClick={enterSelectMode}
                                     aria-label={t('timeline.select')}
-                                    className={`${headerBtn} ${muted} ${iconOnNarrow} tap-target`}
+                                    className={`${headerButton} ${iconOnNarrow} tap-target`}
                                 >
                                     <Select size={15} strokeWidth={1.5} />
                                     <span className={labelOnWide}>{t('timeline.select')}</span>
@@ -604,7 +604,7 @@ const History: React.FC<HistoryProps> = ({
                                 type="button"
                                 onClick={() => (isQuickAddOpen ? closeQuickAdd() : setIsQuickAddOpen(true))}
                                 aria-expanded={isQuickAddOpen}
-                                className={`${headerBtn} text-[var(--accent-ink)] tap-target`}
+                                className={`${headerButtonAccent} tap-target`}
                             >
                                 <AddCancelLabel
                                     open={isQuickAddOpen}

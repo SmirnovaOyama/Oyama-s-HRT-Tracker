@@ -9,7 +9,7 @@ import {
     type DoseEvent,
     type SimulationResult,
 } from '../../logic';
-import PageHeader, { PAGE_COLUMN, headerActionAccent } from '../components/PageHeader';
+import PageHeader, { PAGE_COLUMN, headerButtonAccent } from '../components/PageHeader';
 import { Molecule, Formula, useStructure } from '../components/Molecule';
 import LevelRail from '../components/LevelRail';
 import Segmented from '../components/Segmented';
@@ -202,7 +202,7 @@ const Medication = ({
                 actions={
                     <button
                         type="button"
-                        className={`${headerActionAccent} tap-target`}
+                        className={`${headerButtonAccent} tap-target`}
                         onClick={() => onLog(r, med.id, amount)}
                     >
                         <Plus size={16} />

@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Route, type DoseEvent, type Ester } from '../../logic';
-import PageHeader, { PAGE_COLUMN, headerActionAccent } from '../components/PageHeader';
+import PageHeader, { PAGE_COLUMN, headerButtonAccent } from '../components/PageHeader';
 import Segmented from '../components/Segmented';
 import DoseHeatmap from '../components/DoseHeatmap';
 import { StackedBars, type Bucket } from '../components/StackedBars';
@@ -170,7 +170,7 @@ const JournalStats = ({
                         : t('timeline.records_n').replace('{n}', String(events.length))
                 }
                 actions={
-                    <button type="button" className={`${headerActionAccent} tap-target`} onClick={onLog}>
+                    <button type="button" className={`${headerButtonAccent} tap-target`} onClick={onLog}>
                         <Plus size={16} />
                         {t('med.log')}
                     </button>
