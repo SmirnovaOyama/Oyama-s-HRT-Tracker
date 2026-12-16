@@ -10,7 +10,6 @@ import {
     COMPLETE_BACKUP_FORMAT,
     classifyCompleteBackupOutcome,
     completeBackupPreviewFingerprint,
-    type CompleteBackupMergeResult,
     type CompleteBackupPreview,
     type PortablePreferences,
 } from '../utils/backupBundle';
@@ -142,14 +141,19 @@ export const useBackupActions = ({
                 console.warn('Complete backup preview:', { issues: preview.issues, conflicts: preview.conflicts });
             }
 
-            const run = () => {
-                let result: CompleteBackupMergeResult;
+            const run = (confirmed: CompleteBackupPreview) => {
+                let result: ReturnType<typeof data.applyCompleteBackupBundle>;
                 try {
-                    result = completeBackupRef.current.apply(parsed);
+                    result = completeBackupRef.current.apply(parsed, confirmed);
                 } catch (err) {
                     console.error(err);
                     showDialog('alert', describeCompleteBackupFailure(err, t));
                     resolve(false);
+                    return;
+                }
+                if ('preview' in result) {
+                    if (result.preview.ok) openPreview(result.preview);
+                    else rejectUnreadable(result.preview);
                     return;
                 }
                 const outcome = classifyCompleteBackupOutcome(result);
@@ -163,9 +167,12 @@ export const useBackupActions = ({
                     'confirm',
                     describeCompleteBackupPreview(current, { t, lang, user }),
                     () => {
-                        // The active arrays can change while a dialog is open.
-                        // Recompute at confirm time; if the visible outcome
-                        // changed, show it again instead of applying stale consent.
+                        // Apply checks the confirmed preview against the actual write plan.
+                        if (current.scalars.calibration?.action !== 'overwrite') {
+                            run(current);
+                            return;
+                        }
+                        // Check before asking for separate calibration consent too.
                         const latest = completeBackupRef.current.preview(parsed);
                         if (!latest.ok) {
                             rejectUnreadable(latest);
@@ -175,33 +182,12 @@ export const useBackupActions = ({
                             openPreview(latest);
                             return;
                         }
-                        if (latest.scalars.calibration?.action !== 'overwrite') {
-                            run();
-                            return;
-                        }
-                        // Calibration changes how PK estimates are interpreted.
-                        // It gets its own explicit confirmation instead of
-                        // riding on the merge. Apply re-previews again, so a
-                        // change during this dialog cannot bypass the latest
-                        // conflict/block decisions.
-                        showDialog(
-                            'confirm',
-                            t('import.bundle_calibration_confirm'),
-                            () => {
-                                const finalPreview = completeBackupRef.current.preview(parsed);
-                                if (!finalPreview.ok) {
-                                    rejectUnreadable(finalPreview);
-                                    return;
-                                }
-                                run();
-                            },
-                            {
-                                danger: true,
-                                title: t('import.bundle_calibration_confirm_title'),
-                                confirmLabel: t('import.bundle_calibration_confirm_btn'),
-                                onCancel: () => resolve(false),
-                            },
-                        );
+                        showDialog('confirm', t('import.bundle_calibration_confirm'), () => run(latest), {
+                            danger: true,
+                            title: t('import.bundle_calibration_confirm_title'),
+                            confirmLabel: t('import.bundle_calibration_confirm_btn'),
+                            onCancel: () => resolve(false),
+                        });
                     },
                     {
                         // A merge that only adds records is not a red-button

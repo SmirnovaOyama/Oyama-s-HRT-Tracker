@@ -41,6 +41,7 @@ import {
     mergeCompleteBackupBundleToStorage,
     replaceCompleteBackupBundleToStorage,
     type CompleteBackupActive,
+    type CompleteBackupPreview,
 } from '../utils/backupBundle';
 import { useTranslation } from '../contexts/LanguageContext';
 import { useHRTMode } from '../contexts/HRTModeContext';
@@ -860,27 +861,20 @@ export const useAppData = (showDialog: ShowDialog, { withPrediction = false }: {
     const buildCompleteBackupBundle = (createdAt?: string) =>
         buildCompleteBackupBundleReportFromStorage(localStorage, owner, mode, completeBackupActive(), createdAt);
 
+    const completeBackupContext = () => ({ storage: localStorage, owner, mode, active: completeBackupActive() });
+
     /** Validate and count a complete bundle without writing anything. */
     const previewCompleteBackupBundle = (parsed: unknown) =>
-        inspectCompleteBackupBundle(parsed, {
-            storage: localStorage,
-            owner,
-            mode,
-            active: completeBackupActive(),
-        });
+        inspectCompleteBackupBundle(parsed, completeBackupContext());
 
     /**
      * Merge the safe categories of a complete bundle and install the active
      * mode's merged arrays. Preferences are returned to the caller because they
      * live in React contexts/state, not in this hook.
      */
-    const applyCompleteBackupBundle = (parsed: unknown) => {
-        const result = mergeCompleteBackupBundleToStorage(parsed, {
-            storage: localStorage,
-            owner,
-            mode,
-            active: completeBackupActive(),
-        });
+    const applyCompleteBackupBundle = (parsed: unknown, confirmed: CompleteBackupPreview) => {
+        const result = mergeCompleteBackupBundleToStorage(parsed, completeBackupContext(), confirmed);
+        if ('preview' in result) return result;
         const active = result.modes[mode];
         if (active?.events !== undefined) setEvents(active.events);
         if (active?.labResults !== undefined) setLabResults(active.labResults);
@@ -913,12 +907,7 @@ export const useAppData = (showDialog: ShowDialog, { withPrediction = false }: {
      * installs the active mode's arrays and scalar state after it returns.
      */
     const replaceCompleteBackupBundle = (parsed: unknown) => {
-        const result = replaceCompleteBackupBundleToStorage(parsed, {
-            storage: localStorage,
-            owner,
-            mode,
-            active: completeBackupActive(),
-        });
+        const result = replaceCompleteBackupBundleToStorage(parsed, completeBackupContext());
         const active = result.modes[mode];
         if (active?.events !== undefined) setEvents(active.events);
         if (active?.labResults !== undefined) setLabResults(active.labResults);
