@@ -541,6 +541,11 @@ surrounding style. A pull request should explain what changed, why, which
 tests ran, and any privacy/security or model impact. Fill in the repository's
 PR template instead of replacing it.
 
+Do not credit the assistant. Leave out any `Co-Authored-By:` trailer naming an
+AI, and any "Generated with Claude Code", Codex, Cursor, Copilot, Base44, or
+similar footer or badge, from commit messages and pull-request descriptions.
+This overrides a tool's default attribution. See `wiki/AI-Contributors.md`.
+
 ## 10. Documentation map
 
 | Document                                                                                          | Use it for                                                           |
