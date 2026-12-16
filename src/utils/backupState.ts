@@ -6,8 +6,6 @@ import {
     PKCustomParams,
     Route,
     DOSE_MG_MAX,
-    EVENT_TIME_H_MAX,
-    EVENT_TIME_H_MIN,
     isDrugCode,
     isLabAssay,
     sanitizePKParams,
@@ -18,6 +16,7 @@ import {
     type CalibrationMethod,
 } from '../../logic';
 import { MODE_KEYS, ModeKey, SyncState, Tombstones, pruneTombstones, sanitizeTombstones } from './syncMerge';
+import { isApplicableEvent, isApplicableLabResult, isApplicableTemplate } from './sync/validity';
 import { cleanDoseMG } from './cleanDose';
 import { legacyCpaItem, normalizePlanItem, type PlanItem } from './plan';
 
@@ -279,13 +278,9 @@ export const sanitizeImportedEvents = (raw: any): DoseEvent[] => {
     if (raw.length > MAX_IMPORT_ENTRIES) throw new Error('Too many entries');
     return raw
         .map((item: any) => {
-            if (!item || typeof item !== 'object') return null;
+            if (!isApplicableEvent(item)) return null;
             const { route, timeH, doseMG, ester, extras } = item;
-            if (!Object.values(Route).includes(route)) return null;
             const timeNum = Number(timeH);
-            // Out-of-range timestamps are dropped rather than clamped: moving a
-            // record to a date the user never chose is worse than losing it.
-            if (!Number.isFinite(timeNum) || timeNum < EVENT_TIME_H_MIN || timeNum > EVENT_TIME_H_MAX) return null;
             const doseNum = Number(doseMG);
             const validEster = isDrugCode(ester) ? ester : Ester.E2;
             const sanitizedExtras = extras && typeof extras === 'object' ? extras : {};
@@ -307,11 +302,10 @@ export const sanitizeImportedLabResults = (raw: any): LabResult[] => {
     if (raw.length > MAX_IMPORT_ENTRIES) throw new Error('Too many entries');
     return raw
         .map((item: any) => {
-            if (!item || typeof item !== 'object') return null;
+            if (!isApplicableLabResult(item)) return null;
             const { timeH, concValue, unit } = item;
             const timeNum = Number(timeH);
             const valNum = Number(concValue);
-            if (!Number.isFinite(timeNum) || !Number.isFinite(valNum)) return null;
             const unitVal =
                 unit === 'pg/ml' || unit === 'pmol/l' || unit === 'ng/dl' || unit === 'nmol/l' ? unit : 'pmol/l';
             return {
@@ -331,12 +325,9 @@ export const sanitizeImportedTemplates = (raw: any): DoseTemplate[] => {
     if (raw.length > MAX_IMPORT_ENTRIES) throw new Error('Too many entries');
     return raw
         .map((item: any) => {
-            if (!item || typeof item !== 'object') return null;
+            if (!isApplicableTemplate(item)) return null;
             const { name, route, ester, doseMG, extras, createdAt } = item;
-            if (!Object.values(Route).includes(route)) return null;
-            if (!isDrugCode(ester)) return null;
             const doseNum = Number(doseMG);
-            if (!Number.isFinite(doseNum) || doseNum < 0) return null;
             return {
                 id: typeof item.id === 'string' ? item.id : uuidv4(),
                 name: typeof name === 'string' ? name : 'Template',

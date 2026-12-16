@@ -4,7 +4,7 @@ import type { SyncState } from '../src/utils/syncMerge';
 
 const NOW = TOMBSTONE_TTL_MS + 10_000;
 
-const event = (id: string, updatedAt: number) => ({
+const event = (id: string, updatedAt: number, overrides: Record<string, unknown> = {}) => ({
     id,
     route: 'injection',
     ester: 'EV',
@@ -12,13 +12,14 @@ const event = (id: string, updatedAt: number) => ({
     timeH: 100,
     extras: {},
     updatedAt,
+    ...overrides,
 });
 
-const withEvent = (id: string, updatedAt: number): SyncState =>
+const withEvent = (id: string, updatedAt: number, overrides: Record<string, unknown> = {}): SyncState =>
     normalizeSyncState({
         modes: {
             transfem: {
-                events: [event(id, updatedAt)],
+                events: [event(id, updatedAt, overrides)],
                 labResults: [],
                 doseTemplates: [],
                 deletions: { events: {}, labResults: {}, doseTemplates: {} },
@@ -82,5 +83,26 @@ describe('sync tombstone merge', () => {
             expect(result.merged.modes.transfem.events.map(item => item.id)).toEqual(['e1']);
             expect(Object.hasOwn(result.merged.modes.transfem.deletions.events, 'e1')).toBe(false);
         }
+    });
+
+    it('keeps the tombstone when the newer record would be dropped as invalid', () => {
+        for (const overrides of [{ route: 'not-a-route' }, { timeH: -1 }]) {
+            for (const [local, remote] of [
+                [withDeletion('e1', NOW - 1000), withEvent('e1', NOW - 500, overrides)],
+                [withEvent('e1', NOW - 500, overrides), withDeletion('e1', NOW - 1000)],
+            ]) {
+                const result = mergeSyncStates(local, remote, NOW);
+                expect(result.merged.modes.transfem.events).toEqual([]);
+                expect(result.merged.modes.transfem.deletions.events.e1).toBe(NOW - 1000);
+            }
+        }
+    });
+
+    it('keeps the tombstone when an invalid copy beats a valid one', () => {
+        const local = withEvent('e1', NOW - 800);
+        local.modes.transfem.deletions.events.e1 = NOW - 1000;
+        const result = mergeSyncStates(local, withEvent('e1', NOW - 500, { timeH: -1 }), NOW);
+        expect(result.merged.modes.transfem.events).toEqual([]);
+        expect(result.merged.modes.transfem.deletions.events.e1).toBe(NOW - 1000);
     });
 });
