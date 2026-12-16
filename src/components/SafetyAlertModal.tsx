@@ -71,36 +71,32 @@ export default function SafetyAlertModal({
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="safety-alert-title"
-                className="glass relative max-h-[90vh] w-full max-w-[var(--modal-width)] overflow-y-auto rounded-2xl p-5 pt-12 shadow-xl"
+                className="relative max-h-[90vh] w-full max-w-[var(--modal-width)] overflow-y-auto rounded-[var(--radius-xl)] border-(length:--hairline) border-[var(--border)] bg-[var(--surface)] p-6 shadow-xl"
                 onClick={event => event.stopPropagation()}
             >
                 <button
                     ref={closeRef}
                     type="button"
-                    className="tap-target absolute end-1 top-1 flex items-center justify-center rounded-full text-[var(--text-muted)]"
+                    className="tap-target absolute end-3 top-3 flex size-8 items-center justify-center rounded-full text-[var(--text-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)]"
                     aria-label={t('safety.modal.close')}
                     onClick={onClose}
                 >
                     <Close size={16} strokeWidth={1.75} />
                 </button>
 
-                <h2 id="safety-alert-title" className="text-lg font-semibold">
+                <h2 id="safety-alert-title" className="pe-8 text-lg font-semibold">
                     {alert.kind === 'cumulative_dose'
                         ? t('safety.modal.title_cumulative')
                         : t('safety.modal.title_extreme')}
                 </h2>
                 <p className="mt-3 text-sm text-[var(--text-muted)]">{t('safety.modal.body')}</p>
 
-                <button
-                    type="button"
-                    className="mt-5 w-full rounded-xl bg-[var(--accent)] px-4 py-3 font-medium text-[var(--accent-ink)]"
-                    onClick={onClose}
-                >
+                <button type="button" className="btn-primary mt-5 w-full" onClick={onClose}>
                     {t('safety.modal.close')}
                 </button>
                 <button
                     type="button"
-                    className="mt-3 w-full text-center text-xs text-[var(--text-muted)] underline"
+                    className="mt-3 w-full py-1 text-center text-xs text-[var(--text-muted)] underline hover:text-[var(--text)]"
                     onClick={onOpenSettings}
                 >
                     {t('safety.modal.disable_hint')}
