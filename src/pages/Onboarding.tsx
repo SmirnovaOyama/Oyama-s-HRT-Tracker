@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Check, Close, Plus } from '../components/icons';
-import { BODY_WEIGHT_KG_MAX, BODY_WEIGHT_KG_MIN, ExtraKey, Route, isPlausibleBodyWeightKG } from '../../logic';
+import { BODY_WEIGHT_KG_MAX, BODY_WEIGHT_KG_MIN, ExtraKey, Route, isPlausibleBodyWeightKG } from '../domain';
 import PixelCat from '../components/PixelCat';
 import Doodle from '../components/Doodle';
 import PlanWizard from '../components/PlanWizard';

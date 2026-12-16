@@ -26,7 +26,7 @@ import {
     type VotePublic,
     type VoteSubmitResponse,
     type VoteTally,
-} from '../../communityVote';
+} from '../shared/communityVote';
 
 const REFRESH_INTERVAL_MS = 30_000;
 

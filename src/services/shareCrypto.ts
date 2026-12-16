@@ -1,5 +1,5 @@
-import { HRTMode } from '../../logic';
-import { EncryptedShareSnapshot, sanitizeShareSnapshot } from '../../shareSnapshotSchema';
+import { HRTMode } from '../domain';
+import { EncryptedShareSnapshot, sanitizeShareSnapshot } from '../shared/shareSnapshotSchema';
 import { aesGcmDecrypt, aesGcmEncrypt, randomBytes } from '../utils/cryptoCompat';
 import { MAX_DECOMPRESSED_SHARE_BYTES, decompressGzipWithLimit, pipeThrough } from './boundedDecompression';
 

@@ -1,5 +1,5 @@
 import React from 'react';
-import type { CalibrationMethod } from '../../logic';
+import type { CalibrationMethod } from '../domain';
 
 const WASH = 'fill-[var(--illustration-wash)]';
 

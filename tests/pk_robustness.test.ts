@@ -9,7 +9,7 @@ import {
     hctStep,
     interpolateConcentration_T,
     runSimulation,
-} from '../logic';
+} from '../src/domain';
 import { BW, NOW_H, regimen } from './helpers';
 
 function rand(min: number, max: number): number {

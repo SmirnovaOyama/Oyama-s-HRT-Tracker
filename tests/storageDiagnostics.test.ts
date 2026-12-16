@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Ester, Route } from '../logic';
+import { Ester, Route } from '../src/domain';
 import { buildStorageDiagnosticsExport, collectStorageDiagnostics } from '../src/utils/storageDiagnostics';
 import { MemoryStorage } from './memoryStorage';
 

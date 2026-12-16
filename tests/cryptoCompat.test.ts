@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { decryptCloudPayload, decryptData, deriveCloudKey, encryptCloudPayload, encryptData } from '../logic';
+import { decryptCloudPayload, decryptData, deriveCloudKey, encryptCloudPayload, encryptData } from '../src/domain';
 import {
     decryptShareSnapshot,
     encryptShareSnapshot,

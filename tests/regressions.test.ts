@@ -22,7 +22,7 @@ import {
     sanitizePKParams,
     sublingualHoldFromTheta,
     sublingualThetaFromHold,
-} from '../logic';
+} from '../src/domain';
 import { BW, NOW_H, VD_E2_ML, dose, lab, regimen, relErr, scan } from './helpers';
 
 const E2 = interpolateConcentration_E2;

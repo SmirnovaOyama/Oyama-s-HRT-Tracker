@@ -15,7 +15,7 @@
  * tables in Algorithm Explanation §18.
  */
 import { describe, expect, it } from 'vitest';
-import { DoseEvent, Ester, ExtraKey, Route, runSimulation } from '../logic';
+import { DoseEvent, Ester, ExtraKey, Route, runSimulation } from '../src/domain';
 import {
     BindingParams,
     DEFAULT_BINDING,
@@ -24,7 +24,7 @@ import {
     ShbgModel,
     exposureOver,
     freeEstradiol,
-} from '../shbg';
+} from '../src/domain/shbg';
 import { BW, NOW_H, regimen } from './helpers';
 
 const DAY = 24;

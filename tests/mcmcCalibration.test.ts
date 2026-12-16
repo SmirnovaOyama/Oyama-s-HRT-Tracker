@@ -8,7 +8,7 @@ import {
     computeCalibration,
     interpolateConcentration_E2,
     runSimulation,
-} from '../logic';
+} from '../src/domain';
 import { fitCalibration } from '../src/domain/calibration';
 import { e2RouteCurves } from '../src/domain/calibration/routeCurves';
 import { splitRHat } from '../src/domain/calibration/mcmc';

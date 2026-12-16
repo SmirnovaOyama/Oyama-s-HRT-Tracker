@@ -1,5 +1,5 @@
-import { decryptCloudPayload, deriveCloudKey, encryptCloudPayload } from '../../logic';
-import { readBackupEnvelope } from '../../backupEnvelope';
+import { decryptCloudPayload, deriveCloudKey, encryptCloudPayload } from '../domain';
+import { readBackupEnvelope } from '../shared/backupEnvelope';
 
 /**
  * Fired when this device gains (or changes) the key that decrypts cloud

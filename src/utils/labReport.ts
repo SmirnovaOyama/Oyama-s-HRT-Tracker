@@ -6,7 +6,7 @@ import {
     labDoseContext,
     labInModelUnit,
     rawModelAtLab,
-} from '../../logic';
+} from '../domain';
 import { fill } from './regimenText';
 
 type T = (key: string) => string;

@@ -1,7 +1,7 @@
 import React, { useId, useState } from 'react';
 import Stepper from './Stepper';
 import { SL_HOLD_MAX, SL_HOLD_MIN } from '../utils/plan';
-import { sublingualThetaFromHold } from '../../logic';
+import { sublingualThetaFromHold } from '../domain';
 
 /**
  * A sublingual hold time typed in for a plan item, as the dose form takes one:

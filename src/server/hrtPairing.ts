@@ -11,10 +11,10 @@
 import bcrypt from 'bcryptjs';
 import { SignJWT } from 'jose';
 import { readSmallJsonBody } from './requestInput';
-import { passwordCheckAllowed } from './src/server/rateLimit';
-import { checkReauth } from './src/server/stepUp';
+import { passwordCheckAllowed } from './rateLimit';
+import { checkReauth } from './stepUp';
 import type { Env } from './worker';
-import { isMemorialAccount } from './src/server/userHelpers';
+import { isMemorialAccount } from './userHelpers';
 import { b64decode, b64encode, constantTimeEqual, error, json, nowSeconds, randomHex, sha256Hex } from './workerUtil';
 
 const PAIR_TTL_SECONDS = 300;

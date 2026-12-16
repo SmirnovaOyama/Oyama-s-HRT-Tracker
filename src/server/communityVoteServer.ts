@@ -18,7 +18,7 @@ import {
     type VotePublic,
     type VoteSubmitResponse,
     type VoteTally,
-} from './communityVote';
+} from '../shared/communityVote';
 import { readSmallJsonBody } from './requestInput';
 
 /** The only binding these handlers use; keeps this module independent of worker.ts. */

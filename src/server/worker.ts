@@ -1,6 +1,6 @@
 import { SignJWT, jwtVerify } from 'jose';
 import bcrypt from 'bcryptjs';
-import { MAX_CLOUD_BACKUP_BYTES } from './backupPolicy';
+import { MAX_CLOUD_BACKUP_BYTES } from '../shared/backupPolicy';
 import { getContent, listContent, storeContent } from './contentStore';
 import { addToolLoginFields, handleToolProtected } from './toolApi';
 import { handleHrtWeb, hrtDeviceMatchesToken, sweepHrtPairing } from './hrtPairing';
@@ -10,15 +10,15 @@ import {
     isJsonObject,
     sanitizeEncryptedShareSnapshot,
     sanitizeShareSnapshot,
-} from './shareSnapshotSchema';
-import { passwordStrength } from './passwordStrength';
-import { validateUsername, validatePassword, reservedForAdmin } from './src/server/validation';
+} from '../shared/shareSnapshotSchema';
+import { passwordStrength } from '../shared/passwordStrength';
+import { validateUsername, validatePassword, reservedForAdmin } from './validation';
 import { getClientIP, MAX_JSON_BODY_BYTES, readSmallJsonBody } from './requestInput';
 import { sha256Hex } from './workerUtil';
-import { MAX_SHARE_EXPIRY_MS } from './shareExpiry';
-import { timingSafeEqual } from './src/server/security';
-import { adminCredentialBinding, signLoginDevicePass, loginDevicePassValid } from './src/server/loginDevice';
-import { sanitizeWrappedShareKey, sweepExpiredShares } from './src/server/shareHelpers';
+import { MAX_SHARE_EXPIRY_MS } from '../shared/shareExpiry';
+import { timingSafeEqual } from './security';
+import { adminCredentialBinding, signLoginDevicePass, loginDevicePassValid } from './loginDevice';
+import { sanitizeWrappedShareKey, sweepExpiredShares } from './shareHelpers';
 import {
     MAX_ACTIVE_SHARES_PER_USER,
     MAX_EXPIRED_SHARE_TOMBSTONES_PER_USER,
@@ -27,22 +27,22 @@ import {
     MAX_SHARE_REQUEST_BYTES,
     MAX_WRAPPED_SHARE_KEY_BYTES,
     shareOriginFor,
-} from './src/server/shareConstants';
+} from './shareConstants';
 import { ensureCommunityVoteSchema, handleCommunityVoteMe, handleCommunityVoteSubmit } from './communityVoteServer';
-import { logDeletion } from './src/server/userHelpers';
-import { handlePublicRoutes } from './src/server/routes/public';
-import { handleSessionsRoute } from './src/server/routes/sessions';
-import { handleTwoFactorRoute } from './src/server/routes/twoFactor';
-import { handlePasskeysRoute } from './src/server/routes/passkeys';
-import { handleAdminRoute } from './src/server/routes/admin';
-import { handleUserProfileRoute } from './src/server/routes/userProfile';
-import { handleContentRoute } from './src/server/routes/content';
-import { handleSharesRoute } from './src/server/routes/shares';
-import { handleAuthRoute } from './src/server/routes/auth';
-import { handleSharesAccessRoute } from './src/server/routes/sharesAccess';
+import { logDeletion } from './userHelpers';
+import { handlePublicRoutes } from './routes/public';
+import { handleSessionsRoute } from './routes/sessions';
+import { handleTwoFactorRoute } from './routes/twoFactor';
+import { handlePasskeysRoute } from './routes/passkeys';
+import { handleAdminRoute } from './routes/admin';
+import { handleUserProfileRoute } from './routes/userProfile';
+import { handleContentRoute } from './routes/content';
+import { handleSharesRoute } from './routes/shares';
+import { handleAuthRoute } from './routes/auth';
+import { handleSharesAccessRoute } from './routes/sharesAccess';
 
-import type { Env } from './src/server/env';
-export type { Env } from './src/server/env';
+import type { Env } from './env';
+export type { Env } from './env';
 
 // Rate limiting through the Workers Rate Limiting binding: enforced at the
 // edge, in memory, with no storage behind it. This used to be a table in D1,
@@ -56,14 +56,9 @@ export type { Env } from './src/server/env';
 // class matches is used. A missing binding is a configuration hole, logged once
 // per isolate; local and self-hosted instances fall back to a per-isolate memory
 // limiter instead of disabling throttling. A binding error denies the request.
-import { checkRateLimit } from './src/server/rateLimit';
-import {
-    allowedPasskeyOrigins,
-    b64urlEncode,
-    resolvePasskeyOrigin,
-    verifyPasskeyAssertion,
-} from './src/server/webauthn';
-import { consumeTOTP, hmacSha256Hex, verifyAndConsumeBackupCode } from './src/server/totp';
+import { checkRateLimit } from './rateLimit';
+import { allowedPasskeyOrigins, b64urlEncode, resolvePasskeyOrigin, verifyPasskeyAssertion } from './webauthn';
+import { consumeTOTP, hmacSha256Hex, verifyAndConsumeBackupCode } from './totp';
 
 /**
  * Every endpoint that bcrypt-compares the account password shares one
@@ -299,13 +294,7 @@ const LIVE_SESSION_SQL = `created_at > ?1 - ${SESSION_JWT_LIFETIME_SECONDS} AND 
 // anything else is dropped on write, so the column never accumulates keys no
 // client will ever read.
 
-import {
-    MAX_NOTICE_BODY,
-    NOTICE_COLUMNS,
-    NOTICE_LANGS,
-    type SiteNoticeRow,
-    serializeNotice,
-} from './src/server/notice';
+import { MAX_NOTICE_BODY, NOTICE_COLUMNS, NOTICE_LANGS, type SiteNoticeRow, serializeNotice } from './notice';
 
 // --- Dosage share snapshots ---
 

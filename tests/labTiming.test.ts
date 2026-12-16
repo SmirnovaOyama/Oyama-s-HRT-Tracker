@@ -8,7 +8,7 @@ import {
     rawModelAtLab,
     runSimulation,
     sublingualHoldMin,
-} from '../logic';
+} from '../src/domain';
 import { labDetailsText } from '../src/utils/labReport';
 import { emptySyncState, fingerprintState, mergeSyncStates } from '../src/utils/syncMerge';
 import { BW, NOW_H, dose, lab, regimen } from './helpers';

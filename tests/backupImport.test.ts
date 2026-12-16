@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DOSE_MG_MAX, Ester, Route, type LabResult } from '../logic';
+import { DOSE_MG_MAX, Ester, Route, type LabResult } from '../src/domain';
 import {
     mergeImportedDataToStorage,
     processImportedDataToStorage,

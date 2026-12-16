@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_PK_PARAMS, Ester, Route, type PKCustomParams } from '../logic';
+import { DEFAULT_PK_PARAMS, Ester, Route, type PKCustomParams } from '../src/domain';
 import {
     ALLOWED_CLOCK_SKEW_MS,
     COMPLETE_BACKUP_FORMAT,

@@ -7,7 +7,7 @@ import {
     passwordByteLength,
     passwordStrength,
     theoreticalPasswordBits,
-} from '../passwordStrength';
+} from '../src/shared/passwordStrength';
 
 describe('password strength', () => {
     it.each([

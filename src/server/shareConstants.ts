@@ -1,5 +1,5 @@
 import type { Env } from './env';
-import { MAX_SHARE_EXPIRY_MS } from '../../shareExpiry';
+import { MAX_SHARE_EXPIRY_MS } from '../shared/shareExpiry';
 
 export const MAX_SHARE_REQUEST_BYTES = 2 * 1024 * 1024;
 export const MAX_ACTIVE_SHARES_PER_USER = 20;

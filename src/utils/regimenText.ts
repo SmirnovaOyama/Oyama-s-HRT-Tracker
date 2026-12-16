@@ -1,5 +1,5 @@
 import React from 'react';
-import { Ester, ExtraKey, GEL_SITE_ORDER, Route, isKnownEster } from '../../logic';
+import { Ester, ExtraKey, GEL_SITE_ORDER, Route, isKnownEster } from '../domain';
 import { Pack, Supply, packUnitMG } from './regimen';
 import { Lang } from '../i18n/translations';
 import { LOCALE_MAP } from './helpers';

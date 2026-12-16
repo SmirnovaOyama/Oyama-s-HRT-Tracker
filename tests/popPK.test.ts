@@ -7,7 +7,7 @@ import {
     popPKCovariateFactors,
     runSimulation,
     weightK3Factor,
-} from '../logic';
+} from '../src/domain';
 import { BW, dose, relErr, trapz } from './helpers';
 
 const WEIGHTS = [50, 70, 100, 150];

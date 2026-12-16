@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_5AR, dhtFromTestosterone } from '../logic';
+import { DEFAULT_5AR, dhtFromTestosterone } from '../src/domain';
 
 describe('5-alpha-reductase inhibition (Phase 8.1)', () => {
     it('finasteride lowers DHT relative to none', () => {

@@ -17,7 +17,7 @@ import {
 import { normalizeSupply, type Supply } from './regimen';
 import { emptySyncState, emptyTombstones, MODE_KEYS, type ModeKey, type SyncState } from './sync/types';
 import { mergeSyncStates } from './sync/merge';
-import { isPlausibleBirthYear, isPlausibleBodyWeightKG, sanitizePKParams } from '../../logic';
+import { isPlausibleBirthYear, isPlausibleBodyWeightKG, sanitizePKParams } from '../domain';
 
 const LOCAL_OWNER = 'local';
 const DEFAULT_WEIGHT_KG = 70;

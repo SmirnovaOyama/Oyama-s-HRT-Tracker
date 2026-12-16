@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { Ester, Route, runSimulation } from '../logic';
+import { Ester, Route, runSimulation } from '../src/domain';
 import { tClearance } from '../src/domain/shared/params';
-import { DEFAULT_SHBG_MODEL, shbgCurve } from '../shbg';
+import { DEFAULT_SHBG_MODEL, shbgCurve } from '../src/domain/shbg';
 import { BW, NOW_H, regimen } from './helpers';
 
 describe('validation-discovered model wiring fixes', () => {

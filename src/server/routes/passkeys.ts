@@ -2,7 +2,7 @@ import { SignJWT, jwtVerify } from 'jose';
 import bcrypt from 'bcryptjs';
 
 import { passwordCheckAllowed } from '../rateLimit';
-import { readSmallJsonBody } from '../../../requestInput';
+import { readSmallJsonBody } from '../requestInput';
 import { generateAndStoreBackupCodes } from '../totp';
 import { checkStepUp } from '../stepUp';
 import { consumeWebAuthnChallenge, storeWebAuthnChallenge } from '../webauthnChallenges';
@@ -15,7 +15,7 @@ import {
     resolvePasskeyOrigin,
 } from '../webauthn';
 
-import type { RequestContext } from '../../../worker';
+import type { RequestContext } from '../worker';
 
 export async function handlePasskeysRoute(
     ctx: RequestContext,

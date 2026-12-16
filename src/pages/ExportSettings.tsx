@@ -3,7 +3,7 @@ import PageHeader, { PAGE_COLUMN } from '../components/PageHeader';
 
 import { useTranslation } from '../contexts/LanguageContext';
 import ExportSection from '../components/ExportSection';
-import { DoseEvent, LabResult } from '../../logic';
+import { DoseEvent, LabResult } from '../domain';
 
 interface ExportSettingsProps {
     events: DoseEvent[];

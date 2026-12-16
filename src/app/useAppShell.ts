@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { type DoseEvent } from '../../logic';
+import { type DoseEvent } from '../domain';
 import { useAuth } from '../contexts/AuthContext';
 import { useDialog } from '../contexts/DialogContext';
 import { useHRTMode } from '../contexts/HRTModeContext';

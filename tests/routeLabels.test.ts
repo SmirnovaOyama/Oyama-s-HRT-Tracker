@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Route } from '../logic';
+import { Route } from '../src/domain';
 import { TRANSLATIONS } from '../src/i18n/translations';
 
 const routes = Object.values(Route);

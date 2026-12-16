@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { applySyncedStateToStorage, buildExportPayloadFromStorage, modeKeyFor } from '../src/utils/backupState';
 import { fingerprintState, hasContent, mergeSyncStates, normalizeSyncState } from '../src/utils/syncMerge';
-import { Ester, Route } from '../logic';
+import { Ester, Route } from '../src/domain';
 import { MemoryStorage } from './memoryStorage';
 
 const item = (id: string, doseMG: number) => ({

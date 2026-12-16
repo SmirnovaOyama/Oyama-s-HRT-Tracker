@@ -109,7 +109,7 @@
 
 - 使用端到端加密的云备份，或导出为文件
 - 分享一个只读链接，包含用药记录与曲线；密钥只在链接里，检查结果、体重和账户信息都不会包含在内
-- 完整细节见[隐私说明](./PRIVACY.zh-CN.md)
+- 完整细节见[隐私说明](./docs/PRIVACY.zh-CN.md)
 
 ## 模型来源
 
@@ -303,7 +303,7 @@ Cloudflare 生产数据库或存储桶。
 
 # 参与贡献
 
-欢迎参与贡献，不会写代码也一样可以帮忙。本地运行、代码结构、新增翻译与发布新版本的方法见 [CONTRIBUTING.md](./CONTRIBUTING.md)，请遵守[行为准则](./CODE_OF_CONDUCT.md)。报告安全问题请参阅 [SECURITY.md](./SECURITY.md)。
+欢迎参与贡献，不会写代码也一样可以帮忙。本地运行、代码结构、新增翻译与发布新版本的方法见 [CONTRIBUTING.md](./CONTRIBUTING.md)，请遵守[行为准则](./.github/CODE_OF_CONDUCT.md)。报告安全问题请参阅 [SECURITY.md](./.github/SECURITY.md)。
 
 # 给 AI 开发者
 
@@ -342,4 +342,4 @@ Cloudflare 生产数据库或存储桶。
 
 **Oyama's HRT Tracker 仅供参考，不构成医疗建议。估算值来自模型，可能与你真实的激素水平相差很大。使用风险由你自行承担，任何治疗调整请先咨询医生。**
 
-本项目遵守 MIT License，详见 [LICENSE](./LICENSE)。数据的处理方式见[隐私说明](./PRIVACY.zh-CN.md)。
+本项目遵守 MIT License，详见 [LICENSE](./LICENSE)。数据的处理方式见[隐私说明](./docs/PRIVACY.zh-CN.md)。

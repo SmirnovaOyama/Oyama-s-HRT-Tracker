@@ -6,7 +6,7 @@
  * not baseline-corrected. Where the model falls outside the band the test is
  * marked `it.fails`: it states where the model should land and passes while
  * the gap exists. A model change that closes one needs its own evidence,
- * cited where the parameter is set in logic.ts.
+ * cited where the parameter is set in src/domain.
  */
 import { describe, expect, it } from 'vitest';
 import {
@@ -17,7 +17,7 @@ import {
     interpolateConcentration_E2,
     interpolateConcentration_T,
     runSimulation,
-} from '../logic';
+} from '../src/domain';
 import { BW, NOW_H, dose, regimen, scan, trapz } from './helpers';
 
 const within = (actual: number, published: number, factor = 1.5) => {

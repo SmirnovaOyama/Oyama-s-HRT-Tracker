@@ -66,12 +66,12 @@ on is affected.
 
 ## Scope 范围
 
-In scope: the web app, the Cloudflare Worker API (`worker.ts`), the Docker
+In scope: the web app, the Cloudflare Worker API (`src/server/worker.ts`), the Docker
 image and the desktop app in this repository. Problems in a third-party
 deployment should go to whoever runs it, though we would like to hear about
 anything that comes from our code.
 
-范围包括本仓库中的网页应用、Cloudflare Worker API（`worker.ts`）、Docker 镜像与桌面应用。
+范围包括本仓库中的网页应用、Cloudflare Worker API（`src/server/worker.ts`）、Docker 镜像与桌面应用。
 第三方部署的问题请联系其运营者；但如果问题源于我们的代码，也欢迎告诉我们。
 
 Questions about the accuracy of a concentration estimate are not security
@@ -86,13 +86,13 @@ broken by Shor's algorithm. The rc9/rc10 hrt/1 transition adds an optional
 ML-DSA-65 signature alongside the existing P-256 device certificate. This is
 hybrid authentication, not a claim that passkeys, OpenPGP, TLS certificate
 chains, Tor or I2P are post-quantum. See
-[`docs/hrt-protocol/PQ_MIGRATION.md`](docs/hrt-protocol/PQ_MIGRATION.md) for
+[`docs/hrt-protocol/PQ_MIGRATION.md`](../docs/hrt-protocol/PQ_MIGRATION.md) for
 the exact protocol and the non-claims.
 
 健康数据使用 AES-256-GCM 加密，属于对称加密，不会被 Shor 算法攻破。rc9/rc10 的
 hrt/1 迁移会在现有 P-256 设备证书之外增加可选的 ML-DSA-65 签名。这是混合认证，
 不代表通行密钥、OpenPGP、TLS 证书链、Tor 或 I2P 已经后量子化。准确协议与不作
-承诺的范围见 [`docs/hrt-protocol/PQ_MIGRATION.md`](docs/hrt-protocol/PQ_MIGRATION.md)。
+承诺的范围见 [`docs/hrt-protocol/PQ_MIGRATION.md`](../docs/hrt-protocol/PQ_MIGRATION.md)。
 
 ## Release signing 发布签名
 
@@ -172,6 +172,6 @@ If you run your own copy:
 
   及时跟进新版本；本仓库由 Dependabot 与 CodeQL 持续检查，修复会随新版本发布。
 
-The history of past security changes is in [CHANGELOG.md](./CHANGELOG.md).
+The history of past security changes is in [CHANGELOG.md](../CHANGELOG.md).
 
-以往的安全改进记录见 [CHANGELOG.md](./CHANGELOG.md)。
+以往的安全改进记录见 [CHANGELOG.md](../CHANGELOG.md)。

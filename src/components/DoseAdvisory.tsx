@@ -1,6 +1,6 @@
 import React from 'react';
 import { ChevronDown } from './icons';
-import { DoseAdvisory as Advisory, HormoneLevelAdvisory } from '../../logic';
+import { DoseAdvisory as Advisory, HormoneLevelAdvisory } from '../domain';
 
 // Splits a message after its first sentence. Handles the CJK full stop, which
 // isn't followed by a space, and Latin/Hangul ". ", which is.

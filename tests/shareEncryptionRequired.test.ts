@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import bcrypt from 'bcryptjs';
-import worker, { type Env } from '../worker';
+import worker, { type Env } from '../src/server/worker';
 import { d1, hasSqlite, migratedDatabase, type SqliteDatabase } from './sqliteD1';
 
 const JWT_SECRET = 'K7fQ2vRm9pLxT4wYzA6bC1dE8fG3hJ5n';

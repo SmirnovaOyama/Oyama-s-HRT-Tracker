@@ -9,7 +9,7 @@ import {
     unwrapShareKey,
     wrapShareKey,
 } from '../src/services/shareCrypto';
-import { sanitizeEncryptedShareSnapshot } from '../shareSnapshotSchema';
+import { sanitizeEncryptedShareSnapshot } from '../src/shared/shareSnapshotSchema';
 import { aesGcmEncrypt } from '../src/utils/cryptoCompat';
 import { setDecompressionFallbackForTests } from '../src/services/boundedDecompression';
 

@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { Ester, Route, runSimulation } from '../logic';
+import { Ester, Route, runSimulation } from '../src/domain';
 import { BW, NOW_H, dose } from './helpers';
 
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
@@ -41,6 +41,6 @@ describe('default simulation result contract', () => {
         expect(read('Algorithm Explanation.md')).not.toContain('## 18) SHBG 与游离雌二醇（可选子模型，默认关闭）');
         expect(read('docs/AI-GUIDE.md')).toContain('constant binding');
         expect(read('docs/shbg.md')).not.toContain('default simulation output is\nunchanged');
-        expect(read('shbg.ts')).not.toContain('Nothing in the app calls it');
+        expect(read('src/domain/shbg.ts')).not.toContain('Nothing in the app calls it');
     });
 });

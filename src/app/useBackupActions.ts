@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { decompressData, decryptData, encryptData } from '../../logic';
+import { decompressData, decryptData, encryptData } from '../domain';
 import type { ShowDialog } from '../contexts/DialogContext';
 import type { useAppData } from '../hooks/useAppData';
 import { describeSyncError, type CloudSyncState } from '../hooks/useCloudSync';

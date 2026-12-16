@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Ester, Route, runSimulation } from '../logic';
+import { Ester, Route, runSimulation } from '../src/domain';
 import { BW, NOW_H, dose } from './helpers';
 
 const events = [dose(Route.oral, Ester.E2, 2, NOW_H - 100)];

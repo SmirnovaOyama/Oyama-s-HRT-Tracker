@@ -9,7 +9,7 @@
 > for current known issues.
 
 Source issue: https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/issues/215
-Source design doc: `transmasc_hrt_modeling_document.md` (v1.0)
+Source design doc: `docs/transmasc_hrt_modeling_document.md` (v1.0)
 Target level: transfeminine estradiol stack in `logic.ts` / `Algorithm Explanation.md`.
 
 ## Goal

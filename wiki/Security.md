@@ -18,7 +18,7 @@ The maintainers aim to acknowledge a report within seven days, fix confirmed
 problems with a regression test, and publish an advisory once users can
 update. Please allow a reasonable window before public disclosure. The full
 policy, scope, and supported versions are in
-[`SECURITY.md`](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/blob/main/SECURITY.md).
+[`SECURITY.md`](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/blob/main/.github/SECURITY.md).
 Use [Security-Reporting](Security-Reporting) to pick a template for a low,
 medium, high, RCE, information-disclosure, or other finding.
 

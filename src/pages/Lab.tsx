@@ -13,7 +13,7 @@ import {
     labDoseContext,
     labInModelUnit,
     rawModelAtLab,
-} from '../../logic';
+} from '../domain';
 import { Lang } from '../i18n/translations';
 import { formatDate, formatTime } from '../utils/helpers';
 import LabResultForm from '../components/LabResultForm';

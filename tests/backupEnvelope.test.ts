@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { readBackupEnvelope } from '../backupEnvelope';
+import { readBackupEnvelope } from '../src/shared/backupEnvelope';
 
 const v2 = {
     cloud: 1,

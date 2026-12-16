@@ -6,7 +6,7 @@ import { Lang } from '../i18n/translations';
 import { apiEndpoint, apiFetch } from '../services/apiClient';
 import { communityVotePromptState, countHrtDaysSince, voteDaysLeft } from '../utils/communityVote';
 import { fill } from '../utils/regimenText';
-import type { VoteMe, VotePublic } from '../../communityVote';
+import type { VoteMe, VotePublic } from '../shared/communityVote';
 
 const LOCALE: Record<Lang, string> = {
     zh: 'zh-CN',

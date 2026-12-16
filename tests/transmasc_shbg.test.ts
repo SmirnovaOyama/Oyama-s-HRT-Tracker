@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_T_SHBG_SUPPRESSION, shbgSuppressionFactor } from '../shbg';
+import { DEFAULT_T_SHBG_SUPPRESSION, shbgSuppressionFactor } from '../src/domain/shbg';
 
 describe('T-driven SHBG suppression (Phase 3.1)', () => {
     it('factor <= 1 and >= 1-smax', () => {

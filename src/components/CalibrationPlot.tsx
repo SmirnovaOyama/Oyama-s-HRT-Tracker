@@ -1,5 +1,5 @@
 import React, { useEffect, useId, useMemo, useState } from 'react';
-import { CalibrationResult } from '../../logic';
+import { CalibrationResult } from '../domain';
 import { Lang } from '../i18n/translations';
 import { formatDate, formatTime } from '../utils/helpers';
 import { calibrationDomain, formatAxisTick } from '../utils/calibrationAxis';

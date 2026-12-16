@@ -4,7 +4,7 @@
 
 This page describes what HRT Recorder Web stores, where, and who can read it.
 Every statement here was checked against the code in this repository
-(`worker.ts`, `migrations/`, `backupPolicy.ts`, `logic.ts`, `src/`). Points we
+(`src/server/worker.ts`, `migrations/`, `src/shared/backupPolicy.ts`, `src/`). Points we
 could not confirm from the code are marked **Unverified**.
 
 "The server" means whoever runs the Worker you sign in to. For the public
@@ -34,7 +34,7 @@ request carries no personal data, but like any web request it reveals your IP ad
 Cloudflare and the server.
 
 The page loads no third-party scripts, fonts, analytics or trackers. The
-Content Security Policy set in `worker.ts` only allows scripts from the app's
+Content Security Policy set in `src/server/worker.ts` only allows scripts from the app's
 own origin.
 
 To delete local data, clear the site's data in your browser. The app also has
@@ -77,7 +77,7 @@ overrides.
 
 **Encryption.** The copy is encrypted in your browser before upload, with
 AES-256-GCM. The key is derived from your account password and your user id
-using PBKDF2-SHA256 with 600,000 iterations (`deriveCloudKey` in `logic.ts`).
+using PBKDF2-SHA256 with 600,000 iterations (`deriveCloudKey` in `src/domain/crypto.ts`).
 The derived key is cached in this browser's `localStorage` so you do not have to
 re-enter your password; the password itself is not cached. If the device has no
 key (for example after signing in with a passkey), the app refuses to upload
@@ -102,7 +102,7 @@ key can no longer be decrypted by anyone, and are replaced by the next upload.
 
 **Retention.** At most 5 backups are kept per account. After each upload the
 server keeps the newest one plus roughly one from an hour, a day, a week and a
-month earlier, and deletes the rest (`backupPolicy.ts`). Each backup is limited
+month earlier, and deletes the rest (`src/shared/backupPolicy.ts`). Each backup is limited
 to 2 MiB. You can delete individual backups from the Account page.
 
 **Unverified: older backups.** Code comments in `src/utils/cloudBackup.ts`
@@ -243,4 +243,4 @@ Everything above still applies, with you as the operator.
 
 ## Questions
 
-Open an issue, or for security problems follow [SECURITY.md](./SECURITY.md).
+Open an issue, or for security problems follow [SECURITY.md](../.github/SECURITY.md).

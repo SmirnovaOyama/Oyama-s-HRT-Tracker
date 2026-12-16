@@ -1,8 +1,8 @@
 import bcrypt from 'bcryptjs';
 import * as openpgp from 'openpgp';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { handleF2fWeb, sweepF2fCohorts } from '../f2f';
-import worker, { type Env } from '../worker';
+import { handleF2fWeb, sweepF2fCohorts } from '../src/server/f2f';
+import worker, { type Env } from '../src/server/worker';
 import { generateTOTPSecret, hotp } from '../src/server/totp';
 import { d1, hasSqlite, migratedDatabase, type SqliteDatabase } from './sqliteD1';
 

@@ -1,5 +1,5 @@
 import React from 'react';
-import { NewPasswordLevel } from '../../passwordStrength';
+import { NewPasswordLevel } from '../shared/passwordStrength';
 import { useTranslation } from '../contexts/LanguageContext';
 
 // 'tooShort' is for forms that speak up before the minimum length is reached.

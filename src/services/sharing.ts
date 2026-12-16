@@ -1,6 +1,6 @@
 import { v4 as uuidv4 } from 'uuid';
-import { DoseEvent, HRTMode, SimulationResult } from '../../logic';
-import { EncryptedShareSnapshot, sanitizeShareSnapshot } from '../../shareSnapshotSchema';
+import { DoseEvent, HRTMode, SimulationResult } from '../domain';
+import { EncryptedShareSnapshot, sanitizeShareSnapshot } from '../shared/shareSnapshotSchema';
 import { apiEndpoint, apiFetch } from './apiClient';
 import {
     decryptShareSnapshot,

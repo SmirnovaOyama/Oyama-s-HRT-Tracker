@@ -11,7 +11,7 @@ import {
     type CalibrationPoint,
     type DoseEvent,
     type LabResult,
-} from '../../logic';
+} from '../domain';
 
 /**
  * The chart on the "how it works" step of the intro.
@@ -56,7 +56,7 @@ const WEIGHT_KG = 70;
 const LAB_DAYS = [24.5, 45.5] as const;
 
 /**
- * Two labs, not three. At three, `n` reaches MIN_LABS_FOR_CLEARANCE (logic.ts)
+ * Two labs, not three. At three, `n` reaches MIN_LABS_FOR_CLEARANCE (src/domain)
  * and MIPD starts fitting clearance as well as amplitude, which bends the
  * curve's *shape* at the very moment the reader is being asked to notice that
  * it came *down*. At two, kMul comes back exactly 1: the correction is pure
@@ -124,7 +124,7 @@ const compute = (isTransmasc: boolean): CurveData | null => {
     let scale: number;
     if (isTransmasc) {
         // `computeCalibrationPoints` drops every testosterone lab
-        // (`.filter(r => !isT_LabUnit(r.unit))` in logic.ts), so `computeCalibration`
+        // (`.filter(r => !isT_LabUnit(r.unit))` in src/domain), so `computeCalibration`
         // would hand back an identity fit and the beat would show nothing
         // happening. The points are therefore built here against the T series
         // and averaged with the engine's own `geometricMeanRatio`, which is the

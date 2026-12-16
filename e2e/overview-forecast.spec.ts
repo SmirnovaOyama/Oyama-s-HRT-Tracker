@@ -7,7 +7,7 @@ import {
     Route,
     runSimulation,
     runSimulationWithParams,
-} from '../logic';
+} from '../src/domain';
 import { baseStorage, nowHours, seedStorage } from './helpers';
 
 test.use({ timezoneId: 'UTC' });

@@ -17,7 +17,7 @@ import {
     isKnownEster,
     sublingualThetaFromHold as thetaFromHold,
     sublingualHoldFromTheta as holdFromTheta,
-} from '../../logic';
+} from '../domain';
 import { Info, BookmarkPlus, Close, Check, External, Busy, Clock } from './icons';
 import { DoseAdvisoryLine } from './DoseAdvisory';
 import { LOCALE_MAP } from '../utils/helpers';
@@ -694,7 +694,7 @@ const DoseForm: React.FC<DoseFormProps> = ({
 
     // Recent-use heads-up, based on doses already logged (not the still-unsaved
     // value being typed here). Covers CPA and injections too, which the static
-    // per-dose guide above doesn't — see getDoseAdvisory in logic.ts.
+    // per-dose guide above doesn't — see getDoseAdvisory in src/domain.
     const doseAdvisory = useMemo(() => getDoseAdvisory(events), [events]);
 
     const guideUnitLabel = doseGuide?.config ? t(`dose.guide.unit.${doseGuide.config.unitKey}`) : '';

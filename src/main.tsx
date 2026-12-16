@@ -1,11 +1,11 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
-import './src/index.css';
-import App from './src/App';
-import { watchForAppUpdates } from './src/utils/swUpdate';
-import { preventPinchZoom } from './src/utils/preventPinchZoom';
-import { watchInputMode } from './src/utils/inputMode';
-import { recoverReplaceJournal } from './src/utils/replaceJournal';
+import './index.css';
+import App from './App';
+import { watchForAppUpdates } from './utils/swUpdate';
+import { preventPinchZoom } from './utils/preventPinchZoom';
+import { watchInputMode } from './utils/inputMode';
+import { recoverReplaceJournal } from './utils/replaceJournal';
 
 watchForAppUpdates();
 preventPinchZoom();

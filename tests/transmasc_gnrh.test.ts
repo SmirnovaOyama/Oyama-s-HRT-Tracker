@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_GNRH_DEPOT, gnrhSuppression } from '../logic';
+import { DEFAULT_GNRH_DEPOT, gnrhSuppression } from '../src/domain';
 
 describe('GnRH agonist depot desensitisation (Phase 8.2)', () => {
     it('zero suppression before lag', () => {

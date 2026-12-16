@@ -1,11 +1,11 @@
 import bcrypt from 'bcryptjs';
 
 import { passwordCheckAllowed } from '../rateLimit';
-import { readSmallJsonBody } from '../../../requestInput';
+import { readSmallJsonBody } from '../requestInput';
 import { consumeTOTP, generateAndStoreBackupCodes, generateTOTPSecret, verifyTOTP } from '../totp';
 import { checkStepUp } from '../stepUp';
 
-import type { RequestContext } from '../../../worker';
+import type { RequestContext } from '../worker';
 
 export async function handleTwoFactorRoute(
     ctx: RequestContext,

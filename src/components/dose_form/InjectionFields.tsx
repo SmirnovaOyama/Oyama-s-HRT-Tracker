@@ -1,6 +1,6 @@
 import React from 'react';
 import { useTranslation } from '../../contexts/LanguageContext';
-import { Route, Ester, isTestosteroneEster, hasNoE2Equivalent } from '../../../logic';
+import { Route, Ester, isTestosteroneEster, hasNoE2Equivalent } from '../../domain';
 import { refusedFieldProps } from './refusedField';
 
 interface InjectionFieldsProps {

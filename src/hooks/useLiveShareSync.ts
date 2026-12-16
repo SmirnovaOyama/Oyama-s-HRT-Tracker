@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { DoseEvent, HRTMode, SimulationResult } from '../../logic';
+import { DoseEvent, HRTMode, SimulationResult } from '../domain';
 import { buildSharedDosageSnapshot } from '../services/shareSnapshot';
 import {
     LIVE_SHARES_CHANGED_EVENT,

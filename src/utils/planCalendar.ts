@@ -1,4 +1,4 @@
-import { DoseEvent } from '../../logic';
+import { DoseEvent } from '../domain';
 import { PlanItem, matchesItem, planStatus } from './plan';
 
 /**

@@ -2,7 +2,7 @@
  * Estradiol's binding in plasma, and an optional model of SHBG that rises with
  * estradiol exposure (issue #203; Algorithm Explanation §18).
  *
- * The level model in logic.ts works in total estradiol: what labs measure and
+ * The level model in src/domain works in total estradiol: what labs measure and
  * what its clearance k3 was fitted to. It has no binding proteins, so the share
  * of that total that is free is, implicitly, a constant. This file sits beside
  * it and changes none of it:
@@ -21,7 +21,7 @@
  * better than a constant free fraction (§18 has the scenarios, the
  * sensitivity analysis and the decision rule).
  */
-import type { SimulationResult } from './src/domain/types';
+import type { SimulationResult } from './types';
 
 /** mol/L of estradiol per pg/mL (MW 272.38). */
 const MOLAR_PER_PG_ML = 1e-9 / 272.38;

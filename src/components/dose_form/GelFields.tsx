@@ -1,6 +1,6 @@
 import React from 'react';
 import { useTranslation } from '../../contexts/LanguageContext';
-import { Ester, GEL_SITE_ORDER } from '../../../logic';
+import { Ester, GEL_SITE_ORDER } from '../../domain';
 import { useHRTMode } from '../../contexts/HRTModeContext';
 import GelDoseConverter from './GelDoseConverter';
 import { refusedFieldProps } from './refusedField';

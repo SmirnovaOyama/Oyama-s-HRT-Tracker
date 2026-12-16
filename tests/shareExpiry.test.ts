@@ -5,7 +5,7 @@ import {
     SHARE_SECURITY_WINDOW_MS,
     isLongLivedShare,
     shareExpiryProblem,
-} from '../shareExpiry';
+} from '../src/shared/shareExpiry';
 
 const NOW = new Date('2026-10-23T17:03:00+08:00').getTime();
 const DAY_MS = 24 * 60 * 60_000;

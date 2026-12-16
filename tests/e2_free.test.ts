@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { Ester, Route, runSimulation, interpolateConcentration_E2_free } from '../logic';
-import { DEFAULT_BINDING, DEFAULT_SHBG_MODEL, bindEstradiol } from '../shbg';
+import { Ester, Route, runSimulation, interpolateConcentration_E2_free } from '../src/domain';
+import { DEFAULT_BINDING, DEFAULT_SHBG_MODEL, bindEstradiol } from '../src/domain/shbg';
 import { BW, NOW_H, dose } from './helpers';
 
 describe('free/bioavailable estradiol wired into SimulationResult (A1)', () => {

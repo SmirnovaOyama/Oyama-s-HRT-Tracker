@@ -17,14 +17,14 @@ import { timingSafeEqual } from '../security';
 import { consumeWebAuthnChallenge, storeWebAuthnChallenge } from '../webauthnChallenges';
 import { isMemorialAccount, MEMORIAL_MESSAGE } from '../userHelpers';
 import { adminCredentialBinding, signLoginDevicePass, loginDevicePassValid } from '../loginDevice';
-import { addToolLoginFields, toolVersionBody } from '../../../toolApi';
-import { handleHrtService } from '../../../hrtPairing';
-import { handleF2fService } from '../../../f2f';
-import { passwordStrength } from '../../../passwordStrength';
-import { getClientIP, MAX_JSON_BODY_BYTES, readSmallJsonBody } from '../../../requestInput';
-import { sha256Hex } from '../../../workerUtil';
+import { addToolLoginFields, toolVersionBody } from '../toolApi';
+import { handleHrtService } from '../hrtPairing';
+import { handleF2fService } from '../f2f';
+import { passwordStrength } from '../../shared/passwordStrength';
+import { getClientIP, MAX_JSON_BODY_BYTES, readSmallJsonBody } from '../requestInput';
+import { sha256Hex } from '../workerUtil';
 
-import type { RequestContext } from '../../../worker';
+import type { RequestContext } from '../worker';
 
 export async function handleAuthRoute(ctx: RequestContext, jwtSecret: string): Promise<Response | null> {
     const { request, env, url, corsHeaders, withSecurityHeaders, jsonError } = ctx;

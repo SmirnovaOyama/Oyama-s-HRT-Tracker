@@ -52,8 +52,8 @@ deploy `main` or an rc tag to production just to pick up an unreleased fix.
 
 In scope:
 
-- the web app and PWA (`src/`), the Worker and its API (`worker.ts`,
-  `src/server/routes/`, `toolApi.ts`, `contentStore.ts`, `f2f.ts`,
+- the web app and PWA (`src/`), the Worker and its API (`src/server/worker.ts`,
+  `src/server/routes/`, `src/server/toolApi.ts`, `src/server/contentStore.ts`, `src/server/f2f.ts`,
   `src/server/storageBudget.ts`), D1/R2 access, auth, sessions, shares, content,
   avatars, 2FA, passkeys, and admin routes;
 - the Docker deployment and `hrt-server/` raw transport when enabled;

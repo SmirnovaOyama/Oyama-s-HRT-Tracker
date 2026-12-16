@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
 import { useTranslation } from '../contexts/LanguageContext';
-import { DoseEvent, LabResult } from '../../logic';
+import { DoseEvent, LabResult } from '../domain';
 import { Lock } from './icons';
 import { CopyTick } from './Tick';
 import { exportToCSV, exportToPDF } from '../services/export';
 import { settingsSection, rowBleed } from './SettingsListItem';
 import { copyText } from '../utils/clipboard';
-import { MIN_PASSWORD_LENGTH, newPasswordLevel } from '../../passwordStrength';
+import { MIN_PASSWORD_LENGTH, newPasswordLevel } from '../shared/passwordStrength';
 import PasswordStrengthHint from './PasswordStrengthHint';
 import { SwapLabel } from './StableLabel';
 

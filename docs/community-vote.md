@@ -9,7 +9,7 @@ signed-in eligible accounts to the ballot; it disappears once the account has
 voted or cannot vote, and it has no close button.
 
 The constants, option ids, and tally rules are shared by the page and the Worker
-in [`communityVote.ts`](../communityVote.ts), so the proposal and the API cannot
+in [`src/shared/communityVote.ts`](../src/shared/communityVote.ts), so the proposal and the API cannot
 drift apart.
 
 ## The proposal
@@ -68,7 +68,7 @@ only.
   currency answers are informational.
 
 These rules are displayed on the page and implemented in `resolveVoteOutcome`
-in `communityVote.ts`; the page and tests use the same helper.
+in `src/shared/communityVote.ts`; the page and tests use the same helper.
 
 ## API and schema
 

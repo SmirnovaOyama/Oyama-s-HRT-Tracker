@@ -12,7 +12,7 @@ import {
     SL_TIER_ORDER,
     SublingualTierParams,
     sublingualHoldFromTheta,
-} from '../../logic';
+} from '../domain';
 import PageHeader, { PAGE_COLUMN, headerAction, headerActionAccent } from '../components/PageHeader';
 import CustomSelect from '../components/CustomSelect';
 import ChipChoice from '../components/ChipChoice';

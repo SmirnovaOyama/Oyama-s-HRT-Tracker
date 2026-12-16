@@ -5,7 +5,7 @@ import {
     E2_PK_SAMPLING_OFFSETS_H,
     validateE2PKParams,
     DEFAULT_PK_PARAMS,
-} from '../logic';
+} from '../src/domain';
 
 describe('E2 PK parameter debugging (A9)', () => {
     it('unit conversion round-trips', () => {

@@ -109,7 +109,7 @@ See [DONATE.md](./DONATE.md) for how donations are split (40% project, 30% @fant
 
 - Back up to the cloud with end-to-end encryption, or export a file
 - Share a read-only link to your dose history and curve; the key lives only in the link, and lab results, weight and account details are never included
-- Read the [privacy notice](./PRIVACY.md) for every detail
+- Read the [privacy notice](./docs/PRIVACY.md) for every detail
 
 ## Where the model comes from
 
@@ -350,7 +350,7 @@ If you deploy this app publicly, please:
 
 # Contributing
 
-Contributions are welcome, and you do not need to be a programmer to help. See [CONTRIBUTING.md](./CONTRIBUTING.md) for running the app locally, a map of the code, adding a translation and making a release, and please follow the [Code of Conduct](./CODE_OF_CONDUCT.md). To report a security problem, see [SECURITY.md](./SECURITY.md).
+Contributions are welcome, and you do not need to be a programmer to help. See [CONTRIBUTING.md](./CONTRIBUTING.md) for running the app locally, a map of the code, adding a translation and making a release, and please follow the [Code of Conduct](./.github/CODE_OF_CONDUCT.md). To report a security problem, see [SECURITY.md](./.github/SECURITY.md).
 
 # For AI contributors
 
@@ -389,4 +389,4 @@ Wishing steady progress and good health to everyone who uses this tool.
 
 **Oyama's HRT Tracker is for information only and is not medical advice. Its estimates come from a model and can be far from your real levels. Use it at your own risk, and talk to a clinician about any change to your treatment.**
 
-This project is released under the MIT License; see [LICENSE](./LICENSE). How your data is handled is described in the [privacy notice](./PRIVACY.md).
+This project is released under the MIT License; see [LICENSE](./LICENSE). How your data is handled is described in the [privacy notice](./docs/PRIVACY.md).

@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { HRTMode } from '../../logic';
+import { HRTMode } from '../domain';
 
 interface HRTModeContextValue {
     mode: HRTMode;

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import bcrypt from 'bcryptjs';
-import worker, { type Env } from '../worker';
+import worker, { type Env } from '../src/server/worker';
 import { d1, migratedDatabase, type SqliteDatabase } from './sqliteD1';
 
 // /api/tool/v1 contract tests. They run against a real SQLite engine

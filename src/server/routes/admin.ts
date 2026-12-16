@@ -4,9 +4,9 @@ import { SignJWT, jwtVerify } from 'jose';
 import { passwordCheckAllowed } from '../rateLimit';
 import { timingSafeEqual } from '../security';
 import { validateUsername, validatePassword, reservedForAdmin } from '../validation';
-import { ensureCommunityVoteSchema } from '../../../communityVoteServer';
+import { ensureCommunityVoteSchema } from '../communityVoteServer';
 import { isMemorialAccount, logDeletion } from '../userHelpers';
-import { readSmallJsonBody } from '../../../requestInput';
+import { readSmallJsonBody } from '../requestInput';
 import { LIVE_SESSION_SQL } from './sessions';
 import { MAX_NOTICE_BODY, NOTICE_COLUMNS, NOTICE_LANGS, type SiteNoticeRow, serializeNotice } from '../notice';
 import {
@@ -17,7 +17,7 @@ import {
     serializeDonation,
 } from '../donation';
 
-import type { RequestContext } from '../../../worker';
+import type { RequestContext } from '../worker';
 
 export async function handleAdminRoute(ctx: RequestContext, payload: any): Promise<Response | null> {
     const { request, env, url, corsHeaders, privateCacheHeaders, withSecurityHeaders, jsonError } = ctx;

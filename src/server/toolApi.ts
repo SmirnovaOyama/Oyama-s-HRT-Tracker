@@ -7,7 +7,7 @@
  * response, and the authenticated snapshot routes.
  */
 
-import { MAX_CLOUD_BACKUP_BYTES } from './backupPolicy';
+import { MAX_CLOUD_BACKUP_BYTES } from '../shared/backupPolicy';
 import { getContent, latestContent, listContent, storeContent } from './contentStore';
 import { readSmallJsonBody } from './requestInput';
 import type { ApiErrorCode, Env } from './worker';

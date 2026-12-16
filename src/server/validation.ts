@@ -1,5 +1,10 @@
 import type { Env } from './env';
-import { MAX_PASSWORD_BYTES, MIN_PASSWORD_LENGTH, passwordByteLength, passwordStrength } from '../../passwordStrength';
+import {
+    MAX_PASSWORD_BYTES,
+    MIN_PASSWORD_LENGTH,
+    passwordByteLength,
+    passwordStrength,
+} from '../shared/passwordStrength';
 import { USERNAME_PATTERN } from '../utils/username';
 
 export const USERNAME_REGEX = USERNAME_PATTERN;

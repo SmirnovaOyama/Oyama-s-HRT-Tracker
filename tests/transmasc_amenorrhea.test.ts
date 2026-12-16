@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_AMENORRHEA_PARAMS, amenorrheaHazard } from '../logic';
+import { DEFAULT_AMENORRHEA_PARAMS, amenorrheaHazard } from '../src/domain';
 
 describe('amenorrhea hazard (Phase 6.1)', () => {
     it('increases with higher average T', () => {

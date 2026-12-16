@@ -49,7 +49,7 @@ space stays at least 3px across so it still reads open at a 1.75 stroke.
   lighter line (an edge seen through glass, a glint), so it still turns
   terracotta as one colour when it's the current tab.
 - To add one, draw it in the same hand, add it to `GLYPHS`, export a
-  component from `index.tsx`, and check it at 20px and 48px.
+  component from `src/main.tsx`, and check it at 20px and 48px.
 - Never a key, never a fingerprint. Passwords are `password` (a field of
   hidden characters), recovery codes `codes`, and a passkey is drawn as the
   `devices` it lives on.

@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { ml_dsa65 } from '@noble/post-quantum/ml-dsa.js';
 import bcrypt from 'bcryptjs';
 import { beforeEach, describe, expect, it } from 'vitest';
-import worker, { type Env } from '../worker';
+import worker, { type Env } from '../src/server/worker';
 import { generateTOTPSecret, hotp } from '../src/server/totp';
 import { d1, migratedDatabase, type SqliteDatabase } from './sqliteD1';
 

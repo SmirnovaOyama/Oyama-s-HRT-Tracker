@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bioavailableTestosteroneNgDl, freeTestosteroneNgDl } from '../logic';
+import { bioavailableTestosteroneNgDl, freeTestosteroneNgDl } from '../src/domain';
 
 describe('free testosterone (Vermeulen, Phase 2)', () => {
     it('free T is a small fraction of total T', () => {
