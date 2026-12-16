@@ -14,7 +14,7 @@
     "crossval:pk": "python3 scripts/pk_crossval.py",
     "validate:pk": "node scripts/run_pk_validation.mjs",
     "stress:pk": "node scripts/run_pk_stress.mjs",
-    "test:e2e": "playwright test",
+    "test:e2e": "playwright test -c e2e",
     "test:e2e:install": "playwright install chromium",
     "wrangler:dev": "npm run build && wrangler dev",
     "wrangler:migrate:local": "wrangler d1 migrations apply hrt-tracker-prod --local",
@@ -76,5 +76,35 @@
     "vite-plugin-pwa": "^1.3.0",
     "vitest": "^4.1.12",
     "wrangler": "^4.155.0"
+  },
+  "prettier": {
+    "singleQuote": true,
+    "tabWidth": 4,
+    "printWidth": 120,
+    "trailingComma": "all",
+    "arrowParens": "avoid",
+    "overrides": [
+      {
+        "files": [
+          "*.json",
+          "*.yml",
+          "*.yaml",
+          "*.md"
+        ],
+        "options": {
+          "tabWidth": 2
+        }
+      },
+      {
+        "files": [
+          "*.yml",
+          "*.yaml",
+          "*.css"
+        ],
+        "options": {
+          "singleQuote": false
+        }
+      }
+    ]
   }
 }

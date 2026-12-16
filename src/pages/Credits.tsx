@@ -342,7 +342,7 @@ const Credits: React.FC<CreditsProps> = ({ onBack }) => {
                     <LinkRow
                         entry={{
                             name: 'See the full reference list',
-                            href: `${REPO}/blob/main/Algorithm%20Explanation.md`,
+                            href: `${REPO}/blob/main/docs/Algorithm%20Explanation.md`,
                         }}
                     />
                 </div>
@@ -405,7 +405,7 @@ const Credits: React.FC<CreditsProps> = ({ onBack }) => {
                 <p className="mt-2 text-sm text-[var(--text-muted)]">
                     Want to help? Read the{' '}
                     <a
-                        href={`${REPO}/blob/main/CONTRIBUTING.md`}
+                        href={`${REPO}/blob/main/.github/CONTRIBUTING.md`}
                         target="_blank"
                         rel="noopener noreferrer"
                         className={inlineLink}

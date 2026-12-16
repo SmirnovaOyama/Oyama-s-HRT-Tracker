@@ -162,7 +162,7 @@ npm run build
 npx wrangler deploy
 ```
 
-Read `CHANGELOG.md` before a major release. If a release changes
+Read `docs/CHANGELOG.md` before a major release. If a release changes
 `wrangler.toml`, merge those changes into your copy rather than overwriting it:
 your database ID, bucket name, and preview blocks are yours.
 

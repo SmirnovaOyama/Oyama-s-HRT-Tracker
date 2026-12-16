@@ -1,12 +1,12 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./docs/images/hero-dark.png" />
-    <img src="./docs/images/hero-light.png" alt="手机上的 Oyama's HRT Tracker：当前估算的雌二醇浓度、今天的剂量和浓度曲线，旁边是一个月的雌二醇曲线" />
+    <source media="(prefers-color-scheme: dark)" srcset="./images/hero-dark.png" />
+    <img src="./images/hero-light.png" alt="手机上的 Oyama's HRT Tracker：当前估算的雌二醇浓度、今天的剂量和浓度曲线，旁边是一个月的雌二醇曲线" />
   </picture>
 </p>
 
 <p align="center">
-  <a href="./README.md">English</a>
+  <a href="../README.md">English</a>
   &nbsp;&nbsp;&nbsp;
   <b>简体中文</b>
 </p>
@@ -52,12 +52,12 @@
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./docs/images/gallery-dark.png" />
-    <img src="./docs/images/gallery-light.png" alt="应用的六个页面：概览、浓度曲线、方案试算、用药记录、检查结果和记录剂量" />
+    <source media="(prefers-color-scheme: dark)" srcset="./images/gallery-dark.png" />
+    <img src="./images/gallery-light.png" alt="应用的六个页面：概览、浓度曲线、方案试算、用药记录、检查结果和记录剂量" />
   </picture>
 </p>
 
-从左到右依次是：当前估算浓度的概览、一个月的雌二醇曲线、方案试算、用药记录、与模型对照的检查结果，以及记录新的剂量。截图使用的是示例数据，重新生成的方法见 [design/readme](./design/readme/README.md)。
+从左到右依次是：当前估算浓度的概览、一个月的雌二醇曲线、方案试算、用药记录、与模型对照的检查结果，以及记录新的剂量。截图使用的是示例数据，重新生成的方法见 [design/readme](../design/readme/README.md)。
 
 > [!WARNING]
 > **不构成医疗建议。** 本应用展示的是药代动力学模型的估算值，可能与你真实的激素水平相差很大，不能替代抽血检查或医生的判断。请勿仅凭本应用开始、停止或调整任何用药。
@@ -109,7 +109,7 @@
 
 - 使用端到端加密的云备份，或导出为文件
 - 分享一个只读链接，包含用药记录与曲线；密钥只在链接里，检查结果、体重和账户信息都不会包含在内
-- 完整细节见[隐私说明](./docs/PRIVACY.zh-CN.md)
+- 完整细节见[隐私说明](./PRIVACY.zh-CN.md)
 
 ## 模型来源
 
@@ -141,7 +141,7 @@ Docker 镜像会在本地运行完整应用，包括 Worker API、D1 数据库�
 ```bash
 git clone https://github.com/xunxunProjects/Oyama-s-HRT-Tracker.git
 cd Oyama-s-HRT-Tracker
-cp .env.docker.example .env
+cp docker/env.example .env
 # 把 .env 里的 JWT_SECRET 换成下面这条命令的输出：
 openssl rand -base64 48
 mkdir -p ./data
@@ -214,7 +214,7 @@ Cloudflare 生产数据库或存储桶。
 `CF-Connecting-IP` 或 `X-Forwarded-For`。只有当 Cloudflare 确实在前面、并且
 其边缘会覆盖 `CF-Connecting-IP` 时才设为 `cf`；只有当恰好一层可信反向代理在前面、
 并且它会追加客户端地址时才设为 `x-forwarded-for`。设为 `none` 时，每个接口共用
-一个限额，而不是按地址分别限额。`docker-install.sh` 会按模式设置对应的值；如果
+一个限额，而不是按地址分别限额。`scripts/docker-install.sh` 会按模式设置对应的值；如果
 手工配置代理，要让代理覆盖对应的头，而不是把客户端的值原样传进来。
 
 `PUBLIC_APP_ORIGIN`（例如 `https://hrt.example.com`）也是可选项。分享链接会用这个
@@ -303,13 +303,13 @@ Cloudflare 生产数据库或存储桶。
 
 # 参与贡献
 
-欢迎参与贡献，不会写代码也一样可以帮忙。本地运行、代码结构、新增翻译与发布新版本的方法见 [CONTRIBUTING.md](./CONTRIBUTING.md)，请遵守[行为准则](./.github/CODE_OF_CONDUCT.md)。报告安全问题请参阅 [SECURITY.md](./.github/SECURITY.md)。
+欢迎参与贡献，不会写代码也一样可以帮忙。本地运行、代码结构、新增翻译与发布新版本的方法见 [CONTRIBUTING.md](../.github/CONTRIBUTING.md)，请遵守[行为准则](../.github/CODE_OF_CONDUCT.md)。报告安全问题请参阅 [SECURITY.md](../.github/SECURITY.md)。
 
 # 给 AI 开发者
 
-如果你是正在这个仓库里工作的 AI agent，请先阅读 [docs/AI-GUIDE.md](./docs/AI-GUIDE.md)，再修改代码。这份文档说明了仓库结构与模块边界、数据与信任边界、CI 会运行的检查，以及修改模型、数据库、API 和部署脚本时必须遵守的规则。
+如果你是正在这个仓库里工作的 AI agent，请先阅读 [docs/AI-GUIDE.md](./AI-GUIDE.md)，再修改代码。这份文档说明了仓库结构与模块边界、数据与信任边界、CI 会运行的检查，以及修改模型、数据库、API 和部署脚本时必须遵守的规则。
 
-这份指南使用英文，方便不同的 AI agent 与工具共用同一份规范；面向人的 README 与 [CONTRIBUTING.md](./CONTRIBUTING.md) 仍保留中英双语。
+这份指南使用英文，方便不同的 AI agent 与工具共用同一份规范；面向人的 README 与 [CONTRIBUTING.md](../.github/CONTRIBUTING.md) 仍保留中英双语。
 
 # 维护者
 
@@ -342,4 +342,4 @@ Cloudflare 生产数据库或存储桶。
 
 **Oyama's HRT Tracker 仅供参考，不构成医疗建议。估算值来自模型，可能与你真实的激素水平相差很大。使用风险由你自行承担，任何治疗调整请先咨询医生。**
 
-本项目遵守 MIT License，详见 [LICENSE](./LICENSE)。数据的处理方式见[隐私说明](./docs/PRIVACY.zh-CN.md)。
+本项目遵守 MIT License，详见 [LICENSE](../LICENSE)。数据的处理方式见[隐私说明](./PRIVACY.zh-CN.md)。

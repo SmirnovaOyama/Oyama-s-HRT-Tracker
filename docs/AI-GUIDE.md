@@ -19,13 +19,13 @@
 1. This file: repository shape, module boundaries, invariants, and the checks
    CI runs.
 2. [`README.md`](../README.md): what the product does and how it is deployed.
-3. [`CONTRIBUTING.md`](../CONTRIBUTING.md): human contribution rules, local
+3. [`CONTRIBUTING.md`](../.github/CONTRIBUTING.md): human contribution rules, local
    setup, translations, and releases.
 4. The document for the area you are touching:
 
 | If you touch                            | Read first                                                                                                               |
 | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| Pharmacokinetic model or dosing         | [`Algorithm Explanation.md`](../Algorithm%20Explanation.md)                                                              |
+| Pharmacokinetic model or dosing         | [`Algorithm Explanation.md`](./Algorithm%20Explanation.md)                                                               |
 | Security, auth, crypto, privacy         | [`SECURITY.md`](../.github/SECURITY.md), [`PRIVACY.md`](./PRIVACY.md), [`wiki/Security.md`](../wiki/Security.md)         |
 | Worker API, D1, R2                      | [`wiki/Architecture.md`](../wiki/Architecture.md), [`docs/tool-interface/TOOL_API.md`](./tool-interface/TOOL_API.md)     |
 | Share links and backups                 | [`docs/backup-schema-audit/BACKUP_TEST_VECTORS.md`](./backup-schema-audit/BACKUP_TEST_VECTORS.md)                        |
@@ -421,8 +421,8 @@ Treat these as hard constraints, not suggestions:
 | Change share format or crypto   | `src/services/shareCrypto.ts`, `shareSnapshot.ts`, `sharing.ts`, `src/shared/shareSnapshotSchema.ts`, `src/shared/shareExpiry.ts`                                                  | `shareCrypto`, `shareExpiry`, `sharePasswordLockout`, `f2f`/share tests |
 | Change the PK model             | `src/domain/`, `Algorithm Explanation.md`, `tests/literature.test.ts`, `tests/simulation.test.ts`, `tests/hrtEndToEnd.test.ts`                                                     | targeted simulation/literature tests, then full `npm test`              |
 | Change auth, sessions, or 2FA   | `src/server/routes/auth.ts`, `sessions.ts`, `twoFactor.ts`, `passkeys.ts`, `src/server/worker.ts` auth gate, `src/services/auth.ts`, `src/contexts/AuthContext.tsx`, `SECURITY.md` | `loginLockout`, `securityHardening`, `workerHardening`, `routes` tests  |
-| Change deployment or versions   | `Dependency-Detection.sh`, `docker-install.sh`, `Dockerfile`, `compose.yaml`, `scripts/set_version.py`, `README.md`, `wiki/Deployment*`                                            | `deploymentScripts`, `dockerRuntime`, `set_version.py --check`          |
-| Change docs or wiki             | `docs/`, `wiki/` (source), `README.md`, `README.zh-CN.md`                                                                                                                          | `npx prettier --check` on tracked files; publish wiki if needed         |
+| Change deployment or versions   | `scripts/Dependency-Detection.sh`, `scripts/docker-install.sh`, `Dockerfile`, `compose.yaml`, `scripts/set_version.py`, `README.md`, `wiki/Deployment*`                            | `deploymentScripts`, `dockerRuntime`, `set_version.py --check`          |
+| Change docs or wiki             | `docs/`, `wiki/` (source), `README.md`, `docs/README.zh-CN.md`                                                                                                                     | `npx prettier --check` on tracked files; publish wiki if needed         |
 | Add or upgrade a dependency     | `package.json`, `package-lock.json` (only with a dependency change), security floors                                                                                               | `npm ci`, audit, full test/build; explain why the dependency is needed  |
 | Touch the desktop shell         | `src-tauri/`, `tauri.conf.json`, `Cargo.toml`, `Cargo.lock`                                                                                                                        | `npm run tauri:build` or at least Rust checks, `rustDependencies` test  |
 | Touch F2F, tool API, or `hrt/1` | `src/server/f2f.ts`, `src/server/hrtPairing.ts`, `src/server/toolApi.ts`, `hrt-server/`, the matching `docs/` page                                                                 | `f2f`, `hrtPairing`, `hrtServer`, `toolInterface` tests                 |
@@ -546,9 +546,9 @@ PR template instead of replacing it.
 | Document                                                                                          | Use it for                                                           |
 | ------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
 | [`README.md`](../README.md)                                                                       | Product features, self-hosting, Cloudflare, Docker.                  |
-| [`README.zh-CN.md`](../README.zh-CN.md)                                                           | Chinese product documentation.                                       |
-| [`CONTRIBUTING.md`](../CONTRIBUTING.md)                                                           | Local setup, codebase map, translations, releases.                   |
-| [`Algorithm Explanation.md`](../Algorithm%20Explanation.md)                                       | Model equations, compartments, parameter sources.                    |
+| [`README.zh-CN.md`](./README.zh-CN.md)                                                            | Chinese product documentation.                                       |
+| [`CONTRIBUTING.md`](../.github/CONTRIBUTING.md)                                                   | Local setup, codebase map, translations, releases.                   |
+| [`Algorithm Explanation.md`](./Algorithm%20Explanation.md)                                        | Model equations, compartments, parameter sources.                    |
 | [`SECURITY.md`](../.github/SECURITY.md)                                                           | Vulnerability disclosure and supported versions.                     |
 | [`PRIVACY.md`](./PRIVACY.md)                                                                      | Data handling, encryption, retention.                                |
 | [`wiki/Architecture.md`](../wiki/Architecture.md)                                                 | Components, request flow, trust boundaries.                          |

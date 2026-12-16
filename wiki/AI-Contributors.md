@@ -1,12 +1,12 @@
 # AI and contributor commit rules
 
 This page is the checklist for anyone — human or AI — proposing a change to
-the tracker. The repository rules in `CONTRIBUTING.md`, `SECURITY.md`, and
+the tracker. The repository rules in `.github/CONTRIBUTING.md`, `SECURITY.md`, and
 `CODE_OF_CONDUCT.md` take precedence; this is the short operational version.
 
 ## Before you start
 
-- Read `CONTRIBUTING.md`, `SECURITY.md`, and the relevant page in this wiki.
+- Read `.github/CONTRIBUTING.md`, `SECURITY.md`, and the relevant page in this wiki.
 - Work on a branch or a throwaway worktree. Do not develop directly on `main`.
 - Do not read, copy, or commit the maintainer's real `.dev.vars`, `.env`,
   tokens, keys, databases, or medical data.
@@ -35,7 +35,7 @@ before adding it.
    `docs/<topic>`.
 2. Keep the change small and focused. Do not refactor unrelated code.
 3. Add or update tests for behavior changes. Write the failing test first.
-4. Update `CHANGELOG.md` for user-visible changes and the `wiki/` source for
+4. Update `docs/CHANGELOG.md` for user-visible changes and the `wiki/` source for
    documentation changes.
 5. Run the checks listed below and read the output.
 6. Commit with a clear message (`feat:`, `fix:`, `docs:`, `test:`,
@@ -143,6 +143,6 @@ next publish would overwrite it. The same rule applies to the Tools wiki.
 - [ ] Tests were added or updated, and the failing-first step was observed.
 - [ ] The checks above pass; the commands and results are in the description.
 - [ ] No secrets, data, build outputs, or local artifacts are in the diff.
-- [ ] `CHANGELOG.md` and the `wiki/` source are updated when needed.
+- [ ] `docs/CHANGELOG.md` and the `wiki/` source are updated when needed.
 - [ ] Security-sensitive changes have a maintainer review.
 - [ ] CI is green; required checks were not bypassed.

@@ -90,18 +90,19 @@ function runScript(
 
 function copyDeployProject(): string {
     const dir = tempDir('hrt-deploy-');
+    mkdirSync(join(dir, 'scripts'));
+    mkdirSync(join(dir, 'docker'));
     for (const file of [
-        'Dependency-Detection.sh',
-        'docker-install.sh',
+        'scripts/Dependency-Detection.sh',
+        'scripts/docker-install.sh',
         'compose.yaml',
-        '.env.docker.example',
+        'docker/env.example',
         'package.json',
     ]) {
         copyFileSync(join(repoRoot, file), join(dir, file));
     }
-    chmodSync(join(dir, 'Dependency-Detection.sh'), 0o755);
-    chmodSync(join(dir, 'docker-install.sh'), 0o755);
-    mkdirSync(join(dir, 'docker'));
+    chmodSync(join(dir, 'scripts/Dependency-Detection.sh'), 0o755);
+    chmodSync(join(dir, 'scripts/docker-install.sh'), 0o755);
     return dir;
 }
 
@@ -114,7 +115,7 @@ describe('compose.yaml', () => {
 
 describe('Dependency-Detection.sh', () => {
     it('prints usage for --help', () => {
-        const result = runScript('Dependency-Detection.sh', ['--help']);
+        const result = runScript('scripts/Dependency-Detection.sh', ['--help']);
         expect(result.status).toBe(0);
         expect(String(result.stdout)).toContain('--vps');
         expect(String(result.stdout)).toContain('--docker');
@@ -123,7 +124,7 @@ describe('Dependency-Detection.sh', () => {
 
     it('rejects Node older than the security baseline on the VPS path', () => {
         const bin = fakeBin(fakeCommands({ nodeVersion: 'v22.23.3' }));
-        const result = runScript('Dependency-Detection.sh', ['--vps'], { PATH: pathWith(bin) });
+        const result = runScript('scripts/Dependency-Detection.sh', ['--vps'], { PATH: pathWith(bin) });
         expect(result.status).toBe(1);
         expect(String(result.stdout)).toContain('22.23.3');
         expect(String(result.stdout)).toContain('22.23.4');
@@ -133,7 +134,7 @@ describe('Dependency-Detection.sh', () => {
         const dir = copyDeployProject();
         writeFileSync(join(dir, 'package.json'), JSON.stringify({ version: '1.5.1' }, null, 2));
         const bin = fakeBin(fakeCommands());
-        const result = runScript('Dependency-Detection.sh', ['--docker'], { PATH: pathWith(bin) }, dir);
+        const result = runScript('scripts/Dependency-Detection.sh', ['--docker'], { PATH: pathWith(bin) }, dir);
         expect(result.status).toBe(1);
         expect(String(result.stdout)).toContain('1.5.1');
         expect(String(result.stdout)).toContain('1.5.2');
@@ -142,7 +143,7 @@ describe('Dependency-Detection.sh', () => {
     it('reports the app version and accepts 1.5.2', () => {
         const dir = copyDeployProject();
         const bin = fakeBin(fakeCommands());
-        const result = runScript('Dependency-Detection.sh', ['--docker'], { PATH: pathWith(bin) }, dir);
+        const result = runScript('scripts/Dependency-Detection.sh', ['--docker'], { PATH: pathWith(bin) }, dir);
         expect(result.status).toBe(0);
         expect(String(result.stdout)).toContain('app version');
         expect(String(result.stdout)).toContain('1.5.2');
@@ -150,7 +151,7 @@ describe('Dependency-Detection.sh', () => {
 
     it('accepts a ready Docker host without the Node toolchain', () => {
         const bin = fakeBin(fakeCommands());
-        const result = runScript('Dependency-Detection.sh', ['--docker'], { PATH: pathWith(bin) });
+        const result = runScript('scripts/Dependency-Detection.sh', ['--docker'], { PATH: pathWith(bin) });
         expect(result.status).toBe(0);
         expect(String(result.stdout)).not.toContain('Node.js');
         expect(String(result.stdout)).toContain('Docker Compose');
@@ -158,21 +159,21 @@ describe('Dependency-Detection.sh', () => {
 
     it('ignores an old Node.js on the Docker path', () => {
         const bin = fakeBin(fakeCommands({ nodeVersion: 'v22.23.3' }));
-        const result = runScript('Dependency-Detection.sh', ['--docker'], { PATH: pathWith(bin) });
+        const result = runScript('scripts/Dependency-Detection.sh', ['--docker'], { PATH: pathWith(bin) });
         expect(result.status).toBe(0);
         expect(String(result.stdout)).not.toContain('22.23.3');
     });
 
     it('reports a stopped Docker daemon', () => {
         const bin = fakeBin(fakeCommands({ daemon: false }));
-        const result = runScript('Dependency-Detection.sh', ['--docker'], { PATH: pathWith(bin) });
+        const result = runScript('scripts/Dependency-Detection.sh', ['--docker'], { PATH: pathWith(bin) });
         expect(result.status).toBe(1);
         expect(String(result.stdout)).toMatch(/daemon|Docker daemon/i);
     });
 
     it('reports an occupied port', () => {
         const bin = fakeBin(fakeCommands({ portOccupied: true }));
-        const result = runScript('Dependency-Detection.sh', ['--docker'], { PATH: pathWith(bin) });
+        const result = runScript('scripts/Dependency-Detection.sh', ['--docker'], { PATH: pathWith(bin) });
         expect(result.status).toBe(1);
         expect(String(result.stdout)).toContain('8787');
         expect(String(result.stdout)).toMatch(/port|listen/i);
@@ -186,14 +187,14 @@ describe('Dependency-Detection.sh', () => {
                 containerProject: 'oyama-hrt',
             }),
         );
-        const result = runScript('Dependency-Detection.sh', ['--docker'], { PATH: pathWith(bin) });
+        const result = runScript('scripts/Dependency-Detection.sh', ['--docker'], { PATH: pathWith(bin) });
         expect(result.status).toBe(0);
         expect(String(result.stdout)).toContain('existing hrt-tracker container');
     });
 
     it('emits machine-readable JSON for the Docker path', () => {
         const bin = fakeBin(fakeCommands());
-        const result = runScript('Dependency-Detection.sh', ['--docker', '--json'], {
+        const result = runScript('scripts/Dependency-Detection.sh', ['--docker', '--json'], {
             PATH: pathWith(bin),
         });
         expect(result.status).toBe(0);
@@ -212,7 +213,7 @@ describe('Dependency-Detection.sh', () => {
 
 describe('docker-install.sh', () => {
     it('prints usage for --help', () => {
-        const result = runScript('docker-install.sh', ['--help']);
+        const result = runScript('scripts/docker-install.sh', ['--help']);
         expect(result.status).toBe(0);
         expect(String(result.stdout)).toContain('--mode');
         expect(String(result.stdout)).toContain('--dry-run');
@@ -222,7 +223,7 @@ describe('docker-install.sh', () => {
         const dir = copyDeployProject();
         const bin = fakeBin(fakeCommands());
         const result = runScript(
-            'docker-install.sh',
+            'scripts/docker-install.sh',
             ['--dry-run', '--yes', '--mode', 'loopback'],
             { PATH: pathWith(bin) },
             dir,
@@ -239,7 +240,7 @@ describe('docker-install.sh', () => {
         chmodSync(envPath, 0o644);
         const bin = fakeBin(fakeCommands());
         const result = runScript(
-            'docker-install.sh',
+            'scripts/docker-install.sh',
             ['--dry-run', '--yes', '--mode', 'loopback'],
             { PATH: pathWith(bin) },
             dir,
@@ -252,7 +253,7 @@ describe('docker-install.sh', () => {
         const dir = copyDeployProject();
         const bin = fakeBin(fakeCommands());
         const result = runScript(
-            'docker-install.sh',
+            'scripts/docker-install.sh',
             [
                 '--dry-run',
                 '--yes',
@@ -278,7 +279,7 @@ describe('docker-install.sh', () => {
         const dir = copyDeployProject();
         const bin = fakeBin(fakeCommands());
         const result = runScript(
-            'docker-install.sh',
+            'scripts/docker-install.sh',
             ['--dry-run', '--yes', '--mode', 'lan', '--port', '18787'],
             { PATH: pathWith(bin) },
             dir,
@@ -292,7 +293,12 @@ describe('docker-install.sh', () => {
     it('creates a private .env and never prints the generated secret', () => {
         const dir = copyDeployProject();
         const bin = fakeBin(fakeCommands());
-        const result = runScript('docker-install.sh', ['--yes', '--mode', 'loopback'], { PATH: pathWith(bin) }, dir);
+        const result = runScript(
+            'scripts/docker-install.sh',
+            ['--yes', '--mode', 'loopback'],
+            { PATH: pathWith(bin) },
+            dir,
+        );
         expect(result.status).toBe(0);
 
         const envPath = join(dir, '.env');
@@ -311,7 +317,12 @@ describe('docker-install.sh', () => {
         const dir = copyDeployProject();
         writeFileSync(join(dir, '.env'), 'JWT_SECRET=short\n');
         const bin = fakeBin(fakeCommands());
-        const result = runScript('docker-install.sh', ['--yes', '--mode', 'loopback'], { PATH: pathWith(bin) }, dir);
+        const result = runScript(
+            'scripts/docker-install.sh',
+            ['--yes', '--mode', 'loopback'],
+            { PATH: pathWith(bin) },
+            dir,
+        );
         expect(result.status).toBe(1);
         expect(String(result.stderr)).toContain('JWT_SECRET');
         expect(readFileSync(join(dir, '.env'), 'utf8')).toContain('JWT_SECRET=short');
@@ -321,7 +332,12 @@ describe('docker-install.sh', () => {
     it('refuses to take over a container owned by another Compose project', () => {
         const dir = copyDeployProject();
         const bin = fakeBin(fakeCommands({ containerExists: true, containerProject: 'someone-else' }));
-        const result = runScript('docker-install.sh', ['--yes', '--mode', 'loopback'], { PATH: pathWith(bin) }, dir);
+        const result = runScript(
+            'scripts/docker-install.sh',
+            ['--yes', '--mode', 'loopback'],
+            { PATH: pathWith(bin) },
+            dir,
+        );
         expect(result.status).toBe(1);
         expect(String(result.stderr)).toMatch(/container|Compose project/i);
     });

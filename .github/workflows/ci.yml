@@ -44,7 +44,7 @@ jobs:
         run: npm run lint
 
       - name: Check formatting
-        # `npm run format` rewrites files to match .prettierrc.json.
+        # `npm run format` rewrites files to match the "prettier" settings in package.json.
         run: npm run format:check
 
       - name: Typecheck

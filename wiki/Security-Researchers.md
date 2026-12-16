@@ -8,7 +8,7 @@ fixed, and how to test without touching real data.
 
 Use the **latest commit on `main`**, not the release tag. Security fixes land on
 `main` first. Check `git log -1` for the current commit and read `git log` and
-`CHANGELOG.md` before you start so you know what is new. The latest release is
+`docs/CHANGELOG.md` before you start so you know what is new. The latest release is
 `v1.6.0` (2026-12-07; rc10 was the final candidate). It includes the November
 security work — WebAuthn user verification, step-up for credential changes and
 account deletion, HRT device revocation, the global storage budget,
@@ -77,7 +77,7 @@ git clone https://github.com/xunxunProjects/Oyama-s-HRT-Tracker.git
 cd Oyama-s-HRT-Tracker
 git checkout main
 
-cp .env.docker.example .env
+cp docker/env.example .env
 printf 'JWT_SECRET=%s\n' "$(openssl rand -base64 48)" >> .env
 mkdir -p data && sudo chown 1000:1000 data
 docker compose up -d --build

@@ -1,7 +1,7 @@
 # Developers
 
 This page is the fast path for working on the code. It assumes you have read
-`CONTRIBUTING.md` and `SECURITY.md` in the repository.
+`.github/CONTRIBUTING.md` and `SECURITY.md` in the repository.
 
 ## Local setup
 
@@ -44,7 +44,7 @@ npm run test:e2e      # Playwright; starts its own Worker on :8787 by default
 The Playwright config starts its own Worker and Vite; set `E2E_API_PORT=8788`
 if another process owns 8787. For a custom local setup, use a separate config
 with `baseURL` pointed at your port and no `webServer`, as described in
-`CONTRIBUTING.md`.
+`.github/CONTRIBUTING.md`.
 
 ## Repository layout
 
