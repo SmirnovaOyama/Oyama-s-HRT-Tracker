@@ -42,11 +42,7 @@ export const loadSafetyDismissed = (
     return dismissed;
 };
 
-export const saveSafetyDismissed = (
-    storage: StorageLike,
-    owner: string,
-    dismissed: Record<string, number>,
-): void => {
+export const saveSafetyDismissed = (storage: StorageLike, owner: string, dismissed: Record<string, number>): void => {
     storage.setItem(nsFor(owner, SAFETY_DISMISSED_SUFFIX), JSON.stringify(dismissed));
 };
 

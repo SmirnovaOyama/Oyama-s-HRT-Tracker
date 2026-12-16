@@ -72,7 +72,7 @@ export default function SafetyAlertModal({
                 aria-modal="true"
                 aria-labelledby="safety-alert-title"
                 className="glass relative max-h-[90vh] w-full max-w-[var(--modal-width)] overflow-y-auto rounded-2xl p-5 pt-12 shadow-xl"
-                onClick={(event) => event.stopPropagation()}
+                onClick={event => event.stopPropagation()}
             >
                 <button
                     ref={closeRef}

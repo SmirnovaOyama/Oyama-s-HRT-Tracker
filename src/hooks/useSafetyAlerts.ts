@@ -8,12 +8,7 @@ import {
     type SimulationResult,
 } from '../../logic';
 import { useAuth } from '../contexts/AuthContext';
-import {
-    dismissSafetyAlert,
-    loadSafetyDismissed,
-    loadSafetyEnabled,
-    saveSafetyEnabled,
-} from '../utils/safetyState';
+import { dismissSafetyAlert, loadSafetyDismissed, loadSafetyEnabled, saveSafetyEnabled } from '../utils/safetyState';
 
 export function useSafetyAlerts({
     events,

@@ -539,11 +539,7 @@ const Home: React.FC<HomeProps> = ({
 
                         {safetyAlerts.length > 0 && (
                             <div className={hasReading || hasAdvisory ? 'mt-3' : ''}>
-                                <SafetyAlertNotice
-                                    alerts={safetyAlerts}
-                                    t={t}
-                                    onOpenSettings={onOpenSafetySettings}
-                                />
+                                <SafetyAlertNotice alerts={safetyAlerts} t={t} onOpenSettings={onOpenSafetySettings} />
                             </div>
                         )}
 
