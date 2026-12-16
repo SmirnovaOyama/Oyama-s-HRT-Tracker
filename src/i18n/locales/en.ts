@@ -1433,6 +1433,18 @@ export const EN_BASE = {
     'vote.prompt.one_day_left': '1 day left',
     'vote.prompt.under_a_day': 'Less than a day left',
     'vote.prompt.go': 'Go',
+    'settings.section.safety': 'Safety',
+    'settings.safety_reminder': 'Safety reminders',
+    'settings.safety_reminder_desc': 'Extreme-value popups, Journal notices and dose hints; turn off to hide them all.',
+    'safety.modal.title_extreme': 'Extreme value detected',
+    'safety.modal.title_cumulative': 'Cumulative dose is high',
+    'safety.modal.body': 'If you feel unwell, please seek medical attention.',
+    'safety.modal.disable_hint': 'Turn this off in Settings → Safety → Safety reminders',
+    'safety.modal.close': 'Close',
+    'safety.notice.critical': 'Extreme value detected. Please review.',
+    'safety.notice.high': 'There is a safety notice to review.',
+    'safety.notice.notice': 'Safety notice.',
+    'safety.notice.settings': 'Safety settings',
 } as const;
 
 export const EN = {

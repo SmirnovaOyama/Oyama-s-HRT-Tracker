@@ -122,6 +122,7 @@ interface HistoryProps {
     listHeading?: string;
     /** What the add form starts on when a medicine's page sent someone here to log it. */
     addPrefill?: Pick<DoseTemplate, 'route' | 'ester' | 'doseMG' | 'extras'> | null;
+    safetyReminderEnabled: boolean;
 }
 
 const History: React.FC<HistoryProps> = ({
@@ -147,6 +148,7 @@ const History: React.FC<HistoryProps> = ({
     beforeList,
     listHeading,
     addPrefill = null,
+    safetyReminderEnabled,
 }) => {
     const { showDialog } = useDialog();
     const [editingId, setEditingId] = useState<string | null>(openEditId ?? null);
@@ -511,6 +513,7 @@ const History: React.FC<HistoryProps> = ({
                                     isInline={true}
                                     hideHeader={true}
                                     events={allEvents}
+                                    safetyReminderEnabled={safetyReminderEnabled}
                                 />
                             </div>
                         )}
@@ -678,6 +681,7 @@ const History: React.FC<HistoryProps> = ({
                             events={events ?? allEvents}
                             prefill={addPrefill}
                             quickDoses={quickDoses}
+                            safetyReminderEnabled={safetyReminderEnabled}
                             onAddQuickDose={onAddQuickDose}
                             onDeleteQuickDose={onDeleteQuickDose}
                         />

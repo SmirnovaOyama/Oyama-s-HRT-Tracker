@@ -1180,4 +1180,17 @@ export const JA = {
     'session.unknown_device': '不明なデバイス',
     'session.sign_out_device': '端末をサインアウト',
     'account.passkey': 'パスキー',
+    'settings.section.safety': '安全',
+    'settings.safety_reminder': '安全リマインダー',
+    'settings.safety_reminder_desc':
+        '極端な値のポップアップ、記録の通知、投与量のヒント。オフにするとすべて非表示になります。',
+    'safety.modal.title_extreme': '極端な値を検出しました',
+    'safety.modal.title_cumulative': '累積投与量が多すぎます',
+    'safety.modal.body': '体調が悪い場合は、医療機関を受診してください。',
+    'safety.modal.disable_hint': '設定 → 安全 → 安全リマインダー でオフにできます',
+    'safety.modal.close': '閉じる',
+    'safety.notice.critical': '極端な値を検出しました。確認してください。',
+    'safety.notice.high': '確認が必要な安全のお知らせがあります。',
+    'safety.notice.notice': '安全のお知らせがあります。',
+    'safety.notice.settings': '安全設定',
 } as const;

@@ -12,6 +12,7 @@ import Home from '../pages/Home';
 import Search from '../pages/Search';
 import { JournalTabs, type JournalPanel } from '../pages/journal/JournalTabs';
 import type { DoseTemplate } from '../components/DoseForm';
+import SafetyAlertModal from '../components/SafetyAlertModal';
 import Onboarding, { markOnboardingSeen } from '../pages/Onboarding';
 import {
     Account,
@@ -171,6 +172,7 @@ const AppViews = ({ shell }: { shell: AppShell }) => {
         handleCloudMerge,
         handleEditEvent,
         syncState,
+        safety,
     } = shell;
 
     // A medicine's page sends its Log here: the journal's form opens on it.
@@ -359,6 +361,9 @@ const AppViews = ({ shell }: { shell: AppShell }) => {
                                         supplyLeadDays={supplyLeadDays}
                                         onNavigateToCommunityVote={() => openCommunityVote('home')}
                                         onCommunityVoteSignIn={() => signInForCommunityVote('home')}
+                                        safetyAlerts={safety.alerts}
+                                        onOpenSafetySettings={() => handleViewChange('settings')}
+                                        safetyReminderEnabled={safety.enabled}
                                         embedded
                                     />
                                 }
@@ -384,6 +389,7 @@ const AppViews = ({ shell }: { shell: AppShell }) => {
                                 onDeleteQuickDose={deleteQuickDose}
                                 openEditId={editFromOverview}
                                 onOpenEditHandled={() => setEditFromOverview(null)}
+                                safetyReminderEnabled={safety.enabled}
                             />
                         )}
 
@@ -478,6 +484,8 @@ const AppViews = ({ shell }: { shell: AppShell }) => {
                                 hideSiteLabel={hideSiteLabel}
                                 setHideSiteLabel={setHideSiteLabel}
                                 showPrediction={showPrediction}
+                                safetyReminderEnabled={safety.enabled}
+                                setSafetyReminderEnabled={safety.setEnabled}
                                 setShowPrediction={setShowPrediction}
                                 onNavigateToMilkTea={() => handleViewChange('settings-milk-tea')}
                                 onNavigateToCatStates={() => handleViewChange('settings-cat-states')}
@@ -694,6 +702,18 @@ const AppViews = ({ shell }: { shell: AppShell }) => {
                 onClose={closePasswordPrompt}
                 onConfirm={handlePasswordSubmit}
             />
+
+            {safety.activeAlert && (
+                <SafetyAlertModal
+                    alert={safety.activeAlert}
+                    t={t}
+                    onClose={safety.dismiss}
+                    onOpenSettings={() => {
+                        safety.dismiss();
+                        handleViewChange('settings');
+                    }}
+                />
+            )}
         </div>
     );
 };
