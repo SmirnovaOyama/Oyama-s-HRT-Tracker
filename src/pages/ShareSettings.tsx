@@ -4,7 +4,7 @@ import PageHeader, { PAGE_COLUMN } from '../components/PageHeader';
 import { Check, Eye, EyeOff, Link, Busy, LockKeyhole, Trash } from '../components/icons';
 import { CopyTick } from '../components/Tick';
 import Switch from '../components/Switch';
-import { DoseEvent, HRTMode, SimulationResult } from '../../logic';
+import { DoseEvent, HRTMode, SimulationResult } from '../domain';
 import { useTranslation } from '../contexts/LanguageContext';
 import type { Lang } from '../i18n/translations';
 import { getShareCopy } from '../i18n/share';
@@ -24,7 +24,7 @@ import {
     estimatePasswordBits,
     newPasswordLevel,
     theoreticalPasswordBits,
-} from '../../passwordStrength';
+} from '../shared/passwordStrength';
 import PasswordStrengthHint from '../components/PasswordStrengthHint';
 import { getCloudKey } from '../utils/cloudBackup';
 import { useDialog } from '../contexts/DialogContext';
@@ -33,7 +33,7 @@ import DateTimePicker from '../components/DateTimePicker';
 import { SelectChevron } from '../components/CustomSelect';
 import { buildSharedDosageSnapshot } from '../services/shareSnapshot';
 import { copyText } from '../utils/clipboard';
-import { MAX_SHARE_EXPIRY_YEAR, isLongLivedShare, shareExpiryProblem } from '../../shareExpiry';
+import { MAX_SHARE_EXPIRY_YEAR, isLongLivedShare, shareExpiryProblem } from '../shared/shareExpiry';
 
 interface ShareSettingsProps {
     onBack: () => void;

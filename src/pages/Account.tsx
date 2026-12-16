@@ -27,7 +27,7 @@ import PageHeader, { PAGE_COLUMN } from '../components/PageHeader';
 import Tabs, { useSwitchAnimation } from '../components/Tabs';
 import Point from '../components/Point';
 import PasswordStrengthHint from '../components/PasswordStrengthHint';
-import { newPasswordLevel } from '../../passwordStrength';
+import { newPasswordLevel } from '../shared/passwordStrength';
 import { describeAuthError } from '../utils/authError';
 import { getShareCopy } from '../i18n/share';
 
@@ -50,7 +50,7 @@ import { useEscape } from '../hooks/useEscape';
 import { accountRecordsOnDevice } from '../utils/backupState';
 import { formatBytes, formatRelative, LOCALE_MAP } from '../utils/helpers';
 import { useTranslation } from '../contexts/LanguageContext';
-import { MAX_CLOUD_BACKUPS } from '../../backupPolicy';
+import { MAX_CLOUD_BACKUPS } from '../shared/backupPolicy';
 import { BusyLabel } from '../components/StableLabel';
 import type { LocalDataSummary } from '../utils/localDataMigration';
 

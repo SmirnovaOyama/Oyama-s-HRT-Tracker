@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect, useLayoutEffect, useCallback } from 'react';
 import type { ElementType } from 'react';
 import { House, Log, Labs, Gear, Shield, Users } from '../components/icons';
-import { voteStatusAt } from '../../communityVote';
+import { voteStatusAt } from '../shared/communityVote';
 import { runViewMove, type ViewMove } from '../motion/viewMove';
 import { useTranslation } from '../contexts/LanguageContext';
 import {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { assayPlatformSigma, assayPlatformNoise, DEFAULT_ASSAY_PLATFORM_PARAMS } from '../logic';
+import { assayPlatformSigma, assayPlatformNoise, DEFAULT_ASSAY_PLATFORM_PARAMS } from '../src/domain';
 
 describe('assay platform error model (A6)', () => {
     it('immuno sigma > lcms sigma', () => {

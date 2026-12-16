@@ -7,7 +7,7 @@ import {
     applyPKOverrides,
     sublingualThetaFromHold,
     type DoseEvent,
-} from '../logic';
+} from '../src/domain';
 import {
     customSeed,
     draftToItem,

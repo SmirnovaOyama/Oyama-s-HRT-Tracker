@@ -9,7 +9,7 @@ import tls from 'node:tls';
 import { ml_dsa65 } from '@noble/post-quantum/ml-dsa.js';
 import bcrypt from 'bcryptjs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import worker, { type Env } from '../worker';
+import worker, { type Env } from '../src/server/worker';
 import {
     createHrtServer,
     decodeFrame,

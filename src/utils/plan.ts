@@ -7,7 +7,7 @@ import {
     isDrugCode,
     sublingualHoldFromTheta,
     sublingualThetaFromHold,
-} from '../../logic';
+} from '../domain';
 import { Regimen, hormoneOf, lapseH } from './regimen';
 
 /**

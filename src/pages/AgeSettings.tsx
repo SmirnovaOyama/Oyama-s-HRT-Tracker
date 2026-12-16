@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import PageHeader, { PAGE_COLUMN } from '../components/PageHeader';
-import { isPlausibleBirthYear, BIRTH_YEAR_MIN, AGE_REF_YEARS, ageModelInfo, ageNotice } from '../../logic';
-import type { AgeBand } from '../../logic';
+import { isPlausibleBirthYear, BIRTH_YEAR_MIN, AGE_REF_YEARS, ageModelInfo, ageNotice } from '../domain';
+import type { AgeBand } from '../domain';
 import { useTranslation } from '../contexts/LanguageContext';
 import { fill } from '../utils/regimenText';
 

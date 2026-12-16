@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { v4 as uuidv4 } from 'uuid';
 import { ChevronDown } from '../components/icons';
-import { DoseEvent, Ester, Route } from '../../logic';
+import { DoseEvent, Ester, Route } from '../domain';
 import { AddCancelLabel } from '../components/StableLabel';
 import PageHeader, { PAGE_COLUMN, headerAction, headerActionAccent } from '../components/PageHeader';
 import CustomSelect from '../components/CustomSelect';

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { Ester, Route, runSimulation } from '../logic';
-import { DEFAULT_SHBG_MODEL, shbgCurve } from '../shbg';
+import { Ester, Route, runSimulation } from '../src/domain';
+import { DEFAULT_SHBG_MODEL, shbgCurve } from '../src/domain/shbg';
 import { BW, NOW_H, dose } from './helpers';
 
 describe('dynamic SHBG wired into SimulationResult (A2)', () => {

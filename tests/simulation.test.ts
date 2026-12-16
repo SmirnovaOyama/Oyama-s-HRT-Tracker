@@ -8,7 +8,7 @@ import {
     interpolateConcentration_E2,
     interpolateConcentration_T,
     runSimulation,
-} from '../logic';
+} from '../src/domain';
 import { BW, NOW_H, dose, regimen, relErr, scan, trapz } from './helpers';
 
 const E2 = interpolateConcentration_E2;

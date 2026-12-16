@@ -6,8 +6,8 @@ import {
     encryptCloudPayload,
     encryptData,
     isCloudEncrypted,
-} from '../logic';
-import { readBackupEnvelope, isSupportedExportEnvelope } from '../backupEnvelope';
+} from '../src/domain';
+import { readBackupEnvelope, isSupportedExportEnvelope } from '../src/shared/backupEnvelope';
 import { readCloudBackupWithKey } from '../src/utils/cloudBackup';
 
 const KEY = btoa(String.fromCharCode(...new Uint8Array(32).fill(7)));

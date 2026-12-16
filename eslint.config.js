@@ -39,7 +39,7 @@ export default defineConfig(
         },
     },
     {
-        files: ['src/**/*.{ts,tsx}', 'index.tsx'],
+        files: ['src/**/*.{ts,tsx}'],
         extends: [reactHooks.configs.flat.recommended],
         rules: {
             // React Compiler checks. The app does not use the compiler, and
@@ -68,19 +68,13 @@ export default defineConfig(
         },
     },
     {
-        files: ['logic.ts', 'src/components/CustomSelect.tsx'],
+        files: ['src/components/CustomSelect.tsx'],
         rules: {
             'no-useless-assignment': 'warn',
         },
     },
     {
-        files: ['logic.ts'],
-        rules: {
-            'no-case-declarations': 'warn',
-        },
-    },
-    {
-        files: ['worker.ts'],
+        files: ['src/server/worker.ts'],
         rules: {
             'prefer-const': 'warn',
             '@typescript-eslint/no-unused-vars': 'warn',

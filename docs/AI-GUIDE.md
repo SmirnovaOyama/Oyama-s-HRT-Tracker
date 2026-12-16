@@ -26,7 +26,7 @@
 | If you touch                            | Read first                                                                                                               |
 | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
 | Pharmacokinetic model or dosing         | [`Algorithm Explanation.md`](../Algorithm%20Explanation.md)                                                              |
-| Security, auth, crypto, privacy         | [`SECURITY.md`](../SECURITY.md), [`PRIVACY.md`](../PRIVACY.md), [`wiki/Security.md`](../wiki/Security.md)                |
+| Security, auth, crypto, privacy         | [`SECURITY.md`](../.github/SECURITY.md), [`PRIVACY.md`](./PRIVACY.md), [`wiki/Security.md`](../wiki/Security.md)         |
 | Worker API, D1, R2                      | [`wiki/Architecture.md`](../wiki/Architecture.md), [`docs/tool-interface/TOOL_API.md`](./tool-interface/TOOL_API.md)     |
 | Share links and backups                 | [`docs/backup-schema-audit/BACKUP_TEST_VECTORS.md`](./backup-schema-audit/BACKUP_TEST_VECTORS.md)                        |
 | F2F cohorts or the raw `hrt/1` protocol | [`docs/hrt-protocol/F2F_SERVICE.md`](./hrt-protocol/F2F_SERVICE.md), [`hrt-server/README.md`](../hrt-server/README.md)   |
@@ -56,12 +56,12 @@ There are two largely independent halves:
 
 - **Browser half** (`src/`, `src/domain/`): React UI, local storage, the
   pharmacokinetic model, calibration, client-side crypto, export/import.
-- **Server half** (`worker.ts` and `src/server/routes/`): static assets,
+- **Server half** (`src/server/worker.ts` and `src/server/routes/`): static assets,
   `/api/*`, authentication, rate limits, D1, R2, scheduled cleanup.
 
 A few pure TypeScript modules are shared by both halves:
-`backupPolicy.ts`, `passwordStrength.ts`, `shareExpiry.ts`,
-`shareSnapshotSchema.ts`, and `communityVote.ts`. Keep them free of React, DOM,
+`src/shared/backupPolicy.ts`, `src/shared/passwordStrength.ts`, `src/shared/shareExpiry.ts`,
+`src/shared/shareSnapshotSchema.ts`, and `src/shared/communityVote.ts`. Keep them free of React, DOM,
 and Worker-only APIs so both bundles can import them.
 
 Important product constraints:
@@ -82,39 +82,38 @@ Important product constraints:
 
 ### Source and entry points
 
-| Path                      | Responsibility                                                                                                                                  |
-| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| `index.tsx`               | Browser entry; mounts `src/App.tsx`.                                                                                                            |
-| `src/App.tsx`             | Provider composition only; mounts `src/app/AppContent`.                                                                                         |
-| `src/app/`                | App shell: providers, data/navigation composition, view switch, guards, preferences, account flows, backup actions, plan logging.               |
-| `src/pages/`              | One file or subfolder per screen. Admin lives in `src/pages/admin/`.                                                                            |
-| `src/components/`         | Shared UI, charts, forms, icons, and doodles.                                                                                                   |
-| `src/contexts/`           | React context: auth, language, HRT mode, dialogs, pixel cat.                                                                                    |
-| `src/hooks/`              | App data, cloud sync, navigation, live-share sync, and small UI hooks.                                                                          |
-| `src/routes/lazyPages.ts` | Lazy page imports and chunk-retry wrapper; Home, Onboarding, and PublicShare stay eager.                                                        |
-| `src/services/`           | API client and client-side auth, backup, sharing, crypto, export, F2F, HRT, and admin calls.                                                    |
-| `src/utils/`              | Shared helpers: backup import/export/merge, plan/regimen, crypto compatibility, units, formatting, and UI utilities.                            |
-| `src/utils/sync/`         | Tombstone, normalize, merge, and fingerprint helpers for cloud revisions; `syncMerge.ts` is a façade.                                           |
-| `src/i18n/`               | `locales/` (one UI-string pack per language), `translations.ts` (aggregator), `share.ts` (share-page copy), `locale.ts` (locale detection).     |
-| `src/data/developers.ts`  | Credits data for the developer wall.                                                                                                            |
-| `src/constants.ts`        | Shared UI constants.                                                                                                                            |
-| `logic.ts`                | Compatibility façade for the pharmacokinetic model; implementation lives in `src/domain/`.                                                      |
-| `src/domain/`             | Dose/lab types, PK modules, calibration, simulation, hormone features, advisory rules, crypto, and model validation.                            |
-| `shbg.ts`                 | constant binding used by the default simulation (free/bioavailable E2) plus an opt-in dynamic SHBG turnover model; pure, not wired into the UI. |
-| `worker.ts`               | Worker entry: static assets, middleware, auth gate, rate limits, `/api/*` dispatch, D1/R2 access, and `scheduled()`.                            |
-| `src/server/routes/`      | Route handlers for public, auth, user profile, sessions, 2FA, passkeys, shares, content, and admin APIs.                                        |
-| `toolApi.ts`              | `/api/tool/v1/*` contract: version, login fields, snapshot routes.                                                                              |
-| `contentStore.ts`         | Content-row SQL shared by the website and tool APIs, including retention pruning.                                                               |
-| `backupPolicy.ts`         | Cloud-backup size cap, revision count, and retention horizons. Shared by client and Worker.                                                     |
-| `passwordStrength.ts`     | Password length/byte limits and strength estimate. Shared by client and Worker.                                                                 |
-| `shareExpiry.ts`          | Share-link expiry bounds and the security-window check. Shared by client and Worker.                                                            |
-| `shareSnapshotSchema.ts`  | Rebuilds and validates a share snapshot from untrusted input; used before encryption and after decryption.                                      |
-| `f2f.ts`                  | F2F cohort registry: seats, member keys, CLI codes, and escrow envelopes.                                                                       |
-| `hrtPairing.ts`           | `hrt://` pairing, device fingerprints, holds, and trusted IPs.                                                                                  |
-| `requestInput.ts`         | Client-address extraction and bounded JSON body reads for the Worker.                                                                           |
-| `workerUtil.ts`           | JSON/error responses, SHA-256, hex and base64, and constant-time compare for the Worker modules.                                                |
-| `communityVote.ts`        | Community funding vote constants, option ids, window, and tally rules. Shared by the page and the Worker.                                       |
-| `communityVoteServer.ts`  | `/api/vote` handlers: public tally, account eligibility, and ballot upsert.                                                                     |
+| Path                                | Responsibility                                                                                                                                  |
+| ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/main.tsx`                      | Browser entry; mounts `src/App.tsx`.                                                                                                            |
+| `src/App.tsx`                       | Provider composition only; mounts `src/app/AppContent`.                                                                                         |
+| `src/app/`                          | App shell: providers, data/navigation composition, view switch, guards, preferences, account flows, backup actions, plan logging.               |
+| `src/pages/`                        | One file or subfolder per screen. Admin lives in `src/pages/admin/`.                                                                            |
+| `src/components/`                   | Shared UI, charts, forms, icons, and doodles.                                                                                                   |
+| `src/contexts/`                     | React context: auth, language, HRT mode, dialogs, pixel cat.                                                                                    |
+| `src/hooks/`                        | App data, cloud sync, navigation, live-share sync, and small UI hooks.                                                                          |
+| `src/routes/lazyPages.ts`           | Lazy page imports and chunk-retry wrapper; Home, Onboarding, and PublicShare stay eager.                                                        |
+| `src/services/`                     | API client and client-side auth, backup, sharing, crypto, export, F2F, HRT, and admin calls.                                                    |
+| `src/utils/`                        | Shared helpers: backup import/export/merge, plan/regimen, crypto compatibility, units, formatting, and UI utilities.                            |
+| `src/utils/sync/`                   | Tombstone, normalize, merge, and fingerprint helpers for cloud revisions; `syncMerge.ts` is a façade.                                           |
+| `src/i18n/`                         | `locales/` (one UI-string pack per language), `translations.ts` (aggregator), `share.ts` (share-page copy), `locale.ts` (locale detection).     |
+| `src/data/developers.ts`            | Credits data for the developer wall.                                                                                                            |
+| `src/constants.ts`                  | Shared UI constants.                                                                                                                            |
+| `src/domain/`                       | Dose/lab types, PK modules, calibration, simulation, hormone features, advisory rules, crypto, and model validation.                            |
+| `src/domain/shbg.ts`                | constant binding used by the default simulation (free/bioavailable E2) plus an opt-in dynamic SHBG turnover model; pure, not wired into the UI. |
+| `src/server/worker.ts`              | Worker entry: static assets, middleware, auth gate, rate limits, `/api/*` dispatch, D1/R2 access, and `scheduled()`.                            |
+| `src/server/routes/`                | Route handlers for public, auth, user profile, sessions, 2FA, passkeys, shares, content, and admin APIs.                                        |
+| `src/server/toolApi.ts`             | `/api/tool/v1/*` contract: version, login fields, snapshot routes.                                                                              |
+| `src/server/contentStore.ts`        | Content-row SQL shared by the website and tool APIs, including retention pruning.                                                               |
+| `src/shared/backupPolicy.ts`        | Cloud-backup size cap, revision count, and retention horizons. Shared by client and Worker.                                                     |
+| `src/shared/passwordStrength.ts`    | Password length/byte limits and strength estimate. Shared by client and Worker.                                                                 |
+| `src/shared/shareExpiry.ts`         | Share-link expiry bounds and the security-window check. Shared by client and Worker.                                                            |
+| `src/shared/shareSnapshotSchema.ts` | Rebuilds and validates a share snapshot from untrusted input; used before encryption and after decryption.                                      |
+| `src/server/f2f.ts`                 | F2F cohort registry: seats, member keys, CLI codes, and escrow envelopes.                                                                       |
+| `src/server/hrtPairing.ts`          | `hrt://` pairing, device fingerprints, holds, and trusted IPs.                                                                                  |
+| `src/server/requestInput.ts`        | Client-address extraction and bounded JSON body reads for the Worker.                                                                           |
+| `src/server/workerUtil.ts`          | JSON/error responses, SHA-256, hex and base64, and constant-time compare for the Worker modules.                                                |
+| `src/shared/communityVote.ts`       | Community funding vote constants, option ids, window, and tally rules. Shared by the page and the Worker.                                       |
+| `src/server/communityVoteServer.ts` | `/api/vote` handlers: public tally, account eligibility, and ballot upsert.                                                                     |
 
 ### Supporting directories
 
@@ -186,7 +185,7 @@ Important product constraints:
 ### State and data flow
 
 - `src/hooks/useAppData.ts` is the central data hook. It reads and writes
-  namespaced `localStorage` keys, runs the model through the `logic.ts` façade,
+  namespaced `localStorage` keys, runs the model through `src/domain/`,
   and exposes dose, lab, weight, supply, plan, calibration, and import/export
   operations.
 - Storage is namespaced by account and HRT mode. When changing a persisted
@@ -198,7 +197,7 @@ Important product constraints:
   stable `code`. A 401 emits `UNAUTHORIZED_EVENT` so the UI can sign out
   cleanly.
 - `src/hooks/useCloudSync.ts` synchronizes encrypted revisions. The server-side
-  retention policy is in `backupPolicy.ts`; the client must respect the same
+  retention policy is in `src/shared/backupPolicy.ts`; the client must respect the same
   `MAX_CLOUD_BACKUP_BYTES` limit before uploading.
 - `src/hooks/useLiveShareSync.ts` handles live share updates.
 
@@ -206,19 +205,19 @@ Important product constraints:
 
 `src/services/` is the boundary between UI and the network:
 
-| File               | Responsibility                                                 |
-| ------------------ | -------------------------------------------------------------- |
-| `apiClient.ts`     | `apiFetch`, `ApiError`, error-code extraction, API origin.     |
-| `auth.ts`          | Login, registration, sessions, 2FA, passkeys, device passes.   |
-| `cloud.ts`         | Encrypted cloud-backup CRUD.                                   |
-| `sharing.ts`       | Share creation, access, live-share updates, key rotation.      |
-| `shareCrypto.ts`   | Share-link key derivation and AES-GCM encryption/decryption.   |
-| `shareSnapshot.ts` | Snapshot construction and validation around the shared schema. |
-| `export.ts`        | User-facing export data.                                       |
-| `hrt.ts`           | `hrt://` pairing and capability calls.                         |
-| `f2f.ts`           | F2F cohort, key, and CLI-code calls.                           |
-| `notice.ts`        | Site notice.                                                   |
-| `admin.ts`         | Admin API calls.                                               |
+| File                | Responsibility                                                 |
+| ------------------- | -------------------------------------------------------------- |
+| `apiClient.ts`      | `apiFetch`, `ApiError`, error-code extraction, API origin.     |
+| `auth.ts`           | Login, registration, sessions, 2FA, passkeys, device passes.   |
+| `cloud.ts`          | Encrypted cloud-backup CRUD.                                   |
+| `sharing.ts`        | Share creation, access, live-share updates, key rotation.      |
+| `shareCrypto.ts`    | Share-link key derivation and AES-GCM encryption/decryption.   |
+| `shareSnapshot.ts`  | Snapshot construction and validation around the shared schema. |
+| `export.ts`         | User-facing export data.                                       |
+| `hrt.ts`            | `hrt://` pairing and capability calls.                         |
+| `src/server/f2f.ts` | F2F cohort, key, and CLI-code calls.                           |
+| `notice.ts`         | Site notice.                                                   |
+| `admin.ts`          | Admin API calls.                                               |
 
 The share key must never be sent to the server. It belongs in the URL fragment
 (`/share#<token>.<key>`), which browsers do not send in the HTTP request.
@@ -240,7 +239,7 @@ The share key must never be sent to the server. It belongs in the URL fragment
 
 ## 4. Backend
 
-`worker.ts` is the single Worker entry. It serves `dist/` through the `ASSETS`
+`src/server/worker.ts` is the single Worker entry. It serves `dist/` through the `ASSETS`
 binding, applies the shared middleware (security headers, CORS, rate limits,
 auth gate), and dispatches `/api/*` in an ordered `fetch` handler. Concrete
 handlers live in `src/server/routes/` and the root server modules listed below.
@@ -259,35 +258,35 @@ handlers live in `src/server/routes/` and the root server modules listed below.
 | Shares         | `/api/shares`, `/api/shares/live`, `/api/shares/keys`                                                      | `src/server/routes/shares.ts`       |
 | Content        | `/api/content`                                                                                             | `src/server/routes/content.ts`      |
 | Admin          | `/api/admin/*` (users, storage, backups, notices, donation settings, password/username/2FA resets, reauth) | `src/server/routes/admin.ts`        |
-| Community vote | `GET /api/vote/me`, `POST /api/vote`                                                                       | `communityVoteServer.ts`            |
-| Tool           | protected `/api/tool/v1/*`                                                                                 | `toolApi.ts`                        |
-| F2F            | `/api/f2f/*`                                                                                               | `f2f.ts`                            |
-| HRT pairing    | `/api/hrt/*`                                                                                               | `hrtPairing.ts`                     |
-| Scheduled      | `scheduled()` every 6 hours: expired sessions, shares, WebAuthn challenges, F2F sweep                      | `worker.ts`                         |
+| Community vote | `GET /api/vote/me`, `POST /api/vote`                                                                       | `src/server/communityVoteServer.ts` |
+| Tool           | protected `/api/tool/v1/*`                                                                                 | `src/server/toolApi.ts`             |
+| F2F            | `/api/f2f/*`                                                                                               | `src/server/f2f.ts`                 |
+| HRT pairing    | `/api/hrt/*`                                                                                               | `src/server/hrtPairing.ts`          |
+| Scheduled      | `scheduled()` every 6 hours: expired sessions, shares, WebAuthn challenges, F2F sweep                      | `src/server/worker.ts`              |
 
 ### Shared server helpers
 
-- `requestInput.ts`: `getClientIP()` and the bounded JSON reader. Every small
+- `src/server/requestInput.ts`: `getClientIP()` and the bounded JSON reader. Every small
   JSON body should go through `readSmallJsonBody()`; do not buffer an
   unbounded request body.
-- `workerUtil.ts`: the `json()`/`error()` responses, `sha256Hex`, hex and base64
+- `src/server/workerUtil.ts`: the `json()`/`error()` responses, `sha256Hex`, hex and base64
   helpers, and `constantTimeEqual`. Import these rather than adding a copy.
-- `passwordStrength.ts`: password length/byte limits and the strength estimate.
-- `shareExpiry.ts`: share expiry bounds.
-- `shareSnapshotSchema.ts`: sender-side and viewer-side snapshot validation.
-- `backupPolicy.ts`: `MAX_CLOUD_BACKUP_BYTES`, `MAX_CLOUD_BACKUPS`, and
+- `src/shared/passwordStrength.ts`: password length/byte limits and the strength estimate.
+- `src/shared/shareExpiry.ts`: share expiry bounds.
+- `src/shared/shareSnapshotSchema.ts`: sender-side and viewer-side snapshot validation.
+- `src/shared/backupPolicy.ts`: `MAX_CLOUD_BACKUP_BYTES`, `MAX_CLOUD_BACKUPS`, and
   retention horizons.
-- `contentStore.ts`: the single copy of content-row SQL and pruning.
+- `src/server/contentStore.ts`: the single copy of content-row SQL and pruning.
 
 ### Worker pitfalls
 
-- **Do not export plain values from `worker.ts`.** Workerd treats every named
+- **Do not export plain values from `src/server/worker.ts`.** Workerd treats every named
   export of the main module as an entrypoint and refuses to start when one is a
   plain value. Put importable helpers in a separate module (this is why
-  `requestInput.ts` exists).
+  `src/server/requestInput.ts` exists).
 - **Route order matters.** Public and unauthenticated routes are handled before
   the JWT check; authenticated routes are grouped after it. Add a route in the
-  matching dispatch block in `worker.ts` and put the handler in the matching
+  matching dispatch block in `src/server/worker.ts` and put the handler in the matching
   `src/server/routes/` module, not at the top by habit.
 - **D1 access is scoped by `user_id`.** Never trust a client-provided user id.
 - **Admin is environment-configured.** There is no promote-to-admin route.
@@ -298,10 +297,10 @@ handlers live in `src/server/routes/` and the root server modules listed below.
 
 ## 5. Model, data, and migrations
 
-### The model (`logic.ts` façade and `src/domain/`)
+### The model (`src/domain/`)
 
-The implementation lives in `src/domain/`; `logic.ts` only re-exports the public
-surface for existing imports and tests. Key concepts:
+`src/domain/index.ts` is the public surface the app and tests import. Key
+concepts:
 
 | Concept             | Meaning                                                                                                                                                           |
 | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -341,7 +340,7 @@ Rules for model changes:
 - `src/utils/backupWarnings.ts` explains compatibility warnings.
 - Cloud revisions are full copies, capped at 2 MiB and at five retained
   revisions. Retention is by generation/horizon, not simply "the newest five".
-  See `backupPolicy.ts`.
+  See `src/shared/backupPolicy.ts`.
 
 Compatibility is a contract: an older backup must still import, and a newer
 backup should produce a clear warning rather than silent data loss. The
@@ -352,10 +351,10 @@ acceptance vectors are in
 
 - The server stores an encrypted envelope; the key is in the URL fragment and
   never reaches the Worker.
-- `shareSnapshotSchema.ts` rebuilds the snapshot from untrusted input. Run it
+- `src/shared/shareSnapshotSchema.ts` rebuilds the snapshot from untrusted input. Run it
   before encrypting (sender) and after decrypting (viewer). Never render a
   decrypted payload without this check.
-- `shareExpiry.ts` defines the allowed expiry range and the one-year security
+- `src/shared/shareExpiry.ts` defines the allowed expiry range and the one-year security
   window.
 - Share access is rate-limited and can require a password. Do not add a route
   that bypasses those checks.
@@ -411,23 +410,23 @@ Treat these as hard constraints, not suggestions:
 
 ## 7. Change recipes
 
-| Goal                            | Read / edit                                                                                                                                                             | Verify                                                                  |
-| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| Change UI copy or add a string  | `src/i18n/locales/*.ts` (one file per language), `src/i18n/translations.ts` (aggregator), `src/i18n/share.ts` for share pages                                           | `npx vitest run tests/translations.test.ts`, `npm run build`            |
-| Add or change a screen          | `src/pages/`, `src/routes/lazyPages.ts`, `src/app/AppViews.tsx`, `src/hooks/useAppNavigation.ts` (`ViewKey`, `VIEW_ORDER`, `VIEW_TAB`), translations                    | typecheck, unit tests, `npm run build`, Playwright if user-visible      |
-| Change visual design            | `design/system/README.md`, `src/styles/oyama-tokens.css`, existing components                                                                                           | visual check at phone and desktop widths; no hard-coded tokens          |
-| Add an API endpoint             | `worker.ts` dispatch + matching `src/server/routes/` module, `src/services/apiClient.ts`, client service, docs if public                                                | `npx tsc --noEmit`, `tests/routes.test.ts`, hardening/cache tests       |
-| Change the database             | New file in `migrations/`, `worker.ts` or route-module queries, tests                                                                                                   | fresh local D1 + upgrade path; `tests/workerHardening.test.ts`          |
-| Change backup format            | `src/utils/backupState.ts`, `backupBundle.ts`, `backupImport.ts`, `src/utils/sync/`, `backupWarnings.ts`, `backupPolicy.ts`, `docs/backup-schema-audit/`                | `backupBundle`, `backupImport`, `backupState`, `backupWarnings` tests   |
-| Change share format or crypto   | `src/services/shareCrypto.ts`, `shareSnapshot.ts`, `sharing.ts`, `shareSnapshotSchema.ts`, `shareExpiry.ts`                                                             | `shareCrypto`, `shareExpiry`, `sharePasswordLockout`, `f2f`/share tests |
-| Change the PK model             | `src/domain/`, `logic.ts` façade, `Algorithm Explanation.md`, `tests/literature.test.ts`, `tests/simulation.test.ts`, `tests/hrtEndToEnd.test.ts`                       | targeted simulation/literature tests, then full `npm test`              |
-| Change auth, sessions, or 2FA   | `src/server/routes/auth.ts`, `sessions.ts`, `twoFactor.ts`, `passkeys.ts`, `worker.ts` auth gate, `src/services/auth.ts`, `src/contexts/AuthContext.tsx`, `SECURITY.md` | `loginLockout`, `securityHardening`, `workerHardening`, `routes` tests  |
-| Change deployment or versions   | `Dependency-Detection.sh`, `docker-install.sh`, `Dockerfile`, `compose.yaml`, `scripts/set_version.py`, `README.md`, `wiki/Deployment*`                                 | `deploymentScripts`, `dockerRuntime`, `set_version.py --check`          |
-| Change docs or wiki             | `docs/`, `wiki/` (source), `README.md`, `README.zh-CN.md`                                                                                                               | `npx prettier --check` on tracked files; publish wiki if needed         |
-| Add or upgrade a dependency     | `package.json`, `package-lock.json` (only with a dependency change), security floors                                                                                    | `npm ci`, audit, full test/build; explain why the dependency is needed  |
-| Touch the desktop shell         | `src-tauri/`, `tauri.conf.json`, `Cargo.toml`, `Cargo.lock`                                                                                                             | `npm run tauri:build` or at least Rust checks, `rustDependencies` test  |
-| Touch F2F, tool API, or `hrt/1` | `f2f.ts`, `hrtPairing.ts`, `toolApi.ts`, `hrt-server/`, the matching `docs/` page                                                                                       | `f2f`, `hrtPairing`, `hrtServer`, `toolInterface` tests                 |
-| Fix a bug                       | Reproduce first, add a regression test, then fix                                                                                                                        | targeted test, full `npm test`, typecheck, build                        |
+| Goal                            | Read / edit                                                                                                                                                                        | Verify                                                                  |
+| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| Change UI copy or add a string  | `src/i18n/locales/*.ts` (one file per language), `src/i18n/translations.ts` (aggregator), `src/i18n/share.ts` for share pages                                                      | `npx vitest run tests/translations.test.ts`, `npm run build`            |
+| Add or change a screen          | `src/pages/`, `src/routes/lazyPages.ts`, `src/app/AppViews.tsx`, `src/hooks/useAppNavigation.ts` (`ViewKey`, `VIEW_ORDER`, `VIEW_TAB`), translations                               | typecheck, unit tests, `npm run build`, Playwright if user-visible      |
+| Change visual design            | `design/system/README.md`, `src/styles/oyama-tokens.css`, existing components                                                                                                      | visual check at phone and desktop widths; no hard-coded tokens          |
+| Add an API endpoint             | `src/server/worker.ts` dispatch + matching `src/server/routes/` module, `src/services/apiClient.ts`, client service, docs if public                                                | `npx tsc --noEmit`, `tests/routes.test.ts`, hardening/cache tests       |
+| Change the database             | New file in `migrations/`, `src/server/worker.ts` or route-module queries, tests                                                                                                   | fresh local D1 + upgrade path; `tests/workerHardening.test.ts`          |
+| Change backup format            | `src/utils/backupState.ts`, `backupBundle.ts`, `backupImport.ts`, `src/utils/sync/`, `backupWarnings.ts`, `src/shared/backupPolicy.ts`, `docs/backup-schema-audit/`                | `backupBundle`, `backupImport`, `backupState`, `backupWarnings` tests   |
+| Change share format or crypto   | `src/services/shareCrypto.ts`, `shareSnapshot.ts`, `sharing.ts`, `src/shared/shareSnapshotSchema.ts`, `src/shared/shareExpiry.ts`                                                  | `shareCrypto`, `shareExpiry`, `sharePasswordLockout`, `f2f`/share tests |
+| Change the PK model             | `src/domain/`, `Algorithm Explanation.md`, `tests/literature.test.ts`, `tests/simulation.test.ts`, `tests/hrtEndToEnd.test.ts`                                                     | targeted simulation/literature tests, then full `npm test`              |
+| Change auth, sessions, or 2FA   | `src/server/routes/auth.ts`, `sessions.ts`, `twoFactor.ts`, `passkeys.ts`, `src/server/worker.ts` auth gate, `src/services/auth.ts`, `src/contexts/AuthContext.tsx`, `SECURITY.md` | `loginLockout`, `securityHardening`, `workerHardening`, `routes` tests  |
+| Change deployment or versions   | `Dependency-Detection.sh`, `docker-install.sh`, `Dockerfile`, `compose.yaml`, `scripts/set_version.py`, `README.md`, `wiki/Deployment*`                                            | `deploymentScripts`, `dockerRuntime`, `set_version.py --check`          |
+| Change docs or wiki             | `docs/`, `wiki/` (source), `README.md`, `README.zh-CN.md`                                                                                                                          | `npx prettier --check` on tracked files; publish wiki if needed         |
+| Add or upgrade a dependency     | `package.json`, `package-lock.json` (only with a dependency change), security floors                                                                                               | `npm ci`, audit, full test/build; explain why the dependency is needed  |
+| Touch the desktop shell         | `src-tauri/`, `tauri.conf.json`, `Cargo.toml`, `Cargo.lock`                                                                                                                        | `npm run tauri:build` or at least Rust checks, `rustDependencies` test  |
+| Touch F2F, tool API, or `hrt/1` | `src/server/f2f.ts`, `src/server/hrtPairing.ts`, `src/server/toolApi.ts`, `hrt-server/`, the matching `docs/` page                                                                 | `f2f`, `hrtPairing`, `hrtServer`, `toolInterface` tests                 |
+| Fix a bug                       | Reproduce first, add a regression test, then fix                                                                                                                                   | targeted test, full `npm test`, typecheck, build                        |
 
 ## 8. Build, test, and CI
 
@@ -550,8 +549,8 @@ PR template instead of replacing it.
 | [`README.zh-CN.md`](../README.zh-CN.md)                                                           | Chinese product documentation.                                       |
 | [`CONTRIBUTING.md`](../CONTRIBUTING.md)                                                           | Local setup, codebase map, translations, releases.                   |
 | [`Algorithm Explanation.md`](../Algorithm%20Explanation.md)                                       | Model equations, compartments, parameter sources.                    |
-| [`SECURITY.md`](../SECURITY.md)                                                                   | Vulnerability disclosure and supported versions.                     |
-| [`PRIVACY.md`](../PRIVACY.md)                                                                     | Data handling, encryption, retention.                                |
+| [`SECURITY.md`](../.github/SECURITY.md)                                                           | Vulnerability disclosure and supported versions.                     |
+| [`PRIVACY.md`](./PRIVACY.md)                                                                      | Data handling, encryption, retention.                                |
 | [`wiki/Architecture.md`](../wiki/Architecture.md)                                                 | Components, request flow, trust boundaries.                          |
 | [`wiki/Security.md`](../wiki/Security.md)                                                         | Operational security and deployment consequences.                    |
 | [`wiki/Security-Reporting.md`](../wiki/Security-Reporting.md)                                     | Report templates for low/medium/high/RCE/info-leak findings.         |

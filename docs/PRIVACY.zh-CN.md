@@ -3,7 +3,7 @@
 [English](./PRIVACY.md)
 
 本页说明 HRT Recorder Web 会存储什么、存在哪里、谁能看到。以下每一条都对照过本仓库的代码
-（`worker.ts`、`migrations/`、`backupPolicy.ts`、`logic.ts`、`src/`）。无法从代码确认的内容标注为
+（`src/server/worker.ts`、`migrations/`、`src/shared/backupPolicy.ts`、`src/`）。无法从代码确认的内容标注为
 **未经核实**。
 
 文中的“服务器”指你登录的那个 Worker 的运营者。公共实例由本项目维护者运营，运行在 Cloudflare
@@ -28,7 +28,7 @@ Workers 上（D1 数据库、R2 对象存储）。如果你使用别人部署的
 应用仍会访问一个公开、匿名的接口：`/api/notice`（站点公告，应用加载时获取）。这个请求不携带个人数据，但和任何网页请求
 一样，会让 Cloudflare 和服务器看到你的 IP 地址。
 
-页面不加载任何第三方脚本、字体、统计或追踪器。`worker.ts` 中设置的内容安全策略（CSP）只允许
+页面不加载任何第三方脚本、字体、统计或追踪器。`src/server/worker.ts` 中设置的内容安全策略（CSP）只允许
 加载本站自身的脚本。
 
 如需删除本地数据，请在浏览器中清除本站数据。应用内也提供清空用药记录和检查结果的操作。
@@ -59,7 +59,7 @@ Workers 上（D1 数据库、R2 对象存储）。如果你使用别人部署的
 用药模板和删除标记，以及体重、出生年份（如果填写了）和模型参数覆盖值。
 
 **加密方式。** 副本在上传前于浏览器内用 AES-256-GCM 加密。密钥由你的账户密码和用户 ID 通过
-PBKDF2-SHA256（60 万次迭代）派生（见 `logic.ts` 中的 `deriveCloudKey`）。派生出的密钥会缓存在
+PBKDF2-SHA256（60 万次迭代）派生（见 `src/domain/crypto.ts` 中的 `deriveCloudKey`）。派生出的密钥会缓存在
 本浏览器的 `localStorage` 中，免得你反复输入密码；密码本身不会被缓存。如果设备上没有密钥
 （例如用通行密钥登录后），应用会拒绝上传并提示你用密码解锁，而不是发送明文。
 
@@ -75,7 +75,7 @@ PBKDF2-SHA256（60 万次迭代）派生（见 `logic.ts` 中的 `deriveCloudKey
 **修改密码**会派生出新密钥。用旧密钥加密的备份将无法再被任何人解密，并会被下一次上传取代。
 
 **保留期限。** 每个账户最多保留 5 份备份。每次上传后，服务器保留最新的一份，以及大约一小时前、
-一天前、一周前和一个月前各一份，其余删除（见 `backupPolicy.ts`）。单份备份上限 2 MiB。你可以
+一天前、一周前和一个月前各一份，其余删除（见 `src/shared/backupPolicy.ts`）。单份备份上限 2 MiB。你可以
 在“账户”页面逐个删除备份。
 
 **未经核实：较早的备份。** `src/utils/cloudBackup.ts` 中的代码注释记录，早期版本在没有密钥时
@@ -174,4 +174,4 @@ Docker 镜像在本地运行 Worker、D1 和 R2，数据保存在你机器上的
 
 ## 问题反馈
 
-请提交 issue；安全问题请按 [SECURITY.md](./SECURITY.md) 的方式报告。
+请提交 issue；安全问题请按 [SECURITY.md](../.github/SECURITY.md) 的方式报告。

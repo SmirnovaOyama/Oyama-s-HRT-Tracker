@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { ChevronRight, Sliders, Database, Info, Account } from '../components/icons';
 import { Lang } from '../i18n/translations';
 import { AppTheme } from '../constants';
-import { DoseEvent, PKCustomParams } from '../../logic';
+import { DoseEvent, PKCustomParams } from '../domain';
 import { useHRTMode } from '../contexts/HRTModeContext';
 import { usePixelCats, CatStyle } from '../contexts/PixelCatContext';
 import { useChristmas } from '../lib/season';
@@ -12,7 +12,7 @@ import { settingsSection, rowBleed } from '../components/SettingsListItem';
 import PageHeader, { PAGE_COLUMN } from '../components/PageHeader';
 import Tabs, { useSwitchAnimation } from '../components/Tabs';
 import { fill } from '../utils/regimenText';
-import { voteStatusAt } from '../../communityVote';
+import { voteStatusAt } from '../shared/communityVote';
 import { navDepth, pushNavEntry, readNavEntry, replaceNavEntry, stepBack, TAB_RESELECT } from '../hooks/navHistory';
 
 interface SettingsProps {

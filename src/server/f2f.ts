@@ -15,8 +15,8 @@ import { SignJWT } from 'jose';
 import * as openpgp from 'openpgp';
 import { getClientIP, readSmallJsonBody } from './requestInput';
 import type { Env } from './worker';
-import { isMemorialAccount } from './src/server/userHelpers';
-import { checkReauth } from './src/server/stepUp';
+import { isMemorialAccount } from './userHelpers';
+import { checkReauth } from './stepUp';
 import { b64decode, b64encode, constantTimeEqual, error, json, nowSeconds, randomHex, sha256Hex } from './workerUtil';
 
 const COHORT_SIZE = 100;

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { v4 as uuidv4 } from 'uuid';
-import { type DoseEvent } from '../../logic';
+import { type DoseEvent } from '../domain';
 import { planEvent, type PlanItem } from '../utils/plan';
 
 interface PlanLogOptions {

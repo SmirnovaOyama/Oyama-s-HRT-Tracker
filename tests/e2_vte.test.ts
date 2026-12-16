@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Ester, Route, runSimulation, vteRiskCurve, logistic } from '../logic';
+import { Ester, Route, runSimulation, vteRiskCurve, logistic } from '../src/domain';
 import { BW, NOW_H, dose } from './helpers';
 
 describe('VTE / coagulation risk (A8)', () => {

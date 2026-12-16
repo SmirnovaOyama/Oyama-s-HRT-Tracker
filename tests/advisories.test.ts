@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Ester, Route, getDoseAdvisory, getHormoneLevelAdvisory } from '../logic';
+import { Ester, Route, getDoseAdvisory, getHormoneLevelAdvisory } from '../src/domain';
 import { NOW_H, dose, lab, regimen } from './helpers';
 
 // Day boundaries in getDoseAdvisory are local days, and the suite runs in UTC

@@ -9,7 +9,7 @@ body:
 
         感谢你花时间报告问题。请不要填写任何你不希望公开的个人信息或医疗数据。
 
-        If the problem is a security vulnerability, please follow [SECURITY.md](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/blob/main/SECURITY.md) instead. 如果是安全漏洞，请按照 SECURITY.md 私下报告。
+        If the problem is a security vulnerability, please follow [SECURITY.md](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/blob/main/.github/SECURITY.md) instead. 如果是安全漏洞，请按照 SECURITY.md 私下报告。
   - type: textarea
     id: what-happened
     attributes:

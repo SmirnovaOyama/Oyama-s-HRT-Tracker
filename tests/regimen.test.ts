@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Ester, Route } from '../logic';
+import { Ester, Route } from '../src/domain';
 import { detectRegimens, dosesAhead, regimenMatches } from '../src/utils/regimen';
 
 const h = (iso: string) => new Date(iso).getTime() / 3600000;

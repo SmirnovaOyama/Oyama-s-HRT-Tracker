@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_PK_PARAMS } from '../logic';
+import { DEFAULT_PK_PARAMS } from '../src/domain';
 import {
     COMPLETE_BACKUP_FORMAT,
     COMPLETE_BACKUP_FORMAT_VERSION,

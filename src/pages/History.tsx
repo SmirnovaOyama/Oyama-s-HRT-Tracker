@@ -6,7 +6,7 @@ import Tick from '../components/Tick';
 import Switch from '../components/Switch';
 import Doodle from '../components/Doodle';
 import { v4 as uuidv4 } from 'uuid';
-import { DoseEvent, Route, Ester, ExtraKey, getToE2Factor, isEstradiolEster, isTestosteroneEster } from '../../logic';
+import { DoseEvent, Route, Ester, ExtraKey, getToE2Factor, isEstradiolEster, isTestosteroneEster } from '../domain';
 import { formatTime, formatWearDays } from '../utils/helpers';
 import { drugLabel } from '../utils/regimenText';
 import { useDialog } from '../contexts/DialogContext';
@@ -232,7 +232,7 @@ const History: React.FC<HistoryProps> = ({
     const plannedCount = plannedDays.reduce((n, day) => n + day.events.length, 0);
 
     // How long the patch each removal took off had been worn, for its row.
-    // Paired the way the model pairs them (patchRemovalTimes in logic.ts): in
+    // Paired the way the model pairs them (patchRemovalTimes in src/domain): in
     // time order, each removal ends the oldest patch still on, so the row says
     // what the curve does. Keyed on the event, as there, since imported files
     // can repeat an id.

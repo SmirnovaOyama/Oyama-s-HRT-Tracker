@@ -1,6 +1,6 @@
 /**
  * An independent port of the estradiol part of the upstream PKcore model, used
- * only as a cross-check for logic.ts.
+ * only as a cross-check for src/domain.
  *
  * Source: https://github.com/LaoZhong-Mihari/HRT-Recorder-PKcomponent-Test
  * at commit 6136f4822c83334f22e8971f37321bdaabe2735c (2026-07-14):
@@ -9,11 +9,11 @@
  *   - PKSharedCatalog.json                           (parameter values)
  *
  * Upstream records every dose as an active-equivalent amount (mg of E2), while
- * logic.ts records the ester amount and folds the molecular-weight factor into
+ * our model records the ester amount and folds the molecular-weight factor into
  * F. The two agree when the upstream dose is `esterMG * toE2Factor`, which is
  * what `upstreamE2Amount` expects its caller to pass.
  *
- * Only what upstream and logic.ts share is ported: injections of EB/EV/EC/EN,
+ * Only what upstream and our model share is ported: injections of EB/EV/EC/EN,
  * oral E2/EV, sublingual E2/EV and patches. Upstream models gel (area based),
  * estradiol undecylate and every testosterone route differently or not at all,
  * so those have no reference here.

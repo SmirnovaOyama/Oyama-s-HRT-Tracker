@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { endogenousBackground, hasUterus } from '../logic';
+import { endogenousBackground, hasUterus } from '../src/domain';
 
 describe('gonadectomy state (Phase 4.1)', () => {
     it('BSO lowers endogenous E2 and T to adrenal levels', () => {

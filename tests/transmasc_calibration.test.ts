@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ekfStep, mipdDoseAdjust } from '../logic';
+import { ekfStep, mipdDoseAdjust } from '../src/domain';
 
 describe('calibration stack (Phase 9.1)', () => {
     it('EKF reduces uncertainty after measurement', () => {

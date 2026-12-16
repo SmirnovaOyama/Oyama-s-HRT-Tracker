@@ -7,7 +7,7 @@ import { useDialog } from '../contexts/DialogContext';
 import { apiErrorCode } from '../services/apiClient';
 import { authService } from '../services/auth';
 import { settingsMuted } from '../components/SettingsListItem';
-import { newPasswordLevel } from '../../passwordStrength';
+import { newPasswordLevel } from '../shared/passwordStrength';
 import PasswordStrengthHint from '../components/PasswordStrengthHint';
 import { BusyLabel } from '../components/StableLabel';
 

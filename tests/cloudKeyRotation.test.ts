@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { deriveCloudKey, encryptCloudPayload } from '../logic';
+import { deriveCloudKey, encryptCloudPayload } from '../src/domain';
 import { readCloudBackupWithKey } from '../src/utils/cloudBackup';
 import { rotateCloudBackupKey, type CloudKeyRotationDeps } from '../src/utils/cloudKeyRotation';
 

@@ -3,11 +3,11 @@ import bcrypt from 'bcryptjs';
 import { checkRateLimit, passwordCheckAllowed } from '../rateLimit';
 import { validateUsername, validatePassword, reservedForAdmin } from '../validation';
 import { checkStepUp } from '../stepUp';
-import { ensureCommunityVoteSchema } from '../../../communityVoteServer';
+import { ensureCommunityVoteSchema } from '../communityVoteServer';
 import { logDeletion } from '../userHelpers';
-import { readSmallBody, readSmallJsonBody } from '../../../requestInput';
+import { readSmallBody, readSmallJsonBody } from '../requestInput';
 
-import type { RequestContext } from '../../../worker';
+import type { RequestContext } from '../worker';
 
 export async function handleUserProfileRoute(
     ctx: RequestContext,

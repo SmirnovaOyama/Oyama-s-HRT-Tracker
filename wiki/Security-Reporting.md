@@ -1,7 +1,7 @@
 # Vulnerability report templates
 
 This page gives you a report shape for each kind of problem, so triage does not
-start with a guessing game. It complements [SECURITY.md](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/blob/main/SECURITY.md)
+start with a guessing game. It complements [SECURITY.md](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/blob/main/.github/SECURITY.md)
 and [Security-Researchers](Security-Researchers); it does not change the private
 disclosure policy.
 
@@ -254,4 +254,4 @@ for the local lab and the recent security history.
 
 - [Security](Security) — operator hardening and the disclosure policy
 - [Security-Researchers](Security-Researchers) — safe local lab and recent fixes
-- [SECURITY.md](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/blob/main/SECURITY.md) — the canonical policy
+- [SECURITY.md](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/blob/main/.github/SECURITY.md) — the canonical policy

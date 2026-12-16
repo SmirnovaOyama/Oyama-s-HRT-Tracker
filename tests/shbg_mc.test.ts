@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { shbgSuppressionFactor } from '../shbg';
+import { shbgSuppressionFactor } from '../src/domain/shbg';
 
 function rand(min: number, max: number): number {
     return min + Math.random() * (max - min);

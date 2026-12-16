@@ -17,7 +17,7 @@ import {
     type CalibrationMethod,
     type DoseEvent,
     type LabResult,
-} from '../../logic';
+} from '../domain';
 
 /**
  * How each calibration method works, one level below the calibration

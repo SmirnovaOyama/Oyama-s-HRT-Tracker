@@ -22,7 +22,7 @@ import {
     runSimulation,
     runSimulationWithParams,
     sanitizePKParams,
-} from '../logic';
+} from '../src/domain';
 import { BW, NOW_H, dose } from './helpers';
 
 afterEach(() => applyPKOverrides(null));

@@ -1,7 +1,7 @@
 /**
  * Cloud backup policy, shared by the worker and the client.
  *
- * Its own module rather than part of logic.ts so the worker bundle doesn't
+ * Its own module rather than part of the model so the worker bundle doesn't
  * have to pull the pharmacokinetic model in for a few numbers.
  *
  * Every revision is a full copy of the user's data, so what is kept here is

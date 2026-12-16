@@ -2,11 +2,11 @@ import { SignJWT, jwtVerify } from 'jose';
 import bcrypt from 'bcryptjs';
 
 import { checkRateLimit } from '../rateLimit';
-import { getClientIP, readSmallJsonBody } from '../../../requestInput';
-import { sha256Hex } from '../../../workerUtil';
-import { isJsonObject } from '../../../shareSnapshotSchema';
+import { getClientIP, readSmallJsonBody } from '../requestInput';
+import { sha256Hex } from '../workerUtil';
+import { isJsonObject } from '../../shared/shareSnapshotSchema';
 
-import type { RequestContext } from '../../../worker';
+import type { RequestContext } from '../worker';
 
 export const SHARE_TOKEN_REGEX = /^[A-Za-z0-9_-]{43}$/;
 const MAX_PASSWORD_LENGTH = 128;

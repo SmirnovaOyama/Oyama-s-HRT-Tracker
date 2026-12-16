@@ -8,7 +8,7 @@ import {
     gnrhSuppression,
     hctStep,
     transitCompartmentAmount,
-} from '../logic';
+} from '../src/domain';
 
 function rand(min: number, max: number): number {
     return min + Math.random() * (max - min);

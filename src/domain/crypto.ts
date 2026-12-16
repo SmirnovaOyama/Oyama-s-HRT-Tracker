@@ -10,7 +10,7 @@ import {
     isSupportedExportEnvelope,
     readBackupEnvelope,
     type CloudEnvelope,
-} from '../../backupEnvelope';
+} from '../shared/backupEnvelope';
 
 // --- Compression Utilities ---
 

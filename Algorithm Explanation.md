@@ -1,6 +1,6 @@
 # Oyama's HRT Tracker: Pharmacokinetic Models
 
-This document explains the algorithms used for each drug/route, key parameters and units, what was tuned, why we tuned it, and how the implementation evolved. It describes the TypeScript code in `logic.ts`; where a value can be overridden on the in-app PK parameters page, the number given here is the default.
+This document explains the algorithms used for each drug/route, key parameters and units, what was tuned, why we tuned it, and how the implementation evolved. It describes the TypeScript code in `src/domain/`; where a value can be overridden on the in-app PK parameters page, the number given here is the default.
 
 > 模型结构与早期参数来自 **@LaoZhong-Mihari** 的原生 Swift 实现 [HRT-Recorder-PKcomponent-Test](https://github.com/LaoZhong-Mihari/HRT-Recorder-PKcomponent-Test)（`PKcore.swift` / `PKparameter.swift`）。本仓库是它的 TypeScript 移植与扩展。Swift 版的类名与函数名（如 `ParameterResolver`、`ThreeCompartmentModel`、`SimulationEngine`、`dualAbsAmount`、`dualAbs3CAmount`、`injAmount`）在本仓库中不存在，对应的 TS 名称见 §0 与 §12；§8 中较早的条目仍沿用 Swift 版的名称。
 
@@ -10,7 +10,7 @@ This document explains the algorithms used for each drug/route, key parameters a
 
 **目标**：用一套轻量的、可解释的 PK 近似模型，覆盖常见雌激素制剂与给药途径（以及口服 CPA 与跨男模式的睾酮），在本地（浏览器或 App 内）实时算出血药浓度-时间曲线与 AUC。
 
-**核心构件（与 `logic.ts` 中的代码对应）**
+**核心构件（与 `src/domain/` 中的代码对应）**
 - **`DoseEvent`**：一次给药事件，带路由 `route`、时间 `timeH`（自 1970 年起的小时数）、剂量 `doseMG`、酯别 `ester` 与附加字段 `extras`（如凝胶部位 `gelSite`、贴片标称释放速率 `releaseRateUGPerDay`（µg/day）、计划佩戴时长 `patchWearH`、舌下档位 `sublingualTier` 或分流系数 `sublingualTheta`）。
 - **`resolveParams` + `getBioavailabilityMultiplier`**：把事件映射为具体参数 `PKParams`（`k1_fast`/`k1_slow`/`k2`/`k2_slow`/`k3`、`F`、双库或双通路比例 `Frac_fast`、分支生物利用度 `F_fast`/`F_slow`、零阶速率 `rateMGh`）。可由用户覆盖的数值从 `DEFAULT_PK_PARAMS` 读取（经 `applyPKOverrides` 校验合并为 `_activePKParams`）。
 - **解析核**：
@@ -42,7 +42,7 @@ E2、未酯化 T 与 CPA 为 1.0。分子量取自 `EsterInfo`：E2 272.38、EB 
 
 ---
 
-## 1) 公共参数（`logic.ts :: CorePK` 与 `DEFAULT_PK_PARAMS`）
+## 1) 公共参数（`src/domain :: CorePK` 与 `DEFAULT_PK_PARAMS`）
 
 | 名称 | 含义 | 默认值 | 备注 |
 | --- | --- | --- | --- |
@@ -168,7 +168,7 @@ E2、未酯化 T 与 CPA 为 1.0。分子量取自 `EsterInfo`：E2 272.38、EB 
 - **代码入口**：`getBioavailabilityMultiplier`（`Route.gel`：按 `extras.gelSite` 取 `e2_gel_*` 或 `t_gel_*`，再乘 `toE2Factor`）→ `resolveParams` → `oneCompAmount`。E2 凝胶的 `k₃ = e2_kClear = 0.41 h⁻¹`。
 
 ### 4.2 局限与后续方向
-- 仍忽略涂抹面积/剂量密度的非线性饱和效应（Swift 原型中的饱和参数 `sigmaSat ≈ 0.008 mg·cm⁻²` 没有移植到本仓库的 `logic.ts`，见 §8 2025‑08‑初；调试阶段曾出现"低剂量偏低、高剂量偏高"的系统性误差）；当前按部位的常量 `F` 是文献支持的简化，而非该非线性效应的完整还原。`ExtraKey.areaCM2` 仍在枚举中，但模拟不读取它，表单也不提供面积输入。
+- 仍忽略涂抹面积/剂量密度的非线性饱和效应（Swift 原型中的饱和参数 `sigmaSat ≈ 0.008 mg·cm⁻²` 没有移植到本仓库的 `src/domain/`，见 §8 2025‑08‑初；调试阶段曾出现"低剂量偏低、高剂量偏高"的系统性误差）；当前按部位的常量 `F` 是文献支持的简化，而非该非线性效应的完整还原。`ExtraKey.areaCM2` 仍在枚举中，但模拟不读取它，表单也不提供面积输入。
 - 阴囊/生殖器 E2 凝胶的 `F` 外推自阴囊 E2 贴片数据（Premoli et al. 2005），并以阴囊睾酮凝胶数据佐证，并非 E2 凝胶的直接人体数据。这一来源写在代码注释中；PK 参数页只显示可编辑的数值。
 - 待办：恢复面积/剂量依赖，并引入皮肤贮库的短暂零阶泄放以更好描述涂抹后前数小时的平台。
 
@@ -194,7 +194,7 @@ E2、未酯化 T 与 CPA 为 1.0。分子量取自 `EsterInfo`：E2 272.38、EB 
 - `F = 0.03` 体现了口服首过代谢的强烈损耗；与常见文献 2-5% 的数量级一致。
 - `kE1Pool` 取自口服戊酸雌二醇研究中测得的 E2 半衰期：空腹 14.36 h（Zhang et al. 2024，Table 2，PMC11246651）。该研究的中位 Tmax 10 h 与 Cmax/AUC 0.034 h⁻¹，正是这条链给出的结果（10.3 h、0.032 h⁻¹）。这一半衰期测自口服 EV，模型把它用于口服 E2 片与舌下 E2 的吞咽部分；口服 EV 自身仍用 `kAbsEV`。
 - `kAbsEV` 使口服 EV 约 5.8 h 达峰；口服 E2 的峰时主要由雌酮库决定。
-- **峰时偏晚（已知差距）**：10 h 是 Zhang 2024 的空腹组，同一研究的进食组在 2-2.25 h 达峰。单片 1 mg E2 的中位 Tmax 为 6 h（`logic.ts` 注释引用的 Activella 说明书），Doll 2022 在 8 h 时仍在上升；而 Angeliq 说明书给出 1 mg/天稳态的中位 Tmax 约 2 h，模型在 70 kg 下稳态峰时约 8.5 h。让一部分剂量直接入血也无法同时拟合单剂量与稳态数据，所以曲线形状留待带时间的化验结果决定（见 §10）。
+- **峰时偏晚（已知差距）**：10 h 是 Zhang 2024 的空腹组，同一研究的进食组在 2-2.25 h 达峰。单片 1 mg E2 的中位 Tmax 为 6 h（`src/domain/` 注释引用的 Activella 说明书），Doll 2022 在 8 h 时仍在上升；而 Angeliq 说明书给出 1 mg/天稳态的中位 Tmax 约 2 h，模型在 70 kg 下稳态峰时约 8.5 h。让一部分剂量直接入血也无法同时拟合单剂量与稳态数据，所以曲线形状留待带时间的化验结果决定（见 §10）。
 
 ---
 
@@ -238,8 +238,8 @@ $$
 - $k_{\text{sw}}$：**有效**唾液清除率（非吞咽频次），经验区间 **0.8 / 1.8 / 3.0 h⁻¹** 代表低/中/高个体差异，后续可用外部数据回归精化。
 
 **计算实现**
-- App 运行时**不做**数值积分。四档 θ 由上式在中档场景下离线算出，作为常量写在 `logic.ts` 的 `SublingualTierParams` 与 `DEFAULT_PK_PARAMS.e2_sl_*`，可在 PK 参数页通过 `e2_sl_quick` / `e2_sl_casual` / `e2_sl_standard` / `e2_sl_strict` 覆盖。
-- 自定义含服时长超过最长一档（15 min）时，`logic.ts` 的 `_slThetaModel` 在运行时直接算上面方框式在中档场景下的闭式解（溶解半衰期 5 min，$k_{\text{SL}} = k_{\text{sw}} = 1.8\ \mathrm{h}^{-1}$）：在 2/5/10/15 min 处为 0.007/0.038/0.112/0.189（四档常量 0.01/0.04/0.11/0.18 与之相近），随 $T_{\text{hold}}$ 增大趋向 $k_{\text{SL}}/(k_{\text{SL}}+k_{\text{sw}}) = 0.5$。用法见下方 UI 档位一节。
+- App 运行时**不做**数值积分。四档 θ 由上式在中档场景下离线算出，作为常量写在 `src/domain/` 的 `SublingualTierParams` 与 `DEFAULT_PK_PARAMS.e2_sl_*`，可在 PK 参数页通过 `e2_sl_quick` / `e2_sl_casual` / `e2_sl_standard` / `e2_sl_strict` 覆盖。
+- 自定义含服时长超过最长一档（15 min）时，`src/domain/` 的 `_slThetaModel` 在运行时直接算上面方框式在中档场景下的闭式解（溶解半衰期 5 min，$k_{\text{SL}} = k_{\text{sw}} = 1.8\ \mathrm{h}^{-1}$）：在 2/5/10/15 min 处为 0.007/0.038/0.112/0.189（四档常量 0.01/0.04/0.11/0.18 与之相近），随 $T_{\text{hold}}$ 增大趋向 $k_{\text{SL}}/(k_{\text{SL}}+k_{\text{sw}}) = 0.5$。用法见下方 UI 档位一节。
 - 为便于直观理解，我们也提供一个保守的闭式近似（作为上界/直觉，不用于计算）：
 
 $$
@@ -257,7 +257,7 @@ $$
 | Strict | ≈ 15 min | **0.18** | 0.115-0.253 |
 
 - 选档时，事件写入 `extras.sublingualTier`（0-3 依次对应 Quick/Casual/Standard/Strict），模拟时再取该档的 `e2_sl_*`（默认即上表推荐值）。
-- 选“自定义含服时长”（至少 1 min；表单滑块为 1-60 min）时，表单调用 `logic.ts` 的 `sublingualThetaFromHold`，保存时把结果写入 `extras.sublingualTheta`。四个点取各档的含服时长与**当前生效**的 θ（默认即上表推荐值 (2 min, 0.01)、(5 min, 0.04)、(10 min, 0.11)、(15 min, 0.18)；PK 参数页对 `e2_sl_*` 的覆盖也会被读取）：
+- 选“自定义含服时长”（至少 1 min；表单滑块为 1-60 min）时，表单调用 `src/domain/` 的 `sublingualThetaFromHold`，保存时把结果写入 `extras.sublingualTheta`。四个点取各档的含服时长与**当前生效**的 θ（默认即上表推荐值 (2 min, 0.01)、(5 min, 0.04)、(10 min, 0.11)、(15 min, 0.18)；PK 参数页对 `e2_sl_*` 的覆盖也会被读取）：
   - 2 到 15 min 之间：在相邻两点之间线性插值。
   - 短于 2 min：沿前两点的直线外推，截在 [0, 1]，默认参数下 1 min 为 0。
   - 15 min 及以上：θ 沿上述溶解-吞咽模型的曲线变化，并按比例缩放到在 15 min 处等于 Strict 档的 θ，即 θ = min(1, θ_strict × θ_model(T) / θ_model(15 min))。默认参数下 30 min 约 0.34、60 min 约 0.45（此前按直线外推，60 min 为 0.81）。
@@ -419,7 +419,7 @@ Doll 2022 另报告 0-8 h 的 AUC 为口服的 1.8 倍（总浓度）；按 issu
 - Oral vs transdermal estradiol（口服与透皮比较）<https://transfemscience.org/articles/oral-vs-transdermal-e2/>
 - estrannai.se：对于Injection的三室模型和Patch的相关算法参考<https://estrannai.se/docs/ingredients/>
 - hrt.transmtf.com：化验校准的三种学习方法（EKF、OU-Kalman、Hybrid MIPD）参照该站提供的校准模型，本项目针对可识别的两个参数重新实现（见 §16）。第五种方法 `bayes` 是本项目自有的。
-- 仓库内 `transmasc_hrt_modeling_document.md`：跨男（睾酮）建模的设计文档。§14 的参数结构最初以它为参照；2026‑10‑13 起 `logic.ts` 不再引用它，注射参数改按下方的 Xyosted、Aveed、Nebido 说明书标定。
+- 仓库内 `docs/transmasc_hrt_modeling_document.md`：跨男（睾酮）建模的设计文档。§14 的参数结构最初以它为参照；2026‑10‑13 起 `logic.ts` 不再引用它，注射参数改按下方的 Xyosted、Aveed、Nebido 说明书标定。
 
 **官方说明书/监管资料**
 - Climara®（Bayer）说明书：移除贴片后约 12 h 回落至基线，表观半衰期约 4 h（FDA 标签）<https://www.accessdata.fda.gov/drugsatfda_docs/label/2001/20375s16lbl.pdf>
@@ -614,7 +614,7 @@ Doll 2022 另报告 0-8 h 的 AUC 为口服的 1.8 倍（总浓度）；按 issu
   $$
   未提供基线时行为不变（曲线保持外源性贡献，transfem 无 T 剂量时为 0）。
 
-- **代码**：`logic.ts` 中 `estradiolTestosteroneSuppressionFactor`、`combinedTestosteroneSuppressionFactor`、`expectedTestosteroneNgDl`；`runSimulation` 通过 `options.testosteroneBaselineNgDl`（或 `testosteroneBaseline`/`ttBaseline`）与 `options.antiandrogen` 启用。默认关闭。输出仍为 `concNGdL_T`（ng/dL），`interpolateConcentration_T` 不变。
+- **代码**：`src/domain/` 中 `estradiolTestosteroneSuppressionFactor`、`combinedTestosteroneSuppressionFactor`、`expectedTestosteroneNgDl`；`runSimulation` 通过 `options.testosteroneBaselineNgDl`（或 `testosteroneBaseline`/`ttBaseline`）与 `options.antiandrogen` 启用。默认关闭。输出仍为 `concNGdL_T`（ng/dL），`interpolateConcentration_T` 不变。
 
 - **局限**：群体稳态近似，未解析 LH/FSH 动力学；必须锚定个体首次血检 $T_0$；抗雄激素的额外降低因子为近似；GnRH 激动剂/拮抗剂的压制未单独建模（按抗雄激素处理）。UI 存储 $T_0$、血检录入、开关与轨迹视图留待后续 issue（tag @SmirnovaOyama）。
 
@@ -638,10 +638,10 @@ Doll 2022 另报告 0-8 h 的 AUC 为口服的 1.8 倍（总浓度）；按 issu
 - **埋植 pellet**：表单保存的 `doseMG` 是植入总剂量。零阶速率默认按剂量的 0.65%/天推导（`releaseRateUGPerDay = doseMG × 1000 × 0.0065`），溶解窗口为 `1/0.0065 ≈ 154` 天（约 4–5 个月），之后按 `k3` 衰减；显式记录的 `releaseRateUGPerDay` / `patchWearH` 优先。依据 Handelsman 1990（PMID 2115044；综述 PMID 25999802 / PMC4431706）：100 mg 片释放 0.65 mg/day、200 mg 片释放 1.3 mg/day，排出片重测溶解率 1.31 mg/day，维持 4–5 个月。
 - **分布容积与单位**：`T_CorePK.vdPerKG = 1.0 L·kg⁻¹`（总睾酮的表观分布容积），`conc(ng/dL) = amountMG × 1e8 / Vd_ml`。nmol/L 的化验值按 × 28.842 换算为 ng/dL。
 - **可调参数**：PK 参数页可改 `t_kClear`、`t_kClearInj`、`t_ff_*`、`t_gel_*`；两库参数与 `k2` 是代码常量。参数页保存时写入全部字段，所以存储的 `t_ff_*` 等于旧默认值 0.025 时，`sanitizePKParams` 按当前默认值 0.043 读取（`PK_FORMER_DEFAULTS`），在页面上输入 0.025 也一样；其他值（如 0.0251）按输入使用。
-- **标定依据**（`logic.ts` 注释）：凝胶与注射在 70 kg 下对照各参数处引用的说明书检查（`tests/literature.test.ts`）；说明书人群大多更重，所有路由统一用 70 kg 以保持彼此一致。AndroGel 1% 说明书：50 mg/天 Cavg ≈ 555 ng/dL（模型约 595 ng/dL）；Androderm 5 mg/天贴片 → 500-700 ng/dL（模型约 595 ng/dL）；注射见上。注释同时写明这些只是研究/教学用估计，不用于个体剂量决策。旧注释中的目标（TC 或 TE 100 mg/周 Cavg ≈ 600 ng/dL、TU 1000 mg/12 周 ≈ 500 ng/dL）已于 2026‑10‑13 删除。
+- **标定依据**（`src/domain/` 注释）：凝胶与注射在 70 kg 下对照各参数处引用的说明书检查（`tests/literature.test.ts`）；说明书人群大多更重，所有路由统一用 70 kg 以保持彼此一致。AndroGel 1% 说明书：50 mg/天 Cavg ≈ 555 ng/dL（模型约 595 ng/dL）；Androderm 5 mg/天贴片 → 500-700 ng/dL（模型约 595 ng/dL）；注射见上。注释同时写明这些只是研究/教学用估计，不用于个体剂量决策。旧注释中的目标（TC 或 TE 100 mg/周 Cavg ≈ 600 ng/dL、TU 1000 mg/12 周 ≈ 500 ng/dL）已于 2026‑10‑13 删除。
 - **年龄**：填写了出生年份时，`t_kClear` 与 `t_kClearInj` 乘以年龄倍数（§17，依据 Coviello 2006），以 54 岁为基准，约每岁 0.68%。
 - **不校准**：化验校准只作用于 E2（§16），睾酮曲线始终是原始模型值。
-- 更完整的跨男建模设计（游离睾酮、SHBG、Hct 等）见仓库内 `transmasc_hrt_modeling_document.md`；代码只实现了其中总睾酮 PK 的简化部分，`logic.ts` 也已不再引用该文档。
+- 更完整的跨男建模设计（游离睾酮、SHBG、Hct 等）见仓库内 `docs/transmasc_hrt_modeling_document.md`；代码只实现了其中总睾酮 PK 的简化部分，代码也已不再引用该文档。
 
 ---
 
@@ -682,7 +682,7 @@ Doll 2022 另报告 0-8 h 的 AUC 为口服的 1.8 倍（总浓度）；按 issu
 - **拟合误差**：至少 2 个化验值时，取实际绘制的曲线（模型 × `factorFn`）在各化验时刻的对数残差 RMSE，折算为 ±% 报告（`curveFitErrPct`），所有方法与历史模式都如此，因此与图上看到的一致。预测页的不确定范围也取自它（`bayes` 除外，见上）。
 - **旧设置迁移**（`normalizeCalibrationMethod`）：存储的 `average` 映射为 `mipd`，`adaptive` 映射为 `ekf`，无法识别的值也按 `mipd` 处理。
 - **年龄**：填写了出生年份时，原始模型已按年龄调整（§17），清除网格的每个点也用同一出生年份重跑，所以拟合出的个人清除 kMul 与界面显示的半衰期变化都是相对年龄调整后的模型而言；年龄相当于把个人清除先验的中心移到该年龄的平均值。
-- `ekf`、`ou_kalman` 与 `mipd` 参照 hrt.transmtf.com 提供的校准模型，在本项目中针对可从化验识别的两个参数（个人幅度与个人清除）重新实现（`logic.ts` 注释）；`bayes` 与 `mcmc` 是本项目自有的方法。
+- `ekf`、`ou_kalman` 与 `mipd` 参照 hrt.transmtf.com 提供的校准模型，在本项目中针对可从化验识别的两个参数（个人幅度与个人清除）重新实现（`src/domain/` 注释）；`bayes` 与 `mcmc` 是本项目自有的方法。
 
 ---
 

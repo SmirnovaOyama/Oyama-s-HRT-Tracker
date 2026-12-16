@@ -10,7 +10,7 @@ import {
     getHormoneLevelAdvisory,
     isT_LabUnit,
     CPA_MIN_NGML,
-} from '../../logic';
+} from '../domain';
 import type { E2Projection } from '../domain/calibration';
 import ResultChart from '../components/ResultChart';
 import DoseHeatmap from '../components/DoseHeatmap';

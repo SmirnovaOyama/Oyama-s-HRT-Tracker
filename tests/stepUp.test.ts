@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import bcrypt from 'bcryptjs';
-import worker, { type Env } from '../worker';
+import worker, { type Env } from '../src/server/worker';
 import { generateTOTPSecret, hmacSha256Hex, hotp } from '../src/server/totp';
 import { d1, hasSqlite, migratedDatabase, type SqliteDatabase } from './sqliteD1';
 

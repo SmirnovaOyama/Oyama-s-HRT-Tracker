@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Calendar, ChevronDown, Download, Plus } from '../components/icons';
-import { ExtraKey, GEL_SITE_ORDER, Route, SL_TIER_ORDER, SublingualTierParams } from '../../logic';
+import { ExtraKey, GEL_SITE_ORDER, Route, SL_TIER_ORDER, SublingualTierParams } from '../domain';
 import PageHeader, { PAGE_COLUMN, headerAction, headerActionAccent } from '../components/PageHeader';
 import CustomSelect from '../components/CustomSelect';
 import ChipChoice from '../components/ChipChoice';
@@ -8,7 +8,7 @@ import Doodle from '../components/Doodle';
 import PlanWizard from '../components/PlanWizard';
 import { SettingsListItem, settingsSection } from '../components/SettingsListItem';
 import { planToCalendar } from '../utils/planCalendar';
-import type { DoseEvent } from '../../logic';
+import type { DoseEvent } from '../domain';
 import { useTranslation } from '../contexts/LanguageContext';
 import { useHRTMode } from '../contexts/HRTModeContext';
 import { useDialog } from '../contexts/DialogContext';

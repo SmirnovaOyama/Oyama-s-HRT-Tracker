@@ -1,10 +1,10 @@
-import { getContent, listContent, storeContent } from '../../../contentStore';
+import { getContent, listContent, storeContent } from '../contentStore';
 import { checkRateLimit } from '../rateLimit';
-import { MAX_CLOUD_BACKUP_BYTES } from '../../../backupPolicy';
-import { readBackupEnvelope } from '../../../backupEnvelope';
-import { readSmallJsonBody } from '../../../requestInput';
+import { MAX_CLOUD_BACKUP_BYTES } from '../../shared/backupPolicy';
+import { readBackupEnvelope } from '../../shared/backupEnvelope';
+import { readSmallJsonBody } from '../requestInput';
 
-import type { RequestContext } from '../../../worker';
+import type { RequestContext } from '../worker';
 
 export async function handleContentRoute(ctx: RequestContext, userId: string): Promise<Response | null> {
     const { request, env, url, corsHeaders, withSecurityHeaders, jsonError } = ctx;

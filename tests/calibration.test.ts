@@ -13,7 +13,7 @@ import {
     normalizeCalibrationMethod,
     runSimulation,
     runSimulationWithParams,
-} from '../logic';
+} from '../src/domain';
 import { fitCalibration } from '../src/domain/calibration';
 import { projectOnGrid } from '../src/domain/calibration/projection';
 import { BW, NOW_H, dose, lab, regimen, relErr } from './helpers';

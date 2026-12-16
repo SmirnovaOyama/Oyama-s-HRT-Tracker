@@ -7,7 +7,7 @@ import {
     hasNoE2Equivalent,
     sublingualThetaFromHold,
     type DoseEvent,
-} from '../logic';
+} from '../src/domain';
 import { hormoneOf } from '../src/utils/regimen';
 import {
     draftHoldOk,

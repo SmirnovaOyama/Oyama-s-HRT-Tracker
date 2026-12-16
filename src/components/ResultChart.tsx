@@ -18,7 +18,7 @@ import {
     CPA_MIN_NGML,
     isEstradiolEster,
     isUnmodelledDrug,
-} from '../../logic';
+} from '../domain';
 import type { E2Projection } from '../domain/calibration';
 import { useHRTMode } from '../contexts/HRTModeContext';
 import { useElementSize } from '../hooks/useElementSize';

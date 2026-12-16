@@ -14,7 +14,7 @@ import {
     normalizeCalibrationMethod,
     type CalibrationHistoryMode,
     type CalibrationMethod,
-} from '../../logic';
+} from '../domain';
 import { MODE_KEYS, ModeKey, SyncState, Tombstones, pruneTombstones, sanitizeTombstones } from './syncMerge';
 import { isApplicableEvent, isApplicableLabResult, isApplicableTemplate } from './sync/validity';
 import { cleanDoseMG } from './cleanDose';

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Route } from '../../logic';
+import { Route } from '../domain';
 
 const WASH = 'fill-[var(--illustration-wash)]';
 const SHADE = 'fill-[var(--illustration-shade)]';

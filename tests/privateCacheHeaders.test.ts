@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { SignJWT } from 'jose';
-import worker, { type Env } from '../worker';
+import worker, { type Env } from '../src/server/worker';
 
 const JWT_SECRET = 'K7fQ2vRm9pLxT4wYzA6bC1dE8fG3hJ5n';
 const NOW = Math.floor(Date.now() / 1000);

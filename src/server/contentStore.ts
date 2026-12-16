@@ -1,5 +1,5 @@
-import { selectBackupsToKeep } from './backupPolicy';
-import { assertStorageBudget } from './src/server/storageBudget';
+import { selectBackupsToKeep } from '../shared/backupPolicy';
+import { assertStorageBudget } from './storageBudget';
 import type { Env } from './worker';
 
 /**

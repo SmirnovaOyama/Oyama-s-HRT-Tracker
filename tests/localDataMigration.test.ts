@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_PK_PARAMS, Ester, Route } from '../logic';
+import { DEFAULT_PK_PARAMS, Ester, Route } from '../src/domain';
 import { modeKeyFor, nsFor } from '../src/utils/backupState';
 import {
     buildSyncStateFromStorage,

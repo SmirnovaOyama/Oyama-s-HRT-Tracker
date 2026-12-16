@@ -1,4 +1,4 @@
-import { DoseEvent, Ester, ExtraKey, LabResult, Route, SimulationResult } from '../logic';
+import { DoseEvent, Ester, ExtraKey, LabResult, Route, SimulationResult } from '../src/domain';
 
 /** The frozen "now" for every test, in hours since 1970 (mid-October 2024). */
 export const NOW_H = 480_000;

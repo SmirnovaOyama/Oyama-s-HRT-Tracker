@@ -1,4 +1,4 @@
-import { isJsonObject } from '../../shareSnapshotSchema';
+import { isJsonObject } from '../shared/shareSnapshotSchema';
 import { MAX_WRAPPED_SHARE_KEY_BYTES } from './shareConstants';
 
 import type { Env } from './env';

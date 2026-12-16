@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Ester, Route, runSimulation, bodyCompCurve, DEFAULT_BODY_COMP_PARAMS, bodyCompStep } from '../logic';
+import { Ester, Route, runSimulation, bodyCompCurve, DEFAULT_BODY_COMP_PARAMS, bodyCompStep } from '../src/domain';
 import { BW, NOW_H, dose } from './helpers';
 
 describe('body composition slow variables (A4)', () => {

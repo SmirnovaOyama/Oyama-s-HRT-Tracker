@@ -1,5 +1,5 @@
 import { ApiError, apiFetch, apiErrorFrom } from './apiClient';
-import { MAX_CLOUD_BACKUP_BYTES } from '../../backupPolicy';
+import { MAX_CLOUD_BACKUP_BYTES } from '../shared/backupPolicy';
 
 export interface CloudBackup {
     id: string;

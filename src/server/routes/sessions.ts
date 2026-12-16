@@ -1,4 +1,4 @@
-import type { RequestContext } from '../../../worker';
+import type { RequestContext } from '../worker';
 
 const SESSION_IDLE_TIMEOUT_SECONDS = 3 * 24 * 60 * 60;
 const SESSION_JWT_LIFETIME_SECONDS = 7 * 24 * 60 * 60;

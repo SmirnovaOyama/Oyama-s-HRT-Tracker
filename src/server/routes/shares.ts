@@ -2,9 +2,9 @@ import { SignJWT, jwtVerify } from 'jose';
 import bcrypt from 'bcryptjs';
 
 import { checkRateLimit, passwordCheckAllowed } from '../rateLimit';
-import { getClientIP, MAX_JSON_BODY_BYTES, readSmallBody, readSmallJsonBody } from '../../../requestInput';
-import { sha256Hex } from '../../../workerUtil';
-import { isJsonObject, sanitizeEncryptedShareSnapshot } from '../../../shareSnapshotSchema';
+import { getClientIP, MAX_JSON_BODY_BYTES, readSmallBody, readSmallJsonBody } from '../requestInput';
+import { sha256Hex } from '../workerUtil';
+import { isJsonObject, sanitizeEncryptedShareSnapshot } from '../../shared/shareSnapshotSchema';
 import {
     MAX_ACTIVE_SHARES_PER_USER,
     MAX_EXPIRED_SHARE_TOMBSTONES_PER_USER,
@@ -20,7 +20,7 @@ import { sanitizeWrappedShareKey, sweepExpiredShares } from '../shareHelpers';
 import { assertStorageBudget } from '../storageBudget';
 import { b64urlEncode } from '../webauthn';
 
-import type { RequestContext } from '../../../worker';
+import type { RequestContext } from '../worker';
 
 export async function handleSharesRoute(
     ctx: RequestContext,

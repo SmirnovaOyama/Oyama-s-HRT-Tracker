@@ -1,6 +1,6 @@
 import React from 'react';
 import { useTranslation } from '../../contexts/LanguageContext';
-import { Route, Ester, SL_TIER_ORDER, SublingualTierParams } from '../../../logic';
+import { Route, Ester, SL_TIER_ORDER, SublingualTierParams } from '../../domain';
 import { refusedFieldProps } from './refusedField';
 
 interface SublingualFieldsProps {

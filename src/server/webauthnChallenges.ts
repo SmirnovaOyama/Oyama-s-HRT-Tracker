@@ -1,4 +1,4 @@
-import { sha256Hex } from '../../workerUtil';
+import { sha256Hex } from './workerUtil';
 
 import type { Env } from './env';
 

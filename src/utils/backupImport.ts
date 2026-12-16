@@ -24,7 +24,7 @@ import {
     isPlausibleBirthYear,
     isTestosteroneEster,
     sanitizePKParams,
-} from '../../logic';
+} from '../domain';
 import {
     DoseTemplate,
     MAX_IMPORT_ENTRIES,

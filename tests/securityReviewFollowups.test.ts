@@ -19,7 +19,7 @@ describe('security review follow-ups', () => {
 
     it('checks the admin password binding on every admin request', () => {
         const auth = read('src/server/routes/auth.ts');
-        const worker = read('worker.ts');
+        const worker = read('src/server/worker.ts');
 
         expect(auth).toContain('apw: await adminCredentialBinding');
         expect(worker).toContain("payload.role === 'admin'");
