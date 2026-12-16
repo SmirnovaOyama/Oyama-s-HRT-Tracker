@@ -23,4 +23,9 @@ describe('Rust dependency advisory regression', () => {
         // Stack overflow in Url::origin() on nested blob: URLs, fixed in 2.5.9.
         expect(atLeast(lockedVersion('url'), '2.5.9')).toBe(true);
     });
+
+    it('keeps serde_json at or above the RUSTSEC-2026-0649 / 0650 / 0659 fixes', () => {
+        // The three serde_json advisories are fixed in 1.0.157.
+        expect(atLeast(lockedVersion('serde_json'), '1.0.157')).toBe(true);
+    });
 });
