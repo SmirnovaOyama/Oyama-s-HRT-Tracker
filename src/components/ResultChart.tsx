@@ -19,6 +19,7 @@ import {
     isEstradiolEster,
     isUnmodelledDrug,
 } from '../../logic';
+import type { E2Projection } from '../domain/calibration';
 import { useHRTMode } from '../contexts/HRTModeContext';
 import { useElementSize } from '../hooks/useElementSize';
 import Segmented from './Segmented';
@@ -251,8 +252,8 @@ const ResultChart = ({
     onShowAheadChange?: (on: boolean) => void;
     /** `sim` run on with the doses `aheadBasis` expects; drawn in its place after "now". */
     ahead?: SimulationResult | null;
-    /** Fitted E2 samples on the projected schedule's time grid. */
-    predictionE2?: number[];
+    /** Fitted E2 samples, including any jumps at forward lab times. */
+    predictionE2?: E2Projection;
     aheadBasis?: AheadBasis;
     events: DoseEvent[];
     labResults?: LabResult[];
@@ -379,9 +380,7 @@ const ResultChart = ({
     );
     const fittedE2AtNow = useMemo(() => {
         if (!showAhead || !ahead || !predictionE2 || isTransmasc || primaryIsCPA) return null;
-        const { timeH } = ahead;
-        if (!timeH.length || nowH < timeH[0] || nowH > timeH[timeH.length - 1]) return null;
-        return interpolateConcentration_E2({ ...ahead, concPGmL_E2: predictionE2 }, nowH);
+        return predictionE2.atTime(nowH);
     }, [showAhead, ahead, predictionE2, isTransmasc, primaryIsCPA, nowH]);
 
     // Resample the simulation into the (time, primary, secondary) shape we
@@ -392,16 +391,15 @@ const ResultChart = ({
     // Cyproterone is drawn as modelled, all the way down, so its curve never
     // breaks off as a dose washes out.
     const data = useMemo(() => {
-        type Pt = { t: number; p: number | null; s: number | null; f: boolean };
+        type Pt = { t: number; p: number | null; s: number | null; f: boolean; primaryOnly?: boolean };
         if (!sim || sim.timeH.length === 0) return [] as Pt[];
-        const point = (src: SimulationResult, i: number, projected: boolean): Pt => {
+        const point = (src: SimulationResult, i: number, fitted?: number): Pt => {
             const h = src.timeH[i];
             const time = h * HOUR;
             const f = showAhead && h > nowH;
             if (isTransmasc) return { t: time, p: src.concNGdL_T?.[i] ?? 0, s: null, f };
             const cpa = src.concPGmL_CPA[i] ?? 0;
             if (primaryIsCPA) return { t: time, p: cpa, s: null, f };
-            const fitted = projected ? predictionE2?.[i] : undefined;
             return { t: time, p: fitted ?? src.concPGmL_E2[i] * calibrationFn(h), s: hasSecondary ? cpa : null, f };
         };
         const out: Pt[] = [];
@@ -410,12 +408,26 @@ const ResultChart = ({
                 if (sim.timeH[0] <= nowH) out.push({ t: now, p: nowVal, s: nowValS, f: false });
                 break;
             }
-            out.push(point(sim, i, false));
+            out.push(point(sim, i));
         }
         if (showAhead && ahead) {
             const endH = sim.timeH[sim.timeH.length - 1];
-            for (let i = 0; i < ahead.timeH.length && ahead.timeH[i] <= endH; i++) {
-                if (ahead.timeH[i] > nowH) out.push(point(ahead, i, true));
+            const fitted = isTransmasc || primaryIsCPA ? undefined : predictionE2;
+            const times = fitted?.timeH ?? ahead.timeH;
+            let gridIndex = 0;
+            for (let i = 0; i < times.length && times[i] <= endH; i++) {
+                const h = times[i];
+                // At a lab on the grid, only the last value is the original sample.
+                // Extra E2 points need a CPA reading for hover, never a new spline knot.
+                if (fitted && (h !== ahead.timeH[gridIndex] || h === times[i + 1])) {
+                    if (h > nowH) {
+                        const s = hasSecondary ? interpolateConcentration_CPA(ahead, h) : null;
+                        out.push({ t: h * HOUR, p: fitted.samples[i], s, f: true, primaryOnly: true });
+                    }
+                    continue;
+                }
+                if (h > nowH) out.push(point(ahead, gridIndex, fitted?.samples[i]));
+                gridIndex++;
             }
         }
         return out;
@@ -486,6 +498,9 @@ const ResultChart = ({
             hi = data.length - 1;
         while (lo < data.length - 1 && data[lo + 1].t < lo0) lo++;
         while (hi > 0 && data[hi - 1].t > hi0) hi--;
+        // Keep a neighbour for the secondary curve on each side as well.
+        while (lo > 0 && data[lo].primaryOnly) lo--;
+        while (hi < data.length - 1 && data[hi].primaryOnly) hi++;
         return data.slice(Math.max(0, lo), Math.min(data.length, hi + 1));
     }, [data, t0, t1, vt0, vt1]);
 
@@ -659,6 +674,7 @@ const ResultChart = ({
         };
         for (let i = 0; i < slice.length; i++) {
             const pt = slice[i];
+            if (key === 's' && pt.primaryOnly) continue;
             const lastBefore = !pt.f && !!slice[i + 1]?.f;
             if (after && key === 'p' && lastBefore && fittedE2AtNow !== null) {
                 xs.push(X(now));
@@ -738,7 +754,9 @@ const ResultChart = ({
             bestDiff = Infinity;
         for (let i = 0; i < data.length; i++) {
             const diff = Math.abs(data[i].t - time);
-            if (diff < bestDiff) {
+            // At a forward lab both limits share an x coordinate. Show the
+            // new fit from the lab time onward, the old one before it.
+            if (diff < bestDiff || (data[i].t === data[best].t && time >= data[i].t)) {
                 bestDiff = diff;
                 best = i;
             }

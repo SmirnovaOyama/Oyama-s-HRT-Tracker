@@ -129,7 +129,14 @@ export interface CalibrationResult {
     rHat?: number;
 }
 
-/** Calibrated E2 in pg/mL for a new dose schedule, aligned to its simulation grid. */
-export type ProjectCalibratedE2 = (simulation: SimulationResult, events: DoseEvent[]) => number[];
+/** Calibrated E2 in pg/mL on the projected schedule, including forward lab boundaries. */
+export interface E2Projection {
+    timeH: number[];
+    samples: number[];
+    /** Fitted level at the forecast start, or null outside the simulation grid. */
+    atTime: (timeH: number) => number | null;
+}
+
+export type ProjectCalibratedE2 = (simulation: SimulationResult, events: DoseEvent[]) => E2Projection;
 
 export type BayesDriftFamily = 'none' | 'weeks' | 'months' | 'year';
