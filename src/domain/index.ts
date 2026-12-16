@@ -8,6 +8,7 @@ export { getDoseAdvisory, getHormoneLevelAdvisory } from './advisories';
 export type { SafetyAlert, SafetyAlertKind, SafetySeverity } from './features/safety';
 export {
     SAFETY_THRESHOLDS,
+    SIMULATION_ALERT_LOOKBACK_H,
     severityFor,
     cumulativeSeverity,
     localDayKey,

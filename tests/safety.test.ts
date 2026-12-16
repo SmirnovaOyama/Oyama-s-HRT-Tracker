@@ -3,6 +3,7 @@ import {
     Ester,
     Route,
     SAFETY_THRESHOLDS,
+    SIMULATION_ALERT_LOOKBACK_H,
     countHighDoseDays,
     cumulativeDoseAlert,
     cumulativeSeverity,
@@ -86,12 +87,32 @@ describe('localDayKey', () => {
 });
 
 describe('extremeSimulationAlerts', () => {
+    it('ignores a modeled peak older than the look-back horizon', () => {
+        const oldPeak = NOW_H - SIMULATION_ALERT_LOOKBACK_H - 24;
+        const washedOut = {
+            timeH: [oldPeak, NOW_H - 24, NOW_H],
+            concPGmL_E2: [9000, 50, 40],
+            concNGdL_T: [5000, 20, 10],
+        } as unknown as SimulationResult;
+        expect(extremeSimulationAlerts(washedOut, NOW_H)).toEqual([]);
+    });
+
+    it('keys a peak alert to the peak day so it stays dismissed on later days', () => {
+        const peakH = NOW_H + 48;
+        const ahead = sim(6000, 0, peakH);
+        const today = extremeSimulationAlerts(ahead, NOW_H);
+        const tomorrow = extremeSimulationAlerts(ahead, NOW_H + 24);
+        expect(today.map(a => a.id)).toEqual([`e2_extreme:${localDayKey(peakH)}`]);
+        expect(tomorrow.map(a => a.id)).toEqual(today.map(a => a.id));
+        expect(selectModalAlert(tomorrow, { [today[0].id]: Date.now() })).toBeNull();
+    });
+
     it('reports critical E2 and T peaks with one local-day id each', () => {
         const alerts = extremeSimulationAlerts(sim(5000, 3000), NOW_H);
         expect(alerts).toHaveLength(2);
 
-        const e2 = alerts.find((a) => a.kind === 'e2_extreme');
-        const t = alerts.find((a) => a.kind === 't_extreme');
+        const e2 = alerts.find(a => a.kind === 'e2_extreme');
+        const t = alerts.find(a => a.kind === 't_extreme');
         expect(e2).toMatchObject({
             id: `e2_extreme:${localDayKey(NOW_H)}`,
             severity: 'critical',
@@ -170,16 +191,12 @@ describe('countHighDoseDays', () => {
     });
 
     it('counts excessive injected estradiol cadence with every single dose below the guard', () => {
-        const events = Array.from({ length: 8 }, (_, i) =>
-            injection(`ev${i}`, NOW_H - i * 7 * 24, 25, Ester.EV),
-        );
+        const events = Array.from({ length: 8 }, (_, i) => injection(`ev${i}`, NOW_H - i * 7 * 24, 25, Ester.EV));
         expect(countHighDoseDays(events, NOW_H, 90)).toBe(7);
     });
 
     it('counts excessive injected testosterone cadence', () => {
-        const events = Array.from({ length: 8 }, (_, i) =>
-            injection(`tc${i}`, NOW_H - i * 7 * 24, 300, Ester.TC),
-        );
+        const events = Array.from({ length: 8 }, (_, i) => injection(`tc${i}`, NOW_H - i * 7 * 24, 300, Ester.TC));
         expect(countHighDoseDays(events, NOW_H, 90)).toBe(7);
     });
 });
@@ -214,9 +231,7 @@ describe('evaluateSafety', () => {
             nowH: NOW_H,
         });
 
-        expect(alerts.map((a) => a.kind).sort()).toEqual(
-            ['cumulative_dose', 'e2_extreme', 'e2_lab', 't_extreme'].sort(),
-        );
+        expect(alerts.map(a => a.kind).sort()).toEqual(['cumulative_dose', 'e2_extreme', 'e2_lab', 't_extreme'].sort());
     });
 });
 
@@ -234,7 +249,12 @@ describe('selectModalAlert', () => {
     });
 
     it('never selects a non-critical alert', () => {
-        expect(selectModalAlert(alerts.filter((a) => a.severity !== 'critical'), {})).toBeNull();
+        expect(
+            selectModalAlert(
+                alerts.filter(a => a.severity !== 'critical'),
+                {},
+            ),
+        ).toBeNull();
     });
 });
 

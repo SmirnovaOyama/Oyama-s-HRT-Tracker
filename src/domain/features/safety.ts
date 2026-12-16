@@ -61,10 +61,19 @@ export function localDayKey(timeH: number): string {
     return `${year}-${month}-${day}`;
 }
 
+/**
+ * How far back a modeled peak still counts. The simulation runs from the
+ * first logged dose, so without a horizon a peak from months ago would win
+ * every day after it washed out. Modeled samples ahead of now still count: a
+ * dose logged just now peaks later.
+ */
+export const SIMULATION_ALERT_LOOKBACK_H = 7 * 24;
+
 const maxPoint = (
     values: number[] | undefined,
     times: number[] | undefined,
     fallbackH: number,
+    fromH: number,
 ): { value: number; atH: number } | null => {
     if (!values || values.length === 0) return null;
 
@@ -73,6 +82,8 @@ const maxPoint = (
     for (let i = 0; i < values.length; i++) {
         const value = values[i];
         if (!Number.isFinite(value)) continue;
+        const sampleH = times?.[i];
+        if (sampleH !== undefined && sampleH < fromH) continue;
         if (value > best) {
             best = value;
             atH = times?.[i] ?? fallbackH;
@@ -82,19 +93,19 @@ const maxPoint = (
     return Number.isFinite(best) ? { value: best, atH } : null;
 };
 
-export function extremeSimulationAlerts(
-    sim: SimulationResult | null | undefined,
-    nowH: number,
-): SafetyAlert[] {
+export function extremeSimulationAlerts(sim: SimulationResult | null | undefined, nowH: number): SafetyAlert[] {
     if (!sim) return [];
 
+    // Keyed to the peak's own day, not today's: dismissing a peak keeps it
+    // dismissed for as long as it stays inside the horizon.
+    const fromH = nowH - SIMULATION_ALERT_LOOKBACK_H;
     const alerts: SafetyAlert[] = [];
-    const peakE2 = maxPoint(sim.concPGmL_E2, sim.timeH, nowH);
+    const peakE2 = maxPoint(sim.concPGmL_E2, sim.timeH, nowH, fromH);
     if (peakE2) {
         const severity = severityFor(peakE2.value, SAFETY_THRESHOLDS.e2);
         if (severity) {
             alerts.push({
-                id: `e2_extreme:${localDayKey(nowH)}`,
+                id: `e2_extreme:${localDayKey(peakE2.atH)}`,
                 kind: 'e2_extreme',
                 severity,
                 value: peakE2.value,
@@ -104,12 +115,12 @@ export function extremeSimulationAlerts(
         }
     }
 
-    const peakT = maxPoint(sim.concNGdL_T, sim.timeH, nowH);
+    const peakT = maxPoint(sim.concNGdL_T, sim.timeH, nowH, fromH);
     if (peakT) {
         const severity = severityFor(peakT.value, SAFETY_THRESHOLDS.t);
         if (severity) {
             alerts.push({
-                id: `t_extreme:${localDayKey(nowH)}`,
+                id: `t_extreme:${localDayKey(peakT.atH)}`,
                 kind: 't_extreme',
                 severity,
                 value: peakT.value,
@@ -127,14 +138,14 @@ const latestLabGroup = (
     nowH: number,
     maxAgeH: number,
 ): { value: number; atH: number; id: string } | null => {
-    const recent = labs.filter((lab) => lab.timeH >= nowH - maxAgeH && lab.timeH <= nowH);
+    const recent = labs.filter(lab => lab.timeH >= nowH - maxAgeH && lab.timeH <= nowH);
     if (recent.length === 0) return null;
 
     let latestH = -Infinity;
     for (const lab of recent) latestH = Math.max(latestH, lab.timeH);
 
-    const latest = recent.filter((lab) => lab.timeH === latestH);
-    const converted = latest.map((lab) => {
+    const latest = recent.filter(lab => lab.timeH === latestH);
+    const converted = latest.map(lab => {
         const value = isT_LabUnit(lab.unit)
             ? convertToNgDl(lab.concValue, lab.unit)
             : convertToPgMl(lab.concValue, lab.unit);
@@ -150,14 +161,10 @@ const latestLabGroup = (
     };
 };
 
-export function extremeLabAlerts(
-    labResults: LabResult[],
-    nowH: number,
-    maxAgeH = 30 * 24,
-): SafetyAlert[] {
+export function extremeLabAlerts(labResults: LabResult[], nowH: number, maxAgeH = 30 * 24): SafetyAlert[] {
     const alerts: SafetyAlert[] = [];
-    const e2Labs = labResults.filter((lab) => !isT_LabUnit(lab.unit));
-    const tLabs = labResults.filter((lab) => isT_LabUnit(lab.unit));
+    const e2Labs = labResults.filter(lab => !isT_LabUnit(lab.unit));
+    const tLabs = labResults.filter(lab => isT_LabUnit(lab.unit));
 
     const e2 = latestLabGroup(e2Labs, nowH, maxAgeH);
     if (e2) {
@@ -204,7 +211,7 @@ export function countHighDoseDays(events: DoseEvent[], nowH: number, windowDays 
 
     const fromH = nowH - windowDays * 24;
     const byDay = new Map<string, DoseEvent[]>();
-    const injections = events.filter((event) => event.route === Route.injection);
+    const injections = events.filter(event => event.route === Route.injection);
     for (const event of events) {
         if (event.timeH < fromH || event.timeH > nowH) continue;
         const key = localDayKey(event.timeH);
@@ -215,13 +222,10 @@ export function countHighDoseDays(events: DoseEvent[], nowH: number, windowDays 
 
     let count = 0;
     for (const dayEvents of byDay.values()) {
-        const dayNowH = Math.max(...dayEvents.map((event) => event.timeH));
+        const dayNowH = Math.max(...dayEvents.map(event => event.timeH));
         if (getDoseAdvisory(dayEvents, dayNowH)) {
             count++;
-        } else if (
-            dayEvents.some((event) => event.route === Route.injection) &&
-            getDoseAdvisory(injections, dayNowH)
-        ) {
+        } else if (dayEvents.some(event => event.route === Route.injection) && getDoseAdvisory(injections, dayNowH)) {
             count++;
         }
     }
@@ -260,17 +264,12 @@ export function evaluateSafety({
         cumulativeDoseAlert(events, nowH),
     ].filter((alert): alert is SafetyAlert => alert !== null);
 
-    return alerts.sort(
-        (a, b) => SEVERITY_RANK[b.severity] - SEVERITY_RANK[a.severity] || b.atH - a.atH,
-    );
+    return alerts.sort((a, b) => SEVERITY_RANK[b.severity] - SEVERITY_RANK[a.severity] || b.atH - a.atH);
 }
 
-export function selectModalAlert(
-    alerts: SafetyAlert[],
-    dismissed: Record<string, number>,
-): SafetyAlert | null {
+export function selectModalAlert(alerts: SafetyAlert[], dismissed: Record<string, number>): SafetyAlert | null {
     const candidates = alerts
-        .filter((alert) => alert.severity === 'critical' && !dismissed[alert.id])
+        .filter(alert => alert.severity === 'critical' && !dismissed[alert.id])
         .sort((a, b) => b.atH - a.atH);
     return candidates[0] ?? null;
 }
