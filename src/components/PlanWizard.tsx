@@ -199,7 +199,7 @@ const PlanWizard: React.FC<PlanWizardProps> = ({ plan, onAdd, onCancel }) => {
     const heading = step === 'dose' && isPatch ? t('plan.q_rate') : t(`plan.q_${step}`);
 
     return (
-        <section aria-label={t('plan.add')} className="flex flex-1 select-none flex-col">
+        <section aria-label={t('plan.add')} data-own-footer className="flex flex-1 select-none flex-col">
             {/* Top-aligned, unlike the intro: these steps differ in height, and
                 centring each one would move the heading from step to step. */}
             <div ref={scroller} className="flex flex-1 items-start px-6">

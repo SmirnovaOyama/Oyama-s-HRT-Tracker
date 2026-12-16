@@ -237,6 +237,15 @@ h1.font-sans {
     flex-shrink: 0;
     height: calc(var(--nav-clearance) + env(safe-area-inset-bottom, 0px));
 }
+/* A page that brings its own bar of buttons to the screen's edge (the plan's
+   wizard) holds the nav away and pads that bar for the safe area itself; the
+   clearance under it would only leave a band of empty page below its buttons. */
+.scroll-pb-nav:has([data-own-footer]) {
+    scroll-padding-bottom: 0;
+}
+.scroll-pb-nav:has([data-own-footer])::after {
+    content: none;
+}
 @media (min-width: 768px) {
     .scroll-pb-nav {
         scroll-padding-bottom: 0;
