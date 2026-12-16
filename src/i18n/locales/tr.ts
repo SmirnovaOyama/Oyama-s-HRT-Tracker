@@ -1190,7 +1190,7 @@ export const TR = {
     'settings.section.safety': 'Güvenlik',
     'settings.safety_reminder': 'Güvenlik hatırlatıcıları',
     'settings.safety_reminder_desc':
-        'Aşırı değer açılır pencereleri, ana sayfa bildirimleri ve kırmızı noktalar; kapatınca hepsi gizlenir.',
+        'Aşırı değer açılır pencereleri, Günlük bildirimleri ve doz ipuçları; kapatınca hepsi gizlenir.',
     'safety.modal.title_extreme': 'Aşırı değer tespit edildi',
     'safety.modal.title_cumulative': 'Kümülatif doz yüksek',
     'safety.modal.body': 'Kendinizi iyi hissetmiyorsanız lütfen tıbbi yardım alın.',

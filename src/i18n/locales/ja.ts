@@ -1183,7 +1183,7 @@ export const JA = {
     'settings.section.safety': '安全',
     'settings.safety_reminder': '安全リマインダー',
     'settings.safety_reminder_desc':
-        '極端な値のポップアップ、ホームの通知、赤い点。オフにするとすべて非表示になります。',
+        '極端な値のポップアップ、記録の通知、投与量のヒント。オフにするとすべて非表示になります。',
     'safety.modal.title_extreme': '極端な値を検出しました',
     'safety.modal.title_cumulative': '累積投与量が多すぎます',
     'safety.modal.body': '体調が悪い場合は、医療機関を受診してください。',

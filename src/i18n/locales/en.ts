@@ -1435,7 +1435,7 @@ export const EN_BASE = {
     'vote.prompt.go': 'Go',
     'settings.section.safety': 'Safety',
     'settings.safety_reminder': 'Safety reminders',
-    'settings.safety_reminder_desc': 'Extreme-value popups, home notices, and red dots; turn off to hide them all.',
+    'settings.safety_reminder_desc': 'Extreme-value popups, Journal notices and dose hints; turn off to hide them all.',
     'safety.modal.title_extreme': 'Extreme value detected',
     'safety.modal.title_cumulative': 'Cumulative dose is high',
     'safety.modal.body': 'If you feel unwell, please seek medical attention.',

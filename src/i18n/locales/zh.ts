@@ -1375,7 +1375,7 @@ export const ZH = {
     'vote.prompt.go': '前往',
     'settings.section.safety': '安全',
     'settings.safety_reminder': '安全提醒',
-    'settings.safety_reminder_desc': '极端值弹窗、首页提醒和红点；关闭后全部隐藏。',
+    'settings.safety_reminder_desc': '极端值弹窗、日志里的提醒和剂量提示；关闭后全部隐藏。',
     'safety.modal.title_extreme': '检测到极端值',
     'safety.modal.title_cumulative': '累计剂量偏高',
     'safety.modal.body': '如果觉得身体不适，请及时就医。',

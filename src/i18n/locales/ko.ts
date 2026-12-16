@@ -1167,7 +1167,7 @@ export const KO = {
     'account.passkey': '패스키',
     'settings.section.safety': '안전',
     'settings.safety_reminder': '안전 알림',
-    'settings.safety_reminder_desc': '극단값 팝업, 홈 알림, 빨간 점. 끄면 모두 숨겨집니다.',
+    'settings.safety_reminder_desc': '극단값 팝업, 기록장 알림, 용량 안내. 끄면 모두 숨겨집니다.',
     'safety.modal.title_extreme': '극단값이 감지되었습니다',
     'safety.modal.title_cumulative': '누적 용량이 높습니다',
     'safety.modal.body': '몸이 좋지 않으면 의료기관을 찾으세요.',

@@ -1299,7 +1299,7 @@ export const ZH_TW = {
     'vote.prompt.go': '前往',
     'settings.section.safety': '安全',
     'settings.safety_reminder': '安全提醒',
-    'settings.safety_reminder_desc': '極端值彈窗、首頁提醒和紅點；關閉後全部隱藏。',
+    'settings.safety_reminder_desc': '極端值彈窗、日誌裡的提醒和劑量提示；關閉後全部隱藏。',
     'safety.modal.title_extreme': '偵測到極端值',
     'safety.modal.title_cumulative': '累計劑量偏高',
     'safety.modal.body': '如果覺得身體不適，請及時就醫。',

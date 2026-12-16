@@ -794,7 +794,7 @@ export const YUE = {
     'patch.rate_placeholder': '例如 50、100',
     'settings.section.safety': '安全',
     'settings.safety_reminder': '安全提醒',
-    'settings.safety_reminder_desc': '極端值彈窗、首頁提醒同紅點；閂咗就全部唔顯示。',
+    'settings.safety_reminder_desc': '極端值彈窗、日誌入面嘅提醒同劑量提示；閂咗就全部唔顯示。',
     'safety.modal.title_extreme': '偵測到極端值',
     'safety.modal.title_cumulative': '累計劑量偏高',
     'safety.modal.body': '如果覺得身體唔舒服，請盡快睇醫生。',
