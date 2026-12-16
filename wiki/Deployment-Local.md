@@ -1,6 +1,6 @@
 # Local development
 
-> This is not a production deployment. For production, pin the `v1.5.3`
+> This is not a production deployment. For production, pin the `v1.6.0`
 > release tag. For a loopback-only personal instance, see [Local-Tool](Local-Tool).
 
 The app has two servers in development:
@@ -16,7 +16,7 @@ interface; open `:8787` to use the built app served by the Worker itself.
 ## Requirements
 
 - Node.js 22.23.4+ and npm.
-- For the desktop app: a Rust toolchain and the Tauri 1 system dependencies for
+- For the desktop app: a Rust toolchain and the Tauri 2 system dependencies for
   your platform.
 - Optional: Docker, if you want to run the container locally.
 
@@ -87,8 +87,8 @@ The desktop shell loads the built app. Point it at a server with
 VITE_API_ORIGIN=https://hrt.example.com npm run tauri:dev
 ```
 
-For a release build, use `npm run tauri:build`. Tauri 1 is pinned on purpose;
-the 2.x migration is a separate change.
+For a release build, use `npm run tauri:build`. Tauri 2 is pinned through
+`src-tauri/Cargo.lock`; update it as a reviewed dependency change.
 
 ## Tests and checks
 

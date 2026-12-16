@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import worker, * as workerModule from '../worker';
-import type { Env } from '../worker';
-import { getClientIP } from '../requestInput';
+import worker, * as workerModule from '../src/server/worker';
+import type { Env } from '../src/server/worker';
+import { getClientIP } from '../src/server/requestInput';
 
 // Request handling around the client address, the passkey origin and request
 // bodies that parse as JSON but carry the wrong types. Passkey options now

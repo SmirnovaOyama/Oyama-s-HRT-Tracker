@@ -9,7 +9,7 @@ import {
     combinedTestosteroneSuppressionFactor,
     freeTestosteroneNgDl,
 } from '../features/testosterone';
-import { DEFAULT_SHBG_MODEL, DEFAULT_BINDING, bindEstradiol, shbgCurve, freeEstradiol } from '../../../shbg';
+import { DEFAULT_SHBG_MODEL, DEFAULT_BINDING, bindEstradiol, shbgCurve, freeEstradiol } from '../shbg';
 import { DEFAULT_HPG_PARAMS, hpgAxisCurve } from '../features/hpg';
 import { DEFAULT_BODY_COMP_PARAMS, bodyCompCurve } from '../features/bodyComp';
 import { DEFAULT_LIPID_PARAMS, lipidCurve } from '../features/lipids';
@@ -216,7 +216,7 @@ export function runSimulation(
                 totalAmountMG_T += amount;
             } else {
                 totalAmountMG_E2 += amount;
-                if (options.swallowedE2) swallowedAmountMG_E2 += model.swallowedAmount(t);
+                if (options.swallowedE2 || dynamicShbgRequested) swallowedAmountMG_E2 += model.swallowedAmount(t);
             }
         }
 

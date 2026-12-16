@@ -152,7 +152,9 @@ type RemoteRead =
      * the account has moved on from.
      */
     | { kind: 'orphaned' }
-    | { kind: 'unreadable' };
+    | { kind: 'unreadable' }
+    /** Written by a newer client with an algorithm this one cannot read. */
+    | { kind: 'unsupported' };
 
 export const useCloudSync = ({
     token,
@@ -263,6 +265,11 @@ export const useCloudSync = ({
                     sawLocked = true;
                     break;
                 }
+                if (read.status === 'unsupported') {
+                    // Do not look further and do not guess at a plaintext
+                    // fallback: a newer suite is not ours to read or overwrite.
+                    return { read: { kind: 'unsupported' }, newestId };
+                }
                 // Corrupt: a body that isn't JSON tells us nothing about the ones
                 // under it, so keep looking rather than treating the cloud as empty
                 // and overwriting readable history.
@@ -315,6 +322,16 @@ export const useCloudSync = ({
                     setState(prev => ({ ...prev, status: 'error', errorCode: 'UNREADABLE' }));
                     return 'error';
                 }
+                if (remote.kind === 'unsupported') {
+                    // A newer client wrote a suite this one does not know. Never
+                    // write over it, and never pretend it was plaintext. The
+                    // same push lock as `locked` is deliberate: a debounced push
+                    // must not supersede a revision this client cannot read.
+                    lockedRef.current = true;
+                    lastErrorCodeRef.current = 'UNSUPPORTED_ENCRYPTION';
+                    setState(prev => ({ ...prev, status: 'error', errorCode: 'UNSUPPORTED_ENCRYPTION' }));
+                    return 'error';
+                }
                 lockedRef.current = false;
 
                 const localPayload = buildPayloadRef.current();
@@ -329,8 +346,16 @@ export const useCloudSync = ({
                     const fingerprint = fingerprintState(local);
                     lastSeenBackupRef.current = newestId;
                     if (hasContent(local) && fingerprint !== lastPushedRef.current) {
-                        const savedId = await cloudService.save(authToken, await prepareCloudPayload(localPayload));
+                        const savedId = await cloudService.save(
+                            authToken,
+                            await prepareCloudPayload(localPayload),
+                            newestId ?? '',
+                        );
                         if (!stillCurrent(account, authToken, force)) return 'skipped';
+                        if (savedId === null) {
+                            rerunRef.current = true;
+                            return 'skipped';
+                        }
                         lastPushedRef.current = fingerprint;
                         lastSeenBackupRef.current = savedId;
                     }
@@ -350,8 +375,16 @@ export const useCloudSync = ({
                     // the cloud held something this device didn't, and uploading
                     // local would drop it again.
                     const outgoing = result.localChanged ? toPayload(localPayload, result.merged) : localPayload;
-                    const savedId = await cloudService.save(authToken, await prepareCloudPayload(outgoing));
+                    const savedId = await cloudService.save(
+                        authToken,
+                        await prepareCloudPayload(outgoing),
+                        newestId ?? '',
+                    );
                     if (!stillCurrent(account, authToken, force)) return 'skipped';
+                    if (savedId === null) {
+                        rerunRef.current = true;
+                        return 'skipped';
+                    }
                     lastSeenBackupRef.current = savedId;
                 }
                 lastPushedRef.current = mergedFingerprint;
@@ -416,8 +449,16 @@ export const useCloudSync = ({
                 return;
             }
 
-            const savedId = await cloudService.save(authToken, await prepareCloudPayload(payload));
+            const savedId = await cloudService.save(
+                authToken,
+                await prepareCloudPayload(payload),
+                lastSeenBackupRef.current ?? '',
+            );
             if (!stillCurrent(account, authToken)) return;
+            if (savedId === null) {
+                rerunRef.current = true;
+                return;
+            }
             lastPushedRef.current = fingerprint;
             lastSeenBackupRef.current = savedId;
             setState({ status: 'synced', lastSyncedAt: Date.now(), errorCode: null });
@@ -573,6 +614,7 @@ const DESCRIBED_SYNC_ERRORS: ReadonlySet<string> = new Set([
     'SCHEMA_OUTDATED',
     'NETWORK',
     'UNREADABLE',
+    'UNSUPPORTED_ENCRYPTION',
 ]);
 
 /** The one-line reason for a sync failure, in the reader's language. */

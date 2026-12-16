@@ -24,6 +24,7 @@ import {
     ChangePasswordPage,
     CommunityVote,
     Credits,
+    Updates,
     DeleteAccountPage,
     Disclaimer,
     EditAvatarPage,
@@ -31,8 +32,10 @@ import {
     ExportSettings,
     F2fPage,
     Forecast,
+    PicturePage,
     History,
     HRTModeSettings,
+    HrtGuide,
     JournalStats,
     JournalWeight,
     Kind,
@@ -51,8 +54,8 @@ import {
     Settings,
     ShareSettings,
     Simulator,
+    StorageDiagnostics,
     Supplies,
-    TransparencySettings,
     TwoFactorPage,
     WeightSettings,
 } from '../routes/lazyPages';
@@ -109,6 +112,7 @@ const AppViews = ({ shell }: { shell: AppShell }) => {
         currentT,
         currentStatus,
         simulationAhead,
+        predictionE2,
         groupedEvents,
         addEvent,
         addEvents,
@@ -125,6 +129,8 @@ const AppViews = ({ shell }: { shell: AppShell }) => {
         addQuickDose,
         deleteQuickDose,
         quickDoses,
+        localImportSummary,
+        importLocalData,
         pkParams,
         setPkParams,
         clearPkParams,
@@ -189,18 +195,23 @@ const AppViews = ({ shell }: { shell: AppShell }) => {
     // would let someone tab away with both still on their defaults.
     if (showOnboarding) {
         return (
-            <Onboarding
-                languageOptions={languageOptions}
-                weight={weight}
-                onWeightChange={setWeight}
-                plan={plan}
-                onAddPlanItem={savePlanItem}
-                onDeletePlanItem={deletePlanItem}
-                onDone={() => {
-                    markOnboardingSeen();
-                    setShowOnboarding(false);
-                }}
-            />
+            <>
+                <Onboarding
+                    languageOptions={languageOptions}
+                    weight={weight}
+                    onWeightChange={setWeight}
+                    plan={plan}
+                    onAddPlanItem={savePlanItem}
+                    onDeletePlanItem={deletePlanItem}
+                    onDone={() => {
+                        markOnboardingSeen();
+                        setShowOnboarding(false);
+                    }}
+                />
+                {/* A new version arriving mid-intro is loaded there too: what
+                    the intro asked is already kept, and the intro comes back. */}
+                <UpdatePrompt />
+            </>
         );
     }
 
@@ -236,6 +247,8 @@ const AppViews = ({ shell }: { shell: AppShell }) => {
                     this component, so it stays put across view changes. */}
                 <JsDependencyNotice />
                 <SiteNoticeBanner />
+                {/* Over the whole window when it's up (a portal), so its place
+                    here doesn't matter. */}
                 <UpdatePrompt />
                 {/* Where a prompt goes when nothing on the page was pressed to
                     put it under (contexts/DialogContext.tsx). */}
@@ -308,6 +321,8 @@ const AppViews = ({ shell }: { shell: AppShell }) => {
                             />
                         )}
 
+                        {currentView === 'picture' && <PicturePage onBack={() => handleViewChange('history')} />}
+
                         {currentView === 'share' && token && (
                             <ShareSettings
                                 onBack={() => handleViewChange('history')}
@@ -333,7 +348,9 @@ const AppViews = ({ shell }: { shell: AppShell }) => {
                                         events={events}
                                         simulation={simulation}
                                         simulationAhead={simulationAhead}
+                                        predictionE2={predictionE2}
                                         showPrediction={showPrediction}
+                                        setShowPrediction={setShowPrediction}
                                         labResults={labResults}
                                         onEditEvent={handleEditEvent}
                                         calibrationFn={calibrationFn}
@@ -356,6 +373,7 @@ const AppViews = ({ shell }: { shell: AppShell }) => {
                                         supplies={supplies}
                                         nowH={nowH}
                                         onNavigateToForecast={() => handleViewChange('forecast')}
+                                        onNavigateToPicture={() => handleViewChange('picture')}
                                         supplyLeadDays={supplyLeadDays}
                                         onNavigateToCommunityVote={() => openCommunityVote('home')}
                                         onCommunityVoteSignIn={() => signInForCommunityVote('home')}
@@ -440,8 +458,6 @@ const AppViews = ({ shell }: { shell: AppShell }) => {
 
                         {currentView === 'settings' && (
                             <Settings
-                                onNavigateToAccount={() => handleViewChange('account')}
-                                accountName={user?.username ?? null}
                                 t={t}
                                 lang={lang}
                                 theme={theme}
@@ -450,10 +466,11 @@ const AppViews = ({ shell }: { shell: AppShell }) => {
                                 events={events}
                                 showDialog={showDialog}
                                 onNavigateToDisclaimer={() => handleViewChange('settings-disclaimer')}
+                                onNavigateToHrtGuide={() => handleViewChange('settings-hrt-guide')}
                                 onNavigateToOpSec={() => handleViewChange('settings-opsec')}
                                 onShowIntro={() => setShowOnboarding(true)}
-                                onNavigateToTransparency={() => handleViewChange('settings-transparency')}
                                 onNavigateToCredits={() => handleViewChange('settings-credits')}
+                                onNavigateToUpdates={() => handleViewChange('settings-updates')}
                                 onNavigateToCommunity={() => openCommunityVote('settings')}
                                 weight={weight}
                                 birthYear={birthYear}
@@ -486,6 +503,12 @@ const AppViews = ({ shell }: { shell: AppShell }) => {
                                 onNavigateToAdmin={() => handleViewChange('admin')}
                                 onNavigateToSupplies={() => handleViewChange('supplies')}
                                 supplyCount={supplies.length}
+                                onNavigateToAccount={() => handleViewChange('account')}
+                                accountHint={
+                                    user
+                                        ? [user.username, t(`sync.status.${syncState.status}`)].join(t('list.sep'))
+                                        : t('settings.account_hint')
+                                }
                             />
                         )}
 
@@ -557,6 +580,8 @@ const AppViews = ({ shell }: { shell: AppShell }) => {
                                 onCloudLoad={handleCloudLoad}
                                 onCloudMerge={handleCloudMerge}
                                 localData={{ events, labResults, doseTemplates, weight }}
+                                localImportSummary={localImportSummary}
+                                onImportLocalData={importLocalData}
                                 onNavigate={v => handleViewChange(v as ViewKey)}
                                 twoFAEnabled={twoFAEnabled}
                                 onTwoFAStatusChange={setTwoFAEnabled}
@@ -566,6 +591,10 @@ const AppViews = ({ shell }: { shell: AppShell }) => {
                                 signInReason={signInReason}
                                 onBack={() => handleViewChange('settings')}
                             />
+                        )}
+
+                        {currentView === 'account-diagnostics' && (
+                            <StorageDiagnostics user={user} onBack={() => handleViewChange('account')} />
                         )}
 
                         {currentView === 'sessions' && token && (
@@ -609,11 +638,9 @@ const AppViews = ({ shell }: { shell: AppShell }) => {
                             />
                         )}
 
-                        {currentView === 'settings-transparency' && (
-                            <TransparencySettings onBack={() => handleViewChange('settings')} />
-                        )}
-
                         {currentView === 'settings-credits' && <Credits onBack={() => handleViewChange('settings')} />}
+
+                        {currentView === 'settings-updates' && <Updates onBack={() => handleViewChange('settings')} />}
 
                         {currentView === 'settings-community' && (
                             <CommunityVote
@@ -622,6 +649,9 @@ const AppViews = ({ shell }: { shell: AppShell }) => {
                             />
                         )}
 
+                        {currentView === 'settings-hrt-guide' && (
+                            <HrtGuide onBack={() => handleViewChange('settings')} />
+                        )}
                         {currentView === 'settings-opsec' && <OpSec onBack={() => handleViewChange('settings')} />}
 
                         {currentView === 'settings-pk-viz' && <PKDemos onBack={() => handleViewChange('settings')} />}

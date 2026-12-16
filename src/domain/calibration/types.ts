@@ -1,4 +1,4 @@
-import type { LabAssay, LabResult, Route, SimulationResult } from '../types';
+import type { DoseEvent, LabAssay, LabResult, Route, SimulationResult } from '../types';
 import { convertToPgMl, isT_LabUnit } from '../labs';
 import { interpolateConcentration_E2 } from '../simulation/interpolate';
 
@@ -128,5 +128,15 @@ export interface CalibrationResult {
     /** Personal PK only: worst split R-hat over the sampled parameters (near 1 = the chains agree). */
     rHat?: number;
 }
+
+/** Calibrated E2 in pg/mL on the projected schedule, including forward lab boundaries. */
+export interface E2Projection {
+    timeH: number[];
+    samples: number[];
+    /** Fitted level at the forecast start, or null outside the simulation grid. */
+    atTime: (timeH: number) => number | null;
+}
+
+export type ProjectCalibratedE2 = (simulation: SimulationResult, events: DoseEvent[]) => E2Projection;
 
 export type BayesDriftFamily = 'none' | 'weeks' | 'months' | 'year';

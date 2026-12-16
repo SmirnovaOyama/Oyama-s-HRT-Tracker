@@ -4,7 +4,7 @@
  * changes what runSimulation returns unless asked.
  */
 import { describe, expect, it } from 'vitest';
-import { Ester, ExtraKey, Route, runSimulation } from '../logic';
+import { Ester, ExtraKey, Route, runSimulation } from '../src/domain';
 import {
     DEFAULT_BINDING,
     DEFAULT_SHBG_MODEL,
@@ -13,7 +13,7 @@ import {
     freeEstradiol,
     shbgCurve,
     shbgRise,
-} from '../shbg';
+} from '../src/domain/shbg';
 import { BW, NOW_H, dose, regimen, relErr } from './helpers';
 
 const DAY = 24;

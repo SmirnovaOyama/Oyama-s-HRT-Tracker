@@ -1,7 +1,8 @@
 import type { MergeResult, MergeStats, RecordKind, SyncState, TombstoneMap, Tombstones } from './types';
 import { emptySyncState, hasOwn, MODE_KEYS, RECORD_KINDS } from './types';
-import { asTimestamp, mergeTombstoneMaps } from './tombstones';
+import { asTimestamp, mergeTombstoneMaps, pruneTombstones } from './tombstones';
 import { cleanDoseMG } from '../cleanDose';
+import { isApplicableRecord } from './validity';
 
 const CONTENT_FIELDS: Record<RecordKind, readonly string[]> = {
     events: ['route', 'ester', 'doseMG', 'timeH', 'extras'],
@@ -47,13 +48,30 @@ function recordStamp(record: any): number {
 // --- Merge ------------------------------------------------------------------
 
 function mergeKind(kind: RecordKind, local: any[], remote: any[], tombstones: TombstoneMap, stats: MergeStats): any[] {
+    // A record written after a deletion wins over the tombstone, the same way
+    // explicit imports and complete-backup merges resolve the pair. Tombstones
+    // that are still at least as new as every copy we can see keep deleting.
+    const newestRecordAt = new Map<string, number>();
+    for (const record of [...local, ...remote]) {
+        const id = recordId(record);
+        if (!id) continue;
+        newestRecordAt.set(id, Math.max(newestRecordAt.get(id) ?? 0, recordStamp(record)));
+    }
+    const stale = new Set<string>();
+    for (const id of Object.keys(tombstones)) {
+        if (hasOwn(tombstones, id) && (newestRecordAt.get(id) ?? 0) > asTimestamp(tombstones[id])) stale.add(id);
+    }
+    const deleted = (id: string) => hasOwn(tombstones, id) && !stale.has(id);
+
     const out = new Map<string, any>();
     const dropped = new Set<string>();
+    const fromLocal = new Set<string>();
 
     for (const record of local) {
         const id = recordId(record);
         if (!id) continue;
-        if (hasOwn(tombstones, id)) {
+        fromLocal.add(id);
+        if (deleted(id)) {
             // Deleted on another device (or on this one, before a restore put it
             // back in the file we are merging).
             if (!dropped.has(id)) {
@@ -68,7 +86,7 @@ function mergeKind(kind: RecordKind, local: any[], remote: any[], tombstones: To
     for (const record of remote) {
         const id = recordId(record);
         if (!id) continue;
-        if (hasOwn(tombstones, id)) continue;
+        if (deleted(id)) continue;
 
         const mine = out.get(id);
         if (mine === undefined) {
@@ -102,6 +120,19 @@ function mergeKind(kind: RecordKind, local: any[], remote: any[], tombstones: To
         }
     }
 
+    // Clear a stale tombstone only once the record that won will survive being
+    // written to storage. Storage drops a record the sanitisers reject; with its
+    // tombstone gone as well, an offline device's older copy could come back.
+    // When the winner would be dropped, the deletion stands.
+    for (const id of stale) {
+        if (isApplicableRecord(kind, out.get(id))) {
+            delete tombstones[id];
+        } else if (out.delete(id)) {
+            if (fromLocal.has(id)) stats.removed++;
+            else stats.added--;
+        }
+    }
+
     return [...out.values()];
 }
 
@@ -130,7 +161,7 @@ function resolveScalar<T>(
         : { value: localValue, at: localAt };
 }
 
-export function mergeSyncStates(local: SyncState, remote: SyncState | null): MergeResult {
+export function mergeSyncStates(local: SyncState, remote: SyncState | null, now: number = Date.now()): MergeResult {
     const stats: MergeStats = { added: 0, updated: 0, removed: 0 };
 
     if (!remote) {
@@ -146,14 +177,27 @@ export function mergeSyncStates(local: SyncState, remote: SyncState | null): Mer
 
     const merged = emptySyncState();
     for (const m of MODE_KEYS) {
-        const deletions: Tombstones = {
-            events: mergeTombstoneMaps(local.modes[m].deletions.events, remote.modes[m].deletions.events),
-            labResults: mergeTombstoneMaps(local.modes[m].deletions.labResults, remote.modes[m].deletions.labResults),
-            doseTemplates: mergeTombstoneMaps(
-                local.modes[m].deletions.doseTemplates,
-                remote.modes[m].deletions.doseTemplates,
-            ),
-        };
+        // Prune before tombstone decisions, as imports do: an expired deletion
+        // must not hide an older record that will only be written back without
+        // that tombstone afterwards.
+        const deletions: Tombstones = pruneTombstones(
+            {
+                events: mergeTombstoneMaps(local.modes[m].deletions.events, remote.modes[m].deletions.events),
+                labResults: mergeTombstoneMaps(
+                    local.modes[m].deletions.labResults,
+                    remote.modes[m].deletions.labResults,
+                ),
+                doseTemplates: mergeTombstoneMaps(
+                    local.modes[m].deletions.doseTemplates,
+                    remote.modes[m].deletions.doseTemplates,
+                ),
+                // Per-device lists are not synced; their tombstones must survive a
+                // cloud merge or a deleted shortcut comes back on the next persist.
+                quickDoses: local.modes[m].deletions.quickDoses,
+                supplies: local.modes[m].deletions.supplies,
+            },
+            now,
+        );
         merged.modes[m] = {
             events: mergeKind('events', local.modes[m].events, remote.modes[m].events, deletions.events, stats),
             labResults: mergeKind(
@@ -184,7 +228,17 @@ export function mergeSyncStates(local: SyncState, remote: SyncState | null): Mer
         }
     }
 
-    const weight = resolveScalar(local.weight, local.weightUpdatedAt, remote.weight, remote.weightUpdatedAt);
+    // A fresh device reports 70 kg with the floor stamp. That is the form
+    // default, not a measurement, so it must not beat a real unstamped weight.
+    // Keep it when it is all either side has, so merging two defaults is still
+    // a no-op instead of dropping the value from the merged state.
+    const localIsDefaultWeight = local.weightUpdatedAt <= 1 && local.weight === 70;
+    const remoteIsDefaultWeight = remote.weightUpdatedAt <= 1 && remote.weight === 70;
+    const localWeight =
+        localIsDefaultWeight && remote.weight !== undefined && !remoteIsDefaultWeight ? undefined : local.weight;
+    const remoteWeight =
+        remoteIsDefaultWeight && local.weight !== undefined && !localIsDefaultWeight ? undefined : remote.weight;
+    const weight = resolveScalar(localWeight, local.weightUpdatedAt, remoteWeight, remote.weightUpdatedAt);
     merged.weight = weight.value;
     merged.weightUpdatedAt = weight.at;
 

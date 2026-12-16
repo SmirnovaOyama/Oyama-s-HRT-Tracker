@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
-import { Route, type DoseEvent, type Ester } from '../../logic';
+import { Route, type DoseEvent, type Ester } from '../domain';
 import PageHeader, { PAGE_COLUMN, headerButtonAccent } from '../components/PageHeader';
+import PixelSnowwoman from '../components/PixelSnowwoman';
 import Segmented from '../components/Segmented';
 import DoseHeatmap from '../components/DoseHeatmap';
 import { StackedBars, type Bucket } from '../components/StackedBars';
@@ -164,6 +165,7 @@ const JournalStats = ({
         <div className="md:pb-32">
             <PageHeader
                 title={t('nav.journal')}
+                decoration={<PixelSnowwoman />}
                 subtitle={
                     events.length === 1
                         ? t('timeline.records_one')

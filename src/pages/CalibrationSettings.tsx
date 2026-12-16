@@ -16,7 +16,7 @@ import {
     type IconComponent,
 } from '../components/icons';
 import { useTranslation } from '../contexts/LanguageContext';
-import { BayesDriftFamily, CalibrationMethod, CalibrationHistoryMode, CalibrationResult } from '../../logic';
+import { BayesDriftFamily, CalibrationMethod, CalibrationHistoryMode, CalibrationResult } from '../domain';
 
 interface CalibrationSettingsProps {
     method: CalibrationMethod;

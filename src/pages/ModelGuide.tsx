@@ -19,7 +19,7 @@ import {
     type DoseEvent,
     type LabResult,
     type SimulationResult,
-} from '../../logic';
+} from '../domain';
 
 /**
  * What the curve on the Overview is and where it comes from, as a page of

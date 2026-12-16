@@ -31,7 +31,7 @@ const DEVICE_ORDER: DeviceId[] = ['duo-inner', 'duo-outer', 'iphone', 'ipad'];
  * this origin, so it shows this device's own records, and the media queries
  * inside it (the `short` variant included) answer to the frame's size, not to
  * this window's. `?sim=touch` makes it lay out as the touch screen these
- * devices are (index.tsx).
+ * devices are (src/main.tsx).
  */
 const Simulator: React.FC<SimulatorProps> = ({ onBack }) => {
     const { t } = useTranslation();

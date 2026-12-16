@@ -1,5 +1,6 @@
 import React from 'react';
 import { usePixelCats, CatStyle, CatState } from '../contexts/PixelCatContext';
+import { useChristmas } from '../lib/season';
 
 // Pixel cats for empty states, drawn on a 26×15 grid. Horizontal bands echo the
 // trans pride flag (blue · pink · white · pink · blue).
@@ -25,6 +26,7 @@ interface Pose {
     silhouette: string[][];
     /** One layer stack per state of the day. See CAT_SCHEDULE. */
     states: Record<CatState, Layer[]>;
+    hats: Record<HatStyle, string[]>;
 }
 
 // ── Donut: curled up, facing the viewer. Flicks its tail, kneads, twitches
@@ -537,6 +539,74 @@ const LOAF_ZZZ = [
     '...zzz....................',
 ];
 
+// ── Christmas hats. ────────────────────────────────────────────────────
+// Each grid starts HAT_ROWS above the sprite, so row HAT_ROWS is the sprite's
+// row 0. Legend: R cloth  r cloth in shadow  k cloth's top edge  W trim and
+// pompom (outlined where it meets nothing, like the white band)  w pompom's
+// shaded side  g holly  b berry.
+//
+// The hat slouches over one ear and leaves the other standing: a cat with both
+// ears hidden stops reading as a cat at 32px. It leans away from the corner
+// the z's and the dinner fish use, so it never collides with either, and sits
+// on the ear that the twitch leaves still, so the twitching ear never clips it.
+export const HAT_ROWS = 4;
+
+export type HatStyle = 'small' | 'slouch' | 'holly';
+
+const DONUT_HATS: Record<HatStyle, string[]> = {
+    small: ['', '', '', '...........Ww', '..........kww', '.........kRRk', '........kRRRrk', '........WWWWWW'],
+    slouch: [
+        '',
+        '',
+        '.....Ww',
+        '.....wwRkk',
+        '........kRRRkk',
+        '.........RRRRrrk',
+        '........WWWWWWWWWW',
+        '........WWWWWWWWWWW',
+    ],
+    holly: [
+        '',
+        '',
+        '.....Ww',
+        '.....wwRkk',
+        '........kRRRkk',
+        '.........RRRRrrk',
+        '........WggbWWWWWW',
+        '........WWWWWWWWWWW',
+    ],
+};
+
+const LOAF_HATS: Record<HatStyle, string[]> = {
+    small: [
+        '',
+        '',
+        '..................Ww',
+        '.................kww',
+        '................kRRk',
+        '...............kRRRrk',
+        '..............WWWWWWW',
+    ],
+    slouch: [
+        '',
+        '.....................Ww',
+        '..................kkRww',
+        '................kkRRRrk',
+        '...............kRRRRRrk',
+        '..............WWWWWWWW',
+        '.............WWWWWWWWW',
+    ],
+    holly: [
+        '',
+        '.....................Ww',
+        '..................kkRww',
+        '................kkRRRrk',
+        '...............kRRRRRrk',
+        '..............WgbgWWWW',
+        '.............WWWWWWWWW',
+    ],
+};
+
 export type CatPose = 'donut' | 'loaf';
 
 /**
@@ -673,11 +743,13 @@ const POSES: Record<CatPose, Pose> = {
         body: DONUT_BODY,
         silhouette: [DONUT_EARS_REST, DONUT_TAIL],
         states: donutStates(),
+        hats: DONUT_HATS,
     },
     loaf: {
         body: LOAF_BODY,
         silhouette: [LOAF_EARS_REST, LOAF_TAIL],
         states: loafStates(),
+        hats: LOAF_HATS,
     },
 };
 
@@ -786,6 +858,52 @@ function pixels(grid: string[], keyPrefix: string, solid: Set<string>, style: Ca
     return out;
 }
 
+const HAT_FILL: Record<string, string> = {
+    R: 'var(--pixel-hat)',
+    r: 'var(--pixel-hat-shade)',
+    k: 'var(--pixel-hat-edge)',
+    w: 'var(--pixel-trim-edge)',
+    g: 'var(--pixel-holly)',
+    b: 'var(--pixel-berry)',
+};
+
+/**
+ * The hat, drawn last so it sits over the ear it slouches on. Its rows start
+ * HAT_ROWS above the sprite. The trim is outlined only where it meets nothing,
+ * the same rule the cat's white band follows: against the page it needs the
+ * line, against the cat's own head it doesn't.
+ */
+function hatPixels(grid: string[], cat: Set<string>): React.ReactNode[] {
+    const solid = new Set(cat);
+    grid.forEach((row, i) => {
+        for (let x = 0; x < row.length; x++) if (row[x] !== '.') solid.add(`${x},${i - HAT_ROWS}`);
+    });
+    const out: React.ReactNode[] = [];
+    grid.forEach((row, i) => {
+        const y = i - HAT_ROWS;
+        for (let x = 0; x < row.length; x++) {
+            const ch = row[x];
+            if (ch === '.') continue;
+            let fill = HAT_FILL[ch];
+            if (ch === 'W') {
+                const onEdge = [
+                    [1, 0],
+                    [-1, 0],
+                    [0, 1],
+                    [0, -1],
+                ].some(([dx, dy]) => !solid.has(`${x + dx},${y + dy}`));
+                fill = onEdge ? 'var(--pixel-trim-edge)' : 'var(--pixel-trim)';
+            }
+            if (!fill) continue;
+            out.push(<rect key={`hat-${x}-${y}`} x={x} y={y} width={1} height={1} fill={fill} />);
+        }
+    });
+    return out;
+}
+
+/** Which hat the cats wear: the slouch with a sprig of holly on the brim, as 寻寻 picked. */
+export const CAT_HAT: HatStyle = 'holly';
+
 interface PixelCatProps {
     pose?: CatPose;
     /** Rendered width in px. Height follows the 26:15 grid. */
@@ -799,19 +917,33 @@ interface PixelCatProps {
     state?: CatState;
     /** Ignore the "show pixel cats" preference. The gallery is about the art. */
     force?: boolean;
+    /** A hat whatever the date (the gallery), or null for none. Left out, the season decides. */
+    hat?: HatStyle | null;
 }
 
-const PixelCat: React.FC<PixelCatProps> = ({ pose = 'donut', size = 150, className = '', state, force = false }) => {
+const PixelCat: React.FC<PixelCatProps> = ({
+    pose = 'donut',
+    size = 150,
+    className = '',
+    state,
+    force = false,
+    hat,
+}) => {
     const { showCats, catStyle, catState } = usePixelCats();
-    const { body, silhouette, states } = POSES[pose];
+    const christmas = useChristmas().on;
+    const { body, silhouette, states, hats } = POSES[pose];
     if (!showCats && !force) return null;
     const solid = silhouetteOf([body, ...silhouette]);
     const activeLayers = states[state ?? catState];
+    const hatStyle = hat === undefined ? (christmas ? CAT_HAT : null) : hat;
+    // The hat needs room above the ears: the sprite grows upward, the cat
+    // itself stays the size it always was.
+    const top = hatStyle ? HAT_ROWS : 0;
     return (
         <svg
-            viewBox={`0 0 ${GRID_W} ${GRID_H}`}
+            viewBox={`0 ${-top} ${GRID_W} ${GRID_H + top}`}
             width={size}
-            height={Math.round((size * GRID_H) / GRID_W)}
+            height={Math.round((size * (GRID_H + top)) / GRID_W)}
             shapeRendering="crispEdges"
             role="img"
             aria-hidden="true"
@@ -823,6 +955,7 @@ const PixelCat: React.FC<PixelCatProps> = ({ pose = 'donut', size = 150, classNa
                     {pixels(layer.grid, `layer-${i}`, solid, catStyle)}
                 </g>
             ))}
+            {hatStyle && hatPixels(hats[hatStyle], solid)}
         </svg>
     );
 };

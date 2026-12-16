@@ -16,15 +16,15 @@ import {
 import { timingSafeEqual } from '../security';
 import { consumeWebAuthnChallenge, storeWebAuthnChallenge } from '../webauthnChallenges';
 import { isMemorialAccount, MEMORIAL_MESSAGE } from '../userHelpers';
-import { signLoginDevicePass, loginDevicePassValid } from '../loginDevice';
-import { addToolLoginFields, toolVersionBody } from '../../../toolApi';
-import { handleHrtService } from '../../../hrtPairing';
-import { handleF2fService } from '../../../f2f';
-import { passwordStrength } from '../../../passwordStrength';
-import { getClientIP, MAX_JSON_BODY_BYTES, readSmallJsonBody } from '../../../requestInput';
-import { sha256Hex } from '../../../workerUtil';
+import { adminCredentialBinding, signLoginDevicePass, loginDevicePassValid } from '../loginDevice';
+import { addToolLoginFields, toolVersionBody } from '../toolApi';
+import { handleHrtService } from '../hrtPairing';
+import { handleF2fService } from '../f2f';
+import { passwordStrength } from '../../shared/passwordStrength';
+import { getClientIP, MAX_JSON_BODY_BYTES, readSmallJsonBody } from '../requestInput';
+import { sha256Hex } from '../workerUtil';
 
-import type { RequestContext } from '../../../worker';
+import type { RequestContext } from '../worker';
 
 export async function handleAuthRoute(ctx: RequestContext, jwtSecret: string): Promise<Response | null> {
     const { request, env, url, corsHeaders, withSecurityHeaders, jsonError } = ctx;
@@ -215,6 +215,7 @@ export async function handleAuthRoute(ctx: RequestContext, jwtSecret: string): P
                 username: 'Admin',
                 role: 'admin',
                 sid: adminSessionId,
+                apw: await adminCredentialBinding(jwtSecret, adminP!),
             })
                 .setProtectedHeader({ alg: 'HS256' })
                 .setIssuedAt()
@@ -241,8 +242,14 @@ export async function handleAuthRoute(ctx: RequestContext, jwtSecret: string): P
 
         // Anti-timing leak: Always run a bcrypt comparison even if user doesn't exist
         const dummyHash = '$2a$10$CCCCCCCCCCCCCCCCCCCCC.O0D3I6./CCCCCCCCCCCCCCCCCCCCCCC'; // Randomized-looking dummy
-        const passwordHash = user ? user.password_hash : dummyHash;
-        const passwordValid = await bcrypt.compare(password, passwordHash);
+        // The env-managed Admin row stores the marker 'env_managed', not a
+        // bcrypt hash. Comparing against it returns immediately, which made
+        // the name measurable; fall back to the dummy hash for any row whose
+        // hash is not a real bcrypt string.
+        const storedHash = /^\$2[aby]\$\d{2}\$/.test(String(user?.password_hash ?? ''))
+            ? String(user.password_hash)
+            : dummyHash;
+        const passwordValid = await bcrypt.compare(password, storedHash);
 
         if (!user || !passwordValid) {
             await recordMiss();
@@ -385,6 +392,13 @@ export async function handleAuthRoute(ctx: RequestContext, jwtSecret: string): P
             return jsonError('TOO_LARGE', 'Request body is too large', 413);
         }
         const { username } = (parsedOptionsBody.ok ? parsedOptionsBody.value : {}) as any;
+        // The per-IP bucket slows broad scanning; this one stops a single
+        // name from being probed at the full global budget.
+        if (typeof username === 'string' && username.trim()) {
+            if (!(await checkRateLimit(env, `passkey-options-user:${username.trim().toLowerCase()}`, 10))) {
+                return jsonError('RATE_LIMITED', 'Too many requests', 429, { 'Retry-After': '60' });
+            }
+        }
         const challenge = b64urlEncode(crypto.getRandomValues(new Uint8Array(32)));
         const secret = new TextEncoder().encode(jwtSecret);
 
@@ -439,7 +453,7 @@ export async function handleAuthRoute(ctx: RequestContext, jwtSecret: string): P
                 ? jsonError('TOO_LARGE', 'Request body is too large', 413)
                 : jsonError('INVALID_REQUEST', 'Invalid JSON body', 400);
         }
-        const { challengeToken, credential } = parsedVerifyBody.value ?? {};
+        const { challengeToken, credential, totp_code, backup_code } = parsedVerifyBody.value ?? {};
         if (!challengeToken || !credential?.id || !credential?.response) {
             return jsonError('INVALID_REQUEST', 'Missing data', 400);
         }
@@ -455,10 +469,6 @@ export async function handleAuthRoute(ctx: RequestContext, jwtSecret: string): P
         if (challengePayload.purpose !== 'passkey-auth') {
             return jsonError('INVALID_REQUEST', 'Invalid challenge purpose', 400);
         }
-        if (!(await consumeWebAuthnChallenge(env, challengePayload.challenge as string, 'passkey-auth'))) {
-            return jsonError('INVALID_REQUEST', 'Challenge already used or expired', 400);
-        }
-
         const passkeyRow = (await env.DB.prepare('SELECT * FROM passkeys WHERE credential_id = ?')
             .bind(credential.id as string)
             .first()) as any;
@@ -484,8 +494,9 @@ export async function handleAuthRoute(ctx: RequestContext, jwtSecret: string): P
             }
         })();
 
+        let newCounter: number;
         try {
-            const newCounter = await verifyPasskeyAssertion(
+            newCounter = await verifyPasskeyAssertion(
                 credential.response.clientDataJSON,
                 credential.response.authenticatorData,
                 credential.response.signature,
@@ -496,10 +507,46 @@ export async function handleAuthRoute(ctx: RequestContext, jwtSecret: string): P
                 expectedRpId,
                 challengePayload.challenge as string,
             );
-            await env.DB.prepare('UPDATE passkeys SET counter = ? WHERE id = ?').bind(newCounter, passkeyRow.id).run();
         } catch {
             return jsonError('INVALID_CREDENTIALS', 'Passkey verification failed', 401);
         }
+
+        // A passkey does not replace TOTP. Check the second factor before
+        // consuming the challenge or advancing the signature counter, so the
+        // same assertion can be retried with a code.
+        if (userRow.totp_secret) {
+            if (!totp_code && !backup_code) {
+                return withSecurityHeaders(
+                    new Response(
+                        JSON.stringify({
+                            code: 'TWO_FACTOR_REQUIRED',
+                            message: 'A second factor is required',
+                            needs2FA: true,
+                            method: 'totp',
+                        }),
+                        {
+                            status: 401,
+                            headers: {
+                                ...corsHeaders,
+                                'Content-Type': 'application/json',
+                                'Cache-Control': 'no-store',
+                            },
+                        },
+                    ),
+                );
+            }
+            const twoFAValid = backup_code
+                ? await verifyAndConsumeBackupCode(env, userRow.id, String(backup_code), jwtSecret)
+                : await consumeTOTP(env, userRow.id, userRow.totp_secret, String(totp_code));
+            if (!twoFAValid) return jsonError('TWO_FACTOR_INVALID', 'Invalid 2FA code', 401);
+        }
+
+        // The challenge row is deleted on first use, so consume it only after
+        // the assertion and the second factor both succeeded.
+        if (!(await consumeWebAuthnChallenge(env, challengePayload.challenge as string, 'passkey-auth'))) {
+            return jsonError('INVALID_REQUEST', 'Challenge already used or expired', 400);
+        }
+        await env.DB.prepare('UPDATE passkeys SET counter = ? WHERE id = ?').bind(newCounter, passkeyRow.id).run();
 
         if (await isMemorialAccount(env, userRow.id)) {
             return jsonError('ACCOUNT_MEMORIAL', MEMORIAL_MESSAGE, 403);

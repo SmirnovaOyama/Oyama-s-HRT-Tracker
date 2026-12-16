@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { popPKCovariateFactors } from '../logic';
+import { popPKCovariateFactors } from '../src/domain';
 
 describe('population PK covariate layer (A7)', () => {
     it('reference weight gives unit factors', () => {

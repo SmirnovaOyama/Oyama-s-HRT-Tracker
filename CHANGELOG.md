@@ -8,6 +8,207 @@ Notable changes to this project. Full release notes for each version are on the
 
 ---
 
+## 1.6.0 — final release (2026-12-07)
+
+- Merges `main` into the rc line: update log under Settings → About, one-tap
+  list picker, forecast chip, saved Overview picture, Tauri 2.x, and the
+  minimatch override. Version fields move to `1.6.0`.
+  将 `main` 合入 rc 线：设置 → 关于的更新记录、单击列表选择器、预测标签、
+  概览截图、Tauri 2.x 与 minimatch override。版本号更新为 `1.6.0`。
+- Security: passkey sign-in now requires user verification; TOTP enrolment
+  needs the existing second factor; HRT pairing and passkey-option lookups are
+  rate-limited; the Admin-name timing leak is closed; account deletion removes
+  paired devices, trusted addresses and lockout rows.
+  安全：通行密钥登录要求设备验证；启用 TOTP 需要现有第二因素；HRT 配对与
+  通行密钥选项查询加入限流；修复管理员名称时序泄露；删除账号会清理已配对
+  设备、受信地址与锁定记录。
+- Data: deleting a quick dose or supply no longer resurrects it on the next
+  save or cloud merge.
+  数据：删除快捷剂量或库存后，不再在下次保存或云合并时复活。
+- Encryption compatibility: a cleartext cloud upload from an older client is
+  accepted with `warning: PLAINTEXT_BACKUP` and encrypted on the next save;
+  `ENFORCE_ENCRYPTED_BACKUPS=1` restores the strict reject. No envelope or
+  device-auth format change.
+  加密兼容：旧客户端的明文云备份会被接受并返回 `PLAINTEXT_BACKUP` 警告，
+  下次保存时改为加密；`ENFORCE_ENCRYPTED_BACKUPS=1` 可恢复严格拒绝。信封与
+  设备认证格式不变。
+- Docker: the runtime image installs `ca-certificates`; without it workerd
+  aborted at startup with "No CA certificates were loaded from the system",
+  so the container could not serve a clean host.
+  Docker：运行时镜像安装 `ca-certificates`；缺少时 workerd 启动即报
+  “No CA certificates were loaded from the system”，容器无法在干净主机上启动。
+
+---
+
+## 1.6.0-rc.9 — post-quantum transition (unreleased, `feat/1.6-pq`)
+
+- Adds a versioned encryption envelope (`v: 2`, suite/KDF metadata) for cloud
+  backups and export files while keeping the outer `cloud: 1` discriminator
+  readable by old clients. New web cloud uploads must be encrypted; legacy
+  plaintext rows remain readable and are not bulk-deleted. Unknown future
+  suites fail closed instead of being mistaken for plaintext.
+  为云备份与导出文件加入版本化加密信封（`v: 2`、套件/KDF 元数据），同时保留
+  旧客户端可识别的外层 `cloud: 1`。网页端新的云备份上传必须是密文；历史明文行
+  仍可读取且不会批量删除。未知的未来套件会失败关闭，而不会被当成明文。
+- Adds optional hybrid `hrt/1` device authentication: the existing P-256
+  certificate remains the identity, and an ML-DSA-65 key signs the same
+  canonical request. `hrt.pq` advertises support; a hybrid device cannot
+  silently downgrade to P-256, and existing P-256 devices keep working.
+  为 `hrt/1` 设备认证加入可选的混合模式：现有 P-256 证书仍是身份，ML-DSA-65
+  密钥对同一规范化请求签名。`hrt.pq` 用于声明支持；混合设备不能静默降级到
+  P-256，现有 P-256 设备继续工作。
+- Adds `migrations/0020_hrt_device_pq.sql` and the protocol contract in
+  `docs/hrt-protocol/PQ_MIGRATION.md`. The external `hrt-tool` client lives in
+  the separate Tools repository and must opt in after checking `hrt.pq`.
+  新增 `migrations/0020_hrt_device_pq.sql`，协议契约见
+  `docs/hrt-protocol/PQ_MIGRATION.md`。外部 `hrt-tool` 客户端位于单独的 Tools
+  仓库，必须在检查 `hrt.pq` 后显式启用。
+- Improves Tor/I2P and older-browser compatibility: shares are written
+  uncompressed when `CompressionStream` is missing, and gzip decoding lazily
+  loads `fflate` with the same 20 MiB/64 MiB ceilings when
+  `DecompressionStream` is missing. The fallback is not in the PWA precache.
+  改进 Tor/I2P 与旧浏览器兼容性：缺少 `CompressionStream` 时分享以未压缩形式
+  写入；缺少 `DecompressionStream` 时按需加载 `fflate`，并保持 20 MiB/64 MiB
+  解压上限。该回退块不进入 PWA 预缓存。
+- Fixes a scope-handshake race where a signed-in account could persist the
+  signed-out plan or supplies before every scoped value had reloaded. The
+  account namespace now waits for all reloaded references to commit.
+  修复作用域切换竞态：登录账户可能在所有作用域数据重新加载完成前，把未登录的
+  用药计划或库存写入账户命名空间。现在会等待全部重新加载的数据提交后再持久化。
+- Does not replace AES-256-GCM/PBKDF2, passkeys, OpenPGP, or TLS certificate
+  PKI. Tor/I2P transport is not post-quantum; the health payload encryption is.
+  不替换 AES-256-GCM/PBKDF2、通行密钥、OpenPGP 或 TLS 证书体系。Tor/I2P 传输
+  本身不是后量子；后量子的是健康载荷的对称加密。
+- Pins DOMPurify 3.5.1 through an npm override so `npm audit --omit=dev` stays
+  clean for the PDF/Mermaid dependency chain.
+  通过 npm override 固定 DOMPurify 3.5.1，使 PDF/Mermaid 依赖链的
+  `npm audit --omit=dev` 保持无已知漏洞。
+
+---
+
+## 1.6.0-rc.8.5 — rc checkpoint (`release/1.6-rc8.5` → `release/1.6-rc`)
+
+- Current stage rc8.5 (`1.6.0-rc.8.5`). This is a checkpoint on the rc line:
+  rc8's donation-card redesign stays intact, and the checkpoint carries the
+  signed-out inactive-mode import count fix and the storage-diagnostics auth
+  gating. rc9 remains reserved for the cooperating maintainer's feature work;
+  nothing here lands on `main`, and no tag or release is triggered.
+  当前阶段为 rc8.5（`1.6.0-rc.8.5`）。这是 rc 线上的检查点：保留 rc8 的捐赠
+  卡片改版，并包含未登录非当前模式记录导入计数修复与存储诊断授权门禁。rc9 仍
+  留给合作维护者的功能工作；不会进入 `main`，也不会触发标签或发布。
+
+## 1.6.0-rc.8 — donation card redesign (`release/1.6-rc`)
+
+- Restructures the community-vote donation card around two clear choices. The
+  Monero panel now shows a wallet-scannable QR code, the address in short
+  monospace groups with the first and last four characters emphasised, and a
+  copy button beside the label. The Trocador panel becomes a quieter secondary
+  section with a Bitcoin row and labelled coin/network fields; the fee and
+  custody notes sit under a single divider. No donation API, address, split or
+  Trocador behaviour changed.
+  将社区投票页的捐赠卡片重组为两个清晰选项。Monero 面板新增可被钱包扫描的
+  二维码、按四位分组且突出首尾各四位的地址，以及标签旁的复制按钮。Trocador
+  面板改为更安静的次级区域：Bitcoin 快捷入口、带标签的币种/网络输入，手续费
+  与托管说明统一放在分隔线下方。未修改捐赠 API、地址、分配比例或 Trocador
+  行为。
+
+## 1.6.0-rc.7 — local data recovery (`release/1.6-rc`)
+
+- Brings the signed-out record import to the rc line: after signing in, an
+  empty account can explicitly import records saved while signed out; the
+  signed-out copy stays on the device. Adds a read-only Account page that shows
+  local and account-namespace counts and downloads an `hrt-*` JSON snapshot for
+  recovery. Nothing is merged, uploaded, or deleted by the diagnostic page.
+  This is the 1.5.5 fix for the 1.5.4 namespace-isolation reports; stable
+  `main` remains 1.5.4.
+  将未登录记录导入功能带到 rc 线：登录后，空账号可以显式导入未登录时保存的记录，
+  未登录的副本仍保留在设备上。新增只读的账户页「本机数据诊断」，显示本地与账号
+  命名空间计数，并可下载 `hrt-*` JSON 快照用于恢复。诊断页不会合并、上传或删除
+  任何内容。这就是针对 1.5.4 命名空间隔离报告的 1.5.5 修复；稳定版 `main`
+  仍为 1.5.4。
+
+## 1.6.0-rc.6 — HRT guide (`release/1.6-rc`)
+
+- New **HRT guide** under Settings → About, next to Everyday security and in
+  the same reading layout. It opens with a disclaimer, then covers what
+  hormone therapy does and how each form is taken (tablets swallowed or under
+  the tongue, gel with what one ruler, pump or sachet holds, patches,
+  injections and how to read a vial, testosterone blockers, progesterone,
+  testosterone, missed doses, blood tests), the reactions newcomers ask about
+  (the hard sore lump under the nipple, low mood, mania, sleepiness), the
+  signs that need emergency care, and the evidence with its sources: 2
+  guidelines (WPATH SOC8 and the Endocrine Society), product labels and 40
+  papers, each paper with its PubMed id. Written in English, Russian and
+  Simplified Chinese. The Chinese text is in an academic register, with
+  author-year citations in the running text. Traditional Chinese and Cantonese
+  readers get the Simplified Chinese text for now; other languages show the
+  English one.
+  新增 **HRT 用药指南**，位于 设置 → 关于，在“日常操作与安全”旁边，版式一致。
+  开头是免责声明，随后讲清激素治疗能做什么、每种剂型怎么用（口服与舌下含服、
+  凝胶一尺/一泵/一袋各含多少、贴片、注射与如何读懂药瓶浓度、抗雄、黄体酮、
+  睾酮、漏服、抽血化验），新手最常问的反应（乳头下的硬块与胀痛、情绪低落、
+  躁狂、嗜睡），需要立刻就医的信号，以及证据与出处：2 份指南（WPATH SOC8 与
+  内分泌学会）、药品说明书和 40 篇论文（论文均附 PubMed 编号）。目前有英文、
+  俄文和简体中文；中文版采用学术语体，正文内以“作者，年份”标注出处。繁体中文
+  与粤语暂时显示简体中文，其他语言暂时显示英文。
+- The article renderer moved from the security guide's page into a shared
+  component so both guides use one layout; the security guide is unchanged.
+  文章渲染器从安全指南页面抽成共享组件，两份指南共用同一版式；安全指南本身不变。
+- The guide gained four short sections (liver and gallbladder, bleeding,
+  interactions and surgery, sexual health and fertility) and folded the
+  missing site, patch, tablet, blocker, progesterone and lab-timing cautions
+  into the existing sections. English, Russian and Simplified Chinese stay
+  identical section by section.
+  指南新增四个小节（肝脏与胆囊、出血、药物相互作用与手术、性健康与生育），
+  并把缺漏的皮肤部位、贴片、片剂、抗雄、黄体酮与抽血时点提示补入原有章节。
+  英文、俄文与简体中文逐节保持一致。
+
+## 1.6.0-rc.5.5 — rc checkpoint (`release/1.6-rc5.5` → `release/1.6-rc`)
+
+- Current stage rc5.5 (`1.6.0-rc.5.5`). This is a checkpoint on the rc line:
+  rc5 stabilization stays intact and the remaining literature-gap fixes
+  continue gradually on the rc line. Nothing here lands on `main`.
+  当前阶段为 rc5.5（`1.6.0-rc.5.5`）。这是 rc 线上的检查点：保留 rc5 的
+  稳定化成果，其余文献缺口在 rc 线上逐步完善，不会进入 `main`。
+
+## 1.6.0-rc.5 — stabilization checkpoint (`release/1.6-rc`)
+
+- At rc5 (`1.6.0-rc.5`). rc6 – rc9 are reserved for another
+  maintainer's feature work, so rc10 final review is deferred.
+  rc5 阶段（`1.6.0-rc.5`）。rc6 – rc9 留给另一位维护者添加功能，
+  因此 rc10 最终审查推迟。
+- Stabilization work after `1.6.0-rc.1`: rate limits fail closed with a local
+  fallback, raw HRT pairing is throttled and swept, trusted-IP password
+  rechecks and share-key requests use the password bucket, WebAuthn rejects
+  non-advancing counters, complete backups restore age-model settings, pellet
+  release is derived from the saved dose, the Rust `url` crate is upgraded to
+  2.5.9 with a non-blocking dependency-audit report, missing transmasc route
+  labels are translated, and test/CI guards pin the simulation result contract,
+  expected literature gaps, manual rc version bumps, and low-risk debt cleanup.
+  `main` is unchanged at 1.5.4. Per-finding status is recorded in
+  `docs/superpowers/2026-11-27-1.6-rc1-audit.md`.
+  `1.6.0-rc.1` 之后的稳定化工作：限流在绑定缺失或抛错时改为拒绝并带本地回退，
+  原始 HRT 配对增加限流与清理，可信 IP 密码复核和分享密钥请求改用密码限流桶，
+  WebAuthn 拒绝不再递增的计数器，完整备份恢复年龄模型设置，药丸释放速率由已保存
+  剂量推导，Rust `url` 升级到 2.5.9 并加入非阻塞依赖审计报表，补齐跨性别男性
+  给药途径的缺失翻译，并新增测试/CI 守卫以固定模拟结果契约、文献缺口、手动 rc
+  版本升级流程与低风险技术债清理。`main` 仍停留在 1.5.4。逐项状态见
+  `docs/superpowers/2026-11-27-1.6-rc1-audit.md`。
+
+## 1.6.0-rc.1
+
+- First release-candidate update: version bumped to `1.6.0-rc.1` on the new
+  `release/1.6-rc` line. This update documents the 1.6 review train in
+  `docs/AI-GUIDE.md` and `wiki/AI-Contributors.md` and records the audit scope in
+  `docs/superpowers/2026-11-27-1.6-rc1-audit.md`. No application behavior or
+  wire format changed; `main` stays at stable 1.5.4. This is a beta line for
+  testing and review, not for production.
+
+  第一个发布候选更新：新的 `release/1.6-rc` 分支上版本升至 `1.6.0-rc.1`。本次更新在
+  `docs/AI-GUIDE.md` 与 `wiki/AI-Contributors.md` 中记录 1.6 审查流程，并在
+  `docs/superpowers/2026-11-27-1.6-rc1-audit.md` 记录审查范围。没有改变应用行为或
+  传输格式；`main` 仍是稳定的 1.5.4。这是用于测试与审查的 beta 线，不用于生产环境。
+
 ## 1.5.4
 
 - A security patch release. Changing MFA settings, passkeys, recovery codes or

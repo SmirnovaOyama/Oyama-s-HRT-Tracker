@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_HCT_PARAMS, hctStep } from '../logic';
+import { DEFAULT_HCT_PARAMS, hctStep } from '../src/domain';
 
 describe('hematocrit turnover (Phase 5.1)', () => {
     it('rises under testosterone exposure', () => {

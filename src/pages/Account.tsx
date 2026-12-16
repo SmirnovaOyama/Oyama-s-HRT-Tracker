@@ -17,16 +17,16 @@ import {
     Lock,
     Devices,
     CloudOff,
-    Alert,
-    Retry,
     Shield,
+    Database,
+    ChevronRight,
 } from '../components/icons';
 import { SettingsListItem, settingsSection } from '../components/SettingsListItem';
 import PageHeader, { PAGE_COLUMN } from '../components/PageHeader';
 import Tabs, { useSwitchAnimation } from '../components/Tabs';
 import Point from '../components/Point';
 import PasswordStrengthHint from '../components/PasswordStrengthHint';
-import { newPasswordLevel } from '../../passwordStrength';
+import { newPasswordLevel } from '../shared/passwordStrength';
 import { describeAuthError } from '../utils/authError';
 import { getShareCopy } from '../i18n/share';
 
@@ -45,11 +45,14 @@ import { hrtService } from '../services/hrt';
 import { apiEndpoint, apiErrorCode } from '../services/apiClient';
 import PasswordPrompt from '../components/PasswordPrompt';
 import { describeSyncError, SyncStatus } from '../hooks/useCloudSync';
+import { useEscape } from '../hooks/useEscape';
+import { accountRecordsOnDevice } from '../utils/backupState';
 import { formatBytes, formatRelative, LOCALE_MAP } from '../utils/helpers';
 import { useTranslation } from '../contexts/LanguageContext';
-import { MAX_CLOUD_BACKUPS } from '../../backupPolicy';
+import { MAX_CLOUD_BACKUPS } from '../shared/backupPolicy';
 import { BusyLabel } from '../components/StableLabel';
 import { WaitMark, Waiting } from '../components/Waiting';
+import type { LocalDataSummary } from '../utils/localDataMigration';
 
 interface LocalData {
     events: any[];
@@ -62,11 +65,14 @@ interface AccountProps {
     t: (key: string) => string;
     user: any;
     token: string | null;
-    onLogout: () => void;
+    onLogout: (opts?: { keepRecords?: boolean }) => void;
     onCloudSave: () => void;
     onCloudLoad: (backupId?: string) => void;
     onCloudMerge: (backupId: string) => void;
     localData: LocalData;
+    /** What is still saved in this device's signed-out namespace. */
+    localImportSummary: LocalDataSummary;
+    onImportLocalData: () => void;
     onNavigate: (view: string) => void;
     twoFAEnabled: boolean;
     onTwoFAStatusChange: (enabled: boolean) => void;
@@ -77,7 +83,7 @@ interface AccountProps {
     /** Signed out, and sent here by a feature that needs an account: the form
      *  says which, and why, above itself. */
     signInReason?: 'share' | 'vote';
-    /** Back to Settings, where the account lives as Oyama Journal keeps its own. */
+    /** Back to Settings, which the account is a page of. */
     onBack?: () => void;
 }
 
@@ -108,12 +114,116 @@ const SyncIcon: React.FC<{ status: SyncStatus; className?: string }> = ({ status
         case 'locked':
             return <Lock size={18} className={className} />;
         case 'error':
-            return <Alert size={18} className="text-[var(--warning)] shrink-0" />;
+            return <Cloud size={18} className="text-[var(--warning)] shrink-0" />;
         case 'off':
             return <CloudOff size={18} className={className} />;
         default:
             return <Cloud size={18} className={className} />;
     }
+};
+
+// A choice in the sign-out prompt: a row with its hover fill bleeding into the
+// margin, as the page's other rows have.
+const choiceRow =
+    'row-bleed flex items-center gap-3 py-3 text-start rounded-[var(--radius-md)] hover:bg-[var(--surface-hover)]';
+
+// Two sentences side by side: a space between them, except after a CJK full
+// stop, which carries its own.
+const joinSentences = (a: string, b: string) => (/[。！？]$/.test(a) ? a + b : `${a} ${b}`);
+
+/**
+ * Signing out asks first, in a line put under its row: how many records this
+ * account holds on this device and whether they are backed up, then whether
+ * to keep them here (filed under the account, back when it signs in again)
+ * or remove them. Removing them used to be the only way out, after a plain
+ * confirm that promised a backup could bring them back without checking there
+ * was one, so records that had never been backed up were lost.
+ */
+const SignOutRow: React.FC<{
+    t: (key: string) => string;
+    userId: string;
+    /** When the cloud copy was last brought up to date, if it is now. */
+    backedUpAt: number | null;
+    onLogout: (opts: { keepRecords: boolean }) => void;
+}> = ({ t, userId, backedUpAt, onLogout }) => {
+    const [asking, setAsking] = useState(false);
+    const keepRef = useRef<HTMLButtonElement>(null);
+    const messageId = useId();
+    // Counted when the question is asked, so it says what is here right now.
+    const held = useMemo(() => (asking ? accountRecordsOnDevice(localStorage, userId) : null), [asking, userId]);
+    useEffect(() => {
+        if (asking) keepRef.current?.focus();
+    }, [asking]);
+    useEscape(() => setAsking(false), asking);
+
+    // Backed up: the cloud copy is current and nothing here changed after it.
+    const backedUp = held !== null && backedUpAt !== null && held.changedAt <= backedUpAt;
+    const message =
+        held === null
+            ? ''
+            : held.count === 0
+              ? t('account.sign_out_held_none')
+              : joinSentences(
+                    held.count === 1
+                        ? t('account.sign_out_held_one')
+                        : t('account.sign_out_held_n').replace('{n}', String(held.count)),
+                    backedUp ? t('account.sign_out_backed_up') : t('account.sign_out_not_backed_up'),
+                );
+
+    return (
+        <div className={settingsSection}>
+            <SettingsListItem
+                icon={Logout}
+                title={t('account.sign_out')}
+                onClick={() => setAsking(open => !open)}
+                showChevron={false}
+            />
+            {asking && held && (
+                <div className="inline-prompt m-appear block" role="group" aria-labelledby={messageId}>
+                    <p id={messageId} className="inline-prompt-message">
+                        {message}
+                    </p>
+                    {/* The two ways out, as rows like any list of choices: what
+                        each does under its name, the one that can't be taken
+                        back in red. */}
+                    <div className={`${settingsSection} mt-1`}>
+                        <button
+                            ref={keepRef}
+                            type="button"
+                            onClick={() => onLogout({ keepRecords: true })}
+                            className={choiceRow}
+                        >
+                            <span className="min-w-0 flex-1">
+                                <span className="block text-sm font-medium text-[var(--text)]">
+                                    {t('account.sign_out_keep')}
+                                </span>
+                                <span className="mt-0.5 block text-xs text-[var(--text-muted)]">
+                                    {t('account.sign_out_keep_hint')}
+                                </span>
+                            </span>
+                            <ChevronRight size={16} className="shrink-0 text-[var(--text-muted)] rtl:-scale-x-100" />
+                        </button>
+                        <button type="button" onClick={() => onLogout({ keepRecords: false })} className={choiceRow}>
+                            <span className="min-w-0 flex-1">
+                                <span className="block text-sm font-medium text-[var(--danger)]">
+                                    {t('account.sign_out_remove')}
+                                </span>
+                                <span className="mt-0.5 block text-xs text-[var(--text-muted)]">
+                                    {backedUp ? t('account.sign_out_remove_backed') : t('account.sign_out_remove_lost')}
+                                </span>
+                            </span>
+                            <ChevronRight size={16} className="shrink-0 text-[var(--text-muted)] rtl:-scale-x-100" />
+                        </button>
+                    </div>
+                    <div className="mt-1 flex justify-end">
+                        <button type="button" onClick={() => setAsking(false)} className="btn-ghost tap-target">
+                            {t('btn.cancel')}
+                        </button>
+                    </div>
+                </div>
+            )}
+        </div>
+    );
 };
 
 const Account: React.FC<AccountProps> = ({
@@ -125,6 +235,8 @@ const Account: React.FC<AccountProps> = ({
     onCloudLoad,
     onCloudMerge,
     localData,
+    localImportSummary,
+    onImportLocalData,
     onNavigate,
     twoFAEnabled,
     onTwoFAStatusChange,
@@ -181,6 +293,15 @@ const Account: React.FC<AccountProps> = ({
     // The passkey retry button needs it too, or that sign-in leaves this
     // device without a cloud key and sync stuck on locked.
     const acceptedPasswordRef = useRef<string | null>(null);
+    // A passkey assertion the server verified but that still needs TOTP.
+    // The same challenge token is retried with the code; the worker consumes
+    // it only after both factors succeed. It keeps the accepted password too,
+    // when there was one, so the TOTP retry can still derive the cloud key.
+    const pendingPasskeyRef = useRef<{
+        challengeToken: string;
+        credential: object;
+        verifiedPassword?: string;
+    } | null>(null);
     const formId = useId();
     const { login, register, loginWithToken, weakPassword } = useAuth();
     // The worker refuses the same passwords on register; this says why before
@@ -273,17 +394,6 @@ const Account: React.FC<AccountProps> = ({
         );
     };
 
-    // Signing out hides every record made under this account: they stay on
-    // this device, filed under it, for when it signs back in. Nothing said so,
-    // and the empty History that followed read as the records being wiped. A
-    // plain confirm rather than a red one, since nothing is destroyed.
-    const confirmSignOut = () => {
-        showDialog('confirm', t('account.sign_out_confirm_clear'), onLogout, {
-            title: t('account.sign_out'),
-            confirmLabel: t('account.sign_out'),
-        });
-    };
-
     const toggleExpand = async (b: BackupMeta) => {
         if (expandedId === b.id) {
             setExpandedId(null);
@@ -296,6 +406,7 @@ const Account: React.FC<AccountProps> = ({
             const backup = await cloudService.loadOne(token!, b.id);
             const res = await readCloudBackup(backup.data);
             if (res.status === 'ok') {
+                if (res.plaintext) showDialog('alert', t('account.plaintext_backup_warning'));
                 setExpandedData(prev => ({ ...prev, [b.id]: normalizeBackupPayload(res.data) }));
             } else if (res.status === 'locked') {
                 // Encrypted but no key on this device — ask for the password.
@@ -459,12 +570,26 @@ const Account: React.FC<AccountProps> = ({
         setAuthLoading(true);
         try {
             if (isLogin) {
-                await login(
-                    username,
-                    password,
-                    needsTOTP && twoFAMethod === 'totp' && !useBackupCode ? totpCode : undefined,
-                    needsTOTP && useBackupCode ? backupCode : undefined,
-                );
+                const pendingPasskey = pendingPasskeyRef.current;
+                if (pendingPasskey && needsTOTP) {
+                    // The passkey assertion is already verified; this submit
+                    // only adds the second factor and finishes the sign-in.
+                    const result = await authService.passkeyAuthVerify(
+                        pendingPasskey.challengeToken,
+                        pendingPasskey.credential,
+                        useBackupCode ? undefined : totpCode,
+                        useBackupCode ? backupCode : undefined,
+                    );
+                    pendingPasskeyRef.current = null;
+                    await loginWithToken(result, pendingPasskey.verifiedPassword);
+                } else {
+                    await login(
+                        username,
+                        password,
+                        needsTOTP && twoFAMethod === 'totp' && !useBackupCode ? totpCode : undefined,
+                        needsTOTP && useBackupCode ? backupCode : undefined,
+                    );
+                }
             } else {
                 if (newPasswordBlocked) {
                     setAuthError(t(newPassword === 'tooLong' ? 'pw.too_long' : 'pw.too_weak'));
@@ -473,6 +598,7 @@ const Account: React.FC<AccountProps> = ({
                 await register(username, password);
                 return;
             }
+            acceptedPasswordRef.current = null;
             setUsername('');
             setPassword('');
             setNeedsTOTP(false);
@@ -486,9 +612,11 @@ const Account: React.FC<AccountProps> = ({
                 setNeedsTOTP(true);
                 setTwoFAMethod(method);
                 setAuthError(null);
-                acceptedPasswordRef.current = password;
-                if (method === 'passkey') {
-                    setTimeout(() => handlePasskeyLogin(password), 100);
+                if (!pendingPasskeyRef.current) {
+                    acceptedPasswordRef.current = password;
+                    if (method === 'passkey') {
+                        setTimeout(() => handlePasskeyLogin(password), 100);
+                    }
                 }
             } else {
                 setAuthError(describeAuthError(err, t, lang));
@@ -523,15 +651,33 @@ const Account: React.FC<AccountProps> = ({
                         id: b64url2ab(id),
                     })),
                     timeout: 60000,
-                    userVerification: 'preferred',
+                    userVerification: 'required',
                 },
             })) as PublicKeyCredential | null;
             if (!credential) return;
-            const result = await authService.passkeyAuthVerify(
-                opts.challengeToken,
-                serializeAssertionCredential(credential),
-            );
-            await loginWithToken(result, verified);
+            const assertion = serializeAssertionCredential(credential);
+            try {
+                const result = await authService.passkeyAuthVerify(opts.challengeToken, assertion);
+                await loginWithToken(result, verified);
+            } catch (e: any) {
+                if (e.needs2FA) {
+                    // Keep the verified assertion so the TOTP form can finish
+                    // this sign-in without asking for the authenticator again.
+                    pendingPasskeyRef.current = {
+                        challengeToken: opts.challengeToken,
+                        credential: assertion,
+                        verifiedPassword: verified,
+                    };
+                    setNeedsTOTP(true);
+                    setTwoFAMethod('totp');
+                    setTotpCode('');
+                    setUseBackupCode(false);
+                    setBackupCode('');
+                    setAuthError(null);
+                    return;
+                }
+                throw e;
+            }
         } catch (e: any) {
             if (apiErrorCode(e) === 'ACCOUNT_MEMORIAL') {
                 setAuthError(t('auth.account_memorial'));
@@ -565,7 +711,7 @@ const Account: React.FC<AccountProps> = ({
 
     return (
         <div className="relative md:pb-32">
-            <PageHeader title={t('account.title')} onBack={onBack} />
+            <PageHeader onBack={onBack} title={t('account.title')} />
 
             {user ? (
                 <div className={`${PAGE_COLUMN} mt-3 space-y-8`}>
@@ -746,10 +892,42 @@ const Account: React.FC<AccountProps> = ({
                                 />
                             )}
 
+                            {/* Signed-out records are a separate namespace, not a
+                            lost account. This row is the explicit way to bring
+                            them in; the copy stays where it is so a shared
+                            device never silently adopts one person's history. */}
+                            {localImportSummary.hasAnything && (
+                                <SettingsListItem
+                                    icon={Merge}
+                                    title={t('account.local_import_title')}
+                                    description={t('account.local_import_desc').replace(
+                                        '{n}',
+                                        String(localImportSummary.totalItems),
+                                    )}
+                                    onClick={onImportLocalData}
+                                    showChevron={false}
+                                    trailing={
+                                        <span className="text-xs font-medium text-[var(--accent-ink)] shrink-0">
+                                            {t('account.local_import_confirm')}
+                                        </span>
+                                    }
+                                />
+                            )}
+
+                            {/* Read-only: the page reports what this browser
+                            still holds and can download a raw snapshot for
+                            recovery. It never merges or uploads by itself. */}
+                            <SettingsListItem
+                                icon={Database}
+                                title={t('account.storage_diagnostics_title')}
+                                description={t('account.storage_diagnostics_desc')}
+                                onClick={() => onNavigate('account-diagnostics')}
+                            />
+
                             {/* Disabled while locked: with no key on this device the
                             reconcile behind this button cannot read the cloud
                             copy and refuses to overwrite it, so pressing it only
-                            ever produced "save failed". The row above is what
+                            ever produced "save failed". The sync row above is what
                             fixes that, so leave this one out of reach until it
                             has been. */}
                             <SettingsListItem
@@ -777,20 +955,17 @@ const Account: React.FC<AccountProps> = ({
                             {backupsLoading ? (
                                 <Waiting className="justify-center py-6" />
                             ) : backupsFailed ? (
-                                <div className="py-6 flex flex-col items-center gap-2 text-center">
-                                    <p
-                                        role="alert"
-                                        className="flex items-center gap-1.5 text-xs text-[var(--text-muted)]"
-                                    >
-                                        <Alert size={14} className="shrink-0 text-[var(--warning)]" />
+                                // A line like the rows above it: what went wrong,
+                                // and Retry on the right. No sign, nothing centred.
+                                <div className="flex items-center justify-between gap-3 py-3">
+                                    <p role="alert" className="text-sm text-[var(--text-muted)]">
                                         {t('account.backups_list_failed')}
                                     </p>
                                     <button
                                         type="button"
                                         onClick={() => fetchBackups()}
-                                        className="btn-ghost btn-ghost-accent tap-target"
+                                        className="btn-ghost btn-ghost-accent tap-target -me-2.5 shrink-0"
                                     >
-                                        <Retry size={14} />
                                         {t('account.retry')}
                                     </button>
                                 </div>
@@ -1147,14 +1322,12 @@ const Account: React.FC<AccountProps> = ({
                     {/* Sign out: a row like the rest, not a centred link, and
                         above the danger zone so deleting the account is the
                         last thing on the page. */}
-                    <div className={settingsSection}>
-                        <SettingsListItem
-                            icon={Logout}
-                            title={t('account.sign_out')}
-                            onClick={confirmSignOut}
-                            showChevron={false}
-                        />
-                    </div>
+                    <SignOutRow
+                        t={t}
+                        userId={String(user.id)}
+                        backedUpAt={syncStatus === 'synced' ? lastSyncedAt : null}
+                        onLogout={onLogout}
+                    />
 
                     {/* Danger Zone */}
                     <section>
@@ -1218,6 +1391,9 @@ const Account: React.FC<AccountProps> = ({
                             setIsLogin(id === 'sign-in');
                             setAuthError(null);
                             setNeedsTOTP(false);
+                            setTwoFAMethod(null);
+                            pendingPasskeyRef.current = null;
+                            acceptedPasswordRef.current = null;
                         }}
                         className="mb-5"
                     />
@@ -1389,7 +1565,7 @@ const Account: React.FC<AccountProps> = ({
                                                             handlePasskeyLogin(acceptedPasswordRef.current ?? undefined)
                                                         }
                                                         disabled={passkeyLoading}
-                                                        className="w-full py-2.5 text-sm font-medium border-(length:--hairline) border-[var(--border)] rounded-md hover:bg-[var(--surface-hover)] text-[var(--text)] disabled:opacity-50 flex items-center justify-center gap-2"
+                                                        className="btn-secondary w-full disabled:opacity-50"
                                                     >
                                                         <BusyLabel busy={passkeyLoading}>
                                                             {t('auth.passkey_as_2fa')}
@@ -1410,21 +1586,17 @@ const Account: React.FC<AccountProps> = ({
                             )}
                             {!needsTOTP && authSubmit}
                             {isLogin && !needsTOTP && typeof window !== 'undefined' && !!window.PublicKeyCredential && (
-                                <>
-                                    <div className="flex items-center gap-2">
-                                        <div className="flex-1 h-px bg-[var(--border)]" />
-                                        <span className="text-xs text-[var(--text-muted)]">{t('common.or')}</span>
-                                        <div className="flex-1 h-px bg-[var(--border)]" />
-                                    </div>
-                                    <button
-                                        type="button"
-                                        onClick={() => handlePasskeyLogin()}
-                                        disabled={passkeyLoading}
-                                        className="w-full py-2.5 text-sm font-medium border-(length:--hairline) border-[var(--border)] rounded-md hover:bg-[var(--surface-hover)] text-[var(--text)] disabled:opacity-50 flex items-center justify-center gap-2"
-                                    >
-                                        <BusyLabel busy={passkeyLoading}>{t('auth.passkey_login')}</BusyLabel>
-                                    </button>
-                                </>
+                                // The second way in, under the first, as the journal
+                                // has it: the plain button beside the filled one,
+                                // with no "or" rule between them.
+                                <button
+                                    type="button"
+                                    onClick={() => handlePasskeyLogin()}
+                                    disabled={passkeyLoading}
+                                    className="btn-secondary w-full disabled:opacity-50"
+                                >
+                                    <BusyLabel busy={passkeyLoading}>{t('auth.passkey_login')}</BusyLabel>
+                                </button>
                             )}
                         </form>
                     </div>

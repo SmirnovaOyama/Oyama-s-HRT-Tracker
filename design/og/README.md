@@ -10,7 +10,7 @@ the chart line in `brand` with hollow dose rings, as on the Overview. Three rout
 `src/components/Doodle.tsx` sit on `surface-muted` tiles, as in the app's rows.
 The curve
 is real model output: weekly 5 mg estradiol valerate injections at 70 kg, run
-through `runSimulation` in `logic.ts` and sampled every 6 hours for 42 days.
+through `runSimulation` in `src/domain/` and sampled every 6 hours for 42 days.
 
 To regenerate after an edit:
 

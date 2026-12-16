@@ -17,7 +17,7 @@ import {
     isPlausibleBirthYear,
     runSimulation,
     runSimulationWithParams,
-} from '../logic';
+} from '../src/domain';
 import { mergeImportedDataToStorage, processImportedDataToStorage } from '../src/utils/backupImport';
 import { applySyncedStateToStorage, buildExportPayloadFromStorage } from '../src/utils/backupState';
 import { emptySyncState, fingerprintState, mergeSyncStates, normalizeSyncState } from '../src/utils/syncMerge';

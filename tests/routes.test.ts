@@ -12,7 +12,7 @@ import {
     interpolateConcentration_T,
     runSimulation,
     SimulationResult,
-} from '../logic';
+} from '../src/domain';
 import { BW, NOW_H, VD_E2_ML, VD_T_ML, dose, regimen, relErr, scan, trapz } from './helpers';
 import { UpstreamCompound, upstreamE2Amount } from './reference/pkcoreUpstream';
 
@@ -353,7 +353,7 @@ describe('testosterone routes', () => {
         }
     });
 
-    // Steady-state targets from the comment above T_CorePK in logic.ts:
+    // Steady-state targets from the comment above T_CorePK in src/domain:
     // AndroGel 50 mg/day and Androderm 5 mg/day → C_avg ≈ 500-700 ng/dL.
     it('gel 50 mg/day and a 5 mg/day patch both average 500 to 700 ng/dL at 70 kg', () => {
         const gel = runSimulation(regimen(Route.gel, Ester.T, 50, 24, 30, NOW_H - 24), BW)!;
@@ -400,7 +400,7 @@ describe('unmodelled drugs', () => {
 });
 
 describe('cross-check against upstream PKcore (estradiol)', () => {
-    // logic.ts takes the ester amount; upstream takes the E2-equivalent amount.
+    // our model takes the ester amount; upstream takes the E2-equivalent amount.
     const cases: {
         name: string;
         route: Route;
@@ -431,9 +431,9 @@ describe('cross-check against upstream PKcore (estradiol)', () => {
     ];
 
     // Compared on the simulation's own grid points, so linear interpolation
-    // between points plays no part. logic.ts rounds upstream's formation
+    // between points plays no part. our model rounds upstream's formation
     // fractions to four decimals (EV 0.0623 vs 0.062258..., a 0.067% shift), hence
-    // the 0.1% tolerance. Far in the tail logic.ts stops evaluating a dose once it
+    // the 0.1% tolerance. Far in the tail our model stops evaluating a dose once it
     // has decayed below about a millionth of its peak (computeMaxLifetimeH), so
     // points that small are compared against the peak instead.
     function matchesOnGrid(sim: SimulationResult, from: number, to: number, expectedPgMl: (t: number) => number) {

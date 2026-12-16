@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Ester, Route, runSimulation, lipidCurve, DEFAULT_LIPID_PARAMS } from '../logic';
+import { Ester, Route, runSimulation, lipidCurve, DEFAULT_LIPID_PARAMS } from '../src/domain';
 import { BW, NOW_H, dose } from './helpers';
 
 describe('lipid / hepatic (A5)', () => {

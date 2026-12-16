@@ -1,4 +1,4 @@
-import { Route } from '../../logic';
+import { Route } from '../domain';
 
 /*
  * How much estradiol a day reads as low, medium, high or very high, by route:

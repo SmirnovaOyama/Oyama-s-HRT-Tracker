@@ -6,7 +6,7 @@ test('hides the hrt-tool sign-in entry when the Worker capability is off', async
     await seedStorage(context, signedInStorage(user));
 
     await gotoApp(page);
-    // The account lives in Settings, as the first tile.
+    // The account is the first row of Settings, not a tab of its own.
     await page.getByRole('button', { name: 'Settings', exact: true }).click();
     await page.getByRole('button', { name: /^Account/ }).click();
 

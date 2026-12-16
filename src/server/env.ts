@@ -13,6 +13,7 @@ export interface Env {
     HRT_F2F_ESCROW?: string;
     HRT_ESCROW_KEY?: string;
     MAX_STORED_CONTENT_BYTES?: string;
+    ENFORCE_ENCRYPTED_BACKUPS?: string;
     TRUSTED_IP_SOURCE?: string;
     TROCADOR_WEBHOOK_KEY?: string;
     RL_PER_MINUTE_10?: RateLimit;

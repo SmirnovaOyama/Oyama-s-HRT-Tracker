@@ -1,5 +1,11 @@
 import { apiEndpoint, apiErrorFrom, apiRequest } from './apiClient';
 
+const reauthCode = (code: string): Record<string, string> => {
+    const trimmed = code.trim();
+    if (!trimmed) return {};
+    return /^\d{6}$/.test(trimmed) ? { totp_code: trimmed } : { backup_code: trimmed };
+};
+
 export interface F2fKey {
     id: string;
     fingerprint: string;
@@ -39,19 +45,19 @@ export interface F2fMember {
 
 export const f2fService = {
     status: (token: string) => apiRequest<F2fStatus>(token, '/api/f2f/status'),
-    upload: (token: string, publicKey: string, fingerprint: string) =>
+    upload: (token: string, publicKey: string, fingerprint: string, password: string, code = '') =>
         apiRequest<{ cohort_id: string; seat: number; key_id: string; fingerprint: string; status: string }>(
             token,
             '/api/f2f/keys',
-            { body: { public_key: publicKey, fingerprint } },
+            { body: { public_key: publicKey, fingerprint, password, ...reauthCode(code) } },
         ),
-    retire: (token: string, keyId: string) =>
+    retire: (token: string, keyId: string, password: string, code = '') =>
         apiRequest<{ ok: true; status: string }>(token, '/api/f2f/keys/retire', {
-            body: { key_id: keyId },
+            body: { key_id: keyId, password, ...reauthCode(code) },
         }),
-    revoke: (token: string, keyId: string) =>
+    revoke: (token: string, keyId: string, password: string, code = '') =>
         apiRequest<{ ok: true; status: string }>(token, '/api/f2f/keys/revoke', {
-            body: { key_id: keyId },
+            body: { key_id: keyId, password, ...reauthCode(code) },
         }),
     createCliCode: (token: string) =>
         apiRequest<{ code: string; expires_at: number }>(token, '/api/f2f/cli/codes', {

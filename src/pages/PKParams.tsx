@@ -3,7 +3,7 @@ import PageHeader, { PAGE_COLUMN } from '../components/PageHeader';
 import { Undo, ChevronDown, Warning, Info, Check } from '../components/icons';
 import { useTranslation } from '../contexts/LanguageContext';
 import { useDialog } from '../contexts/DialogContext';
-import { PKCustomParams, DEFAULT_PK_PARAMS } from '../../logic';
+import { PKCustomParams, DEFAULT_PK_PARAMS } from '../domain';
 
 interface PKParamsPageProps {
     pkParams: PKCustomParams | null;

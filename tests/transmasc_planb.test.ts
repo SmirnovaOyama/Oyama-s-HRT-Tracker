@@ -8,7 +8,7 @@ import {
     transitCompartmentAmount,
     gnrhSuppression,
     DEFAULT_GNRH_DEPOT,
-} from '../logic';
+} from '../src/domain';
 import { BW, NOW_H, dose } from './helpers';
 
 describe('Plan B transmasculine wiring', () => {

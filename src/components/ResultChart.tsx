@@ -18,62 +18,18 @@ import {
     CPA_MIN_NGML,
     isEstradiolEster,
     isUnmodelledDrug,
-} from '../../logic';
+} from '../domain';
+import type { E2Projection } from '../domain/calibration';
 import { useHRTMode } from '../contexts/HRTModeContext';
 import { useElementSize } from '../hooks/useElementSize';
 import Segmented from './Segmented';
+import { dayOf, monotonePath } from '../utils/chartGeometry';
+import { keepChartPicture } from '../utils/chartPicture';
 
 const HOUR = 3600000;
 const DAY = 24 * HOUR;
 
 type RangeKey = '7d' | '30d' | 'all';
-
-/**
- * The midnight that starts the day `ms` falls in, and that day's number
- * counted from 1970-01-01, in `timeZone` (a shared chart's) or the device's
- * own. What the x-axis ticks step along.
- */
-const dayOf = (ms: number, timeZone?: string): { start: number; n: number } => {
-    if (!timeZone) {
-        const d = new Date(ms);
-        d.setHours(0, 0, 0, 0);
-        return { start: d.getTime(), n: Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / DAY) };
-    }
-    const fmt = new Intl.DateTimeFormat('en-US', {
-        timeZone,
-        hourCycle: 'h23',
-        year: 'numeric',
-        month: 'numeric',
-        day: 'numeric',
-        hour: 'numeric',
-        minute: 'numeric',
-        second: 'numeric',
-    });
-    // The date on the wall clock at `at`, as a day number, and how long the
-    // clock says it has been since that date's midnight.
-    const wall = (at: number) => {
-        const parts = fmt.formatToParts(new Date(at));
-        const get = (type: Intl.DateTimeFormatPartTypes) => Number(parts.find(p => p.type === type)?.value ?? 0);
-        return {
-            n: Math.round(Date.UTC(get('year'), get('month') - 1, get('day')) / DAY),
-            since: ((get('hour') * 60 + get('minute')) * 60 + get('second')) * 1000 + (at % 1000),
-        };
-    };
-    const here = wall(ms);
-    // Stepping back by the clock's time since midnight is out by the size of
-    // any clock change earlier that day: after a spring-forward it lands on
-    // 23:00 the day before, after a fall-back on 01:00. Reading the clock
-    // again where it landed and taking up the difference finds the midnight
-    // itself.
-    const guess = ms - here.since;
-    const there = wall(guess);
-    let start = there.n === here.n ? guess - there.since : guess + DAY - there.since;
-    // A clock that goes back across midnight (Cuba's does) shows 00:00
-    // twice, and the day starts at the first of them.
-    const before = wall(start - 1);
-    if (before.n === here.n) start -= 1 + before.since;
-    return { start, n: here.n };
-};
 
 // Pick a "nice" rounding step (1/2/5 × 10^n) near the requested magnitude.
 const niceStep = (raw: number): number => {
@@ -225,6 +181,7 @@ const valueAt = (
     data: { t: number; p: number | null; s: number | null }[],
     key: 'p' | 's',
     time: number,
+    fittedStart?: { t: number; p: number },
 ): number | null => {
     if (!data.length) return null;
     let lo = 0,
@@ -236,10 +193,16 @@ const valueAt = (
         if (data[mid].t <= time) lo = mid;
         else hi = mid;
     }
-    const a = data[lo][key],
-        b = data[hi][key];
+    let startTime = data[lo].t;
+    let a = data[lo][key];
+    const b = data[hi][key];
+    if (key === 'p' && fittedStart && startTime <= fittedStart.t && fittedStart.t < data[hi].t) {
+        if (time < fittedStart.t) return time === startTime ? a : null;
+        startTime = fittedStart.t;
+        a = fittedStart.p;
+    }
     if (a == null || b == null) return a ?? b;
-    const f = (time - data[lo].t) / (data[hi].t - data[lo].t || 1);
+    const f = (time - startTime) / (data[hi].t - startTime || 1);
     return a + (b - a) * f;
 };
 
@@ -264,7 +227,9 @@ let entrancePlayed = false;
 const ResultChart = ({
     sim,
     showAhead = false,
+    onShowAheadChange,
     ahead = null,
+    predictionE2,
     aheadBasis = 'none',
     events,
     labResults = [],
@@ -280,8 +245,15 @@ const ResultChart = ({
     sim: SimulationResult | null;
     /** Past "now", draw `ahead` dashed. Off, the chart is as it always was: `sim` throughout, solid. */
     showAhead?: boolean;
+    /**
+     * Given, the header carries a switch for `showAhead`, so the prediction
+     * can be turned on and off where it is drawn, not only in Settings.
+     */
+    onShowAheadChange?: (on: boolean) => void;
     /** `sim` run on with the doses `aheadBasis` expects; drawn in its place after "now". */
     ahead?: SimulationResult | null;
+    /** Fitted E2 samples, including any jumps at forward lab times. */
+    predictionE2?: E2Projection;
     aheadBasis?: AheadBasis;
     events: DoseEvent[];
     labResults?: LabResult[];
@@ -308,6 +280,7 @@ const ResultChart = ({
     const clipId = useId().replace(/:/g, '');
 
     const [plotEl, setPlotEl] = useState<HTMLDivElement | null>(null);
+    const boxRef = useRef<HTMLDivElement | null>(null);
     const { width, height } = useElementSize(plotEl);
 
     const [range, setRange] = useState<RangeKey>('7d');
@@ -388,6 +361,28 @@ const ResultChart = ({
         return () => clearInterval(id);
     }, []);
 
+    const nowH = now / HOUR;
+    // The solid curve and current markers share the recorded-dose estimate.
+    const nowVal = useMemo(() => {
+        if (!sim) return null;
+        if (primaryIsCPA) return interpolateConcentration_CPA(sim, nowH);
+        const v = isTransmasc
+            ? interpolateConcentration_T(sim, nowH)
+            : (() => {
+                  const e = interpolateConcentration_E2(sim, nowH);
+                  return e == null ? null : e * calibrationFn(nowH);
+              })();
+        return v != null && Number.isFinite(v) ? v : null;
+    }, [sim, nowH, isTransmasc, primaryIsCPA, calibrationFn]);
+    const nowValS = useMemo(
+        () => (sim && hasSecondary ? interpolateConcentration_CPA(sim, nowH) : null),
+        [sim, nowH, hasSecondary],
+    );
+    const fittedE2AtNow = useMemo(() => {
+        if (!showAhead || !ahead || !predictionE2 || isTransmasc || primaryIsCPA) return null;
+        return predictionE2.atTime(nowH);
+    }, [showAhead, ahead, predictionE2, isTransmasc, primaryIsCPA, nowH]);
+
     // Resample the simulation into the (time, primary, secondary) shape we
     // plot, `f` marking samples after "now". Those come from `ahead` when
     // there is one, up to where `sim` itself ends, so the window spans the
@@ -396,31 +391,60 @@ const ResultChart = ({
     // Cyproterone is drawn as modelled, all the way down, so its curve never
     // breaks off as a dose washes out.
     const data = useMemo(() => {
-        type Pt = { t: number; p: number | null; s: number | null; f: boolean };
+        type Pt = { t: number; p: number | null; s: number | null; f: boolean; primaryOnly?: boolean };
         if (!sim || sim.timeH.length === 0) return [] as Pt[];
-        const nowH = now / HOUR;
-        const point = (src: SimulationResult, i: number): Pt => {
+        const point = (src: SimulationResult, i: number, fitted?: number): Pt => {
             const h = src.timeH[i];
             const time = h * HOUR;
             const f = showAhead && h > nowH;
             if (isTransmasc) return { t: time, p: src.concNGdL_T?.[i] ?? 0, s: null, f };
             const cpa = src.concPGmL_CPA[i] ?? 0;
             if (primaryIsCPA) return { t: time, p: cpa, s: null, f };
-            return { t: time, p: src.concPGmL_E2[i] * calibrationFn(h), s: hasSecondary ? cpa : null, f };
+            return { t: time, p: fitted ?? src.concPGmL_E2[i] * calibrationFn(h), s: hasSecondary ? cpa : null, f };
         };
         const out: Pt[] = [];
         for (let i = 0; i < sim.timeH.length; i++) {
-            if (showAhead && ahead && sim.timeH[i] > nowH) break;
+            if (showAhead && ahead && sim.timeH[i] >= nowH) {
+                if (sim.timeH[0] <= nowH) out.push({ t: now, p: nowVal, s: nowValS, f: false });
+                break;
+            }
             out.push(point(sim, i));
         }
         if (showAhead && ahead) {
             const endH = sim.timeH[sim.timeH.length - 1];
-            for (let i = 0; i < ahead.timeH.length && ahead.timeH[i] <= endH; i++) {
-                if (ahead.timeH[i] > nowH) out.push(point(ahead, i));
+            const fitted = isTransmasc || primaryIsCPA ? undefined : predictionE2;
+            const times = fitted?.timeH ?? ahead.timeH;
+            let gridIndex = 0;
+            for (let i = 0; i < times.length && times[i] <= endH; i++) {
+                const h = times[i];
+                // At a lab on the grid, only the last value is the original sample.
+                // Extra E2 points need a CPA reading for hover, never a new spline knot.
+                if (fitted && (h !== ahead.timeH[gridIndex] || h === times[i + 1])) {
+                    if (h > nowH) {
+                        const s = hasSecondary ? interpolateConcentration_CPA(ahead, h) : null;
+                        out.push({ t: h * HOUR, p: fitted.samples[i], s, f: true, primaryOnly: true });
+                    }
+                    continue;
+                }
+                if (h > nowH) out.push(point(ahead, gridIndex, fitted?.samples[i]));
+                gridIndex++;
             }
         }
         return out;
-    }, [sim, showAhead, ahead, now, calibrationFn, isTransmasc, primaryIsCPA, hasSecondary]);
+    }, [
+        sim,
+        showAhead,
+        ahead,
+        predictionE2,
+        now,
+        nowH,
+        nowVal,
+        nowValS,
+        calibrationFn,
+        isTransmasc,
+        primaryIsCPA,
+        hasSecondary,
+    ]);
 
     const fullMin = data.length ? data[0].t : now;
     const fullMax = data.length ? data[data.length - 1].t : now;
@@ -474,6 +498,9 @@ const ResultChart = ({
             hi = data.length - 1;
         while (lo < data.length - 1 && data[lo + 1].t < lo0) lo++;
         while (hi > 0 && data[hi - 1].t > hi0) hi--;
+        // Keep a neighbour for the secondary curve on each side as well.
+        while (lo > 0 && data[lo].primaryOnly) lo--;
+        while (hi < data.length - 1 && data[hi].primaryOnly) hi++;
         return data.slice(Math.max(0, lo), Math.min(data.length, hi + 1));
     }, [data, t0, t1, vt0, vt1]);
 
@@ -543,9 +570,15 @@ const ResultChart = ({
                 e.sHi = Math.max(e.sHi, v);
             }
         };
+        const fittedStart = fittedE2AtNow === null ? undefined : { t: now, p: fittedE2AtNow };
         for (const time of [t0, t1]) {
-            take('p', valueAt(data, 'p', time));
+            take('p', valueAt(data, 'p', time, fittedStart));
             take('s', valueAt(data, 's', time));
+        }
+        if (now >= t0 && now <= t1) {
+            take('p', nowVal);
+            take('p', fittedE2AtNow);
+            take('s', nowValS);
         }
         for (const d of data) {
             if (d.t < t0 || d.t > t1) continue;
@@ -555,7 +588,7 @@ const ResultChart = ({
         for (const l of allLabPoints) if (l.t >= t0 && l.t <= t1) take('p', l.v);
         for (const m of allMarkers) if (m.t >= t0 && m.t <= t1) take(m.axis, m.v);
         return e;
-    }, [data, allLabPoints, allMarkers, t0, t1]);
+    }, [data, allLabPoints, allMarkers, fittedE2AtNow, now, nowVal, nowValS, t0, t1]);
 
     // With cyproterone beside estradiol the chart splits in two, estradiol
     // above and cyproterone below, each on its own axis: on one shared plot
@@ -629,59 +662,7 @@ const ResultChart = ({
     const YP = (v: number) => mT + pH - ((v - vy0) / (vy1 - vy0)) * pH;
     const YS = (v: number) => sTop + sH - ((v - vs0) / (vs1 - vs0)) * sH;
 
-    // Monotone cubic Hermite interpolation (Fritsch–Carlson), the same curve
-    // family as d3's curveMonotoneX: smoothly connects the sample points
-    // without ever overshooting past a local min/max, so a peak never renders
-    // higher than the data and a trough never dips below it. Straight `L`
-    // segments would always look faceted at the scale a PK curve is viewed at,
-    // no matter how dense the underlying simulation grid is.
-    const monotonePath = (xs: number[], ys: number[]): string => {
-        const n = xs.length;
-        if (n === 0) return '';
-        if (n === 1) return `M${xs[0].toFixed(1)} ${ys[0].toFixed(1)}`;
-
-        const d: number[] = [];
-        for (let i = 0; i < n - 1; i++) {
-            const h = xs[i + 1] - xs[i];
-            d.push(h !== 0 ? (ys[i + 1] - ys[i]) / h : 0);
-        }
-
-        const m: number[] = new Array(n);
-        m[0] = d[0];
-        m[n - 1] = d[n - 2];
-        for (let i = 1; i < n - 1; i++) {
-            m[i] = d[i - 1] === 0 || d[i] === 0 || d[i - 1] < 0 !== d[i] < 0 ? 0 : (d[i - 1] + d[i]) / 2;
-        }
-        for (let i = 0; i < n - 1; i++) {
-            if (d[i] === 0) {
-                m[i] = 0;
-                m[i + 1] = 0;
-                continue;
-            }
-            const a = m[i] / d[i];
-            const b = m[i + 1] / d[i];
-            const s = a * a + b * b;
-            if (s > 9) {
-                const t = 3 / Math.sqrt(s);
-                m[i] *= t;
-                m[i + 1] *= t;
-            }
-        }
-
-        let out = `M${xs[0].toFixed(1)} ${ys[0].toFixed(1)}`;
-        for (let i = 0; i < n - 1; i++) {
-            const dx = (xs[i + 1] - xs[i]) / 3;
-            const c1x = xs[i] + dx;
-            const c1y = ys[i] + m[i] * dx;
-            const c2x = xs[i + 1] - dx;
-            const c2y = ys[i + 1] - m[i + 1] * dx;
-            out += `C${c1x.toFixed(1)} ${c1y.toFixed(1)} ${c2x.toFixed(1)} ${c2y.toFixed(1)} ${xs[i + 1].toFixed(1)} ${ys[i + 1].toFixed(1)}`;
-        }
-        return out;
-    };
-
-    // One series, either the run up to "now" or the run after it. The run
-    // after starts from the last sample before, so the two meet at the line.
+    // A fitted run starts at its own estimate at the cutoff.
     const linePath = (key: 'p' | 's', after: boolean) => {
         let d = '';
         let xs: number[] = [];
@@ -693,7 +674,14 @@ const ResultChart = ({
         };
         for (let i = 0; i < slice.length; i++) {
             const pt = slice[i];
-            const inRun = after ? pt.f || !!slice[i + 1]?.f : !pt.f;
+            if (key === 's' && pt.primaryOnly) continue;
+            const lastBefore = !pt.f && !!slice[i + 1]?.f;
+            if (after && key === 'p' && lastBefore && fittedE2AtNow !== null) {
+                xs.push(X(now));
+                ys.push(YP(fittedE2AtNow));
+                continue;
+            }
+            const inRun = after ? pt.f || lastBefore : !pt.f;
             const val = pt[key];
             if (!inRun || val == null || !Number.isFinite(val)) {
                 flush();
@@ -751,26 +739,6 @@ const ResultChart = ({
     const roomFor = (vals: number[], y: (v: number) => number, gap = 26) =>
         vals.length < 2 || Math.abs(y(vals[0]) - y(vals[1])) >= gap * ui;
 
-    // "Now" position on the primary curve.
-    const nowVal = useMemo(() => {
-        if (!sim) return null;
-        const h = now / HOUR;
-        if (primaryIsCPA) return interpolateConcentration_CPA(sim, h);
-        const v = isTransmasc
-            ? interpolateConcentration_T(sim, h)
-            : (() => {
-                  const e = interpolateConcentration_E2(sim, h);
-                  return e == null ? null : e * calibrationFn(h);
-              })();
-        return v != null && Number.isFinite(v) ? v : null;
-    }, [sim, now, isTransmasc, primaryIsCPA, calibrationFn]);
-
-    // "Now" position on the secondary (CPA) curve.
-    const nowValS = useMemo(
-        () => (sim && hasSecondary ? interpolateConcentration_CPA(sim, now / HOUR) : null),
-        [sim, now, hasSecondary],
-    );
-
     // Hover lookup — nearest sample to the pointer.
     const updateHover = (clientX: number) => {
         if (!plotEl || data.length === 0) return;
@@ -786,7 +754,9 @@ const ResultChart = ({
             bestDiff = Infinity;
         for (let i = 0; i < data.length; i++) {
             const diff = Math.abs(data[i].t - time);
-            if (diff < bestDiff) {
+            // At a forward lab both limits share an x coordinate. Show the
+            // new fit from the lab time onward, the old one before it.
+            if (diff < bestDiff || (data[i].t === data[best].t && time >= data[i].t)) {
                 bestDiff = diff;
                 best = i;
             }
@@ -934,6 +904,42 @@ const ResultChart = ({
         { key: 'all', label: t('chart.range_all') },
     ];
 
+    // What the Overview's picture draws from (utils/chartPicture.ts), kept
+    // against this chart's box and read only when a picture is drawn.
+    useEffect(() => {
+        const el = boxRef.current;
+        if (!el) return;
+        keepChartPicture(el, () => ({
+            range,
+            now,
+            data,
+            primary: {
+                label: primaryMeta.label,
+                unit: primaryMeta.unit,
+                decimals: primaryMeta.decimals,
+                colour: c.primary,
+                dotted: isMono && primaryIsCPA,
+                now: nowVal,
+                fittedStart: fittedE2AtNow,
+            },
+            secondary: hasSecondary
+                ? {
+                      label: t('label.cpa_chart'),
+                      unit: 'ng/mL',
+                      decimals: 2,
+                      colour: c.second,
+                      dotted: isMono,
+                      now: nowValS,
+                  }
+                : null,
+            target: primaryTarget,
+            doses: allMarkers.map(m => ({ t: m.t, axis: m.axis })),
+            labs: allLabPoints.map(l => ({ t: l.t, v: l.v })),
+            colours: { grid: c.grid, axis: c.axis, dot: c.dot, lab: c.lab },
+            timeZone,
+        }));
+    });
+
     // Pages only draw the chart once there are doses, and say "no records"
     // themselves (with their own illustration) when there aren't. So this is
     // just a held space of the chart's height, never a second empty state.
@@ -982,7 +988,10 @@ const ResultChart = ({
     })();
 
     return (
-        <div className="w-full">
+        // data-picture: where the Overview's Save as image finds the chart,
+        // to read what it shows (see keepChartPicture above).
+        <div ref={boxRef} className="w-full" data-picture="chart">
+            {/* Header: title + range chips — flat, matching the page */}
             {/* Header: title + range chips — flat, matching the page */}
             <div className="flex items-center justify-between gap-3 mb-1">
                 <h2 className="text-sm font-medium text-[var(--text)] truncate">{title ?? t('chart.title')}</h2>
@@ -991,6 +1000,7 @@ const ResultChart = ({
                     value={range}
                     onChange={selectRange}
                     aria-label={title ?? t('chart.title')}
+                    className="shrink-0"
                 />
             </div>
 
@@ -1499,8 +1509,22 @@ const ResultChart = ({
             {/* What the dashed part assumes, and the calibration factor, under
                 the dates. Each plot names its own line, so no legend sits
                 between the title and the curves. */}
-            {(showAhead || Math.abs(calFactor - 1) > 0.001) && (
+            {(showAhead || onShowAheadChange || Math.abs(calFactor - 1) > 0.001) && (
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-1 text-xs text-[var(--text-muted)]">
+                    {/* The prediction's own switch sits with what the dashed
+                        part assumes, under the dates: in the header it pushed
+                        the chart's title out on a phone. */}
+                    {onShowAheadChange && (
+                        <button
+                            type="button"
+                            aria-pressed={showAhead}
+                            title={t('settings.prediction_desc')}
+                            onClick={() => onShowAheadChange(!showAhead)}
+                            className={`chip tap-target whitespace-nowrap ${showAhead ? 'chip-on' : 'chip-static'}`}
+                        >
+                            {t('chart.prediction')}
+                        </button>
+                    )}
                     {showAhead && (
                         <span className="flex items-center gap-1.5">
                             <span

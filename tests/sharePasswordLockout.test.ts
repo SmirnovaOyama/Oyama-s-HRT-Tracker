@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import bcrypt from 'bcryptjs';
-import worker, { type Env } from '../worker';
+import worker, { type Env } from '../src/server/worker';
 
 // Lockout policy under test: the fifth consecutive miss locks for 15 minutes,
 // every further miss doubles that, capped at an hour; a successful unlock clears

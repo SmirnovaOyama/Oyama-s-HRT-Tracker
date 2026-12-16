@@ -11,7 +11,7 @@ import Tick from '../components/Tick';
 import Switch from '../components/Switch';
 import Doodle from '../components/Doodle';
 import { v4 as uuidv4 } from 'uuid';
-import { DoseEvent, Route, Ester, ExtraKey, getToE2Factor, isEstradiolEster, isTestosteroneEster } from '../../logic';
+import { DoseEvent, Route, Ester, ExtraKey, getToE2Factor, isEstradiolEster, isTestosteroneEster } from '../domain';
 import { formatTime, formatWearDays } from '../utils/helpers';
 import { drugLabel } from '../utils/regimenText';
 import { useDialog } from '../contexts/DialogContext';
@@ -22,7 +22,10 @@ import type { DoseTemplate } from '../components/DoseForm';
 import { QuickDose } from '../components/dose_form/QuickDoseButtons';
 import { DoseDayGroup } from '../hooks/useAppData';
 import { inertWhen } from '../utils/inert';
+import { useUpdateHeld } from '../utils/swUpdate';
 import { useNavHeldAway } from '../components/BottomNav';
+import PixelSnowwoman from '../components/PixelSnowwoman';
+import { useChristmas } from '../lib/season';
 
 const MAX_BATCH_COUNT = 365;
 
@@ -66,6 +69,9 @@ const centerRow = (row: HTMLElement) => {
 const PinnedDayLabel: React.FC<{ children: React.ReactNode }> = ({ children }) => {
     const [marker, setMarker] = useState<HTMLDivElement | null>(null);
     const [held, setHeld] = useState(false);
+    // The header is half a line taller while the Christmas lights hang in it
+    // (PageHeader), so the label pins that much lower.
+    const lights = useChristmas().on;
     useEffect(() => {
         const label = marker?.nextElementSibling;
         if (!marker || !label || typeof IntersectionObserver === 'undefined') return;
@@ -76,13 +82,13 @@ const PinnedDayLabel: React.FC<{ children: React.ReactNode }> = ({ children }) =
         );
         io.observe(marker);
         return () => io.disconnect();
-    }, [marker]);
+    }, [marker, lights]);
     return (
         <>
             <div ref={setMarker} aria-hidden="true" className="h-0" />
             <div
                 data-held={held}
-                className="sticky top-[5rem] z-10 -mx-6 px-6 md:-mx-8 md:px-8 bg-[var(--bg)] pt-2 pb-1 after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-3 after:bg-[linear-gradient(var(--bg),transparent)] after:opacity-0 after:content-[''] data-[held=true]:after:opacity-100"
+                className={`sticky ${lights ? 'top-[5.5rem]' : 'top-[5rem]'} z-10 -mx-6 px-6 md:-mx-8 md:px-8 bg-[var(--bg)] pt-2 pb-1 after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-3 after:bg-[linear-gradient(var(--bg),transparent)] after:opacity-0 after:content-[''] data-[held=true]:after:opacity-100`}
             >
                 {children}
             </div>
@@ -154,6 +160,12 @@ const History: React.FC<HistoryProps> = ({
 }) => {
     const { showDialog } = useDialog();
     const [editingId, setEditingId] = useState<string | null>(openEditId ?? null);
+    // A dose being written isn't cut short by the update screen, and the
+    // phone's bar steps aside so its Save isn't under it, as the journal's
+    // does. The add form stays mounted folded away, so both hold only while
+    // it's open.
+    useUpdateHeld(isQuickAddOpen || editingId !== null);
+    useNavHeldAway(isQuickAddOpen || editingId !== null);
 
     // Batch add: repeat the quick-add dose at a fixed interval.
     const [batchOn, setBatchOn] = useState(false);
@@ -248,7 +260,7 @@ const History: React.FC<HistoryProps> = ({
     const plannedCount = plannedDays.reduce((n, day) => n + day.events.length, 0);
 
     // How long the patch each removal took off had been worn, for its row.
-    // Paired the way the model pairs them (patchRemovalTimes in logic.ts): in
+    // Paired the way the model pairs them (patchRemovalTimes in src/domain): in
     // time order, each removal ends the oldest patch still on, so the row says
     // what the curve does. Keyed on the event, as there, since imported files
     // can repeat an id.
@@ -547,6 +559,8 @@ const History: React.FC<HistoryProps> = ({
         <div className="relative md:pb-32">
             <PageHeader
                 title={title ?? t('timeline.title')}
+                // The Overview's snowwoman, now that the Overview is the Journal's top.
+                decoration={<PixelSnowwoman />}
                 // Always one line: wrapped, it grew the header past the 5rem
                 // the day labels are pinned at. In select mode it counts the
                 // selection, which is what the page is about to act on.
@@ -628,42 +642,6 @@ const History: React.FC<HistoryProps> = ({
             <div className="disclosure mt-4" data-open={isQuickAddOpen} {...inertWhen(!isQuickAddOpen)}>
                 <div className="disclosure-inner">
                     <div className={`${PAGE_COLUMN} mb-6`}>
-                        <div className="flex items-center justify-between py-3">
-                            <div>
-                                <p className={`text-sm font-medium ${on}`}>{t('timeline.batch')}</p>
-                                <p className={`text-xs ${muted} mt-0.5`}>{t('timeline.batch_desc')}</p>
-                            </div>
-                            <Switch checked={batchOn} onChange={setBatchOn} label={t('timeline.batch')} />
-                        </div>
-                        {batchOn && (
-                            <div className="pb-4 pt-1 animate-[fade-in_var(--duration-base)_var(--ease-standard)] motion-reduce:animate-none">
-                                <div className="grid grid-cols-2 gap-3">
-                                    <Stepper
-                                        label={t('timeline.batch_interval')}
-                                        value={batchIntervalDays}
-                                        onChange={setBatchIntervalDays}
-                                        min={0.25}
-                                        step={intervalStep}
-                                        inputStep="0.25"
-                                    />
-                                    <Stepper
-                                        label={t('timeline.batch_count')}
-                                        value={batchCount}
-                                        onChange={setBatchCount}
-                                        min={2}
-                                        max={MAX_BATCH_COUNT}
-                                        step={() => 1}
-                                        inputStep="1"
-                                    />
-                                </div>
-                                <p className={`mt-3 flex items-start gap-2 text-xs ${muted}`}>
-                                    <span className="icon-line">
-                                        <Repeat size={14} />
-                                    </span>
-                                    <span>{batchHint}</span>
-                                </p>
-                            </div>
-                        )}
                         <DoseForm
                             // Force remount on open so the default date resets to "now" (this row never unmounts, only collapses via CSS).
                             key={isQuickAddOpen ? 'open' : 'closed'}
@@ -680,6 +658,49 @@ const History: React.FC<HistoryProps> = ({
                             quickDoses={quickDoses}
                             onAddQuickDose={onAddQuickDose}
                             onDeleteQuickDose={onDeleteQuickDose}
+                            // Repeating a dose hangs on when it was taken, so it
+                            // is asked under the time, as the journal asks
+                            // whether a dose starts a new session.
+                            afterTime={
+                                <div className="mt-4">
+                                    <div className="flex items-center justify-between py-3">
+                                        <div>
+                                            <p className={`text-sm font-medium ${on}`}>{t('timeline.batch')}</p>
+                                            <p className={`text-xs ${muted} mt-0.5`}>{t('timeline.batch_desc')}</p>
+                                        </div>
+                                        <Switch checked={batchOn} onChange={setBatchOn} label={t('timeline.batch')} />
+                                    </div>
+                                    {batchOn && (
+                                        <div className="pb-4 pt-1 animate-[fade-in_var(--duration-base)_var(--ease-standard)] motion-reduce:animate-none">
+                                            <div className="grid grid-cols-2 gap-3">
+                                                <Stepper
+                                                    label={t('timeline.batch_interval')}
+                                                    value={batchIntervalDays}
+                                                    onChange={setBatchIntervalDays}
+                                                    min={0.25}
+                                                    step={intervalStep}
+                                                    inputStep="0.25"
+                                                />
+                                                <Stepper
+                                                    label={t('timeline.batch_count')}
+                                                    value={batchCount}
+                                                    onChange={setBatchCount}
+                                                    min={2}
+                                                    max={MAX_BATCH_COUNT}
+                                                    step={() => 1}
+                                                    inputStep="1"
+                                                />
+                                            </div>
+                                            <p className={`mt-3 flex items-start gap-2 text-xs ${muted}`}>
+                                                <span className="icon-line">
+                                                    <Repeat size={14} />
+                                                </span>
+                                                <span>{batchHint}</span>
+                                            </p>
+                                        </div>
+                                    )}
+                                </div>
+                            }
                         />
                     </div>
                 </div>

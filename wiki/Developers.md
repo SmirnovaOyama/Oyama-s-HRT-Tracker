@@ -48,24 +48,24 @@ with `baseURL` pointed at your port and no `webServer`, as described in
 
 ## Repository layout
 
-| Path                 | Contents                                                               |
-| -------------------- | ---------------------------------------------------------------------- |
-| `src/`               | React app, pages, app shell, hooks, services, i18n, model              |
-| `src/app/`           | App shell: providers, data/navigation wiring, view switch, guards      |
-| `src/domain/`        | Pharmacokinetic model, calibration, simulation (façade: `logic.ts`)    |
-| `src/pages/admin/`   | Admin page split into focused panels                                   |
-| `src/i18n/locales/`  | One module per language (nine locales)                                 |
-| `src/routes/`        | Lazy page imports and retry wrapper                                    |
-| `worker.ts`          | Worker entry: assets, middleware, auth gate, rate limits, dispatch     |
-| `src/server/routes/` | Route handlers for public, auth, user, shares, content, and admin APIs |
-| `toolApi.ts`         | Tool-scoped snapshot, version, and login endpoints                     |
-| `hrt-server/`        | Optional raw `hrt/1` TLS adapter (Node 22)                             |
-| `src-tauri/`         | Tauri 1.8 desktop wrapper                                              |
-| `migrations/`        | D1 schema, `0000`–`0019`                                               |
-| `tests/`             | Vitest and Worker unit tests                                           |
-| `e2e/`               | Playwright specs and the local Worker launcher                         |
-| `docker/`            | Entrypoint, reconcile script, container image support                  |
-| `wiki/`              | Source for this wiki; published by `scripts/publish-wiki.sh`           |
+| Path                    | Contents                                                               |
+| ----------------------- | ---------------------------------------------------------------------- |
+| `src/`                  | React app, pages, app shell, hooks, services, i18n, model              |
+| `src/app/`              | App shell: providers, data/navigation wiring, view switch, guards      |
+| `src/domain/`           | Pharmacokinetic model, calibration, simulation                         |
+| `src/pages/admin/`      | Admin page split into focused panels                                   |
+| `src/i18n/locales/`     | One module per language (nine locales)                                 |
+| `src/routes/`           | Lazy page imports and retry wrapper                                    |
+| `src/server/worker.ts`  | Worker entry: assets, middleware, auth gate, rate limits, dispatch     |
+| `src/server/routes/`    | Route handlers for public, auth, user, shares, content, and admin APIs |
+| `src/server/toolApi.ts` | Tool-scoped snapshot, version, and login endpoints                     |
+| `hrt-server/`           | Optional raw `hrt/1` TLS adapter (Node 22)                             |
+| `src-tauri/`            | Tauri 2.x desktop wrapper                                              |
+| `migrations/`           | D1 schema, `0000`–`0020`                                               |
+| `tests/`                | Vitest and Worker unit tests                                           |
+| `e2e/`                  | Playwright specs and the local Worker launcher                         |
+| `docker/`               | Entrypoint, reconcile script, container image support                  |
+| `wiki/`                 | Source for this wiki; published by `scripts/publish-wiki.sh`           |
 
 See [Architecture](Architecture) for the component and request-flow view.
 
@@ -101,8 +101,8 @@ Route groups:
 | Vote    | `GET /api/vote` (public), `GET /api/vote/me`, `POST /api/vote`                                            | None for the tally; Bearer session to vote                       |
 | Tool    | `/api/tool/v1/hrt/*`, `/api/tool/v1/f2f/*`                                                                | Tool session or F2F-scoped token                                 |
 
-The full route inventory is in `worker.ts` dispatch plus `src/server/routes/`;
-the tool subset is in `toolApi.ts`.
+The full route inventory is in `src/server/worker.ts` dispatch plus `src/server/routes/`;
+the tool subset is in `src/server/toolApi.ts`.
 
 ## Calling the API locally
 
@@ -157,8 +157,9 @@ The CLI's side of the protocol is documented in the Tools wiki:
 
 ## Release and deployment
 
-The latest release is `v1.5.3` (2026-10-31). Production deployments use that
-tag, not `main`. A release is built from a tag, checked by CI, and published;
-unreleased commits may contain incomplete features. See
+The latest release is `v1.6.0` (2026-12-07). Production deployments use that
+tag, not `main`; `main` may carry unreleased post-1.6.0 changes. A release is
+built from a tag, checked by CI, and published; unreleased commits may contain
+incomplete features. See
 [Deployment](Deployment) for the three supported deployment paths and
 [AI-Contributors](AI-Contributors) for the commit checklist.

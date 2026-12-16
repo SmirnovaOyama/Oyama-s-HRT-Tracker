@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BICALUTAMIDE_ORAL, Ester, Route, interpolateConcentration_BICA, runSimulation } from '../logic';
+import { BICALUTAMIDE_ORAL, Ester, Route, interpolateConcentration_BICA, runSimulation } from '../src/domain';
 import { BW, NOW_H, dose, regimen, relErr, scan, trapz } from './helpers';
 
 const DAY = 24;

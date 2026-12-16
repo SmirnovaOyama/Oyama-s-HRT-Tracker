@@ -35,18 +35,18 @@ a particular deployment.
 
 ## Components
 
-| Component      | Location                                                                                      | Responsibility                                                                                          |
-| -------------- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| Web app        | `src/` (React 18, Vite 6, TypeScript)                                                         | Dose/lab/weight UI, local storage, client-side encryption                                               |
-| App shell      | `src/app/`                                                                                    | Providers, data/navigation wiring, view switch, guards, backup actions                                  |
-| Domain model   | `src/domain/`, façade `logic.ts`                                                              | Dose/lab types, PK modules, calibration, simulation, advisory rules                                     |
-| Worker         | `worker.ts`, `src/server/routes/`, `toolApi.ts`, `contentStore.ts`, `hrtPairing.ts`, `f2f.ts` | Static assets, `/api/*`, auth, rate limits, D1/R2 access                                                |
-| PWA shell      | `src/routes/lazyPages.ts`, `vite.config.ts`                                                   | Lazy route chunks; install precache is the app shell only                                               |
-| Database       | D1 (`hrt-tracker-prod`)                                                                       | Accounts, sessions, login backoff, encrypted backups, share rows, passkeys, 2FA, storage usage, notices |
-| Object storage | R2 (`AVATAR_BUCKET`)                                                                          | Avatars and retained content objects                                                                    |
-| Raw transport  | `hrt-server/` (Node 22)                                                                       | Optional TLS 1.3 adapter for `hrt/1`; disabled by default                                               |
-| Desktop        | `src-tauri/` (Tauri 1.8)                                                                      | Wraps the web app; points at a server with `VITE_API_ORIGIN`                                            |
-| CLI            | `tools/hrt-tool`, `tools/hrt-cold`, `tools/hrt-f2f`                                           | Terminal client, offline cold backup, F2F keyrings                                                      |
+| Component      | Location                                                                                                                                             | Responsibility                                                                                          |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Web app        | `src/` (React 18, Vite 6, TypeScript)                                                                                                                | Dose/lab/weight UI, local storage, client-side encryption                                               |
+| App shell      | `src/app/`                                                                                                                                           | Providers, data/navigation wiring, view switch, guards, backup actions                                  |
+| Domain model   | `src/domain/`                                                                                                                                        | Dose/lab types, PK modules, calibration, simulation, advisory rules                                     |
+| Worker         | `src/server/worker.ts`, `src/server/routes/`, `src/server/toolApi.ts`, `src/server/contentStore.ts`, `src/server/hrtPairing.ts`, `src/server/f2f.ts` | Static assets, `/api/*`, auth, rate limits, D1/R2 access                                                |
+| PWA shell      | `src/routes/lazyPages.ts`, `vite.config.ts`                                                                                                          | Lazy route chunks; install precache is the app shell only                                               |
+| Database       | D1 (`hrt-tracker-prod`)                                                                                                                              | Accounts, sessions, login backoff, encrypted backups, share rows, passkeys, 2FA, storage usage, notices |
+| Object storage | R2 (`AVATAR_BUCKET`)                                                                                                                                 | Avatars and retained content objects                                                                    |
+| Raw transport  | `hrt-server/` (Node 22)                                                                                                                              | Optional TLS 1.3 adapter for `hrt/1`; disabled by default                                               |
+| Desktop        | `src-tauri/` (Tauri 2.x)                                                                                                                             | Wraps the web app; points at a server with `VITE_API_ORIGIN`                                            |
+| CLI            | `tools/hrt-tool`, `tools/hrt-cold`, `tools/hrt-f2f`                                                                                                  | Terminal client, offline cold backup, F2F keyrings                                                      |
 
 ## Request flow
 
@@ -101,11 +101,11 @@ operational consequences.
 
 - **UI and model:** `src/pages`, `src/pages/admin`, `src/app`, `src/services`,
   `src/hooks`, and `src/i18n/locales`; the model and calibration live in
-  `src/domain/` behind the `logic.ts` façade.
-- **API:** `worker.ts` dispatch and `src/server/routes/` route groups: public,
+  `src/domain/`.
+- **API:** `src/server/worker.ts` dispatch and `src/server/routes/` route groups: public,
   auth, user, admin, shares, content, sessions, 2FA, passkeys; plus tool, F2F,
   and voting modules.
-- **Storage:** D1 migrations `migrations/0000`–`0019`; R2 avatar/content objects.
+- **Storage:** D1 migrations `migrations/0000`–`0020`; R2 avatar/content objects.
   `src/server/storageBudget.ts` enforces a 9 GiB default ceiling over the
   `storage_usage` counter from migration 0014, tunable with
   `MAX_STORED_CONTENT_BYTES`.
@@ -120,13 +120,13 @@ operational consequences.
 ## Canonical sources
 
 - `README.md` — user-facing feature and self-hosting overview.
-- `worker.ts` — Worker entry, middleware, auth gate, rate limits, and dispatch.
+- `src/server/worker.ts` — Worker entry, middleware, auth gate, rate limits, and dispatch.
 - `src/server/routes/` — concrete `/api/*` route handlers.
 - `src/app/` — signed-in shell composition.
 - `src/domain/` — pharmacokinetic model and simulation.
 - `src/routes/lazyPages.ts` — page-level code splitting.
 - `vite.config.ts` — PWA precache/runtime-cache policy and size budgets.
-- `toolApi.ts` — tool-scoped snapshot and version endpoints.
+- `src/server/toolApi.ts` — tool-scoped snapshot and version endpoints.
 - `hrt-server/` — raw TLS adapter and pairing.
 - `migrations/` — schema history.
 - `src/services/` — client-side crypto, sharing, backup, and API client.

@@ -4,9 +4,16 @@ export const MODE_KEYS: readonly ModeKey[] = ['transfem', 'transmasc'];
 export type RecordKind = 'events' | 'labResults' | 'doseTemplates';
 export const RECORD_KINDS: readonly RecordKind[] = ['events', 'labResults', 'doseTemplates'];
 
+/**
+ * Per-device lists that are never exported or synced but still go through the
+ * read-merge-write persist path, so their deletions need tombstones too.
+ */
+export type LocalRecordKind = 'quickDoses' | 'supplies';
+export type TombstoneKind = RecordKind | LocalRecordKind;
+
 /** id -> epoch ms the record was deleted. */
 export type TombstoneMap = Record<string, number>;
-export type Tombstones = Record<RecordKind, TombstoneMap>;
+export type Tombstones = Record<RecordKind, TombstoneMap> & Partial<Record<LocalRecordKind, TombstoneMap>>;
 
 export interface ModeBlock {
     events: any[];

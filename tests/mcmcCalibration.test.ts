@@ -8,7 +8,8 @@ import {
     computeCalibration,
     interpolateConcentration_E2,
     runSimulation,
-} from '../logic';
+} from '../src/domain';
+import { fitCalibration } from '../src/domain/calibration';
 import { e2RouteCurves } from '../src/domain/calibration/routeCurves';
 import { splitRHat } from '../src/domain/calibration/mcmc';
 import { BW, NOW_H, lab, regimen } from './helpers';
@@ -137,6 +138,27 @@ describe('Personal PK (MCMC) calibration', () => {
         const between = MIXED_TIMES[1] + 30;
         expect(late.factorFn(between)).toBeCloseTo(early.factorFn(between), 2);
     }, 120000);
+
+    it('keeps the fitted clearance segment unchanged when later labs enable absorption fitting', () => {
+        const start = NOW_H - 714;
+        const log = regimen(Route.injection, Ester.EV, 4, 168, 1, start);
+        const sim = runSimulation(log, BW)!;
+        const times = [12, 72, 152, 196, 240, 290].map(h => start + h);
+        const labs = personLabs(log, times, { kMul: 1.6 });
+        const early = fitCalibration(sim, log, BW, labs.slice(0, 3), 'mcmc', 'forward');
+        const late = fitCalibration(sim, log, BW, labs, 'mcmc', 'forward');
+        expect(late.calibration.n).toBe(6);
+        const before = early.projectE2!(sim, log);
+        const after = late.projectE2!(sim, log);
+        const end = after.timeH.findIndex(t => t >= times[3]);
+        expect(after.timeH.slice(0, end)).toEqual(before.timeH.slice(0, end));
+        expect(after.samples.slice(0, end)).toEqual(before.samples.slice(0, end));
+        for (const t of [times[2], times[2] + 12, times[3] - 0.01]) {
+            expect(after.atTime(t)).toBeCloseTo(before.atTime(t)!, 9);
+            expect(late.calibration.factorFn(t)).toBe(early.calibration.factorFn(t));
+            expect(late.calibration.factorSdFn!(t)).toBe(early.calibration.factorSdFn!(t));
+        }
+    });
 
     it('is deterministic and draws a band', () => {
         const labs = personLabs(injections, MIXED_TIMES.slice(2, 6), { route: { [Route.injection]: 1.4 } });

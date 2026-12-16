@@ -8,7 +8,7 @@ import {
     computeCalibration,
     interpolateConcentration_E2,
     runSimulation,
-} from '../logic';
+} from '../src/domain';
 import { detectRegimens, forecastCurrent, type ForecastInput } from '../src/utils/regimen';
 import { BW, NOW_H, lab, regimen } from './helpers';
 

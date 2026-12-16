@@ -3,7 +3,7 @@ import { Plus, Close } from '../icons';
 import { v4 as uuidv4 } from 'uuid';
 import { useTranslation } from '../../contexts/LanguageContext';
 import { useDialog } from '../../contexts/DialogContext';
-import { Route, Ester } from '../../../logic';
+import { Route, Ester } from '../../domain';
 
 export interface QuickDose {
     id: string;

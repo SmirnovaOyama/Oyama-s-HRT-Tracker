@@ -1,10 +1,12 @@
 export type {
+    LocalRecordKind,
     MergeResult,
     MergeStats,
     ModeBlock,
     ModeKey,
     RecordKind,
     SyncState,
+    TombstoneKind,
     TombstoneMap,
     Tombstones,
 } from './types';

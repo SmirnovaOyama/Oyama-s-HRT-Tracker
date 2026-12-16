@@ -13,7 +13,7 @@ import {
     labDoseContext,
     labInModelUnit,
     rawModelAtLab,
-} from '../../logic';
+} from '../domain';
 import { Lang } from '../i18n/translations';
 import { formatDate, formatTime } from '../utils/helpers';
 import LabResultForm from '../components/LabResultForm';
@@ -29,6 +29,7 @@ import { AddCancelLabel, SwapLabel } from '../components/StableLabel';
 import { CopyTick } from '../components/Tick';
 import { scrollParent } from '../utils/scrollParent';
 import { inertWhen } from '../utils/inert';
+import { useUpdateHeld } from '../utils/swUpdate';
 import { useNavHeldAway } from '../components/BottomNav';
 
 interface LabProps {
@@ -64,6 +65,10 @@ const Lab: React.FC<LabProps> = ({
     lang,
 }) => {
     const [editingLabId, setEditingLabId] = useState<string | null>(null);
+    // A result being written isn't cut short by the update screen, and the
+    // phone's bar steps aside so its Save isn't under it.
+    useUpdateHeld(isQuickAddLabOpen || editingLabId !== null);
+    useNavHeldAway(isQuickAddLabOpen || editingLabId !== null);
     const rootRef = useRef<HTMLDivElement>(null);
     // The phone's bottom bar steps aside while a result is being entered or
     // changed, so the form's Save isn't under it.

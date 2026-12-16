@@ -1,7 +1,7 @@
 # Cloudflare Workers
 
-> **Production: deploy the `v1.5.3` release tag.** Do not deploy `main`; it is
-> not a release.
+> **Production: deploy the `v1.6.0` release tag.** Do not deploy `main`; it is
+> not a release and may contain unreleased post-1.6.0 changes.
 
 This is the serverless deployment: the web app is served by a Cloudflare
 Worker, accounts and metadata live in D1, and avatars live in R2. You do not
@@ -41,10 +41,11 @@ Copy the `database_id` it prints into the `[[d1_databases]]` block of
 `wrangler.toml`, replacing the maintainer's ID. **Keep the name
 `hrt-tracker-prod`**: the npm migration scripts pass that name explicitly.
 
-The repository ships 20 migrations (`migrations/0000` through `0019`). They
-create the account, session, backup, share, invitation, rate-limit, pairing,
-F2F, community-vote, storage-budget, memorial-account, donation, Trocador, and
-WebAuthn-challenge tables. Do not create tables by hand.
+The repository ships 21 migrations (`migrations/0000` through `0020`). They
+create and extend the account, session, backup, share, invitation, rate-limit,
+pairing, F2F, community-vote, storage-budget, memorial-account, donation,
+Trocador, WebAuthn-challenge, and HRT post-quantum device tables. Do not create
+tables by hand.
 
 ## 3. Create the avatar bucket
 
@@ -154,7 +155,7 @@ bucket.
 
 ```bash
 git fetch --tags
-git checkout v1.5.3        # replace with the new release tag
+git checkout v1.6.0        # replace with the new release tag
 npm install
 npm run wrangler:migrate:remote
 npm run build

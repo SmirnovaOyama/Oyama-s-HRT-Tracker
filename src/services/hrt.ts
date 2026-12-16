@@ -17,6 +17,7 @@ export interface HrtRequest {
     expiresAt: number;
     approvedAt: number | null;
     deniedAt: number | null;
+    pqKeyFingerprint?: string | null;
 }
 
 export interface HrtDevice {
@@ -27,6 +28,8 @@ export interface HrtDevice {
     lastSeenAt: number | null;
     expiresAt: number;
     revokedAt: number | null;
+    authScheme?: 'p256' | 'p256+ml-dsa-65' | string;
+    pqKeyFingerprint?: string | null;
 }
 
 export interface HrtTrustedIp {
@@ -55,8 +58,18 @@ export const hrtService = {
     status: (token: string) => apiRequest<HrtStatus>(token, '/api/hrt/status'),
     requests: async (token: string) =>
         (await apiRequest<{ requests: HrtRequest[] }>(token, '/api/hrt/requests')).requests,
-    approve: (token: string, id: string, code: string) =>
-        apiRequest<{ ok: true }>(token, `/api/hrt/requests/${id}/approve`, { body: { code } }),
+    approve: (token: string, id: string, code: string, password: string, reauthCode = '') =>
+        apiRequest<{ ok: true }>(token, `/api/hrt/requests/${id}/approve`, {
+            body: {
+                code,
+                password,
+                ...(reauthCode.trim()
+                    ? /^\d{6}$/.test(reauthCode.trim())
+                        ? { totp_code: reauthCode.trim() }
+                        : { backup_code: reauthCode.trim() }
+                    : {}),
+            },
+        }),
     deny: (token: string, id: string) => apiRequest<{ ok: true }>(token, `/api/hrt/requests/${id}/deny`, { body: {} }),
     devices: async (token: string) => (await apiRequest<{ devices: HrtDevice[] }>(token, '/api/hrt/devices')).devices,
     revoke: (token: string, id: string) =>

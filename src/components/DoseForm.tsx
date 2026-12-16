@@ -2,7 +2,6 @@ import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { v4 as uuidv4 } from 'uuid';
 import { useTranslation } from '../contexts/LanguageContext';
 import { useDialog } from '../contexts/DialogContext';
-import CustomSelect from './CustomSelect';
 import DateTimePicker from './DateTimePicker';
 import {
     Route,
@@ -18,8 +17,8 @@ import {
     isKnownEster,
     sublingualThetaFromHold as thetaFromHold,
     sublingualHoldFromTheta as holdFromTheta,
-} from '../../logic';
-import { Save, Trash, Info, Bookmark, BookmarkPlus, Close, Check, Warning, External } from './icons';
+} from '../domain';
+import { Info, BookmarkPlus, Close, Check, External, Busy, Clock } from './icons';
 import { DoseAdvisoryLine } from './DoseAdvisory';
 import { LOCALE_MAP } from '../utils/helpers';
 import { doseOf, drugLabel, productNames } from '../utils/regimenText';
@@ -31,14 +30,12 @@ import PatchFields from './dose_form/PatchFields';
 import QuickDoseButtons, { QuickDose } from './dose_form/QuickDoseButtons';
 import { useHRTMode } from '../contexts/HRTModeContext';
 
-import { useEscapeLayer, SelectChevron } from './CustomSelect';
+import CustomSelect, { SelectChevron } from './CustomSelect';
+import { headerAction, headerActionAccent } from './PageHeader';
 import GuideFold from './dose_form/GuideFold';
 import Tick from './Tick';
 import { cleanDoseMG } from '../utils/cleanDose';
 import { inertWhen } from '../utils/inert';
-import { WaitMark } from './Waiting';
-import { DOSE_GUIDE_CONFIG, LEVEL_BADGE_STYLES, formatGuideNumber, type DoseLevelKey } from '../data/doseGuide';
-import LevelRail from './LevelRail';
 
 export interface DoseTemplate {
     id: string;
@@ -49,6 +46,35 @@ export interface DoseTemplate {
     extras: Partial<Record<ExtraKey, number>>;
     createdAt: number;
 }
+
+type DoseLevelKey = 'low' | 'medium' | 'high' | 'very_high' | 'above';
+
+type DoseGuideConfig = {
+    unitKey: 'mg_day' | 'ug_day' | 'mg_week';
+    thresholds: [number, number, number, number];
+    requiresRate?: boolean;
+};
+
+const DOSE_GUIDE_CONFIG: Partial<Record<Route, DoseGuideConfig>> = {
+    [Route.oral]: { unitKey: 'mg_day', thresholds: [2, 4, 8, 12] },
+    [Route.sublingual]: { unitKey: 'mg_day', thresholds: [1, 2, 4, 6] },
+    [Route.patchApply]: { unitKey: 'ug_day', thresholds: [100, 200, 400, 600], requiresRate: true },
+    [Route.gel]: { unitKey: 'mg_day', thresholds: [1.5, 3, 6, 9] },
+};
+
+const LEVEL_BADGE_STYLES: Record<DoseLevelKey, string> = {
+    low: 'text-[var(--status-positive)]',
+    medium: 'text-[var(--status-info)]',
+    high: 'text-[var(--warning)]',
+    very_high: 'text-[var(--danger)]',
+    above: 'text-[var(--danger)]',
+};
+
+const formatGuideNumber = (val: number) => {
+    if (Number.isInteger(val)) return val.toString();
+    const rounded = val < 1 ? val.toFixed(2) : val.toFixed(1);
+    return rounded.replace(/\.0+$/, '').replace(/(\.\d*?)0+$/, '$1');
+};
 
 interface DoseFormProps {
     eventToEdit: DoseEvent | null;
@@ -66,6 +92,9 @@ interface DoseFormProps {
     /** Existing doses: a new dose starts on the route and drug of the last
      *  one, and recent use shows whether it is already running high. */
     events?: DoseEvent[];
+    /** Asked under the time, as the journal asks what hangs on when a dose
+     *  was taken there: History's batch add. */
+    afterTime?: React.ReactNode;
     /** A new dose that starts already chosen: a medicine page's Log, with
      *  the route and the amount it showed. */
     prefill?: Pick<DoseTemplate, 'route' | 'ester' | 'doseMG' | 'extras'> | null;
@@ -88,11 +117,12 @@ const ROUTE_MENU_ORDER = [
     Route.patchApply,
     Route.patchRemove,
 ];
+// Testosterone's own routes, which only the transmasc model knows: the
+// estradiol menu leaves them out (its injection covers a subcutaneous shot).
+const TESTOSTERONE_ONLY_ROUTES: Route[] = [Route.nasal, Route.sc, Route.pellet];
 const menuRoutes = (isTransmasc: boolean): Route[] => {
     const all = [...ROUTE_MENU_ORDER, ...Object.values(Route).filter(r => !ROUTE_MENU_ORDER.includes(r))];
-    // The testosterone-only routes (nasal spray, subcutaneous, pellet) have no
-    // drug to offer in feminizing mode.
-    if (!isTransmasc) return all.filter(r => r !== Route.nasal && r !== Route.sc && r !== Route.pellet);
+    if (!isTransmasc) return all.filter(r => !TESTOSTERONE_ONLY_ROUTES.includes(r));
     // Transmasc: no oral/sublingual; no patches (T patches are uncommon and
     // not realistically modeled with the current µg/day scheme).
     return all.filter(
@@ -114,6 +144,7 @@ const DoseForm: React.FC<DoseFormProps> = ({
     onAddQuickDose,
     onDeleteQuickDose,
     events = [],
+    afterTime,
     prefill = null,
 }) => {
     const { t, lang } = useTranslation();
@@ -130,19 +161,8 @@ const DoseForm: React.FC<DoseFormProps> = ({
         setIsDatePickerOpen(false);
     };
     const isInitializingRef = useRef(false);
-    const [showTemplateMenu, setShowTemplateMenu] = useState(false);
     const [showSaveTemplateInput, setShowSaveTemplateInput] = useState(false);
     const [templateName, setTemplateName] = useState('');
-    // Likewise for the template menu: closing it, by Escape, by choosing a
-    // row or by deleting one (the dialog hands focus back to the row's delete
-    // button first), takes focus from the row to the Load Template button.
-    const templateMenuRef = useRef<HTMLDivElement>(null);
-    const loadTemplateButtonRef = useRef<HTMLButtonElement>(null);
-    const closeTemplateMenu = () => {
-        if (templateMenuRef.current?.contains(document.activeElement)) loadTemplateButtonRef.current?.focus();
-        setShowTemplateMenu(false);
-    };
-    useEscapeLayer(closeTemplateMenu, showTemplateMenu);
     // The name field and the bookmark button take turns in one spot, and the
     // hidden one is inert, so focus moves across with each swap instead of
     // being dropped on the page.
@@ -157,6 +177,10 @@ const DoseForm: React.FC<DoseFormProps> = ({
 
     // Form State
     const [dateStr, setDateStr] = useState('');
+    // A new dose starts at "Now", as the journal's do: it is taken the moment
+    // it is saved, however long the form stood open. Choosing a time in the
+    // picker, or editing a dose, gives it that time instead.
+    const [atNow, setAtNow] = useState(!eventToEdit);
     const { isTransmasc } = useHRTMode();
     const [route, setRoute] = useState<Route>(Route.injection);
     const [ester, setEster] = useState<Ester>(isTransmasc ? Ester.TC : Ester.EV);
@@ -484,7 +508,6 @@ const DoseForm: React.FC<DoseFormProps> = ({
 
     const handleLoadTemplate = (template: DoseTemplate) => {
         fillFrom(template, true);
-        setShowTemplateMenu(false);
         setTemplateTick('loaded');
     };
 
@@ -501,7 +524,7 @@ const DoseForm: React.FC<DoseFormProps> = ({
             isSavingRef.current = false;
             setIsSaving(false);
         };
-        let timeH = new Date(dateStr).getTime() / 3600000;
+        let timeH = atNow ? Date.now() / 3600000 : new Date(dateStr).getTime() / 3600000;
         if (isNaN(timeH)) {
             timeH = new Date().getTime() / 3600000;
         }
@@ -676,7 +699,7 @@ const DoseForm: React.FC<DoseFormProps> = ({
 
     // Recent-use heads-up, based on doses already logged (not the still-unsaved
     // value being typed here). Covers CPA and injections too, which the static
-    // per-dose guide above doesn't — see getDoseAdvisory in logic.ts.
+    // per-dose guide above doesn't — see getDoseAdvisory in src/domain.
     const doseAdvisory = useMemo(() => getDoseAdvisory(events), [events]);
 
     const guideUnitLabel = doseGuide?.config ? t(`dose.guide.unit.${doseGuide.config.unitKey}`) : '';
@@ -684,15 +707,6 @@ const DoseForm: React.FC<DoseFormProps> = ({
         ? `${doseGuide.config.thresholds.map(threshold => `≤ ${formatGuideNumber(threshold)}`).join(', ')} ${guideUnitLabel}`
         : '';
     const guideBadgeClass = doseGuide?.level ? LEVEL_BADGE_STYLES[doseGuide.level] : '';
-    // A choice of a few, as Oyama Journal's form offers routes: a row of
-    // chips, the chosen one in the accent's wash.
-    const chip = (active: boolean) =>
-        `chip ${active ? 'bg-[var(--accent-subtle)] text-[var(--accent-ink)]' : 'chip-static text-[var(--text-muted)] hover:text-[var(--text)]'}`;
-    const nowLocal = () => {
-        const now = new Date();
-        return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
-    };
-
     // The record a delete confirm is about, as its row reads: what, how much,
     // and how and when it was taken. With a dozen identical CPA rows the
     // time is what tells them apart.
@@ -730,104 +744,68 @@ const DoseForm: React.FC<DoseFormProps> = ({
             window.open(url, '_blank', 'noopener,noreferrer');
         });
     };
-    const renderLoadTemplateControl = () => {
-        // Hidden rather than greyed out while there is nothing to load: a dead
-        // button gave no hint why. It appears once the bookmark button in the
-        // footer has saved a first template.
+    // Saved doses as chips at the top of the form, as the journal offers what
+    // was logged lately: one tap fills the form in, all of them in sight and
+    // nothing unfolding over the page. Each has its own × to forget it.
+    const renderTemplateChips = () => {
         if (eventToEdit || templates.length === 0) return null;
-
         return (
-            <div className="relative">
-                <button
-                    ref={loadTemplateButtonRef}
-                    type="button"
-                    onClick={() => setShowTemplateMenu(!showTemplateMenu)}
-                    aria-expanded={showTemplateMenu}
-                    className="px-2 py-1 text-xs font-medium rounded flex items-center gap-1 text-[var(--accent-ink)] hover:bg-[var(--accent-subtle)] dark:hover:bg-[var(--accent-subtle)]/20"
-                    title={t('template.load_title')}
-                >
-                    {/* The bookmark gives way to the tick for a moment once a
-                        template is loaded, the swap CopyTick makes for Copy. */}
-                    <span className="inline-grid shrink-0 place-items-center" aria-hidden="true">
-                        <Bookmark
-                            size={14}
-                            data-hidden={templateTick === 'loaded'}
-                            className="copy-glyph col-start-1 row-start-1"
-                        />
-                        <Tick
-                            on={templateTick === 'loaded'}
-                            size={14}
-                            tone="current"
-                            className="col-start-1 row-start-1"
-                        />
+            <div className="flex flex-wrap gap-2" role="group" aria-label={t('template.load_title')}>
+                {templates.map((template: DoseTemplate) => (
+                    <span key={template.id} className="chip chip-static gap-0.5 !pe-1 text-[var(--text)]">
+                        <button
+                            type="button"
+                            onClick={() => handleLoadTemplate(template)}
+                            className="max-w-[14rem] truncate text-start"
+                            title={template.name}
+                        >
+                            {template.name}
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() =>
+                                showDialog('confirm', template.name, () => onDeleteTemplate(template.id), {
+                                    danger: true,
+                                    title: t('template.delete_confirm'),
+                                    confirmLabel: t('btn.delete'),
+                                })
+                            }
+                            className="grid size-6 shrink-0 place-items-center rounded-full text-[var(--text-muted)] hover:text-[var(--danger)]"
+                            aria-label={`${t('btn.delete')} ${template.name}`}
+                        >
+                            <Close size={13} />
+                        </button>
                     </span>
-                    <span>{t('template.load_title')}</span>
-                </button>
-                {showTemplateMenu && (
-                    <div
-                        ref={templateMenuRef}
-                        className="absolute right-0 top-full mt-1 bg-[var(--field)] rounded-xl border-(length:--hairline) border-[var(--border)] w-64 max-h-64 overflow-y-auto z-50"
-                    >
-                        <div className="py-1">
-                            {templates.map((template: DoseTemplate) => (
-                                <div
-                                    key={template.id}
-                                    className="group flex items-center justify-between px-3 py-2.5 hover:bg-[var(--surface-hover)] border-b-(length:--hairline) border-[var(--border)] last:border-b-0"
-                                >
-                                    <button
-                                        type="button"
-                                        onClick={() => {
-                                            handleLoadTemplate(template);
-                                            closeTemplateMenu();
-                                        }}
-                                        className="flex-1 text-left"
-                                    >
-                                        <div className="whitespace-pre-line text-sm font-medium text-[var(--text)]">
-                                            {template.name.replaceAll(' · ', '\n')}
-                                        </div>
-                                        <div className="mt-0.5 text-xs text-[var(--text-muted)]">
-                                            <span className="block">{t(`route.${template.route}`)}</span>
-                                            <span className="block">
-                                                {template.extras[ExtraKey.releaseRateUGPerDay]
-                                                    ? `${template.extras[ExtraKey.releaseRateUGPerDay]} µg/d`
-                                                    : `${trimDose(template.doseMG)} mg`}
-                                            </span>
-                                        </div>
-                                    </button>
-                                    <button
-                                        type="button"
-                                        onClick={e => {
-                                            e.stopPropagation();
-                                            showDialog(
-                                                'confirm',
-                                                template.name,
-                                                () => {
-                                                    closeTemplateMenu();
-                                                    onDeleteTemplate(template.id);
-                                                },
-                                                {
-                                                    danger: true,
-                                                    title: t('template.delete_confirm'),
-                                                    confirmLabel: t('btn.delete'),
-                                                },
-                                            );
-                                        }}
-                                        // Shown on hover where there is one; at rest, muted, on a
-                                        // touch screen, where it used to take taps unseen.
-                                        className="tap-target opacity-0 group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100 p-1.5 text-[var(--text-muted)] hover:text-[var(--danger)] rounded shrink-0"
-                                        title={t('btn.delete')}
-                                        aria-label={`${t('btn.delete')} ${template.name}`}
-                                    >
-                                        <Trash size={13} />
-                                    </button>
-                                </div>
-                            ))}
-                        </div>
-                    </div>
-                )}
+                ))}
             </div>
         );
     };
+
+    /** The time a dose was taken, as the journal writes it: "Now" while it is. */
+    const whenText = () => {
+        if (atNow) return t('time.now');
+        if (!dateStr) return '—';
+        return new Date(dateStr).toLocaleString(LOCALE_MAP[lang] || 'en-US', {
+            month: 'short',
+            day: 'numeric',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: false,
+        });
+    };
+
+    /** A choice among a few short options, as the journal makes it: a chip. */
+    const chip = (active: boolean) => `chip ${active ? 'chip-on' : 'chip-static'}`;
+    // The routes as chips: by their short names (the plan's), the patch once.
+    const routeChips = availableRoutes.filter(r => r !== Route.patchRemove);
+    const routeName = (r: Route) => {
+        const key = `regimen.route.${r}`;
+        const short = t(key);
+        return short === key ? t(`route.${r}`) : short;
+    };
+    const isPatch = route === Route.patchApply || route === Route.patchRemove;
+    const label = 'block text-xs font-medium text-[var(--text-muted)] mb-1.5';
 
     // A real form, so Enter in a field (or Go on a phone keyboard) saves.
     // noValidate: the browser's own bubbles would block a save over a step
@@ -851,7 +829,6 @@ const DoseForm: React.FC<DoseFormProps> = ({
                         {eventToEdit ? t('modal.dose.edit_title') : t('modal.dose.add_title')}
                     </h3>
                     <div className="flex gap-2 items-center">
-                        {renderLoadTemplateControl()}
                         <button
                             type="button"
                             onClick={onCancel}
@@ -864,121 +841,71 @@ const DoseForm: React.FC<DoseFormProps> = ({
                 </div>
             )}
 
-            {/* Inline Header (Simpler) */}
-            {isInline && !hideHeader && (
-                <div className="pb-4 border-b-(length:--hairline) border-[var(--border)] flex justify-between items-center">
-                    <span className="text-xs font-semibold text-[var(--text-muted)]">{t('timeline.add_title')}</span>
-                    {renderLoadTemplateControl()}
-                </div>
-            )}
-
             <div
                 className={`space-y-4 flex-1 ${!isInline ? 'overflow-y-auto px-6 pb-4' : hideHeader ? 'pb-2' : 'pb-4'}`}
             >
-                {/* Time */}
-                <div ref={timeRowRef}>
-                    <div className="flex items-center gap-2 border-b-(length:--hairline) border-[var(--border)]">
-                        <button
-                            ref={timeButtonRef}
-                            type="button"
-                            onClick={() => setIsDatePickerOpen(v => !v)}
-                            className="min-w-0 flex-1 flex items-center justify-between py-[18px] text-start"
-                        >
-                            <span className="text-sm text-[var(--text)]">{t('field.time')}</span>
-                            <div className="flex items-center gap-1.5 text-[var(--text-muted)]">
-                                <span className="text-sm tabular-nums">
-                                    {dateStr
-                                        ? new Date(dateStr).toLocaleString(LOCALE_MAP[lang] || 'en-US', {
-                                              month: 'short',
-                                              day: 'numeric',
-                                              year: 'numeric',
-                                              hour: '2-digit',
-                                              minute: '2-digit',
-                                              hour12: false,
-                                          })
-                                        : '—'}
-                                </span>
-                                <SelectChevron open={isDatePickerOpen} />
-                            </div>
-                        </button>
-                        {/* Now, in one tap, as the journal's form has it. */}
-                        <button
-                            type="button"
-                            onClick={() => setDateStr(nowLocal())}
-                            className="shrink-0 inline-flex h-8 items-center px-2.5 text-sm font-medium rounded-full text-[var(--accent-ink)] hover:bg-[var(--accent-subtle)]"
-                        >
-                            {t('dose.now')}
-                        </button>
-                    </div>
-                    <DateTimePicker
-                        isOpen={isDatePickerOpen}
-                        inline
-                        onClose={closeDatePicker}
-                        onConfirm={date => {
-                            const iso = new Date(date.getTime() - date.getTimezoneOffset() * 60000)
-                                .toISOString()
-                                .slice(0, 16);
-                            setDateStr(iso);
-                        }}
-                        initialDate={dateStr ? new Date(dateStr) : new Date()}
-                        mode="datetime"
-                        title={t('field.time')}
-                    />
-                </div>
+                {renderTemplateChips()}
 
-                {/* Route: a row of chips, as the journal sets its routes. */}
+                {/* How: the routes as chips, as the journal's are, each by its
+                    short name. The journal keeps chips to a few short words;
+                    so the patch is one chip, and whether it goes on or comes
+                    off is asked under it. */}
                 <div>
-                    <span className="field-label block mb-2">{t('field.route')}</span>
+                    <span className={label}>{t('field.route')}</span>
                     <div className="flex flex-wrap gap-2" role="group" aria-label={t('field.route')}>
-                        {availableRoutes.map(r => (
-                            <button
-                                key={r}
-                                type="button"
-                                className={chip(route === r)}
-                                aria-pressed={route === r}
-                                onClick={() => setRoute(r)}
+                        {routeChips.map(r => {
+                            const on = r === Route.patchApply ? isPatch : route === r;
+                            return (
+                                <button
+                                    type="button"
+                                    key={r}
+                                    className={chip(on)}
+                                    aria-pressed={on}
+                                    onClick={() => {
+                                        if (!on) setRoute(r);
+                                    }}
+                                >
+                                    {routeName(r)}
+                                </button>
+                            );
+                        })}
+                    </div>
+                    {isPatch && availableRoutes.includes(Route.patchRemove) && (
+                        <div className="mt-2.5">
+                            {/* Putting it on or taking it off, as two chips under
+                                the patch's, the way every short choice here is. */}
+                            <div
+                                className="flex flex-wrap gap-2"
+                                role="group"
+                                aria-label={t('regimen.route.patchApply')}
                             >
-                                {t(`regimen.route.${r}`) !== `regimen.route.${r}`
-                                    ? t(`regimen.route.${r}`)
-                                    : t(`route.${r}`)}
-                            </button>
-                        ))}
-                    </div>
+                                {[Route.patchApply, Route.patchRemove].map(r => (
+                                    <button
+                                        type="button"
+                                        key={r}
+                                        className={chip(route === r)}
+                                        aria-pressed={route === r}
+                                        onClick={() => setRoute(r)}
+                                    >
+                                        {t(`route.${r}`)}
+                                    </button>
+                                ))}
+                            </div>
+                            {route === Route.patchRemove && (
+                                <p className="mt-2 text-xs text-[var(--text-muted)]">{t('patch.remove_hint')}</p>
+                            )}
+                        </div>
+                    )}
                 </div>
-
-                {route === Route.patchRemove && (
-                    <div className="text-xs text-[var(--text-muted)] bg-[var(--surface-hover)] p-3 rounded-[var(--radius-md)]">
-                        {t('patch.remove_hint')}
-                    </div>
-                )}
 
                 {route !== Route.patchRemove && (
                     <>
-                        {/* Ester Selection */}
-                        {availableEsters.length > 1 && availableEsters.length <= 4 && (
-                            <div>
-                                <span className="field-label block mb-2">{t('field.ester')}</span>
-                                <div className="flex flex-wrap gap-2" role="group" aria-label={t('field.ester')}>
-                                    {availableEsters.map(e => (
-                                        <button
-                                            key={e}
-                                            type="button"
-                                            className={chip(ester === e)}
-                                            aria-pressed={ester === e}
-                                            onClick={() => setEster(e)}
-                                        >
-                                            {drugLabel(e, t)}
-                                        </button>
-                                    ))}
-                                </div>
-                                {productNames(route, ester, t) && (
-                                    <p className="mt-2 text-xs text-[var(--text-muted)]">
-                                        {productNames(route, ester, t)}
-                                    </p>
-                                )}
-                            </div>
-                        )}
-                        {availableEsters.length > 4 && (
+                        {/* What: the compounds are too many and too long for chips
+                            (seven for an injection), so they are a list, as the
+                            journal puts any longer choice: the line shows the
+                            one chosen and unfolds the rest in place, each with
+                            what it is sold as. */}
+                        {availableEsters.length > 1 && (
                             <CustomSelect
                                 label={t('field.ester')}
                                 value={ester}
@@ -1093,11 +1020,7 @@ const DoseForm: React.FC<DoseFormProps> = ({
                             <div className="mt-3 border-t-(length:--hairline) border-[var(--border)] pt-3">
                                 {/* The safety warning stays in view; the rest folds. */}
                                 <GuideFold
-                                    icon={
-                                        <span className="icon-line text-sm">
-                                            <Warning className="w-4 h-4 text-[var(--warning)]" />
-                                        </span>
-                                    }
+                                    icon={null}
                                     heading={
                                         <span className="text-sm font-semibold text-[var(--text)]">
                                             {t('inj.guide.title')}
@@ -1111,7 +1034,7 @@ const DoseForm: React.FC<DoseFormProps> = ({
                                 >
                                     <div className="pt-3 space-y-3">
                                         {/* Usage & Dosage */}
-                                        <div className="space-y-1.5 pl-6">
+                                        <div className="space-y-1.5">
                                             <p className="text-sm text-[var(--text-muted)]">
                                                 {t('inj.guide.route_methods')}
                                             </p>
@@ -1143,7 +1066,7 @@ const DoseForm: React.FC<DoseFormProps> = ({
                                         </div>
 
                                         {/* Precautions */}
-                                        <div className="pl-6 space-y-1">
+                                        <div className="space-y-1">
                                             <p className="text-sm font-semibold text-[var(--text)]">
                                                 {t('inj.guide.notes_title')}
                                             </p>
@@ -1228,59 +1151,37 @@ const DoseForm: React.FC<DoseFormProps> = ({
                             "enter a dose" and bare thresholds on every new form. */}
                         {doseGuide &&
                             (doseGuide.value !== null || (doseGuide.showRateHint && parseFloat(rawDose) > 0)) && (
-                                <div className="mt-2 pt-2 border-t-(length:--hairline) border-[var(--border)]">
-                                    {/* Where the amount falls, on the rail the journal reads
-                                        a dose off: the medium step in the accent, the amount
-                                        its one tall tick, its level flown above it. */}
-                                    {doseGuide.value !== null && doseGuide.level && (
-                                        <div className="mb-3">
-                                            <LevelRail
-                                                value={doseGuide.value}
-                                                band={{
-                                                    low: doseGuide.config.thresholds[0],
-                                                    high: doseGuide.config.thresholds[1],
-                                                }}
-                                                domain={[
-                                                    doseGuide.config.thresholds[0] / 4,
-                                                    doseGuide.config.thresholds[3] * 1.6,
-                                                ]}
-                                                label={t(`dose.guide.level.${doseGuide.level}`)}
-                                                tone={LEVEL_BADGE_STYLES[doseGuide.level]}
-                                            />
-                                        </div>
-                                    )}
-                                    <div className="flex gap-2">
-                                        <span className="icon-line text-xs">
-                                            <Info className="w-3.5 h-3.5 text-[var(--text-muted)]" />
-                                        </span>
-                                        <div className="space-y-0.5 min-w-0">
-                                            <div className="flex items-center gap-2">
-                                                <span className="text-xs font-semibold text-[var(--text)]">
-                                                    {t('dose.guide.title')}
+                                <div className="mt-2 pt-2 border-t-(length:--hairline) border-[var(--border)] flex gap-2">
+                                    <span className="icon-line text-xs">
+                                        <Info className="w-3.5 h-3.5 text-[var(--text-muted)]" />
+                                    </span>
+                                    <div className="space-y-0.5 min-w-0">
+                                        <div className="flex items-center gap-2">
+                                            <span className="text-xs font-semibold text-[var(--text)]">
+                                                {t('dose.guide.title')}
+                                            </span>
+                                            {doseGuide.level && (
+                                                <span className={`text-xs font-medium ${guideBadgeClass}`}>
+                                                    {t(`dose.guide.level.${doseGuide.level}`)}
                                                 </span>
-                                                {doseGuide.level && (
-                                                    <span className={`text-xs font-medium ${guideBadgeClass}`}>
-                                                        {t(`dose.guide.level.${doseGuide.level}`)}
-                                                    </span>
-                                                )}
-                                            </div>
-                                            <p className="text-xs text-[var(--text-muted)]">
-                                                {t('dose.guide.current')}:{' '}
-                                                {doseGuide.value !== null
-                                                    ? `${formatGuideNumber(doseGuide.value)} ${guideUnitLabel}`
-                                                    : t('dose.guide.current_blank')}
-                                            </p>
-                                            {guideRangeText && (
-                                                <p className="text-xs text-[var(--text-muted)] leading-snug">
-                                                    {t('dose.guide.reference')}: {guideRangeText}
-                                                </p>
-                                            )}
-                                            {doseGuide.showRateHint && (
-                                                <p className="text-xs text-[var(--warning)] leading-snug">
-                                                    {t('dose.guide.patch_rate_hint')}
-                                                </p>
                                             )}
                                         </div>
+                                        <p className="text-xs text-[var(--text-muted)]">
+                                            {t('dose.guide.current')}:{' '}
+                                            {doseGuide.value !== null
+                                                ? `${formatGuideNumber(doseGuide.value)} ${guideUnitLabel}`
+                                                : t('dose.guide.current_blank')}
+                                        </p>
+                                        {guideRangeText && (
+                                            <p className="text-xs text-[var(--text-muted)] leading-snug">
+                                                {t('dose.guide.reference')}: {guideRangeText}
+                                            </p>
+                                        )}
+                                        {doseGuide.showRateHint && (
+                                            <p className="text-xs text-[var(--warning)] leading-snug">
+                                                {t('dose.guide.patch_rate_hint')}
+                                            </p>
+                                        )}
                                     </div>
                                 </div>
                             )}
@@ -1293,18 +1194,47 @@ const DoseForm: React.FC<DoseFormProps> = ({
                         )}
                     </>
                 )}
+                {/* When: as the journal asks it, a line that says the time and
+                    unfolds the picker under it, after what was taken. What
+                    hangs on the time (History's batch add) is asked under it. */}
+                <div ref={timeRowRef}>
+                    <div className="flex items-center justify-between gap-3">
+                        <span className={`${label} !mb-0`}>{t('field.time')}</span>
+                        <button
+                            ref={timeButtonRef}
+                            type="button"
+                            onClick={() => setIsDatePickerOpen(v => !v)}
+                            aria-expanded={isDatePickerOpen}
+                            className={`${isDatePickerOpen ? headerActionAccent : headerAction} -me-2.5 tabular-nums`}
+                        >
+                            <Clock size={16} />
+                            {whenText()}
+                            <SelectChevron open={isDatePickerOpen} />
+                        </button>
+                    </div>
+                    <DateTimePicker
+                        isOpen={isDatePickerOpen}
+                        inline
+                        onClose={closeDatePicker}
+                        onConfirm={date => {
+                            const iso = new Date(date.getTime() - date.getTimezoneOffset() * 60000)
+                                .toISOString()
+                                .slice(0, 16);
+                            setDateStr(iso);
+                            setAtNow(false);
+                        }}
+                        initialDate={dateStr ? new Date(dateStr) : new Date()}
+                        mode="datetime"
+                        title={t('field.time')}
+                    />
+                    {afterTime}
+                </div>
             </div>
 
-            {/* Footer Buttons. On a phone the template controls and Save
-                share one row, Save taking the rest of it; on rows of their own
-                they put Save under the floating nav for an injection at
-                390x844. Save keeps a 12rem basis and doesn't shrink, so when
-                the template name field opens it drops to a full row below.
-                Cancel and Save (the edit form in the list) keep a row of their
-                own, where neither label has to wrap. */}
-            <div
-                className={`flex flex-wrap gap-x-2 gap-y-2 justify-between items-center shrink-0 border-t-(length:--hairline) border-[var(--border)] ${!isInline ? 'px-6 py-3' : hideHeader ? 'py-2' : 'py-3'}`}
-            >
+            {/* The buttons, as the journal's form ends: the one that saves, Cancel
+                beside it, and what else there is to do with this dose at the
+                far end (keep it as a template, delete it). */}
+            <div className={`flex flex-wrap items-center gap-x-3 gap-y-2 ${!isInline ? 'px-6 py-3' : 'pt-5'}`}>
                 {/* Says what the tick shows, for anyone who can't see it. */}
                 <span role="status" className="sr-only">
                     {templateTick === 'saved'
@@ -1313,7 +1243,13 @@ const DoseForm: React.FC<DoseFormProps> = ({
                           ? t('template.loaded')
                           : ''}
                 </span>
-                <div className="flex gap-2 items-center flex-wrap min-h-10">
+                <button type="submit" disabled={isSaving} className="btn-primary min-w-[5.5rem]">
+                    {isSaving ? <Busy size={16} className="animate-spin" /> : t('btn.save')}
+                </button>
+                <button type="button" onClick={onCancel} className="btn-secondary">
+                    {t('btn.cancel')}
+                </button>
+                <div className="ms-auto flex items-center">
                     {/* Template Save Section. Both halves clip, to collapse to
                         nothing in turn, so their buttons draw the focus ring
                         inside their own box, where it isn't cut off. */}
@@ -1374,10 +1310,7 @@ const DoseForm: React.FC<DoseFormProps> = ({
                             <button
                                 ref={templateButtonRef}
                                 type="button"
-                                onClick={() => {
-                                    setShowSaveTemplateInput(true);
-                                    setShowTemplateMenu(false);
-                                }}
+                                onClick={() => setShowSaveTemplateInput(true)}
                                 className="p-2 text-[var(--text-muted)] hover:text-[var(--accent-ink)] rounded flex items-center justify-center focus-inset"
                                 title={t('template.save_title')}
                                 aria-label={t('template.save_title')}
@@ -1394,13 +1327,12 @@ const DoseForm: React.FC<DoseFormProps> = ({
                         </div>
                     </div>
 
-                    {/* Delete Event (only when editing) */}
+                    {/* Delete, only when editing, in words as the journal has it. */}
                     {eventToEdit && (
                         <button
                             type="button"
                             onClick={() => {
                                 setShowSaveTemplateInput(false);
-                                setShowTemplateMenu(false);
                                 showDialog(
                                     'confirm',
                                     describeDose(eventToEdit),
@@ -1415,41 +1347,12 @@ const DoseForm: React.FC<DoseFormProps> = ({
                                     },
                                 );
                             }}
-                            className="p-2 text-[var(--text-muted)] hover:text-[var(--danger)] rounded flex items-center justify-center"
-                            title={t('btn.delete')}
-                            aria-label={t('btn.delete')}
+                            className="inline-flex h-9 items-center gap-1 rounded-full px-3 text-sm font-medium text-[var(--danger)] hover:bg-[var(--surface-hover)]"
                         >
-                            <Trash size={18} />
+                            <Close size={15} />
+                            {t('btn.delete')}
                         </button>
                     )}
-                </div>
-
-                <div
-                    className={`flex gap-2 ml-auto shrink-0 grow ${hideHeader ? 'basis-full' : 'basis-48'} sm:grow-0 sm:basis-auto justify-end`}
-                >
-                    {hideHeader && (
-                        <button
-                            type="button"
-                            onClick={onCancel}
-                            className="flex-1 sm:flex-none sm:min-w-[88px] flex items-center justify-center px-4 py-2 text-[var(--text-muted)] hover:bg-[var(--surface-hover)] rounded-md text-sm"
-                        >
-                            {t('btn.cancel')}
-                        </button>
-                    )}
-                    <button
-                        type="submit"
-                        disabled={isSaving}
-                        className="btn-primary flex-1 sm:flex-none sm:min-w-[88px]"
-                    >
-                        {isSaving ? (
-                            <WaitMark size={16} />
-                        ) : (
-                            <>
-                                <Save size={16} />
-                                <span>{t('btn.save')}</span>
-                            </>
-                        )}
-                    </button>
                 </div>
             </div>
         </form>

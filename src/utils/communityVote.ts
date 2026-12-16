@@ -1,4 +1,4 @@
-import { MIN_HRT_DAYS } from '../../communityVote';
+import { MIN_HRT_DAYS } from '../shared/communityVote';
 import { toDayKey } from './helpers';
 
 export type CommunityVotePromptState = 'hidden' | 'signin' | 'vote';

@@ -2,6 +2,7 @@ import { lazyWithRetry } from '../utils/lazyWithRetry';
 
 export const Plan = lazyWithRetry(() => import('../pages/Plan'), 'Plan');
 export const Forecast = lazyWithRetry(() => import('../pages/Forecast'), 'Forecast');
+export const PicturePage = lazyWithRetry(() => import('../pages/PicturePage'), 'PicturePage');
 export const Supplies = lazyWithRetry(() => import('../pages/Supplies'), 'Supplies');
 export const History = lazyWithRetry(() => import('../pages/History'), 'History');
 export const JournalStats = lazyWithRetry(() => import('../pages/JournalStats'), 'JournalStats');
@@ -12,6 +13,7 @@ export const Lab = lazyWithRetry(() => import('../pages/Lab'), 'Lab');
 export const CalibrationSettings = lazyWithRetry(() => import('../pages/CalibrationSettings'), 'CalibrationSettings');
 export const Settings = lazyWithRetry(() => import('../pages/Settings'), 'Settings');
 export const Account = lazyWithRetry(() => import('../pages/Account'), 'Account');
+export const StorageDiagnostics = lazyWithRetry(() => import('../pages/StorageDiagnostics'), 'StorageDiagnostics');
 export const Admin = lazyWithRetry(() => import('../pages/admin'), 'Admin');
 export const SessionsPage = lazyWithRetry(() => import('../pages/Sessions'), 'Sessions');
 export const HrtSecurityPage = lazyWithRetry(() => import('../pages/HrtSecurity'), 'HrtSecurity');
@@ -29,13 +31,11 @@ export const WeightSettings = lazyWithRetry(() => import('../pages/WeightSetting
 export const AgeSettings = lazyWithRetry(() => import('../pages/AgeSettings'), 'AgeSettings');
 export const ExportSettings = lazyWithRetry(() => import('../pages/ExportSettings'), 'ExportSettings');
 export const ImportSettings = lazyWithRetry(() => import('../pages/ImportSettings'), 'ImportSettings');
-export const TransparencySettings = lazyWithRetry(
-    () => import('../pages/TransparencySettings'),
-    'TransparencySettings',
-);
 export const Credits = lazyWithRetry(() => import('../pages/Credits'), 'Credits');
+export const Updates = lazyWithRetry(() => import('../pages/Updates'), 'Updates');
 export const CommunityVote = lazyWithRetry(() => import('../pages/CommunityVote'), 'CommunityVote');
 export const Disclaimer = lazyWithRetry(() => import('../pages/Disclaimer'), 'Disclaimer');
+export const HrtGuide = lazyWithRetry(() => import('../pages/HrtGuide'), 'HrtGuide');
 export const OpSec = lazyWithRetry(() => import('../pages/OpSec'), 'OpSec');
 export const PKDemos = lazyWithRetry(() => import('../pages/PKDemos'), 'PKDemos');
 export const ModelGuide = lazyWithRetry(() => import('../pages/ModelGuide'), 'ModelGuide');

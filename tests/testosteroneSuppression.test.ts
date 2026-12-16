@@ -7,7 +7,7 @@ import {
     interpolateConcentration_T,
     Route,
     runSimulation,
-} from '../logic';
+} from '../src/domain';
 import { BW, NOW_H, dose } from './helpers';
 
 describe('estradiol testosterone suppression factor (adjunct to antiandrogens)', () => {

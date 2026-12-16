@@ -7,9 +7,9 @@ to help.
 感谢你愿意为 **HRT Recorder Web** 出一份力。无论是报告问题、翻译、完善文档还是写代码，
 我们都非常欢迎；不会写代码也一样可以参与。
 
-By taking part you agree to follow our [Code of Conduct](./CODE_OF_CONDUCT.md).
+By taking part you agree to follow our [Code of Conduct](./.github/CODE_OF_CONDUCT.md).
 
-参与本项目即表示你同意遵守我们的[行为准则](./CODE_OF_CONDUCT.md)。
+参与本项目即表示你同意遵守我们的[行为准则](./.github/CODE_OF_CONDUCT.md)。
 
 ---
 
@@ -35,9 +35,9 @@ By taking part you agree to follow our [Code of Conduct](./CODE_OF_CONDUCT.md).
   **翻译**：见下方[翻译](#translations-翻译)一节。
 
 - **Report a security problem**: please do **not** open a public issue. Follow
-  [SECURITY.md](./SECURITY.md) instead.
+  [SECURITY.md](./.github/SECURITY.md) instead.
 
-  **报告安全问题**：请**不要**公开提交 issue，请按照 [SECURITY.md](./SECURITY.md) 私下报告。
+  **报告安全问题**：请**不要**公开提交 issue，请按照 [SECURITY.md](./.github/SECURITY.md) 私下报告。
 
 Please never paste real personal or medical data you would not want made public
 into an issue. Round numbers or made-up values are fine.
@@ -69,10 +69,10 @@ modelling work without a backend, because data stays in the browser.
 ### Frontend with the Worker API 前端加 Worker 后端
 
 Accounts, cloud backup, share links and avatars need the Cloudflare Worker in
-`worker.ts`. Run it locally with Wrangler, which emulates D1 and R2 on your
+`src/server/worker.ts`. Run it locally with Wrangler, which emulates D1 and R2 on your
 machine:
 
-账号、云备份、分享链接与头像需要 `worker.ts` 中的 Cloudflare Worker。可以用 Wrangler
+账号、云备份、分享链接与头像需要 `src/server/worker.ts` 中的 Cloudflare Worker。可以用 Wrangler
 在本地运行它，Wrangler 会在本机模拟 D1 与 R2：
 
 ```bash
@@ -125,23 +125,23 @@ npm run tauri:dev
 
 > **AI agents / AI 开发者:** start with [docs/AI-GUIDE.md](./docs/AI-GUIDE.md) for a structured module map, invariants, and verification commands. 请先阅读这份英文指南，其中包含结构化模块地图、约束与验证命令。
 
-| Path 路径                               | What it is 说明                                                                                                                                                                                                                                                                                                 |
-| --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `index.tsx`, `src/App.tsx`, `src/app/`  | Browser entry and provider composition; the app shell (navigation, data wiring, view switch) lives in `src/app/`. 入口与 Provider 组合；应用外壳（导航、数据接线、视图切换）位于 `src/app/`。                                                                                                                   |
-| `src/pages/`                            | One file or subfolder per screen; admin panels live in `src/pages/admin/`. 每个页面一个文件或子目录；管理面板位于 `src/pages/admin/`。                                                                                                                                                                          |
-| `src/components/`                       | Shared UI pieces, charts and forms. 共享的界面组件、图表与表单。                                                                                                                                                                                                                                                |
-| `src/contexts/`, `src/hooks/`           | React state: auth, language, app data, cloud sync. React 状态：登录、语言、应用数据、云同步。                                                                                                                                                                                                                   |
-| `src/services/`                         | Calls to the Worker API. 调用 Worker API 的代码。                                                                                                                                                                                                                                                               |
-| `src/i18n/`                             | One language pack per file under `locales/`, the `translations.ts` aggregator, and share-page copy (`share.ts`). 界面翻译（`locales/` 下每种语言一个文件）、聚合文件与分享页文案。                                                                                                                              |
-| `src/domain/`, `logic.ts`               | The pharmacokinetic model: dose events, parameters, simulation. `logic.ts` is a compatibility façade; implementation lives in `src/domain/`. See [Algorithm Explanation.md](./Algorithm%20Explanation.md). 药代动力学模型：给药事件、参数与模拟。`logic.ts` 是兼容 façade，实现在 `src/domain/`。详见算法说明。 |
-| `tests/`                                | Unit tests for the domain, Worker routes, backups, and shares (Vitest). 针对领域模型、Worker 路由、备份与分享的单元测试（Vitest）。                                                                                                                                                                             |
-| `worker.ts`, `src/server/routes/`       | Cloudflare Worker entry and route handlers: API, auth, D1 database, R2 avatar storage, scheduled cleanup. Cloudflare Worker 入口与路由处理：API、认证、D1 数据库、R2 头像存储与定时清理。                                                                                                                       |
-| `migrations/`                           | D1 schema. Add a new numbered file; never edit one that has shipped. D1 数据库结构。新增带编号的文件，不要修改已发布的迁移。                                                                                                                                                                                    |
-| `wrangler.toml`                         | Worker configuration and bindings. Worker 配置与绑定。                                                                                                                                                                                                                                                          |
-| `src-tauri/`                            | Tauri desktop app (Rust). Tauri 桌面应用（Rust）。                                                                                                                                                                                                                                                              |
-| `Dockerfile`, `docker/`, `compose.yaml` | Self-hosted image. 自托管镜像。                                                                                                                                                                                                                                                                                 |
-| `scripts/set_version.py`                | Keeps every version field in step. 保持各文件版本号一致。                                                                                                                                                                                                                                                       |
-| `.github/workflows/`                    | CI, CodeQL, Docker publishing and releases. CI、CodeQL、Docker 发布与版本发布。                                                                                                                                                                                                                                 |
+| Path 路径                                    | What it is 说明                                                                                                                                                                               |
+| -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/main.tsx`, `src/App.tsx`, `src/app/`    | Browser entry and provider composition; the app shell (navigation, data wiring, view switch) lives in `src/app/`. 入口与 Provider 组合；应用外壳（导航、数据接线、视图切换）位于 `src/app/`。 |
+| `src/pages/`                                 | One file or subfolder per screen; admin panels live in `src/pages/admin/`. 每个页面一个文件或子目录；管理面板位于 `src/pages/admin/`。                                                        |
+| `src/components/`                            | Shared UI pieces, charts and forms. 共享的界面组件、图表与表单。                                                                                                                              |
+| `src/contexts/`, `src/hooks/`                | React state: auth, language, app data, cloud sync. React 状态：登录、语言、应用数据、云同步。                                                                                                 |
+| `src/services/`                              | Calls to the Worker API. 调用 Worker API 的代码。                                                                                                                                             |
+| `src/i18n/`                                  | One language pack per file under `locales/`, the `translations.ts` aggregator, and share-page copy (`share.ts`). 界面翻译（`locales/` 下每种语言一个文件）、聚合文件与分享页文案。            |
+| `src/domain/`                                | The pharmacokinetic model: dose events, parameters, simulation. See [Algorithm Explanation.md](./Algorithm%20Explanation.md). 药代动力学模型：给药事件、参数与模拟。详见算法说明。            |
+| `tests/`                                     | Unit tests for the domain, Worker routes, backups, and shares (Vitest). 针对领域模型、Worker 路由、备份与分享的单元测试（Vitest）。                                                           |
+| `src/server/worker.ts`, `src/server/routes/` | Cloudflare Worker entry and route handlers: API, auth, D1 database, R2 avatar storage, scheduled cleanup. Cloudflare Worker 入口与路由处理：API、认证、D1 数据库、R2 头像存储与定时清理。     |
+| `migrations/`                                | D1 schema. Add a new numbered file; never edit one that has shipped. D1 数据库结构。新增带编号的文件，不要修改已发布的迁移。                                                                  |
+| `wrangler.toml`                              | Worker configuration and bindings. Worker 配置与绑定。                                                                                                                                        |
+| `src-tauri/`                                 | Tauri desktop app (Rust). Tauri 桌面应用（Rust）。                                                                                                                                            |
+| `Dockerfile`, `docker/`, `compose.yaml`      | Self-hosted image. 自托管镜像。                                                                                                                                                               |
+| `scripts/set_version.py`                     | Keeps every version field in step. 保持各文件版本号一致。                                                                                                                                     |
+| `.github/workflows/`                         | CI, CodeQL, Docker publishing and releases. CI、CodeQL、Docker 发布与版本发布。                                                                                                               |
 
 ---
 
@@ -169,7 +169,7 @@ npm run tauri:dev
    **本地自查**，执行与 CI 相同的检查：
 
    ```bash
-   npx tsc --noEmit                    # typecheck the app and worker.ts 类型检查
+   npx tsc --noEmit                    # typecheck the app and the Worker 类型检查
    npm run lint                        # ESLint: errors fail CI, please add no new warnings 代码检查：错误会让 CI 失败，请不要新增警告
    npm run format:check                # Prettier; `npm run format` fixes it 格式检查，可用 `npm run format` 修正
    npm test                            # unit tests for the domain, Worker routes and backups 单元测试
@@ -193,7 +193,7 @@ A few things need extra care:
 
 有几类修改需要格外注意：
 
-- **The model (`src/domain/`, exposed through `logic.ts`).** Changes to pharmacokinetic parameters or equations
+- **The model (`src/domain/`).** Changes to pharmacokinetic parameters or equations
   must cite their source (a paper, a label, or the upstream
   [HRT-Recorder-PKcomponent-Test](https://github.com/LaoZhong-Mihari/HRT-Recorder-PKcomponent-Test)
   code) and say how the curve changes. People read these numbers about their
@@ -201,7 +201,7 @@ A few things need extra care:
   known gaps against published data: when a change fixes one, that test starts
   failing, and the marker should become `it`.
 
-  **模型（`src/domain/`，通过 `logic.ts` 暴露）**：修改药代动力学参数或公式时，必须注明来源（论文、说明书或上游
+  **模型（`src/domain/`）**：修改药代动力学参数或公式时，必须注明来源（论文、说明书或上游
   [HRT-Recorder-PKcomponent-Test](https://github.com/LaoZhong-Mihari/HRT-Recorder-PKcomponent-Test)
   的代码），并说明曲线会如何变化。用户会根据这些数字理解自己的身体。
   `tests/literature.test.ts` 中标为 `it.fails` 的测试记录的是与已发表数据之间的

@@ -65,15 +65,9 @@ route that is accidentally pulled back into the app shell fails the check.
 Run `npm run test:e2e` when the change affects a user flow or the API. It needs
 the built app and a free local port; set `E2E_API_PORT=8788` if 8787 is busy.
 
-Tools (when the change touches `tools/`):
-
-```bash
-cmake -S tools/hrt-tool -B tools/hrt-tool/build
-cmake --build tools/hrt-tool/build -j"$(nproc)"
-ctest --test-dir tools/hrt-tool/build --output-on-failure
-cd tools/hrt-cold && go test ./...
-cd tools/hrt-f2f && go test ./...
-```
+Native tool sources are not in this repository at HEAD (`tools/` does not
+exist). If a change adds them, use the tool's own README for its build and test
+commands.
 
 Run the cross-build or sanitizer job when the change affects platform code.
 If a check cannot run in your environment, say so in the pull request; do not
@@ -81,10 +75,47 @@ claim it passed.
 
 ## Version policy
 
-- Production deployments use the latest release tag (`v1.5.3`), never `main`.
+- Production deployments use the latest published stable tag (`v1.6.0`,
+  2026-12-07), never `main` and never an rc tag. `main` may carry unreleased
+  post-1.6.0 changes; do not deploy it.
 - Security researchers use the latest commit; say which commit you tested.
 - A release is built from a tag, with CI, and published. Do not retag or move a
   release.
+- Version bumps keep all six version fields in sync (`package.json`, both
+  `version` fields in `package-lock.json`, `src-tauri/tauri.conf.json`,
+  `src-tauri/Cargo.toml`, and the app package in `src-tauri/Cargo.lock`), then
+  run `python3 scripts/set_version.py --check`. In `--update` mode that script
+  only accepts `X.Y.Z`, and `.github/workflows/release.yml` only matches
+  `vX.Y.Z` tags; do not pass an rc-style string to `--update` or widen the
+  stable release tag pattern.
+
+## 1.6 release-candidate rules (historical)
+
+The 1.6 line shipped as `v1.6.0` on 2026-12-07 (rc10 was the final candidate).
+The rc branch, checkpoints, and tags are 1.6-cycle artifacts; new work branches
+from `main`.
+
+- `release/1.6-rc` was the beta line and was allowed to be unstable. During the
+  cycle `main` was synced into the rc branch in small steps; the rc branch was
+  not merged back to `main` except for the explicitly agreed rc10 final
+  integration. The final release was a separate, explicitly agreed event and
+  was never automatic.
+- rc1 was audit-only: it produced evidence and a ranked findings file at
+  `docs/superpowers/2026-11-27-1.6-rc1-audit.md`; nothing was fixed in rc1.
+- rc2 – rc5 were the fix windows for technical debt, AI-generated cruft, and
+  security findings. rc6–rc9 delivered the HRT guide, local diagnostics,
+  donation-card redesign, and the post-quantum transition. rc10 was the final
+  review and was released as `1.6.0`.
+- The rc stages were tags (`v1.6-rc1` … `v1.6-rc10`) on `release/1.6-rc`, not
+  ten branches; `release/1.6-rc5.5` and `release/1.6-rc8.5` were checkpoint
+  branches off that rc line. Those tags deliberately did not match the release
+  workflow, so they did not publish. RC version bumps were manual across the six
+  version fields, followed by `python3 scripts/set_version.py --check`.
+- Never deploy an rc branch or rc tag to a production instance; deployments pin
+  the latest published stable tag (`v1.6.0` today).
+- The maintainer's untracked `.planning/`, `.playwright-mcp/`, and
+  `docs/superpowers/plans|specs/` files are off limits; a root checkout with
+  those directories may fail `format:check`, so prefer an isolated worktree.
 
 ## Documentation and the wiki
 
@@ -105,6 +136,11 @@ next publish would overwrite it. The same rule applies to the Tools wiki.
   not evidence. Do not invent output, paths, or commit hashes.
 - If you used a subagent or a tool, verify its claims against the repository
   before reporting success.
+- Do not credit the AI tool in commits or pull requests. No `Co-Authored-By:`
+  trailer naming an assistant, and no "Generated with Claude Code", Codex,
+  Cursor, Copilot, Base44, or similar footer or badge in a commit message or a
+  pull-request description. The person who opens the pull request is its
+  author and answers for it.
 
 ## Pull-request checklist
 
@@ -112,6 +148,8 @@ next publish would overwrite it. The same rule applies to the Tools wiki.
 - [ ] Tests were added or updated, and the failing-first step was observed.
 - [ ] The checks above pass; the commands and results are in the description.
 - [ ] No secrets, data, build outputs, or local artifacts are in the diff.
+- [ ] No AI co-author trailer or "Generated with …" line in the commits or the
+      description.
 - [ ] `CHANGELOG.md` and the `wiki/` source are updated when needed.
 - [ ] Security-sensitive changes have a maintainer review.
 - [ ] CI is green; required checks were not bypassed.

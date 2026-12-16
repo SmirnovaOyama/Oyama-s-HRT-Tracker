@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect, useLayoutEffect, useCallback } from 'react';
 import type { ElementType } from 'react';
 import { Search, Log, Labs, Gear, Heart, Shield, Users } from '../components/icons';
-import { voteStatusAt } from '../../communityVote';
+import { voteStatusAt } from '../shared/communityVote';
 import { runViewMove, type ViewMove } from '../motion/viewMove';
 import { useTranslation } from '../contexts/LanguageContext';
 import {
@@ -19,12 +19,14 @@ import { parsePath } from './viewPaths';
 export type ViewKey =
     | 'home'
     | 'share'
+    | 'picture'
     | 'history'
     | 'lab'
     | 'lab-calibration'
     | 'lab-calibration-guide'
     | 'settings'
     | 'account'
+    | 'account-diagnostics'
     | 'admin'
     | 'sessions'
     | 'hrt-security'
@@ -42,10 +44,11 @@ export type ViewKey =
     | 'settings-age'
     | 'settings-export'
     | 'settings-import'
-    | 'settings-transparency'
     | 'settings-credits'
+    | 'settings-updates'
     | 'settings-community'
     | 'settings-disclaimer'
+    | 'settings-hrt-guide'
     | 'settings-opsec'
     | 'settings-pk-viz'
     | 'settings-model'
@@ -71,9 +74,10 @@ const PARENT: Partial<Record<ViewKey, ViewKey>> = {
     // Search: a medicine, and a kind of medicine.
     med: 'home',
     kind: 'home',
-    // The journal: the forecast and sharing hang off what it shows now.
+    // The journal: the forecast, sharing and the saved picture hang off what it shows now.
     forecast: 'history',
     share: 'history',
+    picture: 'history',
     // Labs.
     'lab-calibration': 'lab',
     'lab-calibration-guide': 'lab',
@@ -87,20 +91,23 @@ const PARENT: Partial<Record<ViewKey, ViewKey>> = {
     'settings-age': 'settings',
     'settings-export': 'settings',
     'settings-import': 'settings',
-    'settings-transparency': 'settings',
+    'settings-hrt-guide': 'settings',
     'settings-opsec': 'settings',
     'settings-pk-viz': 'settings',
     'settings-model': 'settings',
     'settings-credits': 'settings',
+    'settings-updates': 'settings',
     'settings-community': 'settings',
     'settings-disclaimer': 'settings',
     'settings-milk-tea': 'settings',
     'settings-cat-states': 'settings',
     'settings-simulator': 'settings',
     'pk-params': 'settings',
+    // The account is a page of Settings, its first row, as in Oyama Journal;
+    // its own pages sit under it.
     account: 'settings',
-    // The account's own pages.
     sessions: 'account',
+    'account-diagnostics': 'account',
     'hrt-security': 'account',
     f2f: 'account',
     'two-factor': 'account',
@@ -116,6 +123,9 @@ export const tabForView = (view: ViewKey): ViewKey => {
     for (let i = 0; i < 4 && PARENT[v]; i++) v = PARENT[v]!;
     return v;
 };
+
+/** The page a view sits under, one level up (a page of its own for a tab). */
+export const pageAbove = (view: ViewKey): ViewKey => PARENT[view] ?? view;
 
 /**
  * Where Back leads from a page: the page above it. The admin area is a tab of
@@ -151,6 +161,7 @@ const VIEW_ORDER: ViewKey[] = [
     'history-weight',
     'forecast',
     'share',
+    'picture',
     'home',
     'kind',
     'med',
@@ -161,6 +172,7 @@ const VIEW_ORDER: ViewKey[] = [
     'supplies',
     'settings',
     'account',
+    'account-diagnostics',
     'sessions',
     'hrt-security',
     'f2f',
@@ -178,10 +190,11 @@ const VIEW_ORDER: ViewKey[] = [
     'settings-export',
     'settings-import',
     'settings-model',
-    'settings-transparency',
+    'settings-hrt-guide',
     'settings-opsec',
     'settings-pk-viz',
     'settings-credits',
+    'settings-updates',
     'settings-community',
     'settings-disclaimer',
     'settings-milk-tea',
@@ -286,14 +299,16 @@ export const useAppNavigation = (user: any) => {
         [],
     );
 
-    // A fresh stack: the view's tab as the base entry, and the view above it
-    // when it is a page inside that tab, so Back from it still has somewhere
-    // to go. Only ever called with history at the base entry.
+    // A fresh stack: the view's tab as the base entry, then every page
+    // between it and the view (Settings, Account, then one of the account's
+    // pages), so Back from it walks up the way it would have come down. Only
+    // ever called with history at the base entry.
     const land = useCallback(
         (view: ViewKey, direction: Direction, how: ViewMove = 'fade', param?: string) => {
-            const tab = tabForView(view);
-            replaceNavEntry(tab, 0);
-            if (tab !== view) pushNavEntry(view, 1, param);
+            const chain: ViewKey[] = [view];
+            for (let up = PARENT[view], i = 0; up && i < 4; up = PARENT[up], i++) chain.unshift(up);
+            replaceNavEntry(chain[0], 0);
+            chain.slice(1).forEach((page, i) => pushNavEntry(page, i + 1, page === view ? param : undefined));
             show(view, direction, false, undefined, how, param);
         },
         [show],

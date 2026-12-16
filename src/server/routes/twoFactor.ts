@@ -1,11 +1,11 @@
 import bcrypt from 'bcryptjs';
 
 import { passwordCheckAllowed } from '../rateLimit';
-import { readSmallJsonBody } from '../../../requestInput';
+import { readSmallJsonBody } from '../requestInput';
 import { consumeTOTP, generateAndStoreBackupCodes, generateTOTPSecret, verifyTOTP } from '../totp';
 import { checkStepUp } from '../stepUp';
 
-import type { RequestContext } from '../../../worker';
+import type { RequestContext } from '../worker';
 
 export async function handleTwoFactorRoute(
     ctx: RequestContext,
@@ -106,6 +106,17 @@ export async function handleTwoFactorRoute(
         }
         if (!(await bcrypt.compare(password, existing.password_hash ?? dummyHash))) {
             return jsonError('INVALID_CREDENTIALS', 'Incorrect password', 401);
+        }
+
+        // A passkey or backup-code account has a second factor even though it
+        // has no TOTP secret yet. Enrolling TOTP replaces that recovery path
+        // (it wipes backup codes), so the caller must prove the factor they
+        // already hold instead of only the password.
+        if (!existing.totp_secret) {
+            const step = await checkStepUp(env, userId, jwtSecret, parsedBody.value);
+            if (step !== 'ok') {
+                return jsonError('STEP_UP_REQUIRED', 'Enrolling 2FA requires the current second factor', 403);
+            }
         }
 
         // Re-enrolment is additionally a credential *replacement*, so it

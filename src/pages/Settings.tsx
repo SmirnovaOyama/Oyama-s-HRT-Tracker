@@ -1,16 +1,18 @@
 import React, { useEffect, useState } from 'react';
-import { ChevronRight, Sliders, Database, Info, Account as AccountIcon } from '../components/icons';
+import { ChevronRight, Sliders, Database, Info, Account } from '../components/icons';
 import { Lang } from '../i18n/translations';
 import { AppTheme } from '../constants';
-import { DoseEvent, PKCustomParams } from '../../logic';
+import { DoseEvent, PKCustomParams } from '../domain';
 import { useHRTMode } from '../contexts/HRTModeContext';
 import { usePixelCats, CatStyle } from '../contexts/PixelCatContext';
+import { useChristmas } from '../lib/season';
+import { latestUpdate } from '../data/updates';
 import Switch from '../components/Switch';
 import { settingsSection, rowBleed } from '../components/SettingsListItem';
 import PageHeader, { PAGE_COLUMN } from '../components/PageHeader';
 import Tabs, { useSwitchAnimation } from '../components/Tabs';
 import { fill } from '../utils/regimenText';
-import { voteStatusAt } from '../../communityVote';
+import { voteStatusAt } from '../shared/communityVote';
 import {
     navDepth,
     pushNavEntry,
@@ -23,10 +25,6 @@ import {
 import { parsePath, pathFor } from '../hooks/viewPaths';
 
 interface SettingsProps {
-    /** The account, as the first tile (Oyama Journal keeps its account in Settings). */
-    onNavigateToAccount?: () => void;
-    /** Who is signed in, for the account tile's line. */
-    accountName?: string | null;
     t: (key: string) => string;
     lang: Lang;
     theme: AppTheme;
@@ -35,12 +33,13 @@ interface SettingsProps {
     events: DoseEvent[];
     showDialog: (type: 'alert' | 'confirm', message: string, onConfirm?: () => void) => void;
     onNavigateToDisclaimer: () => void;
+    onNavigateToHrtGuide: () => void;
     onNavigateToOpSec: () => void;
     onNavigateToPKDemos?: () => void;
     onNavigateToModelGuide: () => void;
     onShowIntro: () => void;
-    onNavigateToTransparency: () => void;
     onNavigateToCredits: () => void;
+    onNavigateToUpdates: () => void;
     onNavigateToCommunity: () => void;
     weight: number;
     birthYear: number | null;
@@ -71,6 +70,10 @@ interface SettingsProps {
     onNavigateToAdmin: () => void;
     onNavigateToSupplies: () => void;
     supplyCount: number;
+    /** The account, the first row of Settings as in Oyama Journal: who is
+     *  signed in and how sync stands, or what an account is for. */
+    onNavigateToAccount: () => void;
+    accountHint: string;
 }
 
 type SettingsCat = 'general' | 'data' | 'about';
@@ -168,8 +171,6 @@ const leaveMobileCat = (setMobileView: (v: MobileView) => void) => {
 };
 
 const Settings: React.FC<SettingsProps> = ({
-    onNavigateToAccount,
-    accountName,
     t,
     lang,
     theme,
@@ -178,12 +179,13 @@ const Settings: React.FC<SettingsProps> = ({
     events,
     showDialog,
     onNavigateToDisclaimer,
+    onNavigateToHrtGuide,
     onNavigateToOpSec,
     onNavigateToPKDemos,
     onNavigateToModelGuide,
     onShowIntro,
-    onNavigateToTransparency,
     onNavigateToCredits,
+    onNavigateToUpdates,
     onNavigateToCommunity,
     weight,
     birthYear,
@@ -214,9 +216,12 @@ const Settings: React.FC<SettingsProps> = ({
     onNavigateToAdmin,
     onNavigateToSupplies,
     supplyCount,
+    onNavigateToAccount,
+    accountHint,
 }) => {
     const { mode } = useHRTMode();
     const { showCats, setShowCats, catStyle, setCatStyle } = usePixelCats();
+    const christmas = useChristmas();
     const [cat, setCat] = useState<SettingsCat>(() => catFromAddress() ?? _savedCat);
     const [mobileView, setMobileView] = useState<MobileView>(mobileViewFromHistory);
     // A hint, not a countdown: the row is read when Settings opens. The page
@@ -285,9 +290,30 @@ const Settings: React.FC<SettingsProps> = ({
             id: 'about',
             label: t('settings.group.about'),
             Icon: Info,
-            hint: [t('drawer.model_title'), t('transparency.title')].join(t('list.sep')),
+            hint: [t('drawer.model_title'), t('drawer.disclaimer')].join(t('list.sep')),
         },
     ];
+
+    // The account first, as the journal's Settings has it: a row like the
+    // groups', which opens the account's page.
+    const accountRow = (
+        <button
+            onClick={onNavigateToAccount}
+            style={{ '--divider-inset': '3rem' } as React.CSSProperties}
+            className={`${rowBase} ${rowBleed}`}
+        >
+            <div className="flex min-w-0 items-center gap-3">
+                <div className="grid h-9 w-9 shrink-0 place-items-center rounded-[var(--radius-md)] bg-[var(--surface-muted)]">
+                    <Account size={20} strokeWidth={1.75} className={muted} />
+                </div>
+                <div className="min-w-0 text-start">
+                    <p className={`text-sm font-medium ${on}`}>{t('account.title')}</p>
+                    <p className={`text-xs ${muted} mt-0.5 truncate`}>{accountHint}</p>
+                </div>
+            </div>
+            <ChevronRight size={18} className={`${muted} shrink-0 opacity-70 rtl:-scale-x-100`} />
+        </button>
+    );
 
     // Each category is a stack of sections, each under a short heading in
     // sentence case. Space alone grouped them before, and a section of one row
@@ -374,6 +400,15 @@ const Settings: React.FC<SettingsProps> = ({
                     checked={showPrediction}
                     onChange={setShowPrediction}
                 />
+                {/* Only in the season: the rest of the year there is nothing to turn off. */}
+                {christmas.season && (
+                    <SwitchRow
+                        label={t('settings.christmas')}
+                        desc={t('settings.christmas_desc')}
+                        checked={christmas.on}
+                        onChange={christmas.set}
+                    />
+                )}
                 <SwitchRow
                     label={t('settings.pixel_cats')}
                     desc={t('settings.pixel_cats_desc')}
@@ -468,6 +503,11 @@ const Settings: React.FC<SettingsProps> = ({
         <div className="space-y-8">
             <SectionHeading title={t('settings.section.about')} />
             <div className={section}>
+                <NavRow
+                    label={t('updates.title')}
+                    value={latestUpdate(lang)}
+                    onClick={() => navTo(onNavigateToUpdates, 'about')}
+                />
                 <NavRow label={t('drawer.model_title')} onClick={() => navTo(onNavigateToModelGuide, 'about')} />
                 <NavRow
                     label={t('drawer.github')}
@@ -477,9 +517,9 @@ const Settings: React.FC<SettingsProps> = ({
                         )
                     }
                 />
-                <NavRow label={t('transparency.title')} onClick={() => navTo(onNavigateToTransparency, 'about')} />
                 <NavRow label="Credits" onClick={() => navTo(onNavigateToCredits, 'about')} />
                 <NavRow label={t('drawer.disclaimer')} onClick={() => navTo(onNavigateToDisclaimer, 'about')} />
+                <NavRow label={t('hrt_guide.title')} onClick={() => navTo(onNavigateToHrtGuide, 'about')} />
                 <NavRow label={t('opsec.title')} onClick={() => navTo(onNavigateToOpSec, 'about')} />
                 {/* The intro only ever shows itself once, so this is the only way back
                     to it — and the only way anyone who skipped it can read it. */}
@@ -523,29 +563,6 @@ const Settings: React.FC<SettingsProps> = ({
     // and a keyboard user's focus would drop off the switch they just pressed.
     // The account, first, as Oyama Journal keeps its own: the same tile as the
     // categories, its line saying who is signed in or what an account is for.
-    const accountTile = onNavigateToAccount ? (
-        <button
-            onClick={onNavigateToAccount}
-            style={{ '--divider-inset': '3rem' } as React.CSSProperties}
-            className={`${rowBase} ${rowBleed}`}
-        >
-            <div className="flex items-center gap-3">
-                <div className="grid h-9 w-9 shrink-0 place-items-center rounded-[var(--radius-md)] bg-[var(--surface-muted)]">
-                    <AccountIcon size={20} strokeWidth={1.75} className={muted} />
-                </div>
-                <div className="text-start">
-                    <p className={`text-sm font-medium ${on}`}>{t('account.title')}</p>
-                    <p className={`text-xs ${muted} mt-0.5`}>
-                        {accountName
-                            ? t('settings.account_in').replace('{name}', accountName)
-                            : t('settings.account_out')}
-                    </p>
-                </div>
-            </div>
-            <ChevronRight size={18} className={`${muted} shrink-0 opacity-70 rtl:-scale-x-100`} />
-        </button>
-    ) : null;
-
     const catContent = (id: SettingsCat) => {
         if (id === 'general') return renderGeneral();
         if (id === 'data') return renderData();
@@ -556,13 +573,20 @@ const Settings: React.FC<SettingsProps> = ({
         <div className="relative md:pb-32">
             {/* ── Mobile: the category list, then one category ─────────── */}
             <div className="md:hidden">
+                {/* The title bar stays put while the page under it changes:
+                    inside the sliding part it took the Christmas lights along,
+                    and they jumped back as each step settled. */}
+                {mobileView === 'list' ? (
+                    <PageHeader title={t('nav.settings')} />
+                ) : (
+                    <PageHeader onBack={exitMobileCat} title={cats.find(c => c.id === mobileView)?.label} />
+                )}
                 {/* Keyed so drilling in slides forward and backing out slides back. */}
                 <div key={mobileView} className={mobileAnim}>
                     {mobileView === 'list' ? (
                         <>
-                            <PageHeader title={t('nav.settings')} />
                             <div className={`${PAGE_COLUMN} mt-3 ${section}`}>
-                                {accountTile}
+                                {accountRow}
                                 {cats.map(({ id, label, Icon, hint }) => (
                                     <button
                                         key={id}
@@ -589,10 +613,7 @@ const Settings: React.FC<SettingsProps> = ({
                             </div>
                         </>
                     ) : (
-                        <>
-                            <PageHeader onBack={exitMobileCat} title={cats.find(c => c.id === mobileView)?.label} />
-                            <div className={`${PAGE_COLUMN} mt-3`}>{catContent(mobileView as SettingsCat)}</div>
-                        </>
+                        <div className={`${PAGE_COLUMN} mt-3`}>{catContent(mobileView as SettingsCat)}</div>
                     )}
                 </div>
             </div>
@@ -603,7 +624,7 @@ const Settings: React.FC<SettingsProps> = ({
             <div className="hidden md:block">
                 <PageHeader title={t('nav.settings')} />
                 <div className={`${PAGE_COLUMN} mt-3`}>
-                    {accountTile && <div className={`${section} mb-6`}>{accountTile}</div>}
+                    <div className={`${section} mb-6`}>{accountRow}</div>
                     <Tabs tabs={cats} value={cat} onChange={selectCat} className="mb-4" />
                     <div key={cat} className={catAnim}>
                         {catContent(cat)}

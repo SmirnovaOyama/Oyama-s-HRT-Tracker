@@ -30,6 +30,7 @@ import {
     Route,
     isLabAssay,
     isDrugCode,
+    isPlausibleBirthYear,
     isPlausibleBodyWeightKG,
     normalizeCalibrationMethod,
     sanitizePKParams,
@@ -38,7 +39,7 @@ import {
     type DoseEvent,
     type LabResult,
     type PKCustomParams,
-} from '../../logic';
+} from '../domain';
 import type { AppTheme } from '../constants';
 import type { Lang } from '../i18n/translations';
 import { legacyCpaItem, normalizePlanItem, type PlanItem } from './plan';
@@ -49,8 +50,11 @@ import {
     loadJSONFromStorage,
     modeKeyFor,
     nsFor,
+    readModelSettingsFromStorage,
     readTombstonesFromStorage,
+    sanitizeModelSettings,
     type DoseTemplate,
+    type ModelSettings,
     type QuickDose,
     type StorageLike,
 } from './backupState';
@@ -125,6 +129,12 @@ export interface CompleteBackupBundle {
     /** Missing = the bundle says nothing; null = explicitly cleared. */
     pkParams?: PKCustomParams | null;
     pkParamsUpdatedAt?: number;
+    /** `null` means the user cleared it; omitted means the bundle says nothing. */
+    birthYear?: number | null;
+    birthYearUpdatedAt?: number;
+    /** Left out while this device has never chosen any model settings. */
+    modelSettings?: ModelSettings;
+    modelSettingsUpdatedAt?: number;
     calibration: CompleteBackupCalibration;
     preferences: PortablePreferences;
 }
@@ -138,6 +148,8 @@ export interface CompleteBackupActive {
     plan: PlanItem[];
     weight: number;
     pkParams: PKCustomParams | null;
+    birthYear: number | null;
+    ageBeta: boolean;
     calibrationMethod: CalibrationMethod;
     calibrationHistoryMode: CalibrationHistoryMode;
 }
@@ -172,8 +184,10 @@ export interface ScalarPreview<T> {
 export interface CompleteBackupScalarsPreview {
     weight?: ScalarPreview<number>;
     pkParams?: ScalarPreview<PKCustomParams | null>;
+    birthYear?: ScalarPreview<number | null>;
+    modelSettings?: ScalarPreview<ModelSettings>;
     calibration?: {
-        action: 'unchanged' | 'overwrite' | 'blocked';
+        action: 'unchanged' | 'overwrite' | 'skipped' | 'blocked';
         current: CompleteBackupCalibration;
         incoming: CompleteBackupCalibration;
     };
@@ -225,6 +239,8 @@ export interface CompleteBackupPreview {
     issues: string[];
     conflicts: string[];
     stats: { added: number; updated: number; skipped: number; removed: number };
+    /** The identities behind the counts, so equal counts cannot hide a changed merge. */
+    recordChanges: { path: string; addedIds: string[]; updatedIds: string[] }[];
     preferences: {
         values: PortablePreferences;
         ignored: string[];
@@ -235,6 +251,10 @@ export interface CompleteBackupPreview {
     weightUpdatedAt?: number;
     pkParams?: PKCustomParams | null;
     pkParamsUpdatedAt?: number;
+    birthYear?: number | null;
+    birthYearUpdatedAt?: number;
+    modelSettings?: ModelSettings;
+    modelSettingsUpdatedAt?: number;
     /** Per-kind deletion effect, including ids, shown before confirmation. */
     deletionImpact: CompleteBackupDeletionImpact[];
     /** How scalar LWW fields will resolve, including equal-time conflicts. */
@@ -254,6 +274,8 @@ export interface CompleteBackupMergeResult {
     weight?: number;
     /** Present only when the bundle supplied a value; null means cleared. */
     pkParams?: PKCustomParams | null;
+    birthYear?: number | null;
+    modelSettings?: ModelSettings;
     calibration?: CompleteBackupCalibration;
     /** Allowlisted values only. The caller applies them to React state. */
     preferences: PortablePreferences;
@@ -271,6 +293,8 @@ export function classifyCompleteBackupOutcome(result: CompleteBackupMergeResult)
         result.applied.length > 0 ||
         result.weight !== undefined ||
         result.pkParams !== undefined ||
+        result.birthYear !== undefined ||
+        result.modelSettings !== undefined ||
         result.calibration !== undefined
     ) {
         return 'applied';
@@ -735,6 +759,11 @@ const readLocalTombstones = (storage: StorageLike, owner: string, mode: ModeKey)
     };
 };
 
+const calibrationFrom = (settings: ModelSettings): CompleteBackupCalibration => ({
+    method: settings.calibrationMethod,
+    historyMode: settings.calibrationHistoryMode,
+});
+
 const validateCalibration = (raw: unknown): { value?: CompleteBackupCalibration; errors: string[] } => {
     if (!isObject(raw)) return { errors: ['calibration must be an object'] };
     const errors: string[] = [];
@@ -1048,6 +1077,22 @@ export function buildCompleteBackupBundleReportFromStorage(
         now,
         issues,
     );
+    const birthYearKey = nsFor(owner, 'birth-year');
+    const birthYearUpdatedAt = readBoundedStampString(
+        storage.getItem(nsFor(owner, 'birth-year-at')),
+        'birthYearUpdatedAt',
+        now,
+        issues,
+    );
+    const birthYear =
+        storage.getItem(birthYearKey) !== null || active.birthYear !== null
+            ? isPlausibleBirthYear(active.birthYear)
+                ? active.birthYear
+                : null
+            : birthYearUpdatedAt !== undefined
+              ? null
+              : undefined;
+    const model = readModelSettingsFromStorage(storage, owner);
     const sourceAccount = completeBackupAccountTag(owner);
     let pkParams: PKCustomParams | null | undefined;
     if (storage.getItem(pkKey) !== null || active.pkParams !== null) {
@@ -1071,10 +1116,10 @@ export function buildCompleteBackupBundleReportFromStorage(
             ...(weightUpdatedAt !== undefined ? { weightUpdatedAt } : {}),
             ...(pkParams !== undefined ? { pkParams } : {}),
             ...(pkUpdatedAt !== undefined ? { pkParamsUpdatedAt: pkUpdatedAt } : {}),
-            calibration: {
-                method: active.calibrationMethod,
-                historyMode: active.calibrationHistoryMode,
-            },
+            ...(birthYear !== undefined ? { birthYear } : {}),
+            ...(birthYearUpdatedAt !== undefined ? { birthYearUpdatedAt } : {}),
+            ...(model ? { modelSettings: model.value, modelSettingsUpdatedAt: model.at } : {}),
+            calibration: calibrationFrom(model?.value ?? active),
             preferences: readPortablePreferences(storage),
         },
         issues,
@@ -1114,6 +1159,10 @@ interface ParsedBundle {
     weightUpdatedAt?: number;
     pkParams?: PKCustomParams | null;
     pkParamsUpdatedAt?: number;
+    birthYear?: number | null;
+    birthYearUpdatedAt?: number;
+    modelSettings?: ModelSettings;
+    modelSettingsUpdatedAt?: number;
 }
 
 const parseBundle = (raw: unknown, now: number): ParsedBundle => {
@@ -1279,6 +1328,41 @@ const parseBundle = (raw: unknown, now: number): ParsedBundle => {
         else pkParamsUpdatedAt = stamp.value;
     }
 
+    let birthYear: number | null | undefined;
+    if (raw.birthYear !== undefined) {
+        if (raw.birthYear === null || isPlausibleBirthYear(raw.birthYear)) birthYear = raw.birthYear;
+        else categoryErrors.birthYear = ['birthYear must be null or a plausible year'];
+    }
+    let birthYearUpdatedAt: number | undefined;
+    if (raw.birthYearUpdatedAt !== undefined) {
+        const stamp = readStamp(raw.birthYearUpdatedAt, now);
+        if (stamp.error)
+            categoryErrors.birthYear = [...(categoryErrors.birthYear ?? []), `birthYearUpdatedAt: ${stamp.error}`];
+        else birthYearUpdatedAt = stamp.value;
+    }
+
+    let modelSettings: ModelSettings | undefined;
+    if (raw.modelSettings !== undefined) {
+        const cleaned = sanitizeModelSettings(raw.modelSettings);
+        if (cleaned) modelSettings = cleaned;
+        else categoryErrors.modelSettings = ['modelSettings is invalid'];
+    }
+    let modelSettingsUpdatedAt: number | undefined;
+    if (raw.modelSettingsUpdatedAt !== undefined) {
+        const stamp = readStamp(raw.modelSettingsUpdatedAt, now);
+        if (stamp.error)
+            categoryErrors.modelSettings = [
+                ...(categoryErrors.modelSettings ?? []),
+                `modelSettingsUpdatedAt: ${stamp.error}`,
+            ];
+        else if (stamp.value !== undefined && raw.modelSettings === undefined)
+            categoryErrors.modelSettings = ['modelSettingsUpdatedAt requires modelSettings'];
+        else modelSettingsUpdatedAt = stamp.value;
+    }
+    // Older readers need calibration. When both fields are valid, preview
+    // and restore the same method and history mode as the full settings.
+    if (calibration && modelSettings) calibration = calibrationFrom(modelSettings);
+
     return {
         errors,
         createdAt: raw.createdAt as string,
@@ -1301,6 +1385,10 @@ const parseBundle = (raw: unknown, now: number): ParsedBundle => {
         weightUpdatedAt,
         pkParams,
         pkParamsUpdatedAt,
+        birthYear,
+        birthYearUpdatedAt,
+        modelSettings,
+        modelSettingsUpdatedAt,
     };
 };
 
@@ -1490,8 +1578,8 @@ const planDeletions = (
 
 interface CategoryMergePlan {
     merged: unknown[];
-    added: number;
-    updated: number;
+    addedIds: string[];
+    updatedIds: string[];
     skipped: number;
     clearedTombstoneIds: string[];
 }
@@ -1540,8 +1628,8 @@ const planCategoryMerge = (
 
     const clearedTombstoneIds: string[] = [];
     const conflicts: string[] = [];
-    let added = 0;
-    let updated = 0;
+    const addedIds: string[] = [];
+    const updatedIds: string[] = [];
     let skipped = 0;
 
     for (const record of incoming) {
@@ -1584,7 +1672,7 @@ const planCategoryMerge = (
         if (!existing) {
             merged.push(record);
             mergedIndexById.set(record.id, merged.length - 1);
-            added++;
+            addedIds.push(record.id);
             continue;
         }
         if (!kind) {
@@ -1608,7 +1696,7 @@ const planCategoryMerge = (
                 merged.push(record);
                 mergedIndexById.set(record.id, merged.length - 1);
             }
-            updated++;
+            updatedIds.push(record.id);
         } else if (incomingStamp < localStamp) {
             skipped++;
         } else if (canonical(record) === canonical(existing)) {
@@ -1621,7 +1709,7 @@ const planCategoryMerge = (
         }
     }
 
-    return { plan: { merged, added, updated, skipped, clearedTombstoneIds }, conflicts };
+    return { plan: { merged, addedIds, updatedIds, skipped, clearedTombstoneIds }, conflicts };
 };
 
 interface ModeReconcileResult {
@@ -1637,7 +1725,7 @@ interface BundleReconcileResult {
     modes: Record<ModeKey, ModeReconcileResult>;
     stats: CompleteBackupPreview['stats'];
     deletionImpact: CompleteBackupDeletionImpact[];
-    scalars: CompleteBackupScalarsPreview;
+    scalarPlan: ReturnType<typeof planScalars>;
 }
 
 const sameCalibration = (a: CompleteBackupCalibration, b: CompleteBackupCalibration): boolean =>
@@ -1652,7 +1740,8 @@ const planScalars = (
     conflicts: string[];
     weight?: { action: ScalarPreviewAction; value: number; stamp?: number };
     pkParams?: { action: ScalarPreviewAction; value: PKCustomParams | null; stamp?: number };
-    calibration?: { action: 'unchanged' | 'overwrite' | 'blocked' };
+    birthYear?: { action: ScalarPreviewAction; value: number | null; stamp?: number };
+    modelSettings?: { action: ScalarPreviewAction; value: ModelSettings; stamp?: number };
 } => {
     const conflicts: string[] = [];
     const preview: CompleteBackupScalarsPreview = {};
@@ -1739,19 +1828,92 @@ const planScalars = (
         }
     }
 
-    let calibrationPlan: { action: 'unchanged' | 'overwrite' | 'blocked' } | undefined;
+    let birthYearPlan: { action: ScalarPreviewAction; value: number | null; stamp?: number } | undefined;
+    if (parsed.birthYear !== undefined) {
+        const raw = context.storage.getItem(nsFor(context.owner, 'birth-year'));
+        const localStamp = readStampString(context.storage.getItem(nsFor(context.owner, 'birth-year-at')));
+        let localValue: number | null | undefined;
+        if (raw !== null && raw.trim() !== '' && Number.isFinite(Number(raw))) localValue = Number(raw);
+        else if (localStamp !== undefined) localValue = null;
+        const incomingAt = parsed.birthYearUpdatedAt ?? UNSTAMPED_SCALAR_AT;
+        const localAt = localStamp ?? UNSTAMPED_SCALAR_AT;
+        let action: ScalarPreviewAction;
+        if (blocked.has('birthYear')) {
+            action = 'blocked';
+        } else if (localValue === undefined) {
+            action = 'added';
+        } else if (incomingAt < localAt) {
+            action = 'skipped';
+        } else if (incomingAt > localAt) {
+            action = 'updated';
+        } else if (localValue === parsed.birthYear) {
+            action = 'unchanged';
+        } else {
+            action = 'conflict';
+            conflicts.push(
+                parsed.birthYearUpdatedAt === undefined
+                    ? 'birthYear exists on both sides without a reliable timestamp and the values differ'
+                    : 'birthYear has equal updatedAt but different content',
+            );
+            blocked.add('birthYear');
+        }
+        preview.birthYear = { action, current: localValue, incoming: parsed.birthYear };
+        if (action === 'added' || action === 'updated') {
+            birthYearPlan = { action, value: parsed.birthYear, stamp: parsed.birthYearUpdatedAt };
+        }
+    }
+
+    const localModel =
+        parsed.modelSettings || parsed.calibration
+            ? readModelSettingsFromStorage(context.storage, context.owner)
+            : undefined;
+    let modelSettingsPlan: { action: ScalarPreviewAction; value: ModelSettings; stamp?: number } | undefined;
+    if (parsed.modelSettings) {
+        const incomingAt = parsed.modelSettingsUpdatedAt ?? UNSTAMPED_SCALAR_AT;
+        const localAt = localModel?.at ?? UNSTAMPED_SCALAR_AT;
+        let action: ScalarPreviewAction;
+        if (blocked.has('modelSettings') || blocked.has('calibration')) {
+            action = 'blocked';
+            blocked.add('modelSettings');
+        } else if (!localModel) {
+            action = 'added';
+        } else if (incomingAt < localAt) {
+            action = 'skipped';
+        } else if (incomingAt > localAt) {
+            action = 'updated';
+        } else if (canonical(localModel.value) === canonical(parsed.modelSettings)) {
+            action = 'unchanged';
+        } else {
+            action = 'conflict';
+            conflicts.push(
+                parsed.modelSettingsUpdatedAt === undefined
+                    ? 'modelSettings exists on both sides without a reliable timestamp and the values differ'
+                    : 'modelSettings has equal updatedAt but different content',
+            );
+            blocked.add('modelSettings');
+        }
+        preview.modelSettings = { action, current: localModel?.value, incoming: parsed.modelSettings };
+        if (action === 'added' || action === 'updated') {
+            modelSettingsPlan = { action, value: parsed.modelSettings, stamp: parsed.modelSettingsUpdatedAt };
+        }
+    }
+
+    // The compatibility copy must not override a losing or invalid model.
+    if (blocked.has('modelSettings')) blocked.add('calibration');
     if (parsed.calibration) {
-        const current: CompleteBackupCalibration = {
-            method: context.active.calibrationMethod,
-            historyMode: context.active.calibrationHistoryMode,
-        };
-        const action: 'unchanged' | 'overwrite' | 'blocked' = blocked.has('calibration')
+        const active = calibrationFrom(context.active);
+        const current = localModel ? calibrationFrom(localModel.value) : active;
+        // Another tab can persist a calibration change before this view sees it.
+        const unchanged = sameCalibration(current, parsed.calibration) && sameCalibration(active, parsed.calibration);
+        const modelAction = preview.modelSettings?.action;
+        const action = blocked.has('calibration')
             ? 'blocked'
-            : sameCalibration(current, parsed.calibration)
-              ? 'unchanged'
-              : 'overwrite';
+            : modelAction === 'skipped' || modelAction === 'unchanged'
+              ? modelAction
+              : unchanged
+                ? 'unchanged'
+                : 'overwrite';
         preview.calibration = { action, current, incoming: parsed.calibration };
-        calibrationPlan = { action };
     }
 
     return {
@@ -1759,7 +1921,8 @@ const planScalars = (
         conflicts,
         weight: weightPlan,
         pkParams: pkPlan,
-        calibration: calibrationPlan,
+        birthYear: birthYearPlan,
+        modelSettings: modelSettingsPlan,
     };
 };
 
@@ -1840,8 +2003,8 @@ const reconcileBundle = (parsed: ParsedBundle, context: CompleteBackupContext, n
                 }
                 categories[category] = result.plan;
                 conflicts.push(...result.conflicts);
-                added += result.plan.added;
-                updated += result.plan.updated;
+                added += result.plan.addedIds.length;
+                updated += result.plan.updatedIds.length;
                 skipped += result.plan.skipped;
             }
 
@@ -1859,8 +2022,8 @@ const reconcileBundle = (parsed: ParsedBundle, context: CompleteBackupContext, n
                     merged: local.filter(
                         record => !(isObject(record) && typeof record.id === 'string' && removedIds.has(record.id)),
                     ),
-                    added: 0,
-                    updated: 0,
+                    addedIds: [],
+                    updatedIds: [],
                     skipped: 0,
                     clearedTombstoneIds: [],
                 };
@@ -1922,7 +2085,7 @@ const reconcileBundle = (parsed: ParsedBundle, context: CompleteBackupContext, n
         modes,
         stats: { added, updated, skipped, removed },
         deletionImpact,
-        scalars: scalarPlan.preview,
+        scalarPlan,
     };
 };
 
@@ -1934,19 +2097,31 @@ const reconcileBundle = (parsed: ParsedBundle, context: CompleteBackupContext, n
 export function inspectCompleteBackupBundle(raw: unknown, context: CompleteBackupContext): CompleteBackupPreview {
     const now = context.now ?? Date.now();
     const parsed = parseBundle(raw, now);
+    return buildMergePreview(parsed, context, reconcileBundle(parsed, context, now));
+}
+
+function buildMergePreview(
+    parsed: ParsedBundle,
+    context: CompleteBackupContext,
+    reconciled: BundleReconcileResult,
+): CompleteBackupPreview {
     const counts: Record<ModeKey, BundleCounts> = { transfem: zeroCounts(), transmasc: zeroCounts() };
+    const recordChanges: CompleteBackupPreview['recordChanges'] = [];
 
     for (const mode of MODE_KEYS) {
         const block = parsed.modes[mode];
         for (const category of ARRAY_CATEGORIES) {
             const path = `${mode}.${category}`;
             counts[mode][category] = parsed.categoryCounts[path] ?? block?.[category]?.length ?? 0;
+            const plan = reconciled.modes[mode].categories[category];
+            if (plan && !reconciled.blocked.has(path) && (plan.addedIds.length || plan.updatedIds.length)) {
+                recordChanges.push({ path, addedIds: plan.addedIds, updatedIds: plan.updatedIds });
+            }
         }
         counts[mode].deletions =
             parsed.categoryCounts[`${mode}.deletions`] ?? (block?.deletions ? countTombstones(block.deletions) : 0);
     }
 
-    const reconciled = reconcileBundle(parsed, context, now);
     const ownTag = completeBackupAccountTag(context.owner);
 
     return {
@@ -1964,14 +2139,19 @@ export function inspectCompleteBackupBundle(raw: unknown, context: CompleteBacku
         issues: reconciled.issues,
         conflicts: reconciled.conflicts,
         stats: reconciled.stats,
+        recordChanges,
         preferences: parsed.preferences,
         calibration: parsed.calibration,
         weight: parsed.weight,
         weightUpdatedAt: parsed.weightUpdatedAt,
         pkParams: parsed.pkParams,
         pkParamsUpdatedAt: parsed.pkParamsUpdatedAt,
+        birthYear: parsed.birthYear,
+        birthYearUpdatedAt: parsed.birthYearUpdatedAt,
+        modelSettings: parsed.modelSettings,
+        modelSettingsUpdatedAt: parsed.modelSettingsUpdatedAt,
         deletionImpact: reconciled.deletionImpact,
-        scalars: reconciled.scalars,
+        scalars: reconciled.scalarPlan.preview,
     };
 }
 
@@ -1996,12 +2176,17 @@ export function completeBackupPreviewFingerprint(preview: CompleteBackupPreview)
         issues: preview.issues,
         conflicts: preview.conflicts,
         stats: preview.stats,
+        recordChanges: preview.recordChanges,
         preferences: preview.preferences,
         calibration: preview.calibration,
         weight: preview.weight,
         weightUpdatedAt: preview.weightUpdatedAt,
         pkParams: preview.pkParams,
         pkParamsUpdatedAt: preview.pkParamsUpdatedAt,
+        birthYear: preview.birthYear,
+        birthYearUpdatedAt: preview.birthYearUpdatedAt,
+        modelSettings: preview.modelSettings,
+        modelSettingsUpdatedAt: preview.modelSettingsUpdatedAt,
         deletionImpact: preview.deletionImpact,
         scalars: preview.scalars,
     });
@@ -2013,7 +2198,9 @@ interface PlannedWrite {
 }
 
 /**
- * Merge the safe categories. Writes are snapshotted before the first write and
+ * When a confirmed preview is supplied, compare it with the very plan we
+ * will write. Return any changed preview for confirmation before writing.
+ * Writes are snapshotted before the first write and
  * rolled back if a later write throws. That rollback is application-level, not
  * a localStorage transaction; if restoring the snapshot also fails, the error
  * message says partial writes may have occurred.
@@ -2021,13 +2208,29 @@ interface PlannedWrite {
 export function mergeCompleteBackupBundleToStorage(
     raw: unknown,
     context: CompleteBackupContext,
-): CompleteBackupMergeResult {
+    confirmed: CompleteBackupPreview,
+): CompleteBackupMergeResult | { preview: CompleteBackupPreview };
+export function mergeCompleteBackupBundleToStorage(
+    raw: unknown,
+    context: CompleteBackupContext,
+): CompleteBackupMergeResult;
+export function mergeCompleteBackupBundleToStorage(
+    raw: unknown,
+    context: CompleteBackupContext,
+    confirmed?: CompleteBackupPreview,
+): CompleteBackupMergeResult | { preview: CompleteBackupPreview } {
     const now = context.now ?? Date.now();
     const parsed = parseBundle(raw, now);
-    if (parsed.errors.length > 0) {
+    if (!confirmed && parsed.errors.length > 0) {
         throw new Error(`Invalid complete backup: ${parsed.errors.join('; ')}`);
     }
     const reconciled = reconcileBundle(parsed, context, now);
+    if (confirmed) {
+        const preview = buildMergePreview(parsed, context, reconciled);
+        if (!preview.ok || completeBackupPreviewFingerprint(preview) !== completeBackupPreviewFingerprint(confirmed)) {
+            return { preview };
+        }
+    }
     const result: CompleteBackupMergeResult = {
         applied: [],
         blocked: [...reconciled.blocked],
@@ -2063,7 +2266,7 @@ export function mergeCompleteBackupBundleToStorage(
         result.modes[mode] = modeResult;
     }
 
-    const scalarPlan = planScalars(parsed, context, new Set(reconciled.blocked));
+    const { scalarPlan } = reconciled;
     if (scalarPlan.weight) {
         const key = nsFor(context.owner, 'weight');
         writes.push({ key, value: String(scalarPlan.weight.value) });
@@ -2073,7 +2276,7 @@ export function mergeCompleteBackupBundleToStorage(
         });
         result.weight = scalarPlan.weight.value;
         result.applied.push('weight');
-    } else if (reconciled.scalars.weight?.action === 'skipped') {
+    } else if (scalarPlan.preview.weight?.action === 'skipped') {
         result.skipped.push('weight');
     }
     if (scalarPlan.pkParams) {
@@ -2087,15 +2290,51 @@ export function mergeCompleteBackupBundleToStorage(
         });
         result.pkParams = scalarPlan.pkParams.value;
         result.applied.push('pkParams');
-    } else if (reconciled.scalars.pkParams?.action === 'skipped') {
+    } else if (scalarPlan.preview.pkParams?.action === 'skipped') {
         result.skipped.push('pkParams');
     }
-    if (parsed.calibration && scalarPlan.calibration?.action === 'overwrite') {
-        writes.push({ key: nsFor(context.owner, 'cal-method'), value: parsed.calibration.method });
-        writes.push({ key: nsFor(context.owner, 'cal-history-mode'), value: parsed.calibration.historyMode });
-        result.calibration = parsed.calibration;
+    if (scalarPlan.birthYear) {
+        writes.push({
+            key: nsFor(context.owner, 'birth-year'),
+            value: scalarPlan.birthYear.value === null ? null : String(scalarPlan.birthYear.value),
+        });
+        writes.push({
+            key: nsFor(context.owner, 'birth-year-at'),
+            value: scalarPlan.birthYear.stamp !== undefined ? String(scalarPlan.birthYear.stamp) : null,
+        });
+        result.birthYear = scalarPlan.birthYear.value;
+        result.applied.push('birthYear');
+    } else if (scalarPlan.preview.birthYear?.action === 'skipped') {
+        result.skipped.push('birthYear');
+    }
+    if (scalarPlan.modelSettings) {
+        writes.push({
+            key: nsFor(context.owner, 'cal-method'),
+            value: scalarPlan.modelSettings.value.calibrationMethod,
+        });
+        writes.push({
+            key: nsFor(context.owner, 'cal-history-mode'),
+            value: scalarPlan.modelSettings.value.calibrationHistoryMode,
+        });
+        writes.push({ key: nsFor(context.owner, 'age-beta'), value: String(scalarPlan.modelSettings.value.ageBeta) });
+        writes.push({
+            key: nsFor(context.owner, 'model-settings-at'),
+            value: scalarPlan.modelSettings.stamp !== undefined ? String(scalarPlan.modelSettings.stamp) : null,
+        });
+        result.modelSettings = scalarPlan.modelSettings.value;
+        result.applied.push('modelSettings');
+    } else if (scalarPlan.preview.modelSettings?.action === 'skipped') {
+        result.skipped.push('modelSettings');
+    }
+    const calibration = scalarPlan.preview.calibration;
+    if (calibration?.action === 'overwrite') {
+        if (!parsed.modelSettings) {
+            writes.push({ key: nsFor(context.owner, 'cal-method'), value: calibration.incoming.method });
+            writes.push({ key: nsFor(context.owner, 'cal-history-mode'), value: calibration.incoming.historyMode });
+        }
+        result.calibration = calibration.incoming;
         result.applied.push('calibration');
-    } else if (scalarPlan.calibration?.action === 'blocked') {
+    } else if (calibration?.action === 'blocked' || calibration?.action === 'skipped') {
         result.skipped.push('calibration');
     }
 
@@ -2176,6 +2415,8 @@ export interface CompleteBackupReplaceResult {
     modes: Partial<Record<ModeKey, CompleteBackupMode>>;
     weight?: number;
     pkParams?: PKCustomParams | null;
+    birthYear?: number | null;
+    modelSettings?: ModelSettings;
     calibration: CompleteBackupCalibration;
     preferences: PortablePreferences;
 }
@@ -2286,10 +2527,32 @@ export function replaceCompleteBackupBundleToStorage(
         result.pkParams = parsed.pkParams;
         result.applied.push('pkParams');
     }
+    if (parsed.birthYear !== undefined) {
+        writes.push({
+            key: nsFor(context.owner, 'birth-year'),
+            value: parsed.birthYear === null ? null : String(parsed.birthYear),
+        });
+        writes.push({ key: nsFor(context.owner, 'birth-year-at'), value: String(now) });
+        result.birthYear = parsed.birthYear;
+        result.applied.push('birthYear');
+    }
+    if (parsed.modelSettings) {
+        writes.push({ key: nsFor(context.owner, 'cal-method'), value: parsed.modelSettings.calibrationMethod });
+        writes.push({
+            key: nsFor(context.owner, 'cal-history-mode'),
+            value: parsed.modelSettings.calibrationHistoryMode,
+        });
+        writes.push({ key: nsFor(context.owner, 'age-beta'), value: String(parsed.modelSettings.ageBeta) });
+        writes.push({ key: nsFor(context.owner, 'model-settings-at'), value: String(now) });
+        result.modelSettings = parsed.modelSettings;
+        result.applied.push('modelSettings');
+    }
 
     const calibration = parsed.calibration!;
-    writes.push({ key: nsFor(context.owner, 'cal-method'), value: calibration.method });
-    writes.push({ key: nsFor(context.owner, 'cal-history-mode'), value: calibration.historyMode });
+    if (!parsed.modelSettings) {
+        writes.push({ key: nsFor(context.owner, 'cal-method'), value: calibration.method });
+        writes.push({ key: nsFor(context.owner, 'cal-history-mode'), value: calibration.historyMode });
+    }
     result.applied.push('calibration');
 
     applyReplaceJournal(context.storage, context.owner, writes);

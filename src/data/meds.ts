@@ -1,4 +1,4 @@
-import { Ester, GNRH_AGONISTS, Route, isUnmodelledDrug } from '../../logic';
+import { Ester, GNRH_AGONISTS, Route, isUnmodelledDrug } from '../domain';
 import { PLAN_DRUGS, usualFor } from '../utils/plan';
 import { drugLabel, esterName } from '../utils/regimenText';
 import type { HRTMode } from '../domain/types';

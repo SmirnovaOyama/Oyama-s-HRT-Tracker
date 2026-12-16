@@ -1,16 +1,17 @@
-import React, { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { Plus, Close, Check, ChevronLeft } from '../components/icons';
-import { Molecule } from '../components/Molecule';
-import { BODY_WEIGHT_KG_MAX, BODY_WEIGHT_KG_MIN, ExtraKey, Route, isPlausibleBodyWeightKG } from '../../logic';
-import Tick from '../components/Tick';
+import React, { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { Check, Close, Plus } from '../components/icons';
+import { BODY_WEIGHT_KG_MAX, BODY_WEIGHT_KG_MIN, ExtraKey, Route, isPlausibleBodyWeightKG } from '../domain';
 import PixelCat from '../components/PixelCat';
 import Doodle from '../components/Doodle';
 import PlanWizard from '../components/PlanWizard';
 import PageHeader from '../components/PageHeader';
+import StepFoot from '../components/StepFoot';
+import Wordmark from '../components/Wordmark';
 import OnboardingCurve, { useOnboardingCurve, BEATS, type Beat, type CurveData } from '../components/OnboardingCurve';
 import { useTranslation } from '../contexts/LanguageContext';
 import { useHRTMode } from '../contexts/HRTModeContext';
 import { useDialog } from '../contexts/DialogContext';
+import { usePixelCats } from '../contexts/PixelCatContext';
 import type { Lang } from '../i18n/translations';
 import { PlanItem, PLAN_DRUGS } from '../utils/plan';
 import { asTitle, frequencyLabel, gelSiteName, regimenLabel } from '../utils/regimenText';
@@ -47,94 +48,124 @@ export const markOnboardingSeen = (): void => {
 
 const divider = 'border-b-(length:--hairline) border-[var(--border)]';
 
+/** A choice on a stage (a language, a mode): a rounded row, washed in the accent when it's the one chosen. */
+const choice = (on: boolean) =>
+    `flex w-full shrink-0 items-center justify-between gap-3 rounded-2xl border px-4 text-start transition-colors ${
+        on
+            ? 'border-[var(--accent)] bg-[var(--accent-subtle)] text-[var(--accent-ink)]'
+            : 'border-[var(--border)] bg-[var(--bg)] text-[var(--text)] hover:bg-[var(--surface-hover)]'
+    }`;
+
+/* ── the "how it works" stage ─────────────────────────────────────────── */
+
+/** What each beat of the chart shows, in beat order — see BEATS. */
+const HOW_ROWS = ['onboarding.how_log', 'onboarding.how_chart', 'onboarding.how_calibrate'];
+
+/** How long the finished chart stands before the story starts again, ms. */
+const HOLD_MS = 2600;
+
 /**
- * Softens the last rows of the language list while any are still below the
- * fold. The list's scrollbar is hidden like every other scroller in the app, so
- * without this a row can end flush against the footer and read as the end of
- * the languages — on a short screen that quietly hides two of them.
+ * One line giving way to the next: the old one drifts up and fades while the
+ * new one rises into its place. Every line sits in the same grid cell, the
+ * ones not showing hidden but holding their room, so the box is as tall as
+ * the longest and the chart above it never moves.
  */
-const fadeMask = (above: boolean, below: boolean): string =>
-    `linear-gradient(to bottom, ${above ? 'transparent, #000 3rem' : '#000'}, ${below ? '#000 calc(100% - 3rem), transparent' : '#000'})`;
-
-/** Read straight out of the packs to size the greeting — see the welcome step. */
-const SUBTITLE_KEY = 'onboarding.welcome_subtitle';
+const StackFade: React.FC<{ k: number; count: number; render: (i: number) => ReactNode; className?: string }> = ({
+    k,
+    count,
+    render,
+    className = '',
+}) => {
+    const [leaving, setLeaving] = useState<number | null>(null);
+    const shown = useRef(k);
+    useEffect(() => {
+        if (shown.current === k) return;
+        setLeaving(shown.current);
+        shown.current = k;
+        const id = window.setTimeout(() => setLeaving(null), 900);
+        return () => window.clearTimeout(id);
+    }, [k]);
+    return (
+        <div className={`grid ${className}`}>
+            {Array.from({ length: count }, (_, i) => (
+                <div
+                    key={i === k ? `in${i}` : i === leaving ? `out${i}` : `${i}`}
+                    aria-hidden={i !== k}
+                    className={`col-start-1 row-start-1 ${
+                        i === k ? (leaving !== null ? 'ob-enter' : '') : i === leaving ? 'ob-leave' : 'invisible'
+                    }`}
+                >
+                    {render(i)}
+                </div>
+            ))}
+        </div>
+    );
+};
 
 /**
- * The "how it works" stage: the model's own curve playing its three beats
- * (the doses, the level they make, the fit to a blood test), as Oyama
- * Journal's intro plays a live piece of the app on each screen. Mounted
- * afresh each time its screen comes in, so the story starts from the top.
+ * The Overview's chart telling how the app works, in three beats: doses land
+ * on the timeline, the model's curve draws through them, then blood tests come
+ * in under it and the curve comes down to meet them. Under the chart, the line
+ * for the beat that is playing. It plays again after a pause, the way the
+ * journal's demos keep going, and from the top each time its screen is shown:
+ * the intro mounts it afresh for every visit.
  */
 const HowStage: React.FC<{ curve: CurveData | null; active: boolean }> = ({ curve, active }) => {
     const { t } = useTranslation();
     const [beat, setBeat] = useState<Beat>(0);
+    // Bumped to play the chart from its start: a beat replayed is the same
+    // state twice, and its marks need something to remount on.
     const [playKey, setPlayKey] = useState(0);
-    const [finished, setFinished] = useState(false);
-    const live = !!curve && active;
 
+    // Nothing plays until the engine has answered.
     useEffect(() => {
-        if (!live || finished) return;
-        const handle = window.setTimeout(() => {
-            if (beat < 2) setBeat((beat + 1) as Beat);
-            else setFinished(true);
-        }, BEATS[beat]);
-        return () => window.clearTimeout(handle);
-    }, [live, beat, playKey, finished]);
-
-    return (
-        <div className="w-full">
-            <OnboardingCurve
-                data={curve}
-                beat={beat}
-                playKey={playKey}
-                caption={t('onboarding.how_chart_caption')}
-                legend={{
-                    model: t('onboarding.how_chart_legend_model'),
-                    labs: t('onboarding.how_chart_legend_labs'),
-                }}
-                action={
-                    finished && (
-                        <button
-                            type="button"
-                            onClick={() => {
-                                setBeat(0);
-                                setFinished(false);
-                                setPlayKey(k => k + 1);
-                            }}
-                            className="ms-auto rounded-md px-1.5 py-0.5 text-xs text-[var(--accent-ink)] hover:bg-[var(--surface-hover)]"
-                        >
-                            {t('onboarding.how_replay')}
-                        </button>
-                    )
+        if (!active || !curve) return;
+        const id = window.setTimeout(
+            () => {
+                if (beat < 2) {
+                    setBeat((beat + 1) as Beat);
+                } else {
+                    setBeat(0);
+                    setPlayKey(k => k + 1);
                 }
+            },
+            BEATS[beat] + (beat === 2 ? HOLD_MS : 0),
+        );
+        return () => window.clearTimeout(id);
+    }, [active, curve, beat, playKey]);
+
+    // One picture and one line, as the journal's stages are: the chart with
+    // its unit and the word that it's an example over it, and under it the
+    // name of the beat that is playing, centred like the chart.
+    return (
+        <div className="w-full max-w-[22rem]">
+            <div className="mb-1.5 flex items-baseline justify-between gap-3 text-xs text-[var(--text-muted)]">
+                <span>{curve?.unit}</span>
+                <span className="min-w-0 truncate">{t('onboarding.how_chart_caption')}</span>
+            </div>
+            <OnboardingCurve data={curve} beat={beat} playKey={playKey} />
+            <StackFade
+                k={beat}
+                count={HOW_ROWS.length}
+                className="mt-5 text-center"
+                render={i => <p className="text-[0.9375rem] font-medium text-[var(--text)]">{t(HOW_ROWS[i])}</p>}
             />
         </div>
     );
 };
 
-/** The welcome stage: the cat, with the hormones' own structures drifting round it. */
-const WelcomeStage: React.FC = () => {
-    const drift: [string, CSSProperties][] = [
-        ['E2', { left: '2%', top: '6%', '--d': '9s', '--r0': '-8deg', '--r1': '4deg' } as CSSProperties],
-        ['CPA', { right: '2%', top: '4%', '--d': '11s', '--r0': '6deg', '--r1': '-4deg' } as CSSProperties],
-        ['SPIRO', { left: '10%', bottom: '2%', '--d': '10s', '--r0': '4deg', '--r1': '-6deg' } as CSSProperties],
-        ['T', { right: '10%', bottom: '4%', '--d': '12s', '--r0': '-5deg', '--r1': '5deg' } as CSSProperties],
-    ];
-    return (
-        <div className="relative h-full w-full">
-            {drift.map(([id, style]) => (
-                <span key={id} className="ob-float absolute opacity-40" style={style}>
-                    <Molecule id={id} fallback="vial" size="sm" />
-                </span>
-            ))}
-            <div className="absolute inset-0 flex items-center justify-center">
-                <span className="ob-pop">
-                    <PixelCat pose="donut" size={112} />
-                </span>
-            </div>
-        </div>
-    );
-};
+/* ── the story ──────────────────────────────────────────────────────── */
+
+interface Screen {
+    key: string;
+    kicker?: string;
+    title?: string;
+    body?: ReactNode;
+    stage: (active: boolean) => ReactNode;
+    /** Only the stage, no words under it: the languages, which say what
+     *  they are in every language at once. */
+    bare?: boolean;
+}
 
 interface OnboardingProps {
     /** Same list Settings uses, rather than a second copy that can drift. */
@@ -152,20 +183,20 @@ interface OnboardingProps {
 }
 
 /**
- * First run. Six screens, in the order a new user needs them: language before
- * anything else (the app defaults to Chinese, so every other word is unreadable
- * until it's set), then HRT mode, then what the app actually does, then the two
- * things the estimate and the Overview are built on — body weight and the
- * medication plan — then what it does with your data and what it can't do for
- * you.
+ * First run, told the way Oyama Journal tells its intro: each screen is a
+ * stage (a live piece of the app: the cat, the Overview's chart drawing
+ * itself, the plan) over a few words. Swipe, tap Next or use the arrow keys;
+ * the bars at the foot say how far along it is, and tapping one goes there.
  *
- * Weight and plan come after "how it works" rather than before it: by then the
- * model they feed has been shown, so being asked for them reads as part of the
- * same story instead of a form at the door.
+ * Language comes first, so everything after it is read in the reader's own,
+ * then the welcome and HRT mode, what the app does, the two things the
+ * estimate and the Overview are built on (body weight and the plan), and what
+ * it does with your data and what it can't do for you. What is chosen on a
+ * screen is kept the moment it's chosen.
  *
- * Rendered instead of the app shell, not as a tab inside it — the nav would
- * invite tabbing away halfway through, leaving language and mode on defaults
- * that the flow exists to ask about.
+ * Rendered instead of the app shell, not over it: the nav would invite
+ * tabbing away halfway through, leaving language and mode on defaults that
+ * the flow exists to ask about.
  */
 const Onboarding: React.FC<OnboardingProps> = ({
     languageOptions,
@@ -179,11 +210,14 @@ const Onboarding: React.FC<OnboardingProps> = ({
     const { t, lang, setLang } = useTranslation();
     const { mode, setMode, isTransmasc } = useHRTMode();
     const { showDialog } = useDialog();
+    const { showCats } = usePixelCats();
+    // Started here, at the top, so the engine has the language and welcome
+    // screens to finish in before its chart is wanted.
     const curve = useOnboardingCurve(isTransmasc);
 
     // Kept as typed, so a half-typed figure ("6" on the way to "65") isn't
     // snapped back. Each plausible value is applied as it lands, like the
-    // language and mode rows: leaving by Skip keeps it too.
+    // language and mode: leaving the screen keeps it too.
     const [weightStr, setWeightStr] = useState(() => String(weight));
     const weightOk = isPlausibleBodyWeightKG(parseFloat(weightStr));
     const typeWeight = (s: string) => {
@@ -194,153 +228,130 @@ const Onboarding: React.FC<OnboardingProps> = ({
         if (isPlausibleBodyWeightKG(kg) && kg !== weight) onWeightChange(kg);
     };
 
+    const [step, setStep] = useState(0);
+    // Counts the visits to the chart's screen, so each one draws it afresh.
+    const [howVisit, setHowVisit] = useState(0);
+
     // Adding to the plan from the intro: the Plan page's own questions (below).
     const [addingPlan, setAddingPlan] = useState(false);
-    const canAddPlan = (Object.keys(PLAN_DRUGS[mode]) as Route[]).some(r =>
+    const routes = Object.keys(PLAN_DRUGS[mode]) as Route[];
+    const canAddPlan = routes.some(r =>
         (PLAN_DRUGS[mode][r] ?? []).some(e => !plan.some(i => i.route === r && i.ester === e)),
     );
 
-    const [step, setStep] = useState(0);
-
-    const langListRef = useRef<HTMLDivElement>(null);
-    const [langsBelow, setLangsBelow] = useState(false);
-    const [langsAbove, setLangsAbove] = useState(false);
-    const syncLangsBelow = () => {
-        const el = langListRef.current;
-        setLangsBelow(!!el && el.scrollHeight - el.scrollTop - el.clientHeight > 4);
-        setLangsAbove(!!el && el.scrollTop > 4);
-    };
-    // Re-measured on step change, since the list only exists on step 0. The two
-    // watchers cover different things and neither subsumes the other: `resize`
-    // catches the rotation, while the observer catches the list's box moving
-    // without the window doing anything — the address bar sliding away, or a
-    // font landing late and retyping the rows.
-    useEffect(() => {
-        syncLangsBelow();
-        window.addEventListener('resize', syncLangsBelow);
-        const el = langListRef.current;
-        const observer = new ResizeObserver(syncLangsBelow);
-        if (el) {
-            observer.observe(el);
-            for (const row of Array.from(el.children)) observer.observe(row);
-        }
-        return () => {
-            window.removeEventListener('resize', syncLangsBelow);
-            observer.disconnect();
-        };
-    }, [step]);
-
     const modeOptions = [
-        {
-            value: 'transfem',
-            labelKey: 'mode.transfem',
-            descKey: 'onboarding.mode_transfem_desc',
-        },
-        {
-            value: 'transmasc',
-            labelKey: 'mode.transmasc',
-            descKey: 'onboarding.mode_transmasc_desc',
-        },
+        { value: 'transfem', labelKey: 'mode.transfem', descKey: 'onboarding.mode_transfem_desc' },
+        { value: 'transmasc', labelKey: 'mode.transmasc', descKey: 'onboarding.mode_transmasc_desc' },
     ] as const;
 
-    // Each screen as Oyama Journal's intro sets one: a stage (here, where the
-    // choice is made, or a live piece of the app), then a kicker, a title and
-    // a line of words under it.
-    const screens: {
-        key: 'welcome' | 'mode' | 'how' | 'weight' | 'plan' | 'privacy';
-        kicker: string;
-        title: string;
-        body: React.ReactNode;
-        stage: (active: boolean) => React.ReactNode;
-        /** Tall enough for a list; the rest sit in the middle. */
-        list?: boolean;
-    }[] = [
+    const screens: Screen[] = [
         {
-            key: 'welcome',
-            kicker: 'Oyama HRT',
-            title: t('onboarding.welcome_title'),
-            body: t(SUBTITLE_KEY),
-            list: true,
+            key: 'language',
+            bare: true,
             stage: () => (
-                <div className="flex h-full w-full flex-col">
-                    <div className="h-24 shrink-0">
-                        <WelcomeStage />
-                    </div>
-                    <div
-                        ref={langListRef}
-                        onScroll={syncLangsBelow}
-                        style={
-                            langsBelow || langsAbove
-                                ? {
-                                      maskImage: fadeMask(langsAbove, langsBelow),
-                                      WebkitMaskImage: fadeMask(langsAbove, langsBelow),
-                                  }
-                                : undefined
-                        }
-                        className="mt-2 min-h-0 flex-1 overflow-y-auto scrollbar-hide text-start"
-                    >
-                        {languageOptions.map(({ value, label }) => (
+                <div
+                    role="radiogroup"
+                    aria-label={t('drawer.lang')}
+                    className="flex h-full max-h-full w-full max-w-[20rem] flex-col gap-1.5 self-stretch overflow-y-auto overscroll-contain scrollbar-hide"
+                    // `safe`: centred while the nine fit, scrolled from the
+                    // first when a short window can't hold them.
+                    style={{ touchAction: 'pan-y', justifyContent: 'safe center' }}
+                >
+                    {languageOptions.map(({ value, label }) => {
+                        const on = value === lang;
+                        return (
                             <button
                                 key={value}
+                                type="button"
+                                role="radio"
+                                aria-checked={on}
                                 onClick={() => setLang(value as Lang)}
-                                aria-pressed={lang === value}
-                                className={`flex w-full items-center justify-between gap-4 py-3 text-start ${divider} last:border-b-0`}
+                                className={`${choice(on)} py-2.5 text-[0.9375rem] ${on ? 'font-semibold' : ''}`}
                             >
-                                <span className={`text-sm text-body ${lang === value ? 'font-semibold' : ''}`}>
-                                    {label}
-                                </span>
-                                <Tick on={lang === value} />
+                                {label}
+                                {on && <Check size={16} strokeWidth={2.4} />}
                             </button>
-                        ))}
-                    </div>
+                        );
+                    })}
                 </div>
             ),
         },
         {
+            key: 'welcome',
+            kicker: 'Oyama Tracker',
+            title: t('onboarding.welcome_title'),
+            body: t('onboarding.welcome_subtitle'),
+            // The cat is the welcome: whatever it happens to be doing at this
+            // hour is the greeting. It obeys "show pixel cats" like every other
+            // cat, and with them off the app's own icon stands in.
+            stage: () =>
+                showCats ? (
+                    <span className="ob-pop">
+                        <PixelCat pose="donut" size={176} />
+                    </span>
+                ) : (
+                    <img
+                        src="/pwa-192x192.png"
+                        alt=""
+                        width={124}
+                        height={124}
+                        className="ob-pop size-[124px] rounded-[28px]"
+                    />
+                ),
+        },
+        {
             key: 'mode',
-            kicker: t('onboarding.kicker.mode'),
+            kicker: t('settings.hrt_mode'),
             title: t('onboarding.mode_title'),
-            body: t('onboarding.mode_subtitle'),
             stage: () => (
-                <div className="w-full">
-                    {modeOptions.map(({ value, labelKey, descKey }) => (
-                        <button
-                            key={value}
-                            onClick={() => setMode(value)}
-                            aria-pressed={mode === value}
-                            className={`flex w-full items-center gap-3.5 py-4 text-start ${divider} last:border-b-0`}
-                        >
-                            <span className="min-w-0 flex-1">
-                                <span className={`block text-sm text-body ${mode === value ? 'font-semibold' : ''}`}>
-                                    {t(labelKey)}
+                <div
+                    role="radiogroup"
+                    aria-label={t('settings.hrt_mode')}
+                    className="flex w-full max-w-[20rem] flex-col gap-2.5"
+                >
+                    {modeOptions.map(({ value, labelKey, descKey }) => {
+                        const on = mode === value;
+                        return (
+                            <button
+                                key={value}
+                                type="button"
+                                role="radio"
+                                aria-checked={on}
+                                onClick={() => setMode(value)}
+                                className={`${choice(on)} py-3.5`}
+                            >
+                                <span className="min-w-0">
+                                    <span className={`block text-[0.9375rem] ${on ? 'font-semibold' : ''}`}>
+                                        {t(labelKey)}
+                                    </span>
+                                    <span className="mt-0.5 block text-xs leading-relaxed text-[var(--text-muted)]">
+                                        {t(descKey)}
+                                    </span>
                                 </span>
-                                <span className="mt-0.5 block text-xs leading-relaxed text-muted">{t(descKey)}</span>
-                            </span>
-                            <Tick on={mode === value} />
-                        </button>
-                    ))}
+                                {on && <Check size={16} strokeWidth={2.4} className="shrink-0" />}
+                            </button>
+                        );
+                    })}
                 </div>
             ),
         },
         {
             key: 'how',
-            kicker: t('onboarding.kicker.how'),
-            title: t('onboarding.how_title'),
-            body: t('onboarding.how_subtitle'),
-            stage: active => <HowStage key={String(active)} curve={curve} active={active} />,
+            kicker: t('onboarding.how_title'),
+            title: t('onboarding.how_headline'),
+            stage: active => <HowStage key={howVisit} curve={curve} active={active} />,
         },
         {
             key: 'weight',
-            kicker: t('onboarding.kicker.weight'),
+            kicker: t('status.weight'),
             title: t('onboarding.weight_title'),
             body: t('onboarding.weight_subtitle'),
-            // Prefilled with what the model is using right now — 70 kg on a
-            // fresh install — so Next on its own is an answer.
+            // Prefilled with what the model is using right now (70 kg on a
+            // fresh install), so Next on its own is an answer, and the one the
+            // chart would have used anyway.
             stage: () => (
                 <div className="w-full max-w-[16rem]">
-                    <label
-                        className={`flex items-baseline justify-center gap-3 pb-2 ${divider} focus-within:border-[var(--text)]`}
-                    >
+                    <label className={`flex items-baseline gap-2 pb-2 ${divider} focus-within:border-[var(--text)]`}>
                         <input
                             type="number"
                             inputMode="decimal"
@@ -350,16 +361,23 @@ const Onboarding: React.FC<OnboardingProps> = ({
                             value={weightStr}
                             onChange={e => typeWeight(e.target.value)}
                             onKeyDown={e => {
-                                if (e.key === 'Enter') forward();
+                                if (e.key === 'Enter') next();
                             }}
                             onFocus={e => e.currentTarget.select()}
                             aria-label={t('status.weight')}
-                            className="figure-input w-32 min-w-0 bg-transparent text-center font-display text-[3rem] font-light leading-none tracking-[-0.035em] tabular-nums text-body outline-none select-text"
+                            // As wide as its figure, so the unit follows the
+                            // number the way the journal writes "4 mg".
+                            style={{ width: `${Math.max(2, weightStr.length) + 0.25}ch` }}
+                            className="figure-input min-w-0 max-w-full flex-none bg-transparent font-display text-[3.25rem] font-light leading-none tracking-[-0.035em] tabular-nums text-[var(--text)] outline-none select-text"
                         />
-                        <span className="shrink-0 text-sm text-muted">kg</span>
+                        <span className="shrink-0 text-sm text-[var(--text-muted)]">kg</span>
                     </label>
+                    {/* Always laid out, only shown when wrong: a line appearing
+                        and vanishing as a figure passes through "6" on its way
+                        to "65" would bob the stage. An empty field says
+                        nothing; Next is just off. */}
                     <p
-                        className={`mt-3 text-center text-xs leading-relaxed text-[var(--danger)] ${weightStr !== '' && !weightOk ? '' : 'invisible'}`}
+                        className={`mt-3 text-xs leading-relaxed text-[var(--danger)] ${weightStr !== '' && !weightOk ? '' : 'invisible'}`}
                     >
                         {t('error.weightRange')}
                     </p>
@@ -368,81 +386,87 @@ const Onboarding: React.FC<OnboardingProps> = ({
         },
         {
             key: 'plan',
-            kicker: t('onboarding.kicker.plan'),
+            kicker: t('plan.title'),
             title: t('onboarding.plan_title'),
-            body: t('onboarding.plan_subtitle'),
-            list: true,
+            // Optional: someone who doesn't know their dose yet, or only wants
+            // the log, walks past with Next.
             stage: () => (
-                // Empty, the one button sits in the middle of the card rather than at its top.
                 <div
-                    className={`h-full w-full overflow-y-auto scrollbar-hide ${plan.length ? '' : 'flex flex-col justify-center'}`}
+                    className="h-full max-h-full w-full self-stretch overflow-y-auto overscroll-contain scrollbar-hide"
+                    style={{ touchAction: 'pan-y' }}
                 >
-                    {plan.map(item => (
-                        <div key={item.id} className={`flex items-center gap-3.5 py-3.5 ${divider}`}>
-                            <Doodle name={item.route} />
-                            <div className="min-w-0 flex-1">
-                                <p className="text-sm font-medium text-body">{regimenLabel(item, t)}</p>
-                                <p className="mt-0.5 text-xs leading-relaxed text-muted">
-                                    {asTitle(frequencyLabel(item, t))}
-                                    {item.route === Route.gel &&
-                                        `, ${gelSiteName(item.extras[ExtraKey.gelSite] ?? 0, t)}`}
-                                </p>
+                    <div className="flex min-h-full flex-col justify-center">
+                        {plan.map(item => (
+                            <div key={item.id} className={`flex items-center gap-3.5 py-3.5 ${divider}`}>
+                                <Doodle name={item.route} />
+                                <div className="min-w-0 flex-1">
+                                    <p className="text-sm font-medium text-[var(--text)]">{regimenLabel(item, t)}</p>
+                                    <p className="mt-0.5 text-xs leading-relaxed text-[var(--text-muted)]">
+                                        {asTitle(frequencyLabel(item, t))}
+                                        {item.route === Route.gel &&
+                                            `, ${gelSiteName(item.extras[ExtraKey.gelSite] ?? 0, t)}`}
+                                    </p>
+                                </div>
+                                {/* Confirmed like on the Plan page: on a replayed
+                                    intro these are rows someone has been living with. */}
+                                <button
+                                    type="button"
+                                    onClick={() =>
+                                        showDialog(
+                                            'confirm',
+                                            t('plan.delete_confirm'),
+                                            () => onDeletePlanItem(item.id),
+                                            {
+                                                danger: true,
+                                            },
+                                        )
+                                    }
+                                    aria-label={t('btn.delete')}
+                                    className="shrink-0 rounded-md p-1.5 text-[var(--text-muted)] hover:bg-[var(--surface-hover)]"
+                                >
+                                    <Close size={16} />
+                                </button>
                             </div>
+                        ))}
+                        {canAddPlan && (
                             <button
                                 type="button"
-                                onClick={() =>
-                                    showDialog('confirm', t('plan.delete_confirm'), () => onDeletePlanItem(item.id), {
-                                        danger: true,
-                                    })
-                                }
-                                aria-label={t('btn.delete')}
-                                className="shrink-0 rounded-md p-1.5 text-muted hover:bg-[var(--surface-hover)]"
+                                onClick={() => setAddingPlan(true)}
+                                className={`flex w-full items-center text-start ${
+                                    plan.length ? 'gap-3.5 py-3.5' : 'justify-center gap-2 py-2'
+                                }`}
                             >
-                                <Close size={16} />
+                                {/* In a Doodle-sized box beside rows, so the label lines up with the drug names above it. */}
+                                <span
+                                    className={`flex shrink-0 items-center justify-center text-[var(--accent-ink)] ${plan.length ? 'h-9 w-9' : ''}`}
+                                >
+                                    <Plus size={20} />
+                                </span>
+                                <span className="text-sm font-medium text-[var(--accent-ink)]">{t('plan.add')}</span>
                             </button>
-                        </div>
-                    ))}
-                    {canAddPlan && (
-                        <button
-                            type="button"
-                            onClick={() => setAddingPlan(true)}
-                            className={`flex w-full items-center gap-3.5 py-3.5 text-start ${plan.length ? '' : 'justify-center'}`}
-                        >
-                            <span className="flex h-9 w-9 shrink-0 items-center justify-center text-[var(--accent-ink)]">
-                                <Plus size={20} />
-                            </span>
-                            <span className="text-sm font-medium text-[var(--accent-ink)]">{t('plan.add')}</span>
-                        </button>
-                    )}
+                        )}
+                    </div>
                 </div>
             ),
         },
         {
             key: 'privacy',
-            kicker: t('onboarding.kicker.privacy'),
+            kicker: t('onboarding.privacy_kicker'),
             title: t('onboarding.privacy_title'),
-            body: (
-                <>
-                    {t('onboarding.privacy_subtitle')}{' '}
-                    <span className="text-[var(--danger)]">{t('onboarding.privacy_medical_desc')}</span>
-                </>
-            ),
+            // The warning is words, in red.
+            body: <span className="text-[var(--danger)]">{t('onboarding.privacy_medical')}</span>,
             stage: () => (
                 <div className="flex w-full max-w-[20rem] flex-col items-center">
                     <span className="ob-pop">
                         <Doodle name="lock" size={5.5} />
                     </span>
                     <ul className="mt-5 flex w-full flex-col gap-2.5">
-                        {[
-                            t('onboarding.privacy_local'),
-                            t('onboarding.privacy_cloud'),
-                            t('onboarding.privacy_medical'),
-                        ].map(line => (
-                            <li key={line} className="flex items-center gap-2.5 text-sm text-[var(--text)]">
+                        {['onboarding.privacy_local', 'onboarding.privacy_cloud'].map(key => (
+                            <li key={key} className="flex items-center gap-2.5 text-sm text-[var(--text)]">
                                 <span className="grid size-5 shrink-0 place-items-center rounded-full bg-[var(--accent-subtle)] text-[var(--accent-ink)]">
                                     <Check size={13} strokeWidth={2.4} />
                                 </span>
-                                {line}
+                                {t(key)}
                             </li>
                         ))}
                     </ul>
@@ -451,40 +475,43 @@ const Onboarding: React.FC<OnboardingProps> = ({
         },
     ];
 
-    const last = screens.length - 1;
-    const isLast = step === last;
-    const current = screens[step].key;
-    // Only the weight can be left in a state the app can't use. Skip still
-    // leaves, keeping the last plausible figure.
-    const ready = current !== 'weight' || weightOk;
-
-    const go = (next: number) => setStep(Math.max(0, Math.min(last, next)));
-    function forward() {
-        if (!ready) return;
-        if (isLast) onDone();
-        else go(step + 1);
-    }
-
-    // The arrow keys turn the screens, as in the journal's intro.
-    useEffect(() => {
-        const on = (e: KeyboardEvent) => {
-            const typing = e.target instanceof HTMLInputElement;
-            if (typing) return;
-            if (e.key === 'ArrowRight' && ready) setStep(s => Math.min(last, s + 1));
-            else if (e.key === 'ArrowLeft') setStep(s => Math.max(0, s - 1));
-        };
-        window.addEventListener('keydown', on);
-        return () => window.removeEventListener('keydown', on);
-    }, [last, ready]);
-
-    // A swipe: sideways moves the screens with the finger; let go past a
-    // fifth of the width (or flicked) and it turns.
     const [drag, setDrag] = useState(0);
     const press = useRef<{ x: number; y: number; t: number; id: number; axis?: 'x' | 'y' } | null>(null);
     const frame = useRef<HTMLDivElement>(null);
-    const still = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const last = screens.length - 1;
+    const current = screens[step].key;
+    // Only the weight can be left in a state the app can't use. Going past it
+    // by the bars or a swipe keeps the last plausible figure.
+    const ready = current !== 'weight' || weightOk;
+
+    const go = (n: number) => {
+        const to = Math.max(0, Math.min(last, n));
+        if (to !== step && screens[to].key === 'how') setHowVisit(v => v + 1);
+        setStep(to);
+    };
+    function next() {
+        if (!ready) return;
+        if (step === last) onDone();
+        else go(step + 1);
+    }
+
+    // The arrow keys turn the screens, except while they're moving a caret.
+    useEffect(() => {
+        const on = (e: KeyboardEvent) => {
+            const el = e.target as HTMLElement | null;
+            if (addingPlan || el?.closest('input, textarea, select, [contenteditable="true"]')) return;
+            if (e.key === 'ArrowRight') go(step + 1);
+            else if (e.key === 'ArrowLeft') go(step - 1);
+        };
+        window.addEventListener('keydown', on);
+        return () => window.removeEventListener('keydown', on);
+    });
+
+    // A swipe: sideways moves the screens with the finger; let go past a
+    // fifth of the width (or flicked) and it turns. Not from inside a field,
+    // where a sideways drag selects its figure.
     const onDown = (e: React.PointerEvent) => {
-        if (e.button !== 0) return;
+        if (e.button !== 0 || (e.target as HTMLElement).closest('input, textarea')) return;
         press.current = { x: e.clientX, y: e.clientY, t: performance.now(), id: e.pointerId };
     };
     const onMove = (e: React.PointerEvent) => {
@@ -497,7 +524,7 @@ const Onboarding: React.FC<OnboardingProps> = ({
             if (p.axis === 'x') (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
         }
         if (p.axis !== 'x') return;
-        const edge = (step === 0 && dx > 0) || (step === last && dx < 0) || (dx < 0 && !ready);
+        const edge = (step === 0 && dx > 0) || (step === last && dx < 0);
         setDrag(edge ? dx * 0.3 : dx);
     };
     const onUp = (e: React.PointerEvent) => {
@@ -507,10 +534,12 @@ const Onboarding: React.FC<OnboardingProps> = ({
         const dx = e.clientX - p.x;
         const w = frame.current?.clientWidth ?? 360;
         const fast = Math.abs(dx) / Math.max(1, performance.now() - p.t) > 0.5;
-        if ((dx < -w / 5 || (fast && dx < -30)) && step < last && ready) go(step + 1);
+        if ((dx < -w / 5 || (fast && dx < -30)) && step < last) go(step + 1);
         else if ((dx > w / 5 || (fast && dx > 30)) && step > 0) go(step - 1);
         setDrag(0);
     };
+
+    const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
     // The plan's questions take the intro's place while they run, under a
     // title whose back arrow backs out of them, the way the Plan page has
@@ -540,113 +569,96 @@ const Onboarding: React.FC<OnboardingProps> = ({
     return (
         <div
             data-prompt-area
-            role="dialog"
-            aria-modal="true"
-            aria-label={t('onboarding.welcome_title')}
             className="flex h-[100dvh] w-full select-none flex-col bg-[var(--bg)] font-sans text-[var(--text)]"
         >
-            {/* The name, as the journal's intro shows its own, and Skip. */}
-            <div className="mx-auto flex w-full max-w-lg shrink-0 items-center gap-2.5 px-6 pt-[calc(0.875rem+env(safe-area-inset-top,0px))]">
-                <img src="/pwa-192x192.png" alt="" width={30} height={30} className="size-[30px] rounded-[8px]" />
-                <span className="font-display text-[1.25rem] leading-none tracking-[-0.015em]">
-                    <span className="font-normal text-[var(--text)]">Oyama</span>{' '}
-                    <span className="font-light text-[var(--text-muted)]">Tracker</span>
-                </span>
-                <button
-                    type="button"
-                    onClick={onDone}
-                    className={`ms-auto rounded-full px-3 py-1.5 text-sm text-[var(--text-muted)] hover:bg-[var(--surface-hover)] ${isLast ? 'invisible' : ''}`}
-                    tabIndex={isLast ? -1 : 0}
-                >
-                    {t('onboarding.skip')}
-                </button>
-            </div>
+            <Wordmark />
 
-            <div
-                ref={frame}
-                className="relative mx-auto w-full max-w-lg flex-1 overflow-hidden"
-                style={{ touchAction: 'pan-y' }}
-                onPointerDown={onDown}
-                onPointerMove={onMove}
-                onPointerUp={onUp}
-                onPointerCancel={onUp}
-            >
+            {/* The screens and the buttons under them, as one group: on a tall
+                window it stands in the middle, the button close under the
+                words, not pinned to the foot with an empty field between. */}
+            <div className="flex min-h-0 flex-1 flex-col justify-center">
+                {/* Clipped, not hidden: the screens move only by transform,
+                    and a hidden box can still be scrolled, which focus did
+                    when a prompt opened under the plan, shifting every screen
+                    sideways. A clipped one can't be scrolled at all. */}
                 <div
-                    className="flex h-full"
-                    style={{
-                        transform: `translate3d(calc(${-step * 100}% + ${drag}px), 0, 0)`,
-                        transition: drag || still() ? 'none' : 'transform 560ms cubic-bezier(0.22, 0.9, 0.24, 1)',
-                    }}
+                    ref={frame}
+                    className="relative mx-auto w-full max-w-lg flex-1 max-h-[40rem] overflow-clip"
+                    style={{ touchAction: 'pan-y' }}
+                    onPointerDown={onDown}
+                    onPointerMove={onMove}
+                    onPointerUp={onUp}
+                    onPointerCancel={onUp}
                 >
-                    {screens.map((s, k) => (
-                        <section
-                            key={s.key}
-                            className="ob-screen flex h-full w-full shrink-0 flex-col overflow-y-auto scrollbar-hide px-6 pt-5"
-                            data-active={k === step}
-                            aria-hidden={k !== step}
-                            {...(k === step ? {} : { inert: '' })}
-                        >
-                            <div
-                                className={`ob-stage relative grid flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] place-items-center overflow-hidden rounded-[1.75rem] bg-[var(--surface-muted)] px-6 py-5 ${s.list ? 'min-h-[17rem] max-h-[26rem]' : 'min-h-[15rem] max-h-[24rem]'}`}
+                    <div
+                        className="flex h-full"
+                        style={{
+                            transform: `translate3d(calc(${-step * 100}% + ${drag}px), 0, 0)`,
+                            transition: drag || still ? 'none' : 'transform 560ms cubic-bezier(0.22, 0.9, 0.24, 1)',
+                        }}
+                    >
+                        {screens.map((s, k) => (
+                            <section
+                                key={s.key}
+                                // A screen whose words outgrow a short window
+                                // scrolls on its own rather than being cut off.
+                                className={`ob-screen flex h-full w-full shrink-0 flex-col overflow-y-auto scrollbar-hide px-6 pt-5 ${s.bare ? 'justify-center pb-5' : ''}`}
+                                data-active={k === step}
+                                aria-hidden={k !== step}
+                                {...(k === step ? {} : { inert: '' })}
                             >
-                                {s.stage(k === step)}
-                            </div>
-                            <div className="pt-7 pb-4">
-                                <p
-                                    className="ob-rise text-sm font-semibold text-[var(--accent-ink)]"
-                                    style={{ '--i': 0 } as CSSProperties}
+                                <div
+                                    className={`ob-stage relative grid min-h-[15rem] flex-1 place-items-center overflow-clip rounded-[1.75rem] bg-[var(--surface-muted)] px-6 py-6 ${s.bare ? '' : 'max-h-[24rem]'}`}
                                 >
-                                    {s.kicker}
-                                </p>
-                                <h1
-                                    className="ob-rise mt-2 font-display text-[2.125rem] font-semibold leading-[1.08] tracking-[-0.03em]"
-                                    style={{ '--i': 1 } as CSSProperties}
-                                >
-                                    {s.title}
-                                </h1>
-                                <p
-                                    className="ob-rise mt-3 text-[0.9375rem] leading-relaxed text-[var(--text-muted)]"
-                                    style={{ '--i': 2 } as CSSProperties}
-                                >
-                                    {s.body}
-                                </p>
-                            </div>
-                        </section>
-                    ))}
+                                    {s.stage(k === step)}
+                                </div>
+                                {!s.bare && (
+                                    <div className="pt-7 pb-4">
+                                        {s.kicker && (
+                                            <p
+                                                className="ob-rise text-sm font-semibold text-[var(--accent-ink)]"
+                                                style={{ '--i': 0 } as CSSProperties}
+                                            >
+                                                {s.kicker}
+                                            </p>
+                                        )}
+                                        <h1
+                                            className="ob-rise mt-2 font-display text-[2.125rem] font-semibold leading-[1.08] tracking-[-0.03em]"
+                                            style={{ '--i': 1 } as CSSProperties}
+                                        >
+                                            {s.title}
+                                        </h1>
+                                        {s.body && (
+                                            <p
+                                                className="ob-rise mt-3 text-[0.9375rem] leading-relaxed text-[var(--text-muted)]"
+                                                style={{ '--i': 2 } as CSSProperties}
+                                            >
+                                                {s.body}
+                                            </p>
+                                        )}
+                                    </div>
+                                )}
+                            </section>
+                        ))}
+                    </div>
                 </div>
-            </div>
 
-            <div className="mx-auto w-full max-w-lg shrink-0 px-6 pt-2 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))]">
-                <div className="mb-4 flex gap-1.5" aria-hidden="true">
-                    {screens.map((s, k) => (
-                        <button
-                            key={s.key}
-                            type="button"
-                            tabIndex={-1}
-                            onClick={() => (k <= step || ready ? go(k) : undefined)}
-                            className="h-1 flex-1 overflow-hidden rounded-full bg-[var(--border)]"
-                        >
-                            <span
-                                className="block h-full rounded-full bg-[var(--accent)] transition-[width] duration-500 ease-out"
-                                style={{ width: k <= step ? '100%' : '0%' }}
-                            />
-                        </button>
-                    ))}
-                </div>
-                <div className="flex items-center gap-3">
-                    {step > 0 && (
-                        <button
-                            type="button"
-                            onClick={() => go(step - 1)}
-                            className="btn-secondary !px-3"
-                            aria-label={t('onboarding.back')}
-                        >
-                            <ChevronLeft size={18} />
-                        </button>
-                    )}
-                    <button type="button" onClick={forward} disabled={!ready} className="btn-primary flex-1">
-                        {t(isLast ? 'onboarding.start' : 'onboarding.next')}
-                    </button>
+                <div className="mx-auto w-full max-w-lg shrink-0 px-6 pt-2 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))]">
+                    <p className="sr-only" aria-live="polite">
+                        {t('onboarding.step')
+                            .replace('{n}', String(step + 1))
+                            .replace('{total}', String(screens.length))}
+                    </p>
+                    <StepFoot
+                        count={screens.length}
+                        at={step}
+                        onStep={go}
+                        onBack={() => go(step - 1)}
+                        backLabel={t('onboarding.back')}
+                        label={t(step === last ? 'onboarding.start' : 'onboarding.next')}
+                        onNext={next}
+                        disabled={!ready}
+                    />
                 </div>
             </div>
         </div>

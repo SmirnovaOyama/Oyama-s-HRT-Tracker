@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_BODY_COMP_PARAMS, bodyCompStep } from '../logic';
+import { DEFAULT_BODY_COMP_PARAMS, bodyCompStep } from '../src/domain';
 
 describe('body composition slow variables (Phase 7.1)', () => {
     it('muscle rises under exposure', () => {

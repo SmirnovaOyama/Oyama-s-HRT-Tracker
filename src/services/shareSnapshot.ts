@@ -1,5 +1,5 @@
 import { v4 as uuidv4 } from 'uuid';
-import { DoseEvent, HRTMode, SimulationResult } from '../../logic';
+import { DoseEvent, HRTMode, SimulationResult } from '../domain';
 import { SharedDosageSnapshot } from './sharing';
 
 const MAX_SHARED_SIMULATION_POINTS = 2500;

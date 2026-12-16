@@ -1,5 +1,5 @@
 import React from 'react';
-import { Route } from '../../logic';
+import { Route } from '../domain';
 import { DUOTONE } from './icons/phosphor';
 
 const WASH = 'fill-[var(--illustration-wash)]';

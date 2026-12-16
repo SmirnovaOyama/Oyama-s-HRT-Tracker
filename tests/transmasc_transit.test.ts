@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { transitCompartmentAmount } from '../logic';
+import { transitCompartmentAmount } from '../src/domain';
 
 describe('TU transit compartments (Phase 1.5)', () => {
     it('zero for t<=0', () => {

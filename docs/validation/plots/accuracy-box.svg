@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="820" viewBox="0 0 1280 820" role="img" aria-labelledby="plot-title plot-desc">
+<title id="plot-title">Baseline accuracy fold-error box plots by route</title>
+<desc id="plot-desc">Box plots of fold error by route for 47 literature validation targets, showing medians, IQRs, whiskers, outliers and n per group.</desc>
+<style>
+    text { font-family: 'DejaVu Sans', Arial, Helvetica, sans-serif; fill: #1f2933; }
+    .title { font-size: 22px; font-weight: 700; }
+    .subtitle { font-size: 12.5px; fill: #52606d; }
+    .axis-label { font-size: 13px; font-weight: 600; fill: #334e68; }
+    .tick-label { font-size: 11px; fill: #52606d; }
+    .small { font-size: 10.5px; fill: #52606d; }
+    .legend { font-size: 11.5px; fill: #334e68; }
+    .grid { stroke: #e4e7eb; stroke-width: 1; }
+    .axis { stroke: #52606d; stroke-width: 1.2; }
+    </style>
+<rect x="0" y="0" width="1280" height="820" fill="#ffffff"/>
+<text x="32.0" y="36.0" font-size="22" text-anchor="start" font-weight="700" fill="#1f2933">Baseline literature accuracy: fold-error box plots by route</text>
+<text x="32.0" y="58.0" font-size="12.5" text-anchor="start" font-weight="normal" fill="#52606d">Tukey boxes over fold error (log y-axis): median, IQR, 1.5×IQR whiskers, outliers and n per route; points coloured by category</text>
+<rect x="32.0" y="77.0" width="11.0" height="11.0" fill="#2f6fb3" stroke="none" stroke-width="0" rx="2" opacity="1"/>
+<text x="49.0" y="86.0" font-size="11.5" text-anchor="start" font-weight="normal" fill="#334e68">E2_PK (n=24)</text>
+<rect x="157.0" y="77.0" width="11.0" height="11.0" fill="#c45a2c" stroke="none" stroke-width="0" rx="2" opacity="1"/>
+<text x="174.0" y="86.0" font-size="11.5" text-anchor="start" font-weight="normal" fill="#334e68">T_PK (n=16)</text>
+<rect x="282.0" y="77.0" width="11.0" height="11.0" fill="#6a51a3" stroke="none" stroke-width="0" rx="2" opacity="1"/>
+<text x="299.0" y="86.0" font-size="11.5" text-anchor="start" font-weight="normal" fill="#334e68">CPA_PK (n=2)</text>
+<rect x="407.0" y="77.0" width="11.0" height="11.0" fill="#2e8b57" stroke="none" stroke-width="0" rx="2" opacity="1"/>
+<text x="424.0" y="86.0" font-size="11.5" text-anchor="start" font-weight="normal" fill="#334e68">PD (n=5)</text>
+<line x1="96.0" y1="692.0" x2="1234.0" y2="692.0" stroke="#e4e7eb" stroke-width="0.9" opacity="1"/>
+<text x="86.0" y="696.0" font-size="11" text-anchor="end" font-weight="normal" fill="#52606d">1x</text>
+<line x1="96.0" y1="657.8" x2="1234.0" y2="657.8" stroke="#e4e7eb" stroke-width="0.9" opacity="1"/>
+<text x="86.0" y="661.8" font-size="11" text-anchor="end" font-weight="normal" fill="#52606d">1.25x</text>
+<line x1="96.0" y1="629.8" x2="1234.0" y2="629.8" stroke="#e4e7eb" stroke-width="0.9" opacity="1"/>
+<text x="86.0" y="633.8" font-size="11" text-anchor="end" font-weight="normal" fill="#52606d">1.5x</text>
+<line x1="96.0" y1="585.6" x2="1234.0" y2="585.6" stroke="#e4e7eb" stroke-width="0.9" opacity="1"/>
+<text x="86.0" y="589.6" font-size="11" text-anchor="end" font-weight="normal" fill="#52606d">2x</text>
+<line x1="96.0" y1="523.4" x2="1234.0" y2="523.4" stroke="#e4e7eb" stroke-width="0.9" opacity="1"/>
+<text x="86.0" y="527.4" font-size="11" text-anchor="end" font-weight="normal" fill="#52606d">3x</text>
+<line x1="96.0" y1="445.1" x2="1234.0" y2="445.1" stroke="#e4e7eb" stroke-width="0.9" opacity="1"/>
+<text x="86.0" y="449.1" font-size="11" text-anchor="end" font-weight="normal" fill="#52606d">5x</text>
+<line x1="96.0" y1="338.7" x2="1234.0" y2="338.7" stroke="#e4e7eb" stroke-width="0.9" opacity="1"/>
+<text x="86.0" y="342.7" font-size="11" text-anchor="end" font-weight="normal" fill="#52606d">10x</text>
+<line x1="96.0" y1="232.4" x2="1234.0" y2="232.4" stroke="#e4e7eb" stroke-width="0.9" opacity="1"/>
+<text x="86.0" y="236.4" font-size="11" text-anchor="end" font-weight="normal" fill="#52606d">20x</text>
+<line x1="96.0" y1="170.1" x2="1234.0" y2="170.1" stroke="#e4e7eb" stroke-width="0.9" opacity="1"/>
+<text x="86.0" y="174.1" font-size="11" text-anchor="end" font-weight="normal" fill="#52606d">30x</text>
+<line x1="96.0" y1="126.0" x2="1234.0" y2="126.0" stroke="#e4e7eb" stroke-width="0.9" opacity="1"/>
+<text x="86.0" y="130.0" font-size="11" text-anchor="end" font-weight="normal" fill="#52606d">40x</text>
+<line x1="96.0" y1="126.0" x2="96.0" y2="692.0" stroke="#52606d" stroke-width="1.2" opacity="1"/>
+<line x1="96.0" y1="692.0" x2="1234.0" y2="692.0" stroke="#52606d" stroke-width="1.2" opacity="1"/>
+<text x="38.0" y="409.0" font-size="13" text-anchor="middle" font-weight="600" fill="#334e68" transform="rotate(-90 38.0 409.0)">Fold error (log scale)</text>
+<line x1="96.0" y1="629.8" x2="1234.0" y2="629.8" stroke="#047857" stroke-width="1.2" stroke-dasharray="6,4" opacity="0.85"/>
+<text x="1230.0" y="624.8" font-size="10" text-anchor="end" font-weight="normal" fill="#047857">1.5x</text>
+<line x1="96.0" y1="585.6" x2="1234.0" y2="585.6" stroke="#b45309" stroke-width="1.2" stroke-dasharray="2,4" opacity="0.85"/>
+<text x="1230.0" y="580.6" font-size="10" text-anchor="end" font-weight="normal" fill="#b45309">2x</text>
+<line x1="159.2" y1="686.6" x2="159.2" y2="487.9" stroke="#334e68" stroke-width="1.5" opacity="1"/>
+<line x1="141.9" y1="686.6" x2="176.5" y2="686.6" stroke="#334e68" stroke-width="1.5" opacity="1"/>
+<line x1="141.9" y1="487.9" x2="176.5" y2="487.9" stroke="#334e68" stroke-width="1.5" opacity="1"/>
+<rect x="132.2" y="557.0" width="54.0" height="99.8" fill="#dbeafe" stroke="#334e68" stroke-width="1.4" rx="2" opacity="1"/>
+<line x1="132.2" y1="639.3" x2="186.2" y2="639.3" stroke="#0f3d5e" stroke-width="2.8" opacity="1"/>
+<circle cx="139.8" cy="686.6" r="2.8" fill="#2f6fb3" stroke="#ffffff" stroke-width="0.5" opacity="0.9"/>
+<circle cx="143.7" cy="667.2" r="2.8" fill="#2e8b57" stroke="#ffffff" stroke-width="0.5" opacity="0.9"/>
+<circle cx="147.6" cy="658.0" r="2.8" fill="#6a51a3" stroke="#ffffff" stroke-width="0.5" opacity="0.9"/>
+<circle cx="151.4" cy="655.6" r="2.8" fill="#2f6fb3" stroke="#ffffff" stroke-width="0.5" opacity="0.9"/>
+<circle cx="155.3" cy="647.6" r="2.8" fill="#2f6fb3" stroke="#ffffff" stroke-width="0.5" opacity="0.9"/>
+<circle cx="159.2" cy="639.3" r="2.8" fill="#2f6fb3" stroke="#ffffff" stroke-width="0.5" opacity="0.9"/>
+<circle cx="163.1" cy="609.7" r="2.8" fill="#2f6fb3" stroke="#ffffff" stroke-width="0.5" opacity="0.9"/>
+<circle cx="167.0" cy="574.3" r="2.8" fill="#2f6fb3" stroke="#ffffff" stroke-width="0.5" opacity="0.9"/>
+<circle cx="170.9" cy="541.5" r="2.8" fill="#6a51a3" stroke="#ffffff" stroke-width="0.5" opacity="0.9"/>
+<circle cx="174.8" cy="487.9" r="2.8" fill="#c45a2c" stroke="#ffffff" stroke-width="0.5" opacity="0.9"/>
+<circle cx="178.7" cy="457.6" r="4.2" fill="#ffffff" stroke="#9b1c1c" stroke-width="1.6" opacity="1"/>
+<circle cx="178.7" cy="457.6" r="2.4" fill="#c45a2c" stroke="#ffffff" stroke-width="0.5" opacity="0.9"/>
+<text x="159.2" y="712.0" font-size="11.5" text-anchor="middle" font-weight="normal" fill="#1f2933">oral</text>
+<text x="159.2" y="728.0" font-size="10.5" text-anchor="middle" font-weight="normal" fill="#52606d">n = 11</text>
+<line x1="159.2" y1="692.0" x2="159.2" y2="697.0" stroke="#52606d" stroke-width="1" opacity="1"/>
+<line x1="285.7" y1="685.5" x2="285.7" y2="575.7" stroke="#334e68" stroke-width="1.5" opacity="1"/>
+<line x1="268.4" y1="685.5" x2="302.9" y2="685.5" stroke="#334e68" stroke-width="1.5" opacity="1"/>
+<line x1="268.4" y1="575.7" x2="302.9" y2="575.7" stroke="#334e68" stroke-width="1.5" opacity="1"/>
+<rect x="258.7" y="585.0" width="54.0" height="71.6" fill="#dbeafe" stroke="#334e68" stroke-width="1.4" rx="2" opacity="1"/>
+<line x1="258.7" y1="628.4" x2="312.7" y2="628.4" stroke="#0f3d5e" stroke-width="2.8" opacity="1"/>
+<circle cx="266.2" cy="685.5" r="2.8" fill="#2f6fb3" stroke="#ffffff" stroke-width="0.5" opacity="0.9"/>
+<circle cx="270.5" cy="672.4" r="2.8" fill="#2f6fb3" stroke="#ffffff" stroke-width="0.5" opacity="0.9"/>
+<circle cx="274.9" cy="657.4" r="2.8" fill="#2f6fb3" stroke="#ffffff" stroke-width="0.5" opacity="0.9"/>
+<circle cx="279.2" cy="654.3" r="2.8" fill="#2f6fb3" stroke="#ffffff" stroke-width="0.5" opacity="0.9"/>
+<circle cx="283.5" cy="631.2" r="2.8" fill="#c45a2c" stroke="#ffffff" stroke-width="0.5" opacity="0.9"/>
+<circle cx="287.8" cy="625.6" r="2.8" fill="#c45a2c" stroke="#ffffff" stroke-width="0.5" opacity="0.9"/>
+<circle cx="292.1" cy="617.0" r="2.8" fill="#c45a2c" stroke="#ffffff" stroke-width="0.5" opacity="0.9"/>
+<circle cx="296.5" cy="575.7" r="2.8" fill="#c45a2c" stroke="#ffffff" stroke-width="0.5" opacity="0.9"/>
+<circle cx="300.8" cy="338.7" r="4.2" fill="#ffffff" stroke="#9b1c1c" stroke-width="1.6" opacity="1"/>
+<circle cx="300.8" cy="338.7" r="2.4" fill="#2e8b57" stroke="#ffffff" stroke-width="0.5" opacity="0.9"/>
+<circle cx="305.1" cy="167.3" r="4.2" fill="#ffffff" stroke="#9b1c1c" stroke-width="1.6" opacity="1"/>
+<circle cx="305.1" cy="167.3" r="2.4" fill="#2f6fb3" stroke="#ffffff" stroke-width="0.5" opacity="0.9"/>
+<text x="316.7" y="341.7" font-size="9.5" text-anchor="start" font-weight="normal" fill="#9b1c1c">rivero2023_im_tc_200mg_q2w_hct_delta (10.0x)</text>
+<text x="316.7" y="170.3" font-size="9.5" text-anchor="start" font-weight="normal" fill="#9b1c1c">wiemeyer1986_en_10mg_half_life (30.6x)</text>
+<text x="285.7" y="712.0" font-size="11.5" text-anchor="middle" font-weight="normal" fill="#1f2933">injection</text>
+<text x="285.7" y="728.0" font-size="10.5" text-anchor="middle" font-weight="normal" fill="#52606d">n = 10</text>
+<line x1="285.7" y1="692.0" x2="285.7" y2="697.0" stroke="#52606d" stroke-width="1" opacity="1"/>
+<line x1="412.1" y1="671.8" x2="412.1" y2="594.9" stroke="#334e68" stroke-width="1.5" opacity="1"/>
+<line x1="394.8" y1="671.8" x2="429.4" y2="671.8" stroke="#334e68" stroke-width="1.5" opacity="1"/>
+<line x1="394.8" y1="594.9" x2="429.4" y2="594.9" stroke="#334e68" stroke-width="1.5" opacity="1"/>
+<rect x="385.1" y="626.7" width="54.0" height="37.2" fill="#dbeafe" stroke="#334e68" stroke-width="1.4" rx="2" opacity="1"/>
+<line x1="385.1" y1="647.3" x2="439.1" y2="647.3" stroke="#0f3d5e" stroke-width="2.8" opacity="1"/>
+<circle cx="392.7" cy="671.8" r="2.8" fill="#c45a2c" stroke="#ffffff" stroke-width="0.5" opacity="0.9"/>
+<circle cx="400.4" cy="667.1" r="2.8" fill="#2f6fb3" stroke="#ffffff" stroke-width="0.5" opacity="0.9"/>
+<circle cx="408.2" cy="654.9" r="2.8" fill="#2f6fb3" stroke="#ffffff" stroke-width="0.5" opacity="0.9"/>
+<circle cx="416.0" cy="640.1" r="2.8" fill="#c45a2c" stroke="#ffffff" stroke-width="0.5" opacity="0.9"/>
+<circle cx="423.8" cy="622.5" r="2.8" fill="#2f6fb3" stroke="#ffffff" stroke-width="0.5" opacity="0.9"/>
+<circle cx="431.6" cy="594.9" r="2.8" fill="#2f6fb3" stroke="#ffffff" stroke-width="0.5" opacity="0.9"/>
+<text x="412.1" y="712.0" font-size="11.5" text-anchor="middle" font-weight="normal" fill="#1f2933">gel</text>
+<text x="412.1" y="728.0" font-size="10.5" text-anchor="middle" font-weight="normal" fill="#52606d">n = 6</text>
+<line x1="412.1" y1="692.0" x2="412.1" y2="697.0" stroke="#52606d" stroke-width="1" opacity="1"/>
+<line x1="538.6" y1="687.5" x2="538.6" y2="628.8" stroke="#334e68" stroke-width="1.5" opacity="1"/>
+<line x1="521.3" y1="687.5" x2="555.8" y2="687.5" stroke="#334e68" stroke-width="1.5" opacity="1"/>
+<line x1="521.3" y1="628.8" x2="555.8" y2="628.8" stroke="#334e68" stroke-width="1.5" opacity="1"/>
+<rect x="511.6" y="629.0" width="54.0" height="40.1" fill="#dbeafe" stroke="#334e68" stroke-width="1.4" rx="2" opacity="1"/>
+<line x1="511.6" y1="631.6" x2="565.6" y2="631.6" stroke="#0f3d5e" stroke-width="2.8" opacity="1"/>
+<circle cx="519.1" cy="687.5" r="2.8" fill="#c45a2c" stroke="#ffffff" stroke-width="0.5" opacity="0.9"/>
+<circle cx="526.9" cy="683.0" r="2.8" fill="#2f6fb3" stroke="#ffffff" stroke-width="0.5" opacity="0.9"/>
+<circle cx="534.7" cy="633.6" r="2.8" fill="#2f6fb3" stroke="#ffffff" stroke-width="0.5" opacity="0.9"/>
+<circle cx="542.4" cy="629.6" r="2.8" fill="#c45a2c" stroke="#ffffff" stroke-width="0.5" opacity="0.9"/>
+<circle cx="550.2" cy="628.8" r="2.8" fill="#2f6fb3" stroke="#ffffff" stroke-width="0.5" opacity="0.9"/>
+<circle cx="558.0" cy="560.7" r="4.2" fill="#ffffff" stroke="#9b1c1c" stroke-width="1.6" opacity="1"/>
+<circle cx="558.0" cy="560.7" r="2.4" fill="#c45a2c" stroke="#ffffff" stroke-width="0.5" opacity="0.9"/>
+<text x="538.6" y="712.0" font-size="11.5" text-anchor="middle" font-weight="normal" fill="#1f2933">patch</text>
+<text x="538.6" y="728.0" font-size="10.5" text-anchor="middle" font-weight="normal" fill="#52606d">n = 6</text>
+<line x1="538.6" y1="692.0" x2="538.6" y2="697.0" stroke="#52606d" stroke-width="1" opacity="1"/>
+<line x1="665.0" y1="678.3" x2="665.0" y2="555.9" stroke="#334e68" stroke-width="1.5" opacity="1"/>
+<line x1="647.7" y1="678.3" x2="682.3" y2="678.3" stroke="#334e68" stroke-width="1.5" opacity="1"/>
+<line x1="647.7" y1="555.9" x2="682.3" y2="555.9" stroke="#334e68" stroke-width="1.5" opacity="1"/>
+<rect x="638.0" y="565.3" width="54.0" height="103.1" fill="#dbeafe" stroke="#334e68" stroke-width="1.4" rx="2" opacity="1"/>
+<line x1="638.0" y1="619.0" x2="692.0" y2="619.0" stroke="#0f3d5e" stroke-width="2.8" opacity="1"/>
+<circle cx="645.6" cy="678.3" r="2.8" fill="#2f6fb3" stroke="#ffffff" stroke-width="0.5" opacity="0.9"/>
+<circle cx="653.3" cy="677.4" r="2.8" fill="#2f6fb3" stroke="#ffffff" stroke-width="0.5" opacity="0.9"/>
+<circle cx="661.1" cy="643.9" r="2.8" fill="#2f6fb3" stroke="#ffffff" stroke-width="0.5" opacity="0.9"/>
+<circle cx="668.9" cy="597.5" r="2.8" fill="#2f6fb3" stroke="#ffffff" stroke-width="0.5" opacity="0.9"/>
+<circle cx="676.7" cy="555.9" r="2.8" fill="#2f6fb3" stroke="#ffffff" stroke-width="0.5" opacity="0.9"/>
+<circle cx="684.4" cy="429.4" r="4.2" fill="#ffffff" stroke="#9b1c1c" stroke-width="1.6" opacity="1"/>
+<circle cx="684.4" cy="429.4" r="2.4" fill="#2f6fb3" stroke="#ffffff" stroke-width="0.5" opacity="0.9"/>
+<text x="696.0" y="432.4" font-size="9.5" text-anchor="start" font-weight="normal" fill="#9b1c1c">doll2022_sublingual_to_oral_auc0_8_ratio (5.5x)</text>
+<text x="665.0" y="712.0" font-size="11.5" text-anchor="middle" font-weight="normal" fill="#1f2933">sublingual</text>
+<text x="665.0" y="728.0" font-size="10.5" text-anchor="middle" font-weight="normal" fill="#52606d">n = 6</text>
+<line x1="665.0" y1="692.0" x2="665.0" y2="697.0" stroke="#52606d" stroke-width="1" opacity="1"/>
+<line x1="791.4" y1="691.0" x2="791.4" y2="536.6" stroke="#334e68" stroke-width="1.5" opacity="1"/>
+<line x1="774.2" y1="691.0" x2="808.7" y2="691.0" stroke="#334e68" stroke-width="1.5" opacity="1"/>
+<line x1="774.2" y1="536.6" x2="808.7" y2="536.6" stroke="#334e68" stroke-width="1.5" opacity="1"/>
+<rect x="764.4" y="589.4" width="54.0" height="91.0" fill="#dbeafe" stroke="#334e68" stroke-width="1.4" rx="2" opacity="1"/>
+<line x1="764.4" y1="670.5" x2="818.4" y2="670.5" stroke="#0f3d5e" stroke-width="2.8" opacity="1"/>
+<circle cx="772.0" cy="691.0" r="2.8" fill="#c45a2c" stroke="#ffffff" stroke-width="0.5" opacity="0.9"/>
+<circle cx="791.4" cy="670.5" r="2.8" fill="#c45a2c" stroke="#ffffff" stroke-width="0.5" opacity="0.9"/>
+<circle cx="810.9" cy="536.6" r="2.8" fill="#c45a2c" stroke="#ffffff" stroke-width="0.5" opacity="0.9"/>
+<text x="791.4" y="712.0" font-size="11.5" text-anchor="middle" font-weight="normal" fill="#1f2933">sc</text>
+<text x="791.4" y="728.0" font-size="10.5" text-anchor="middle" font-weight="normal" fill="#52606d">n = 3</text>
+<line x1="791.4" y1="692.0" x2="791.4" y2="697.0" stroke="#52606d" stroke-width="1" opacity="1"/>
+<line x1="917.9" y1="686.8" x2="917.9" y2="585.6" stroke="#334e68" stroke-width="1.5" opacity="1"/>
+<line x1="900.6" y1="686.8" x2="935.2" y2="686.8" stroke="#334e68" stroke-width="1.5" opacity="1"/>
+<line x1="900.6" y1="585.6" x2="935.2" y2="585.6" stroke="#334e68" stroke-width="1.5" opacity="1"/>
+<rect x="890.9" y="605.4" width="54.0" height="49.3" fill="#dbeafe" stroke="#334e68" stroke-width="1.4" rx="2" opacity="1"/>
+<line x1="890.9" y1="628.0" x2="944.9" y2="628.0" stroke="#0f3d5e" stroke-width="2.8" opacity="1"/>
+<circle cx="898.4" cy="686.8" r="2.8" fill="#2e8b57" stroke="#ffffff" stroke-width="0.5" opacity="0.9"/>
+<circle cx="937.3" cy="585.6" r="2.8" fill="#2e8b57" stroke="#ffffff" stroke-width="0.5" opacity="0.9"/>
+<text x="917.9" y="712.0" font-size="11.5" text-anchor="middle" font-weight="normal" fill="#1f2933">component</text>
+<text x="917.9" y="728.0" font-size="10.5" text-anchor="middle" font-weight="normal" fill="#52606d">n = 2</text>
+<line x1="917.9" y1="692.0" x2="917.9" y2="697.0" stroke="#52606d" stroke-width="1" opacity="1"/>
+<line x1="1044.3" y1="652.6" x2="1044.3" y2="611.1" stroke="#334e68" stroke-width="1.5" opacity="1"/>
+<line x1="1027.1" y1="652.6" x2="1061.6" y2="652.6" stroke="#334e68" stroke-width="1.5" opacity="1"/>
+<line x1="1027.1" y1="611.1" x2="1061.6" y2="611.1" stroke="#334e68" stroke-width="1.5" opacity="1"/>
+<rect x="1017.3" y="620.5" width="54.0" height="20.7" fill="#dbeafe" stroke="#334e68" stroke-width="1.4" rx="2" opacity="1"/>
+<line x1="1017.3" y1="630.5" x2="1071.3" y2="630.5" stroke="#0f3d5e" stroke-width="2.8" opacity="1"/>
+<circle cx="1024.9" cy="652.6" r="2.8" fill="#c45a2c" stroke="#ffffff" stroke-width="0.5" opacity="0.9"/>
+<circle cx="1063.8" cy="611.1" r="2.8" fill="#c45a2c" stroke="#ffffff" stroke-width="0.5" opacity="0.9"/>
+<text x="1044.3" y="712.0" font-size="11.5" text-anchor="middle" font-weight="normal" fill="#1f2933">nasal</text>
+<text x="1044.3" y="728.0" font-size="10.5" text-anchor="middle" font-weight="normal" fill="#52606d">n = 2</text>
+<line x1="1044.3" y1="692.0" x2="1044.3" y2="697.0" stroke="#52606d" stroke-width="1" opacity="1"/>
+<line x1="1170.8" y1="670.0" x2="1170.8" y2="670.0" stroke="#334e68" stroke-width="1.5" opacity="1"/>
+<line x1="1153.5" y1="670.0" x2="1188.1" y2="670.0" stroke="#334e68" stroke-width="1.5" opacity="1"/>
+<line x1="1153.5" y1="670.0" x2="1188.1" y2="670.0" stroke="#334e68" stroke-width="1.5" opacity="1"/>
+<rect x="1143.8" y="670.0" width="54.0" height="2.0" fill="#dbeafe" stroke="#334e68" stroke-width="1.4" rx="2" opacity="1"/>
+<line x1="1143.8" y1="670.0" x2="1197.8" y2="670.0" stroke="#0f3d5e" stroke-width="2.8" opacity="1"/>
+<circle cx="1170.8" cy="670.0" r="2.8" fill="#2e8b57" stroke="#ffffff" stroke-width="0.5" opacity="0.9"/>
+<text x="1170.8" y="712.0" font-size="11.5" text-anchor="middle" font-weight="normal" fill="#1f2933">pellet</text>
+<text x="1170.8" y="728.0" font-size="10.5" text-anchor="middle" font-weight="normal" fill="#52606d">n = 1</text>
+<line x1="1170.8" y1="692.0" x2="1170.8" y2="697.0" stroke="#52606d" stroke-width="1" opacity="1"/>
+<text x="665.0" y="788.0" font-size="13" text-anchor="middle" font-weight="600" fill="#334e68">Route group (component = PD component targets)</text>
+<text x="32.0" y="808.0" font-size="10" text-anchor="start" font-weight="normal" fill="#52606d">Boxes show Q1–Q3 with median line; whiskers reach the furthest values within 1.5×IQR; hollow red rings mark Tukey outliers. Points are jittered deterministically and coloured by category.</text>
+</svg>

@@ -1,3 +1,8 @@
+/* These styles serve both the "日常操作与安全" (everyday security) guide and
+   the HRT guide, which share the same `GuideArticle` renderer. The class names
+   stay `opsec-*` to avoid a large rename across the shared component, the two
+   pages and the E2E selectors. */
+
 /* No text-wrap: pretty or balance here. Safari applies them to Chinese and
    Japanese by pulling lines short, which left the right edge of every
    paragraph ragged on a phone.

@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Clock, Eye, EyeOff, LockKeyhole } from '../components/icons';
-import { DoseEvent, Ester, ExtraKey, getToE2Factor, isEstradiolEster, isTestosteroneEster, Route } from '../../logic';
+import { DoseEvent, Ester, ExtraKey, getToE2Factor, isEstradiolEster, isTestosteroneEster, Route } from '../domain';
 import Doodle from '../components/Doodle';
 import ResultChart from '../components/ResultChart';
 import { useTranslation } from '../contexts/LanguageContext';
@@ -248,7 +248,7 @@ const PublicShare: React.FC<PublicShareProps> = ({ token, shareKey }) => {
         return (
             <PublicShell>
                 <main className="mx-auto flex min-h-[70vh] max-w-md items-center px-6 py-16">
-                    <div className="w-full rounded-xl border-(length:--hairline) border-[var(--border)] bg-[var(--surface)] p-6 shadow-[var(--shadow-xs)]">
+                    <div className="w-full rounded-xl border-(length:--hairline) border-[var(--border)] bg-[var(--surface)] p-6">
                         <div className="mb-5 flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--accent-subtle)] text-[var(--on-accent-subtle)]">
                             <LockKeyhole size={18} strokeWidth={1.75} />
                         </div>

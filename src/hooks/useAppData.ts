@@ -8,7 +8,6 @@ import {
     interpolateConcentration_CPA,
     interpolateConcentration_T,
     LabResult,
-    computeCalibration,
     CalibrationMethod,
     CalibrationHistoryMode,
     normalizeCalibrationMethod,
@@ -16,11 +15,13 @@ import {
     applyPKOverrides,
     sanitizePKParams,
     isPlausibleBirthYear,
-} from '../../logic';
+} from '../domain';
+import { fitCalibration } from '../domain/calibration';
 import { createDayLabelFormatter, toDayKey } from '../utils/helpers';
 import { detectRegimens, dosesAhead, normalizeSupply, Supply } from '../utils/regimen';
 import { PlanItem, normalizePlanItem, legacyCpaItem, regimensFromPlan } from '../utils/plan';
 import {
+    AppliedSyncedState,
     DoseTemplate,
     LEGACY_AGE_BETA_KEY,
     ModelSettings,
@@ -32,6 +33,7 @@ import {
     readTombstonesFromStorage,
     writeTombstonesToStorage,
 } from '../utils/backupState';
+import { mergeLocalDataIntoAccount, summarizeLocalData, type LocalImportResult } from '../utils/localDataMigration';
 import { ImportActiveRecords, mergeImportedDataToStorage, processImportedDataToStorage } from '../utils/backupImport';
 import {
     buildCompleteBackupBundleReportFromStorage,
@@ -39,11 +41,14 @@ import {
     mergeCompleteBackupBundleToStorage,
     replaceCompleteBackupBundleToStorage,
     type CompleteBackupActive,
+    type CompleteBackupPreview,
 } from '../utils/backupBundle';
 import { useTranslation } from '../contexts/LanguageContext';
 import { useHRTMode } from '../contexts/HRTModeContext';
 import { useAuth } from '../contexts/AuthContext';
-import { RecordKind, SyncState, Tombstones } from '../utils/syncMerge';
+import { RecordKind, SyncState, TombstoneKind, TombstoneMap, Tombstones } from '../utils/syncMerge';
+import { readJSONSafely } from '../utils/storageRecovery';
+import { readMergeAndWriteRecords } from '../utils/recordMerge';
 
 /** Namespace used while signed out. Its keys are the original, un-prefixed ones. */
 const LOCAL_OWNER = 'local';
@@ -74,13 +79,16 @@ export const useAppData = (showDialog: ShowDialog, { withPrediction = false }: {
     const keyFor = (m: 'transfem' | 'transmasc', suffix: string) => modeKeyFor(owner, m, suffix);
     const sharedKey = (suffix: string) => nsFor(owner, suffix);
 
+    // Keys whose stored JSON was unreadable. Persist effects must leave the raw
+    // value alone until the user has exported or repaired it; the preserved
+    // snapshot lives under RECOVERY_SNAPSHOT_KEY.
+    const corruptStorageKeysRef = useRef<Set<string>>(new Set());
+
     const loadJSON = <T>(key: string, fallback: T): T => {
-        try {
-            const s = localStorage.getItem(key);
-            return s ? (JSON.parse(s) as T) : fallback;
-        } catch {
-            return fallback;
-        }
+        const result = readJSONSafely(localStorage, key, fallback);
+        if (result.corrupt) corruptStorageKeysRef.current.add(key);
+        else corruptStorageKeysRef.current.delete(key);
+        return result.value;
     };
 
     // --- Deletion log ------------------------------------------------------
@@ -98,11 +106,13 @@ export const useAppData = (showDialog: ShowDialog, { withPrediction = false }: {
         writeTombstonesToStorage(localStorage, owner, m, next);
     };
 
-    const recordDeletions = (kind: RecordKind, ids: string[], m: 'transfem' | 'transmasc' = mode) => {
+    const recordDeletions = (kind: TombstoneKind, ids: string[], m: 'transfem' | 'transmasc' = mode) => {
         if (!ids.length) return;
         const current = readTombstones(m);
         const at = Date.now();
-        for (const id of ids) if (id) current[kind][id] = at;
+        const holder = current as Record<TombstoneKind, TombstoneMap>;
+        const map = (holder[kind] ??= {});
+        for (const id of ids) if (id) map[id] = at;
         writeTombstones(m, current);
     };
 
@@ -244,6 +254,34 @@ export const useAppData = (showDialog: ShowDialog, { withPrediction = false }: {
     // actually flushed into state (detected in a follow-up effect that also
     // watches the data itself).
     const loadedScopeRef = useRef<string | null>(scope);
+    const pendingReloadRef = useRef<{
+        scope: string;
+        events: DoseEvent[];
+        labResults: LabResult[];
+        doseTemplates: DoseTemplate[];
+        quickDoses: QuickDose[];
+        supplies: Supply[];
+        plan: PlanItem[];
+    } | null>(null);
+
+    /**
+     * Read-merge-write a record array. Another tab or desktop instance may have
+     * appended records since this one loaded; merging by id keeps those while
+     * local tombstones still win. Returns the new array only when the in-memory
+     * state needs to catch up with storage.
+     */
+    const persistMergedRecords = <T extends { id: string; updatedAt?: number }>(
+        key: string,
+        current: T[],
+        kind?: TombstoneKind,
+    ): T[] | null => {
+        if (loadedScopeRef.current !== scope || corruptStorageKeysRef.current.has(key)) return null;
+        const deletedIds = kind
+            ? new Set(Object.keys((readTombstones(mode) as Record<TombstoneKind, TombstoneMap>)[kind] ?? {}))
+            : new Set<string>();
+        const result = readMergeAndWriteRecords(localStorage, key, current, deletedIds);
+        return result?.changed ? result.records : null;
+    };
 
     // Reload every piece of scoped state whenever the HRT mode OR the signed-in
     // account changes. Signing out drops `owner` back to the signed-out
@@ -253,12 +291,23 @@ export const useAppData = (showDialog: ShowDialog, { withPrediction = false }: {
     //
     useEffect(() => {
         loadedScopeRef.current = null;
-        setEvents(loadJSON(keyFor(mode, 'events'), [] as DoseEvent[]));
-        setLabResults(loadJSON(keyFor(mode, 'lab-results'), [] as LabResult[]));
-        setDoseTemplates(loadJSON(keyFor(mode, 'dose-templates'), [] as DoseTemplate[]));
-        setQuickDoses(loadJSON(keyFor(mode, 'quick-doses'), [] as QuickDose[]));
-        setSupplies(loadSupplies(mode));
-        setPlan(loadPlan(mode));
+        corruptStorageKeysRef.current.clear();
+        const next = {
+            scope,
+            events: loadJSON(keyFor(mode, 'events'), [] as DoseEvent[]),
+            labResults: loadJSON(keyFor(mode, 'lab-results'), [] as LabResult[]),
+            doseTemplates: loadJSON(keyFor(mode, 'dose-templates'), [] as DoseTemplate[]),
+            quickDoses: loadJSON(keyFor(mode, 'quick-doses'), [] as QuickDose[]),
+            supplies: loadSupplies(mode),
+            plan: loadPlan(mode),
+        };
+        pendingReloadRef.current = next;
+        setEvents(next.events);
+        setLabResults(next.labResults);
+        setDoseTemplates(next.doseTemplates);
+        setQuickDoses(next.quickDoses);
+        setSupplies(next.supplies);
+        setPlan(next.plan);
         // Mode-independent, but still per-account, so they reload on the same beat.
         const savedWeight = localStorage.getItem(sharedKey('weight'));
         setWeightState(savedWeight ? parseFloat(savedWeight) : 70.0);
@@ -293,14 +342,34 @@ export const useAppData = (showDialog: ShowDialog, { withPrediction = false }: {
     // one. It waits for readyScope === scope.
     const [readyScope, setReadyScope] = useState<string>(scope);
     useEffect(() => {
+        // All scoped data is reloaded in one effect. Do not mark the scope
+        // ready on the first data change: a concurrent sync/state update can
+        // change one array while the others still belong to the previous
+        // account, and persisting then copies signed-out data into the
+        // account. Wait until every reloaded reference has committed.
+        const pending = pendingReloadRef.current;
+        if (pending) {
+            if (
+                pending.scope !== scope ||
+                pending.events !== events ||
+                pending.labResults !== labResults ||
+                pending.doseTemplates !== doseTemplates ||
+                pending.quickDoses !== quickDoses ||
+                pending.supplies !== supplies ||
+                pending.plan !== plan
+            ) {
+                return;
+            }
+            pendingReloadRef.current = null;
+        }
         loadedScopeRef.current = scope;
         setReadyScope(prev => (prev === scope ? prev : scope));
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [events, labResults, doseTemplates, quickDoses, supplies, plan]);
+    }, [events, labResults, doseTemplates, quickDoses, supplies, plan, scope]);
 
     useEffect(() => {
-        if (loadedScopeRef.current !== scope) return;
-        localStorage.setItem(keyFor(mode, 'events'), JSON.stringify(events));
+        const merged = persistMergedRecords(keyFor(mode, 'events'), events, 'events');
+        if (merged) setEvents(merged);
     }, [events, scope]);
     useEffect(() => {
         if (loadedScopeRef.current !== scope) return;
@@ -317,32 +386,34 @@ export const useAppData = (showDialog: ShowDialog, { withPrediction = false }: {
         // handshake, so a mid-switch commit can't persist the previous account's
         // parameters into this one's namespace.
         applyPKOverrides(pkParams);
-        if (loadedScopeRef.current !== scope) return;
+        const key = sharedKey('pk-params');
+        if (loadedScopeRef.current !== scope || corruptStorageKeysRef.current.has(key)) return;
         if (pkParams) {
-            localStorage.setItem(sharedKey('pk-params'), JSON.stringify(pkParams));
+            localStorage.setItem(key, JSON.stringify(pkParams));
         } else {
-            localStorage.removeItem(sharedKey('pk-params'));
+            localStorage.removeItem(key);
         }
     }, [pkParams, scope]);
     useEffect(() => {
-        if (loadedScopeRef.current !== scope) return;
-        localStorage.setItem(keyFor(mode, 'lab-results'), JSON.stringify(labResults));
+        const merged = persistMergedRecords(keyFor(mode, 'lab-results'), labResults, 'labResults');
+        if (merged) setLabResults(merged);
     }, [labResults, scope]);
     useEffect(() => {
-        if (loadedScopeRef.current !== scope) return;
-        localStorage.setItem(keyFor(mode, 'dose-templates'), JSON.stringify(doseTemplates));
+        const merged = persistMergedRecords(keyFor(mode, 'dose-templates'), doseTemplates, 'doseTemplates');
+        if (merged) setDoseTemplates(merged);
     }, [doseTemplates, scope]);
     useEffect(() => {
-        if (loadedScopeRef.current !== scope) return;
-        localStorage.setItem(keyFor(mode, 'quick-doses'), JSON.stringify(quickDoses));
+        const merged = persistMergedRecords(keyFor(mode, 'quick-doses'), quickDoses, 'quickDoses');
+        if (merged) setQuickDoses(merged);
     }, [quickDoses, scope]);
     useEffect(() => {
-        if (loadedScopeRef.current !== scope) return;
-        localStorage.setItem(keyFor(mode, 'supplies'), JSON.stringify(supplies));
+        const merged = persistMergedRecords(keyFor(mode, 'supplies'), supplies, 'supplies');
+        if (merged) setSupplies(merged);
     }, [supplies, scope]);
     useEffect(() => {
-        if (loadedScopeRef.current !== scope) return;
-        localStorage.setItem(keyFor(mode, 'plan'), JSON.stringify(plan));
+        const key = keyFor(mode, 'plan');
+        if (loadedScopeRef.current !== scope || corruptStorageKeysRef.current.has(key)) return;
+        localStorage.setItem(key, JSON.stringify(plan));
         // The plan now carries what the standalone cyproterone choice used to.
         localStorage.removeItem(sharedKey('cpa-plan'));
     }, [plan, scope]);
@@ -389,21 +460,26 @@ export const useAppData = (showDialog: ShowDialog, { withPrediction = false }: {
         const nowH = currentTime.getTime() / 3600000;
         return dosesAhead(regimens, nowH, simulation.timeH[simulation.timeH.length - 1]);
     }, [withPrediction, simulation, regimens, currentTime]);
-    const dosesKey = doses.map(e => `${e.route}|${e.ester}|${e.doseMG}|${e.timeH}`).join(',');
-    const simulationAhead = useMemo<SimulationResult | null>(() => {
-        if (!doses.length) return null;
+    // A patch's strength lives in extras, as do gel site and sublingual absorption.
+    const dosesKey = JSON.stringify(doses);
+    const projectionSchedule = useMemo(() => {
+        if (!doses.length) return [];
         const fromH = Math.min(...doses.map(e => e.timeH)) - 120 * 24;
-        return runSimulation([...events.filter(e => e.timeH >= fromH), ...doses], weight, modelBirthYear);
+        return [...events.filter(e => e.timeH >= fromH), ...doses];
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [dosesKey, events, weight, modelBirthYear]);
+    }, [dosesKey, events]);
+    const simulationAhead = useMemo(
+        () => (projectionSchedule.length ? runSimulation(projectionSchedule, weight, modelBirthYear) : null),
+        [projectionSchedule, weight, modelBirthYear],
+    );
 
     // --- Derived State ---
     // Self-learning calibration: fits a personal amplitude (+ clearance, for the
     // EKF/MIPD models) to the user's labs via the selected estimator and history
     // mode. Returns the scale function plus the learned parameters and per-lab
     // comparison used by the Lab page UI.
-    const calibration = useMemo(() => {
-        return computeCalibration(
+    const { calibration, projectE2 } = useMemo(() => {
+        return fitCalibration(
             simulation,
             events,
             weight,
@@ -414,6 +490,11 @@ export const useAppData = (showDialog: ShowDialog, { withPrediction = false }: {
         );
     }, [simulation, events, weight, modelBirthYear, labResults, calibrationMethod, calibrationHistoryMode]);
     const calibrationFn = calibration.factorFn;
+    const predictionE2 = useMemo(() => {
+        if (!withPrediction || !projectE2 || !simulation) return undefined;
+        // With no new doses, the recorded schedule still has a fitted washout tail.
+        return simulationAhead ? projectE2(simulationAhead, projectionSchedule) : projectE2(simulation, events);
+    }, [withPrediction, projectE2, simulationAhead, projectionSchedule, simulation, events]);
 
     const currentLevel = useMemo(() => {
         if (!simulation) return 0;
@@ -635,14 +716,18 @@ export const useAppData = (showDialog: ShowDialog, { withPrediction = false }: {
         setDoseTemplates(prev => prev.filter(t => t.id !== id));
     };
 
-    // Quick doses are a per-device shortcut list, not part of the record — they
-    // are neither exported nor synced, so no tombstone is needed.
+    // Quick doses and supplies are per-device shortcuts, not part of the
+    // synced record. They still use read-merge-write, so a deletion needs a
+    // tombstone or the stored array would put the entry back.
     const addQuickDose = (dose: QuickDose) => setQuickDoses(prev => [...prev, dose]);
     const saveSupply = (supply: Supply) =>
         setSupplies(prev =>
             prev.some(s => s.id === supply.id) ? prev.map(s => (s.id === supply.id ? supply : s)) : [...prev, supply],
         );
-    const deleteSupply = (id: string) => setSupplies(prev => prev.filter(s => s.id !== id));
+    const deleteSupply = (id: string) => {
+        recordDeletions('supplies', [id]);
+        setSupplies(prev => prev.filter(s => s.id !== id));
+    };
     const touchPlan = () => localStorage.setItem(keyFor(mode, 'plan-at'), String(Date.now()));
     const savePlanItem = (item: PlanItem) => {
         touchPlan();
@@ -654,7 +739,10 @@ export const useAppData = (showDialog: ShowDialog, { withPrediction = false }: {
         touchPlan();
         setPlan(prev => prev.filter(i => i.id !== id));
     };
-    const deleteQuickDose = (id: string) => setQuickDoses(prev => prev.filter(d => d.id !== id));
+    const deleteQuickDose = (id: string) => {
+        recordDeletions('quickDoses', [id]);
+        setQuickDoses(prev => prev.filter(d => d.id !== id));
+    };
 
     const touchPkParams = () => localStorage.setItem(sharedKey('pk-params-at'), String(Date.now()));
     const setPkParams = (params: PKCustomParams) => {
@@ -686,9 +774,17 @@ export const useAppData = (showDialog: ShowDialog, { withPrediction = false }: {
             if (result.events !== undefined) setEvents(result.events);
             if (result.labResults !== undefined) setLabResults(result.labResults);
             if (result.doseTemplates !== undefined) setDoseTemplates(result.doseTemplates);
-            if (result.weight !== undefined) setWeight(result.weight);
-            if (result.birthYear !== undefined) setBirthYear(result.birthYear);
-            if (result.pkParams !== undefined) setPkParams(result.pkParams);
+            if (result.plan !== undefined) setPlan(result.plan);
+            // The helper already wrote the imported values and their timestamps
+            // inside the import transaction; raw setters keep those stamps.
+            if (result.weight !== undefined) setWeightState(result.weight);
+            if (result.birthYear !== undefined) setBirthYearState(result.birthYear);
+            if (result.pkParams !== undefined) setPkParamsState(result.pkParams);
+            if (result.modelSettings) {
+                setCalibrationMethodState(result.modelSettings.calibrationMethod);
+                setCalibrationHistoryModeState(result.modelSettings.calibrationHistoryMode);
+                setAgeBetaState(result.modelSettings.ageBeta);
+            }
 
             showDialog('alert', t('drawer.import_success'));
             return true;
@@ -709,10 +805,18 @@ export const useAppData = (showDialog: ShowDialog, { withPrediction = false }: {
             // before. Tombstone clearing and other-mode merges already happened
             // in the helper.
             if (result.events.length > 0) setEvents(prev => [...prev, ...result.events]);
-            if (result.weight !== undefined) setWeight(result.weight);
-            if (result.birthYear !== undefined) setBirthYear(result.birthYear);
             if (result.labResults.length > 0) setLabResults(prev => [...prev, ...result.labResults]);
             if (result.doseTemplates.length > 0) setDoseTemplates(prev => [...prev, ...result.doseTemplates]);
+            // These were written with their imported timestamps by the helper.
+            if (result.plan !== undefined) setPlan(result.plan);
+            if (result.weight !== undefined) setWeightState(result.weight);
+            if (result.birthYear !== undefined) setBirthYearState(result.birthYear);
+            if (result.pkParams !== undefined) setPkParamsState(result.pkParams);
+            if (result.modelSettings) {
+                setCalibrationMethodState(result.modelSettings.calibrationMethod);
+                setCalibrationHistoryModeState(result.modelSettings.calibrationHistoryMode);
+                setAgeBetaState(result.modelSettings.ageBeta);
+            }
 
             showDialog('alert', (t('account.merge_success') as string).replace('{n}', String(result.mergedCount)));
             return true;
@@ -743,6 +847,8 @@ export const useAppData = (showDialog: ShowDialog, { withPrediction = false }: {
         plan,
         weight,
         pkParams,
+        birthYear,
+        ageBeta,
         calibrationMethod,
         calibrationHistoryMode,
     });
@@ -755,40 +861,39 @@ export const useAppData = (showDialog: ShowDialog, { withPrediction = false }: {
     const buildCompleteBackupBundle = (createdAt?: string) =>
         buildCompleteBackupBundleReportFromStorage(localStorage, owner, mode, completeBackupActive(), createdAt);
 
+    const completeBackupContext = () => ({ storage: localStorage, owner, mode, active: completeBackupActive() });
+
     /** Validate and count a complete bundle without writing anything. */
     const previewCompleteBackupBundle = (parsed: unknown) =>
-        inspectCompleteBackupBundle(parsed, {
-            storage: localStorage,
-            owner,
-            mode,
-            active: completeBackupActive(),
-        });
+        inspectCompleteBackupBundle(parsed, completeBackupContext());
 
     /**
      * Merge the safe categories of a complete bundle and install the active
      * mode's merged arrays. Preferences are returned to the caller because they
      * live in React contexts/state, not in this hook.
      */
-    const applyCompleteBackupBundle = (parsed: unknown) => {
-        const result = mergeCompleteBackupBundleToStorage(parsed, {
-            storage: localStorage,
-            owner,
-            mode,
-            active: completeBackupActive(),
-        });
+    const applyCompleteBackupBundle = (parsed: unknown, confirmed: CompleteBackupPreview) => {
+        const result = mergeCompleteBackupBundleToStorage(parsed, completeBackupContext(), confirmed);
+        if ('preview' in result) return result;
         const active = result.modes[mode];
         if (active?.events !== undefined) setEvents(active.events);
         if (active?.labResults !== undefined) setLabResults(active.labResults);
         if (active?.doseTemplates !== undefined) setDoseTemplates(active.doseTemplates);
         if (active?.quickDoses !== undefined) setQuickDoses(active.quickDoses);
         if (active?.supplies !== undefined) setSupplies(active.supplies);
-        if (active?.plan !== undefined) {
+        if (active?.plan !== undefined && JSON.stringify(plan) !== JSON.stringify(active.plan)) {
             touchPlan();
             setPlan(active.plan);
         }
         if (result.weight !== undefined) setWeightState(result.weight);
         if (result.pkParams !== undefined) setPkParamsState(result.pkParams);
-        if (result.calibration) {
+        if (result.birthYear !== undefined) setBirthYearState(result.birthYear);
+        if (result.modelSettings) {
+            setCalibrationMethodState(result.modelSettings.calibrationMethod);
+            setCalibrationHistoryModeState(result.modelSettings.calibrationHistoryMode);
+            setAgeBetaState(result.modelSettings.ageBeta);
+        } else if (result.calibration) {
+            // Only a legacy calibration-only merge is a new local edit.
             setCalibrationMethodState(result.calibration.method);
             setCalibrationHistoryModeState(result.calibration.historyMode);
             touchModelSettings();
@@ -802,12 +907,7 @@ export const useAppData = (showDialog: ShowDialog, { withPrediction = false }: {
      * installs the active mode's arrays and scalar state after it returns.
      */
     const replaceCompleteBackupBundle = (parsed: unknown) => {
-        const result = replaceCompleteBackupBundleToStorage(parsed, {
-            storage: localStorage,
-            owner,
-            mode,
-            active: completeBackupActive(),
-        });
+        const result = replaceCompleteBackupBundleToStorage(parsed, completeBackupContext());
         const active = result.modes[mode];
         if (active?.events !== undefined) setEvents(active.events);
         if (active?.labResults !== undefined) setLabResults(active.labResults);
@@ -820,8 +920,15 @@ export const useAppData = (showDialog: ShowDialog, { withPrediction = false }: {
         }
         if (result.weight !== undefined) setWeightState(result.weight);
         if (result.pkParams !== undefined) setPkParamsState(result.pkParams);
-        setCalibrationMethodState(result.calibration.method);
-        setCalibrationHistoryModeState(result.calibration.historyMode);
+        if (result.birthYear !== undefined) setBirthYearState(result.birthYear);
+        if (result.modelSettings) {
+            setCalibrationMethodState(result.modelSettings.calibrationMethod);
+            setCalibrationHistoryModeState(result.modelSettings.calibrationHistoryMode);
+            setAgeBetaState(result.modelSettings.ageBeta);
+        } else {
+            setCalibrationMethodState(result.calibration.method);
+            setCalibrationHistoryModeState(result.calibration.historyMode);
+        }
         touchModelSettings();
         return result;
     };
@@ -836,11 +943,7 @@ export const useAppData = (showDialog: ShowDialog, { withPrediction = false }: {
      * import limits (entry ceiling, field validation, timestamp range) are the
      * reason a malformed one can't wedge the simulation.
      */
-    const applySyncedState = (state: SyncState): void => {
-        // The helper sanitises both modes before writing. It can still leave
-        // partial localStorage writes if a later setItem throws; the helper
-        // returns only after all writes succeed, and no transaction is claimed.
-        const applied = applySyncedStateToStorage(localStorage, owner, mode, state);
+    const adoptAppliedState = (applied: AppliedSyncedState): void => {
         setEvents(applied.active.events);
         setLabResults(applied.active.labResults);
         setDoseTemplates(applied.active.doseTemplates);
@@ -855,11 +958,47 @@ export const useAppData = (showDialog: ShowDialog, { withPrediction = false }: {
         }
     };
 
+    const applySyncedState = (state: SyncState): void => {
+        // The helper sanitises both modes before writing. It can still leave
+        // partial localStorage writes if a later setItem throws; the helper
+        // returns only after all writes succeed, and no transaction is claimed.
+        adoptAppliedState(applySyncedStateToStorage(localStorage, owner, mode, state));
+    };
+
+    /**
+     * Never automatic. The signed-out namespace is a separate person on a
+     * shared device, so only an explicit action may copy it into this account.
+     * The signed-out copy is left in place; the merge is idempotent.
+     */
+    const importLocalData = (): LocalImportResult | null => {
+        if (!user) return null;
+        try {
+            const result = mergeLocalDataIntoAccount(localStorage, owner, mode);
+            if (!result || result.totalAdded === 0) {
+                showDialog('alert', t('account.local_import_nothing'));
+                return result;
+            }
+            adoptAppliedState(result.applied);
+            setQuickDoses(result.quickDoses);
+            setSupplies(result.supplies);
+            showDialog('alert', t('account.local_import_success'));
+            return result;
+        } catch {
+            showDialog('alert', t('account.local_import_failed'));
+            return null;
+        }
+    };
+
     // A change of any of the three, for cloud sync to schedule a push on.
     const modelSettings = useMemo<ModelSettings>(
         () => ({ calibrationMethod, calibrationHistoryMode, ageBeta }),
         [calibrationMethod, calibrationHistoryMode, ageBeta],
     );
+
+    // The signed-out namespace cannot change while this account is signed in,
+    // so the summary only needs to follow auth/mode scope changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    const localImportSummary = useMemo(() => summarizeLocalData(localStorage), [scope]);
 
     return {
         events,
@@ -893,6 +1032,7 @@ export const useAppData = (showDialog: ShowDialog, { withPrediction = false }: {
         currentT,
         currentStatus,
         simulationAhead,
+        predictionE2,
         groupedEvents,
         addEvent,
         addEvents,
@@ -920,6 +1060,8 @@ export const useAppData = (showDialog: ShowDialog, { withPrediction = false }: {
         applyCompleteBackupBundle,
         replaceCompleteBackupBundle,
         applySyncedState,
+        localImportSummary,
+        importLocalData,
         // (account, mode) currently selected vs. the one whose data is actually
         // in state. Cloud sync waits for the two to agree — see readyScope.
         scope,

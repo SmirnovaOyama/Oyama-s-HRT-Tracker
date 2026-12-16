@@ -1,5 +1,5 @@
 name = "hrt-tracker"
-main = "worker.ts"
+main = "src/server/worker.ts"
 compatibility_date = "2025-12-04"
 compatibility_flags = ["nodejs_compat"]
 
@@ -41,7 +41,7 @@ database_id = "916011c6-3b95-4116-a10e-76af94496170"
 binding = "AVATAR_BUCKET"
 bucket_name = "mahiro-contents"
 
-# Housekeeping (dead sessions, expired share payloads) — see `scheduled()` in worker.ts.
+# Housekeeping (dead sessions, expired share payloads) — see `scheduled()` in src/server/worker.ts.
 [triggers]
 crons = ["17 */6 * * *"]
 

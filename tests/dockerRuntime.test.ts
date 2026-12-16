@@ -4,11 +4,11 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
-// The runtime Docker image copies a whitelist of TypeScript modules rather
-// than the whole build context. A new local import in worker.ts (as
-// contentStore.ts and toolApi.ts were) otherwise builds fine in CI but makes
-// the shipped image fail at startup with "Could not resolve". This walks the
-// local import graph and proves every reachable module is copied.
+// The runtime Docker image copies a whitelist of folders and modules rather
+// than the whole build context. A new local import in the Worker from outside
+// that list otherwise builds fine in CI but makes the shipped image fail at
+// startup with "Could not resolve". This walks the local import graph and
+// proves every reachable module is copied.
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const dockerfile = readFileSync(resolve(root, 'Dockerfile'), 'utf8');
@@ -18,6 +18,8 @@ for (const line of dockerfile.split('\n')) {
     const match = /^COPY --from=build \/app\/(\S+) \.\/(.+)$/.exec(line.trim());
     if (match) copied.add(match[2].trim());
 }
+const isCopied = (file: string) =>
+    copied.has(file) || [...copied].some(entry => !entry.endsWith('.ts') && file.startsWith(`${entry}/`));
 
 function localImports(file: string): string[] {
     const source = readFileSync(resolve(root, file), 'utf8');
@@ -47,9 +49,9 @@ function reachableModules(entry: string): Set<string> {
 }
 
 describe('Docker runtime image', () => {
-    it('copies every module reachable from worker.ts', () => {
-        const modules = [...reachableModules('worker.ts')].sort();
-        const missing = modules.filter(file => !copied.has(file));
+    it('copies every module reachable from the Worker entry', () => {
+        const modules = [...reachableModules('src/server/worker.ts')].sort();
+        const missing = modules.filter(file => !isCopied(file));
         expect(missing).toEqual([]);
     });
 

@@ -1,4 +1,4 @@
-import type { RequestContext } from '../../../worker';
+import type { RequestContext } from '../worker';
 
 const SESSION_IDLE_TIMEOUT_SECONDS = 3 * 24 * 60 * 60;
 const SESSION_JWT_LIFETIME_SECONDS = 7 * 24 * 60 * 60;
@@ -11,7 +11,6 @@ export async function handleSessionsRoute(
 ): Promise<Response | null> {
     const { request, env, url, corsHeaders, privateCacheHeaders, withSecurityHeaders } = ctx;
     if (!url.pathname.startsWith('/api/user/sessions')) return null;
-    console.error('handleSessionsRoute called', url.pathname, request.method);
 
     if (url.pathname === '/api/user/sessions' && request.method === 'GET') {
         const rows = await env.DB.prepare(

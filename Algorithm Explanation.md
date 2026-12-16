@@ -1,6 +1,6 @@
 # Oyama's HRT Tracker: Pharmacokinetic Models
 
-This document explains the algorithms used for each drug/route, key parameters and units, what was tuned, why we tuned it, and how the implementation evolved. It describes the TypeScript code in `logic.ts`; where a value can be overridden on the in-app PK parameters page, the number given here is the default.
+This document explains the algorithms used for each drug/route, key parameters and units, what was tuned, why we tuned it, and how the implementation evolved. It describes the TypeScript code in `src/domain/`; where a value can be overridden on the in-app PK parameters page, the number given here is the default.
 
 > 模型结构与早期参数来自 **@LaoZhong-Mihari** 的原生 Swift 实现 [HRT-Recorder-PKcomponent-Test](https://github.com/LaoZhong-Mihari/HRT-Recorder-PKcomponent-Test)（`PKcore.swift` / `PKparameter.swift`）。本仓库是它的 TypeScript 移植与扩展。Swift 版的类名与函数名（如 `ParameterResolver`、`ThreeCompartmentModel`、`SimulationEngine`、`dualAbsAmount`、`dualAbs3CAmount`、`injAmount`）在本仓库中不存在，对应的 TS 名称见 §0 与 §12；§8 中较早的条目仍沿用 Swift 版的名称。
 
@@ -10,7 +10,7 @@ This document explains the algorithms used for each drug/route, key parameters a
 
 **目标**：用一套轻量的、可解释的 PK 近似模型，覆盖常见雌激素制剂与给药途径（以及口服 CPA 与跨男模式的睾酮），在本地（浏览器或 App 内）实时算出血药浓度-时间曲线与 AUC。
 
-**核心构件（与 `logic.ts` 中的代码对应）**
+**核心构件（与 `src/domain/` 中的代码对应）**
 - **`DoseEvent`**：一次给药事件，带路由 `route`、时间 `timeH`（自 1970 年起的小时数）、剂量 `doseMG`、酯别 `ester` 与附加字段 `extras`（如凝胶部位 `gelSite`、贴片标称释放速率 `releaseRateUGPerDay`（µg/day）、计划佩戴时长 `patchWearH`、舌下档位 `sublingualTier` 或分流系数 `sublingualTheta`）。
 - **`resolveParams` + `getBioavailabilityMultiplier`**：把事件映射为具体参数 `PKParams`（`k1_fast`/`k1_slow`/`k2`/`k2_slow`/`k3`、`F`、双库或双通路比例 `Frac_fast`、分支生物利用度 `F_fast`/`F_slow`、零阶速率 `rateMGh`）。可由用户覆盖的数值从 `DEFAULT_PK_PARAMS` 读取（经 `applyPKOverrides` 校验合并为 `_activePKParams`）。
 - **解析核**：
@@ -22,7 +22,7 @@ This document explains the algorithms used for each drug/route, key parameters a
   - 舌下双通路（快：口腔黏膜；慢：吞咽 = 口服）：**E2 快支 `_analytic2C`、慢支 `_analytic3C`（经雌酮库）；EV 快支 `_analytic3C`（水解）、慢支 `_analytic2C`**。E2 快支按自己的回落速率 `k3_fast`（`OralPK.kElimSL`，§6.4）下降，其余各支用 `k₃`。
   - 贴片：零阶输入在佩戴窗口内，移除后按 k₃ 衰减；或一阶“假库”（未填标称释放率时）。
 - **`runSimulation`**：先剔除未建模的药物，再把其余 `DoseEvent` 预编译为上述函数，遍历时间点，按 E2 / CPA / 睾酮三组线性叠加各事件的中心室药量，再以各自的分布容积换算为浓度；AUC 只对 E2 曲线用梯形法则积分（§7）。
-- **`shbg.ts`**（可选，默认关闭，应用不调用）：从总 E2 按质量作用算出游离 E2，SHBG 可以停在基线（恒定游离分数），也可以随用药变化；`runSimulation` 只在传入 `{ swallowedE2: true }` 时另外返回其中被吞下的那部分 E2 曲线供它使用（§18）。
+- **`shbg.ts`**：`runSimulation` 默认用基线 SHBG/白蛋白按质量作用算出游离 E2 与生物可利用 E2 曲线（恒定蛋白结合，随总 E2 变化），因此 `concPGmL_E2_free` / `concPGmL_E2_bioavailable` 属于默认输出；睾酮的 `concNGdL_T_free` 同样默认给出。随时间变化的动态 SHBG 子模型是另一层，需显式调用 `freeEstradiol()` 并传 `{ shbg: 'dynamic' }`；`runSimulation` 只在传入 `{ swallowedE2: true }` 时另外返回其中被吞下的那部分 E2 曲线供它使用（§18）。
 
 **单位与换算**
 - 剂量 `doseMG` 按**所记录化合物（酯）的 mg** 存储，**不是** E2 等效量（见 `DoseEvent.doseMG` 的注释）。记录表单可以输入酯 mg 或 E2 等效 mg，保存时一律换算回酯 mg。中心室药量的计算单位也是 mg。
@@ -42,7 +42,7 @@ E2、未酯化 T 与 CPA 为 1.0。分子量取自 `EsterInfo`：E2 272.38、EB 
 
 ---
 
-## 1) 公共参数（`logic.ts :: CorePK` 与 `DEFAULT_PK_PARAMS`）
+## 1) 公共参数（`src/domain :: CorePK` 与 `DEFAULT_PK_PARAMS`）
 
 | 名称 | 含义 | 默认值 | 备注 |
 | --- | --- | --- | --- |
@@ -168,7 +168,7 @@ E2、未酯化 T 与 CPA 为 1.0。分子量取自 `EsterInfo`：E2 272.38、EB 
 - **代码入口**：`getBioavailabilityMultiplier`（`Route.gel`：按 `extras.gelSite` 取 `e2_gel_*` 或 `t_gel_*`，再乘 `toE2Factor`）→ `resolveParams` → `oneCompAmount`。E2 凝胶的 `k₃ = e2_kClear = 0.41 h⁻¹`。
 
 ### 4.2 局限与后续方向
-- 仍忽略涂抹面积/剂量密度的非线性饱和效应（Swift 原型中的饱和参数 `sigmaSat ≈ 0.008 mg·cm⁻²` 没有移植到本仓库的 `logic.ts`，见 §8 2025‑08‑初；调试阶段曾出现"低剂量偏低、高剂量偏高"的系统性误差）；当前按部位的常量 `F` 是文献支持的简化，而非该非线性效应的完整还原。`ExtraKey.areaCM2` 仍在枚举中，但模拟不读取它，表单也不提供面积输入。
+- 仍忽略涂抹面积/剂量密度的非线性饱和效应（Swift 原型中的饱和参数 `sigmaSat ≈ 0.008 mg·cm⁻²` 没有移植到本仓库的 `src/domain/`，见 §8 2025‑08‑初；调试阶段曾出现"低剂量偏低、高剂量偏高"的系统性误差）；当前按部位的常量 `F` 是文献支持的简化，而非该非线性效应的完整还原。`ExtraKey.areaCM2` 仍在枚举中，但模拟不读取它，表单也不提供面积输入。
 - 阴囊/生殖器 E2 凝胶的 `F` 外推自阴囊 E2 贴片数据（Premoli et al. 2005），并以阴囊睾酮凝胶数据佐证，并非 E2 凝胶的直接人体数据。这一来源写在代码注释中；PK 参数页只显示可编辑的数值。
 - 待办：恢复面积/剂量依赖，并引入皮肤贮库的短暂零阶泄放以更好描述涂抹后前数小时的平台。
 
@@ -194,7 +194,7 @@ E2、未酯化 T 与 CPA 为 1.0。分子量取自 `EsterInfo`：E2 272.38、EB 
 - `F = 0.03` 体现了口服首过代谢的强烈损耗；与常见文献 2-5% 的数量级一致。
 - `kE1Pool` 取自口服戊酸雌二醇研究中测得的 E2 半衰期：空腹 14.36 h（Zhang et al. 2024，Table 2，PMC11246651）。该研究的中位 Tmax 10 h 与 Cmax/AUC 0.034 h⁻¹，正是这条链给出的结果（10.3 h、0.032 h⁻¹）。这一半衰期测自口服 EV，模型把它用于口服 E2 片与舌下 E2 的吞咽部分；口服 EV 自身仍用 `kAbsEV`。
 - `kAbsEV` 使口服 EV 约 5.8 h 达峰；口服 E2 的峰时主要由雌酮库决定。
-- **峰时偏晚（已知差距）**：10 h 是 Zhang 2024 的空腹组，同一研究的进食组在 2-2.25 h 达峰。单片 1 mg E2 的中位 Tmax 为 6 h（`logic.ts` 注释引用的 Activella 说明书），Doll 2022 在 8 h 时仍在上升；而 Angeliq 说明书给出 1 mg/天稳态的中位 Tmax 约 2 h，模型在 70 kg 下稳态峰时约 8.5 h。让一部分剂量直接入血也无法同时拟合单剂量与稳态数据，所以曲线形状留待带时间的化验结果决定（见 §10）。
+- **峰时偏晚（已知差距）**：10 h 是 Zhang 2024 的空腹组，同一研究的进食组在 2-2.25 h 达峰。单片 1 mg E2 的中位 Tmax 为 6 h（`src/domain/` 注释引用的 Activella 说明书），Doll 2022 在 8 h 时仍在上升；而 Angeliq 说明书给出 1 mg/天稳态的中位 Tmax 约 2 h，模型在 70 kg 下稳态峰时约 8.5 h。让一部分剂量直接入血也无法同时拟合单剂量与稳态数据，所以曲线形状留待带时间的化验结果决定（见 §10）。
 
 ---
 
@@ -238,8 +238,8 @@ $$
 - $k_{\text{sw}}$：**有效**唾液清除率（非吞咽频次），经验区间 **0.8 / 1.8 / 3.0 h⁻¹** 代表低/中/高个体差异，后续可用外部数据回归精化。
 
 **计算实现**
-- App 运行时**不做**数值积分。四档 θ 由上式在中档场景下离线算出，作为常量写在 `logic.ts` 的 `SublingualTierParams` 与 `DEFAULT_PK_PARAMS.e2_sl_*`，可在 PK 参数页通过 `e2_sl_quick` / `e2_sl_casual` / `e2_sl_standard` / `e2_sl_strict` 覆盖。
-- 自定义含服时长超过最长一档（15 min）时，`logic.ts` 的 `_slThetaModel` 在运行时直接算上面方框式在中档场景下的闭式解（溶解半衰期 5 min，$k_{\text{SL}} = k_{\text{sw}} = 1.8\ \mathrm{h}^{-1}$）：在 2/5/10/15 min 处为 0.007/0.038/0.112/0.189（四档常量 0.01/0.04/0.11/0.18 与之相近），随 $T_{\text{hold}}$ 增大趋向 $k_{\text{SL}}/(k_{\text{SL}}+k_{\text{sw}}) = 0.5$。用法见下方 UI 档位一节。
+- App 运行时**不做**数值积分。四档 θ 由上式在中档场景下离线算出，作为常量写在 `src/domain/` 的 `SublingualTierParams` 与 `DEFAULT_PK_PARAMS.e2_sl_*`，可在 PK 参数页通过 `e2_sl_quick` / `e2_sl_casual` / `e2_sl_standard` / `e2_sl_strict` 覆盖。
+- 自定义含服时长超过最长一档（15 min）时，`src/domain/` 的 `_slThetaModel` 在运行时直接算上面方框式在中档场景下的闭式解（溶解半衰期 5 min，$k_{\text{SL}} = k_{\text{sw}} = 1.8\ \mathrm{h}^{-1}$）：在 2/5/10/15 min 处为 0.007/0.038/0.112/0.189（四档常量 0.01/0.04/0.11/0.18 与之相近），随 $T_{\text{hold}}$ 增大趋向 $k_{\text{SL}}/(k_{\text{SL}}+k_{\text{sw}}) = 0.5$。用法见下方 UI 档位一节。
 - 为便于直观理解，我们也提供一个保守的闭式近似（作为上界/直觉，不用于计算）：
 
 $$
@@ -257,7 +257,7 @@ $$
 | Strict | ≈ 15 min | **0.18** | 0.115-0.253 |
 
 - 选档时，事件写入 `extras.sublingualTier`（0-3 依次对应 Quick/Casual/Standard/Strict），模拟时再取该档的 `e2_sl_*`（默认即上表推荐值）。
-- 选“自定义含服时长”（至少 1 min；表单滑块为 1-60 min）时，表单调用 `logic.ts` 的 `sublingualThetaFromHold`，保存时把结果写入 `extras.sublingualTheta`。四个点取各档的含服时长与**当前生效**的 θ（默认即上表推荐值 (2 min, 0.01)、(5 min, 0.04)、(10 min, 0.11)、(15 min, 0.18)；PK 参数页对 `e2_sl_*` 的覆盖也会被读取）：
+- 选“自定义含服时长”（至少 1 min；表单滑块为 1-60 min）时，表单调用 `src/domain/` 的 `sublingualThetaFromHold`，保存时把结果写入 `extras.sublingualTheta`。四个点取各档的含服时长与**当前生效**的 θ（默认即上表推荐值 (2 min, 0.01)、(5 min, 0.04)、(10 min, 0.11)、(15 min, 0.18)；PK 参数页对 `e2_sl_*` 的覆盖也会被读取）：
   - 2 到 15 min 之间：在相邻两点之间线性插值。
   - 短于 2 min：沿前两点的直线外推，截在 [0, 1]，默认参数下 1 min 为 0。
   - 15 min 及以上：θ 沿上述溶解-吞咽模型的曲线变化，并按比例缩放到在 15 min 处等于 Strict 档的 θ，即 θ = min(1, θ_strict × θ_model(T) / θ_model(15 min))。默认参数下 30 min 约 0.34、60 min 约 0.45（此前按直线外推，60 min 为 0.81）。
@@ -419,7 +419,7 @@ Doll 2022 另报告 0-8 h 的 AUC 为口服的 1.8 倍（总浓度）；按 issu
 - Oral vs transdermal estradiol（口服与透皮比较）<https://transfemscience.org/articles/oral-vs-transdermal-e2/>
 - estrannai.se：对于Injection的三室模型和Patch的相关算法参考<https://estrannai.se/docs/ingredients/>
 - hrt.transmtf.com：化验校准的三种学习方法（EKF、OU-Kalman、Hybrid MIPD）参照该站提供的校准模型，本项目针对可识别的两个参数重新实现（见 §16）。第五种方法 `bayes` 是本项目自有的。
-- 仓库内 `transmasc_hrt_modeling_document.md`：跨男（睾酮）建模的设计文档。§14 的参数结构最初以它为参照；2026‑10‑13 起 `logic.ts` 不再引用它，注射参数改按下方的 Xyosted、Aveed、Nebido 说明书标定。
+- 仓库内 `docs/transmasc_hrt_modeling_document.md`：跨男（睾酮）建模的设计文档。§14 的参数结构最初以它为参照；2026‑10‑13 起 `logic.ts` 不再引用它，注射参数改按下方的 Xyosted、Aveed、Nebido 说明书标定。
 
 **官方说明书/监管资料**
 - Climara®（Bayer）说明书：移除贴片后约 12 h 回落至基线，表观半衰期约 4 h（FDA 标签）<https://www.accessdata.fda.gov/drugsatfda_docs/label/2001/20375s16lbl.pdf>
@@ -614,7 +614,7 @@ Doll 2022 另报告 0-8 h 的 AUC 为口服的 1.8 倍（总浓度）；按 issu
   $$
   未提供基线时行为不变（曲线保持外源性贡献，transfem 无 T 剂量时为 0）。
 
-- **代码**：`logic.ts` 中 `estradiolTestosteroneSuppressionFactor`、`combinedTestosteroneSuppressionFactor`、`expectedTestosteroneNgDl`；`runSimulation` 通过 `options.testosteroneBaselineNgDl`（或 `testosteroneBaseline`/`ttBaseline`）与 `options.antiandrogen` 启用。默认关闭。输出仍为 `concNGdL_T`（ng/dL），`interpolateConcentration_T` 不变。
+- **代码**：`src/domain/` 中 `estradiolTestosteroneSuppressionFactor`、`combinedTestosteroneSuppressionFactor`、`expectedTestosteroneNgDl`；`runSimulation` 通过 `options.testosteroneBaselineNgDl`（或 `testosteroneBaseline`/`ttBaseline`）与 `options.antiandrogen` 启用。默认关闭。输出仍为 `concNGdL_T`（ng/dL），`interpolateConcentration_T` 不变。
 
 - **局限**：群体稳态近似，未解析 LH/FSH 动力学；必须锚定个体首次血检 $T_0$；抗雄激素的额外降低因子为近似；GnRH 激动剂/拮抗剂的压制未单独建模（按抗雄激素处理）。UI 存储 $T_0$、血检录入、开关与轨迹视图留待后续 issue（tag @SmirnovaOyama）。
 
@@ -635,12 +635,13 @@ Doll 2022 另报告 0-8 h 的 AUC 为口服的 1.8 倍（总浓度）；按 issu
 - **TU 的曲线形状**（`T_DepotPK` 注释）：Nebido 说明书给出首次 1000 mg 后第 7 天达峰、释放半衰期 90 ± 40 天、每 10 周 1000 mg 稳态峰约 37 nmol/L 与谷约 16 nmol/L（谷峰比 0.43）。取说明书范围下端的 50 天释放半衰期可得到这一谷峰比（模型约 0.42）。单靠 50 天释放的一阶库（第二步仍取 0.20 h⁻¹）模型约在第 5 天达峰，所以把第二步 k₂ 放慢到约等于注射清除率（0.036 h⁻¹，`t_kClearInj` 为 0.035 h⁻¹），使峰移到第 7 天（说明书与 Aveed 的中位数），水平变化不到 2%。这一步代表说明书数据中延缓上升的过程，是拟合出来的，不是单独测得的水解速率。旧参数（两库，k₂ = 0.20）约第 3.2 天达峰，稳态谷峰比约 0.17。
 - **凝胶**：`k1 = 0.05 h⁻¹`（`T_GelPK`），`k3 = t_kClear = 0.5 h⁻¹`（t½ ≈ 1.39 h），`F` 按部位取 `t_gel_arm` / `t_gel_thigh` / `t_gel_scrotal` = 0.10 / 0.10 / 0.50（来源见 §4.1）。
 - **贴片**：有标称释放率时为零阶输入，`F = T_PatchPK.F = 1.0`；否则为一阶 `k1 = 0.03 h⁻¹`；`k3 = 0.5 h⁻¹`；佩戴窗口规则同 §3.1。
+- **埋植 pellet**：表单保存的 `doseMG` 是植入总剂量。零阶速率默认按剂量的 0.65%/天推导（`releaseRateUGPerDay = doseMG × 1000 × 0.0065`），溶解窗口为 `1/0.0065 ≈ 154` 天（约 4–5 个月），之后按 `k3` 衰减；显式记录的 `releaseRateUGPerDay` / `patchWearH` 优先。依据 Handelsman 1990（PMID 2115044；综述 PMID 25999802 / PMC4431706）：100 mg 片释放 0.65 mg/day、200 mg 片释放 1.3 mg/day，排出片重测溶解率 1.31 mg/day，维持 4–5 个月。
 - **分布容积与单位**：`T_CorePK.vdPerKG = 1.0 L·kg⁻¹`（总睾酮的表观分布容积），`conc(ng/dL) = amountMG × 1e8 / Vd_ml`。nmol/L 的化验值按 × 28.842 换算为 ng/dL。
 - **可调参数**：PK 参数页可改 `t_kClear`、`t_kClearInj`、`t_ff_*`、`t_gel_*`；两库参数与 `k2` 是代码常量。参数页保存时写入全部字段，所以存储的 `t_ff_*` 等于旧默认值 0.025 时，`sanitizePKParams` 按当前默认值 0.043 读取（`PK_FORMER_DEFAULTS`），在页面上输入 0.025 也一样；其他值（如 0.0251）按输入使用。
-- **标定依据**（`logic.ts` 注释）：凝胶与注射在 70 kg 下对照各参数处引用的说明书检查（`tests/literature.test.ts`）；说明书人群大多更重，所有路由统一用 70 kg 以保持彼此一致。AndroGel 1% 说明书：50 mg/天 Cavg ≈ 555 ng/dL（模型约 595 ng/dL）；Androderm 5 mg/天贴片 → 500-700 ng/dL（模型约 595 ng/dL）；注射见上。注释同时写明这些只是研究/教学用估计，不用于个体剂量决策。旧注释中的目标（TC 或 TE 100 mg/周 Cavg ≈ 600 ng/dL、TU 1000 mg/12 周 ≈ 500 ng/dL）已于 2026‑10‑13 删除。
+- **标定依据**（`src/domain/` 注释）：凝胶与注射在 70 kg 下对照各参数处引用的说明书检查（`tests/literature.test.ts`）；说明书人群大多更重，所有路由统一用 70 kg 以保持彼此一致。AndroGel 1% 说明书：50 mg/天 Cavg ≈ 555 ng/dL（模型约 595 ng/dL）；Androderm 5 mg/天贴片 → 500-700 ng/dL（模型约 595 ng/dL）；注射见上。注释同时写明这些只是研究/教学用估计，不用于个体剂量决策。旧注释中的目标（TC 或 TE 100 mg/周 Cavg ≈ 600 ng/dL、TU 1000 mg/12 周 ≈ 500 ng/dL）已于 2026‑10‑13 删除。
 - **年龄**：填写了出生年份时，`t_kClear` 与 `t_kClearInj` 乘以年龄倍数（§17，依据 Coviello 2006），以 54 岁为基准，约每岁 0.68%。
 - **不校准**：化验校准只作用于 E2（§16），睾酮曲线始终是原始模型值。
-- 更完整的跨男建模设计（游离睾酮、SHBG、Hct 等）见仓库内 `transmasc_hrt_modeling_document.md`；代码只实现了其中总睾酮 PK 的简化部分，`logic.ts` 也已不再引用该文档。
+- 更完整的跨男建模设计（游离睾酮、SHBG、Hct 等）见仓库内 `docs/transmasc_hrt_modeling_document.md`；代码只实现了其中总睾酮 PK 的简化部分，代码也已不再引用该文档。
 
 ---
 
@@ -654,7 +655,8 @@ Doll 2022 另报告 0-8 h 的 AUC 为口服的 1.8 倍（总浓度）；按 issu
 
 ## 16) 化验校准（只作用于 E2）
 - **数据点**（`computeCalibrationPoints`）：只取 E2 单位的化验值（pg/mL，或 pmol/L 按 ÷ 3.671 换算）；睾酮单位（ng/dL、nmol/L）的化验值不参与。对每个化验值取同一时刻的原始模型预测 `pred`；`pred < 1 pg/mL` 或实测值 ≤ 0 的点舍弃（例如首次给药前的基线抽血），其余计算 `ratio = obs / pred`。
-- **输出**：一个随时间变化的倍数 `factorFn(t)`，校准后 E2 = 模型 E2(t) × `factorFn(t)`，倍数截在 [0.01, 100]。概览页的当前 E2 估计、图表的 E2 曲线与方案试算页都乘以它。
+- **输出**：一个随时间变化的倍数 `factorFn(t)`，校准后 E2 = 模型 E2(t) × `factorFn(t)`，倍数截在 [0.01, 100]。概览页的当前 E2 估计、历史曲线和方案试算页都使用这个倍数。概览的预测虚线使用已记录用药和化验拟合出的参数，重新计算包含计划剂量的曲线。这样即使旧剂量已经消退，拟合出的清除率仍会用于预测。如果没有后续计划剂量，预测虚线也会按拟合出的清除率计算已记录剂量的消退过程。只校正幅度的方法继续使用 `factorFn(t)`。
+- **预测起点**：前向模式下，拟合预测曲线在每个化验时刻分别保留化验生效前、后的估计值。概览和导出图片只在同一段内插值得到虚线起点，恰好到达化验时刻时使用生效后的值。这样化验不会提前影响预测，也不会在生效时只起部分作用。
 - **方法**（`CalibrationMethod`，默认 `mipd`）：
   - `off`：不校准，倍数恒为 1。
   - `mipd`（Hybrid MIPD）：在群体先验下对个人幅度 a 与个人清除 k（均取对数）做 MAP 拟合。先验标准差：幅度 0.50、清除 0.35；单个化验的对数测量误差 0.13。参与拟合的化验少于 3 个（`MIN_LABS_FOR_CLEARANCE`）时似然用高斯，达到 3 个起用 Student-t（ν = 4）以抵抗单个离群值：只有一两个化验时无法区分离群值与真实差异，而 Student-t 会让单个化验升高时拟合的水平反而下降。用迭代重加权 Gauss-Newton 求解，每一步的步长减半直到后验不变差。稳健后验可能有多个极值，所以允许移动清除时，除原点外还从清除网格上每隔 5 个点（kMul ≈ 0.5、0.71、1、1.41、2，幅度从该清除下残差的中位数）起步分别求解，保留后验最好的解。化验少时向群体值（a = k = 0，即原模型）收缩。
@@ -671,7 +673,7 @@ Doll 2022 另报告 0-8 h 的 AUC 为口服的 1.8 倍（总浓度）；按 issu
     - 先验：s 用 `bayes` 的 Student-t（ν = 4，尺度 0.50）；u_r ~ N(0, 0.35²)，分层，只有一种途径时不采样 u（此时模型即 `mipd` 加吸收速度），两种以上时各途径的化验通过共用的 s 互相借力；k ~ N(0, 0.35²)，a ~ N(0, 0.40²)，二者都限制在网格内（kMul ∈ [0.5, 2]，吸收倍数 ∈ [0.4, 2.5]）。0.35 与 0.40 是选定值。化验至少 3 簇才允许移动清除（与其他方法相同），至少 4 簇才允许移动吸收速度（`MCMC_MIN_LABS_FOR_ABSORPTION`），因为吸收只体现在化验落在给药间隔的哪个位置。每个化验的对数误差与 `bayes` 相同（`labLogSd`），似然少于 3 个化验用高斯，达到 3 个起用 Student-t（ν = 4）。
     - 网格：在 13 × 9 个 (k, a) 网格点上算出各途径在化验时刻的浓度，采样时在浓度上做双线性插值。
     - 采样：途径之和在对数尺度上不是线性的，后验没有闭式解，所以用 4 条链的自适应 Metropolis（Haario, Saksman & Tamminen 2001）：预热 2500 步内用链自身的协方差（× 2.38²/维数）更新提议分布，并把步长朝 0.234 的接受率调（Roberts, Gelman & Gilks 1997）；预热后提议分布固定，再走 2500 步，每 5 步保留一个，共 2000 个样本。用 split R-hat（Gelman et al. 2013）检查各链是否一致，结果放在 `rHat`。随机数种子由化验数据决定，同样的化验永远给出同样的曲线。
-    - 曲线：取 400 个样本，它们落到的网格点（按质量最多 16 个）上用整段时间轴算各途径曲线，后验均值是这些曲线的线性组合，所以画出的正好是样本打分时用的那个模型的平均；`factorSdFn` 用其中 150 个样本的对数校准量算标准差。`latestInterval` 是最近一次化验时刻校准水平的 5% 与 95% 分位数，`discounted` 同 `bayes`。额外输出 `absMul`（吸收速度倍数，界面显示为吸收速度变化）与 `routeScales`（两种以上途径时各途径的个人水平倍数）。
+    - 曲线：取 400 个样本，按后验质量选取最多 16 个网格点，计算各途径曲线。前向模式下，每段只用截至该段起点的化验独立选点，后来的化验不会改变早先的曲线。后验均值是这些曲线的线性组合，所以画出的正好是样本打分时用的那个模型的平均；`factorSdFn` 用其中 150 个样本的对数校准量算标准差。`latestInterval` 是最近一次化验时刻校准水平的 5% 与 95% 分位数，`discounted` 同 `bayes`。额外输出 `absMul`（吸收速度倍数，界面显示为吸收速度变化）与 `routeScales`（两种以上途径时各途径的个人水平倍数）。
     - 局限：不建模随时间的漂移（需要漂移请用 `bayes`）；每日口服经过雌酮库平滑，吸收速度加倍只让化验变化约 10%，在化验误差之内，所以口服的吸收速度大多仍由先验决定，注射的储库释放速度则能从化验中较清楚地读出。尚未用真实的定时化验数据验证，因此不是默认方法。
 - **个人清除**（仅 `mipd` 与 `ekf`）：化验至少分成 3 簇才允许移动清除（`clearanceIdentifiable`，`MIN_LABS_FOR_CLEARANCE = 3`），否则只拟合幅度。分簇按时间顺序进行：比当前簇第一个化验晚 6 h 以上（`LAB_CLUSTER_H`）的化验开启新的一簇。同一时刻的几次抽血只算一簇（它们说明不了水平下降得多快）；每 5 h 抽一次的一串化验按簇首计为多簇，例如 0、5、10、15、20 h 的五个化验是三簇（簇首为 0、10、20 h）。是否允许移动清除按化验的前缀判断：拟合前 i 个化验时只看这 i 个。清除网格覆盖 kMul ∈ [0.5, 2]（`KMUL_MIN` / `KMUL_MAX`），在对数尺度上取 21 个网格点，每个点把 `e2_kClear` 与 `e2_kClearInj` 同乘该倍数重跑一次模拟（`runSimulationWithParams`；吸收速率与口服雌酮库 `kE1Pool` 不变），拟合时在网格之间线性插值。网格外的预测值取端点值、斜率为 0，拟合出的对数清除截在网格范围内（`clampLogK`），因此报告的 kMul 始终在 [0.5, 2] 内，半衰期变化在 −50% 到 +100% 之间。校准后的曲线在相邻两个网格点的对数浓度之间按与拟合相同的方式插值（`fieldLogConcAt`），所以画出的就是拟合所用的那条曲线（此前取最近的网格点，与拟合曲线最多差约 5%，报告的 kMul 也可能超出所画曲线的范围）。报告的半衰期变化为 (1/kMul − 1) × 100%，界面显示的半衰期变化取自此值。
 - **历史模式**（`CalibrationHistoryMode`，默认 `retrospective`）：
@@ -680,7 +682,7 @@ Doll 2022 另报告 0-8 h 的 AUC 为口服的 1.8 倍（总浓度）；按 issu
 - **拟合误差**：至少 2 个化验值时，取实际绘制的曲线（模型 × `factorFn`）在各化验时刻的对数残差 RMSE，折算为 ±% 报告（`curveFitErrPct`），所有方法与历史模式都如此，因此与图上看到的一致。预测页的不确定范围也取自它（`bayes` 除外，见上）。
 - **旧设置迁移**（`normalizeCalibrationMethod`）：存储的 `average` 映射为 `mipd`，`adaptive` 映射为 `ekf`，无法识别的值也按 `mipd` 处理。
 - **年龄**：填写了出生年份时，原始模型已按年龄调整（§17），清除网格的每个点也用同一出生年份重跑，所以拟合出的个人清除 kMul 与界面显示的半衰期变化都是相对年龄调整后的模型而言；年龄相当于把个人清除先验的中心移到该年龄的平均值。
-- `ekf`、`ou_kalman` 与 `mipd` 参照 hrt.transmtf.com 提供的校准模型，在本项目中针对可从化验识别的两个参数（个人幅度与个人清除）重新实现（`logic.ts` 注释）；`bayes` 与 `mcmc` 是本项目自有的方法。
+- `ekf`、`ou_kalman` 与 `mipd` 参照 hrt.transmtf.com 提供的校准模型，在本项目中针对可从化验识别的两个参数（个人幅度与个人清除）重新实现（`src/domain/` 注释）；`bayes` 与 `mcmc` 是本项目自有的方法。
 
 ---
 
@@ -739,14 +741,14 @@ $$CL(BW) = k_3(BW)\,V(BW) = CL(70) \times (BW/70)^{0.75}$$
 
 ---
 
-## 18) SHBG 与游离雌二醇（可选子模型，默认关闭）
-issue #203 问的是：假定游离分数 fu 恒定，会不会让预测的游离 E2 明显偏离，尤其是长期用药、口服与换方案之后。本节按该 issue 的验收清单逐项回答。代码在 `shbg.ts`，应用里没有任何地方调用它，`runSimulation` 的默认输出、校准与图表都不变。
+## 18) SHBG 与游离雌二醇（动态子模型按需启用）
+issue #203 问的是：假定游离分数 fu 恒定，会不会让预测的游离 E2 明显偏离，尤其是长期用药、口服与换方案之后。本节按该 issue 的验收清单逐项回答。`runSimulation` 默认按基线 SHBG/白蛋白输出游离与生物可利用 E2；随时间变化的动态 SHBG 层在 `shbg.ts`，由调用方显式使用（`freeEstradiol(..., { shbg: 'dynamic' })`），不改变默认输出、校准与图表。
 
-### 18.1 现有模型（未改动）
-- **蛋白结合**：模型里没有。`runSimulation` 输出的是**总** E2，也就是化验测的量；本文档其他各节说的"游离 E2"指脱去酯基后的雌二醇（相对于酯），不是未与蛋白结合的部分。
-- **SHBG**：既不是静态参数也不是动态状态，模型里根本没有它。
+### 18.1 现有模型（默认输出）
+- **蛋白结合**：`runSimulation` 输出**总** E2（化验测的量），并同时按固定的基线 SHBG/白蛋白浓度输出 `concPGmL_E2_free` 与 `concPGmL_E2_bioavailable`；本文档其他各节说的"游离 E2"若指脱去酯基后的雌二醇（相对于酯），需按上下文区分，不是未与蛋白结合的部分。
+- **SHBG**：恒定结合使用基线 SHBG 浓度（不是随时间变化的状态）；动态 SHBG 仅在本节的可选层里计算。
 - **清除的口径**：总 E2。k₃ 是按总 E2 的下降拟合的（贴片移除后的回落，§1），化验校准（§16）也只看总 E2。70 kg 下 k₃·Vd = 0.41 h⁻¹ × 140 L ≈ 57 L/h ≈ 1,380 L/天，与测得的总雌二醇代谢清除率同一量级（Longcope 1971：70-88 岁女性 580 L/天/m²，年轻女性约高 25%，§17）；若是游离 E2 的清除率，还要再大 1/fu ≈ 40 倍。
-- **游离分数**：没有计算。隐含地，游离 E2 = 常数 × 总 E2，即恒定的 fu。
+- **游离分数**：由质量作用结合式随总 E2 计算（结合蛋白浓度固定在基线），并非简单常数乘积；动态 SHBG 下的变化由下面的可选层提供。
 
 ### 18.2 结合：精确质量作用（`bindEstradiol`）
 游离 E2 浓度 f（mol/L）满足

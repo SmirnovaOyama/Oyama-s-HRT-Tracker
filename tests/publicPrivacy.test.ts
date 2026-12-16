@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import worker, { type Env } from '../worker';
+import worker, { type Env } from '../src/server/worker';
 import { d1, hasSqlite, migratedDatabase, type SqliteDatabase } from './sqliteD1';
 
 const JWT_SECRET = 'K7fQ2vRm9pLxT4wYzA6bC1dE8fG3hJ5n';
@@ -30,14 +30,14 @@ describe.skipIf(!hasSqlite)('public privacy surface', () => {
         } as unknown as Env;
     });
 
-    it('returns the same 404 for an unknown user and a user with no avatar', async () => {
+    it('returns the same empty 204 for an unknown user and a user with no avatar', async () => {
         const existing = await call('/api/user/avatar/Alice');
         const unknown = await call('/api/user/avatar/Nobody');
 
-        expect(existing.response.status).toBe(404);
-        expect(unknown.response.status).toBe(404);
-        expect(existing.body?.code).toBe('NOT_FOUND');
-        expect(unknown.body?.code).toBe('NOT_FOUND');
+        expect(existing.response.status).toBe(204);
+        expect(unknown.response.status).toBe(204);
+        expect(existing.body).toBeNull();
+        expect(unknown.body).toBeNull();
     });
 
     it('publishes registration times without a UUID-derived identifier', async () => {

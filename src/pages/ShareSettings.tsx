@@ -4,7 +4,7 @@ import PageHeader, { PAGE_COLUMN } from '../components/PageHeader';
 import { Check, Eye, EyeOff, Link, LockKeyhole, Trash } from '../components/icons';
 import { CopyTick } from '../components/Tick';
 import Switch from '../components/Switch';
-import { DoseEvent, HRTMode, SimulationResult } from '../../logic';
+import { DoseEvent, HRTMode, SimulationResult } from '../domain';
 import { useTranslation } from '../contexts/LanguageContext';
 import type { Lang } from '../i18n/translations';
 import { getShareCopy } from '../i18n/share';
@@ -24,7 +24,7 @@ import {
     estimatePasswordBits,
     newPasswordLevel,
     theoreticalPasswordBits,
-} from '../../passwordStrength';
+} from '../shared/passwordStrength';
 import PasswordStrengthHint from '../components/PasswordStrengthHint';
 import { getCloudKey } from '../utils/cloudBackup';
 import { useDialog } from '../contexts/DialogContext';
@@ -33,7 +33,7 @@ import DateTimePicker from '../components/DateTimePicker';
 import { SelectChevron } from '../components/CustomSelect';
 import { buildSharedDosageSnapshot } from '../services/shareSnapshot';
 import { copyText } from '../utils/clipboard';
-import { MAX_SHARE_EXPIRY_YEAR, isLongLivedShare, shareExpiryProblem } from '../../shareExpiry';
+import { MAX_SHARE_EXPIRY_YEAR, isLongLivedShare, shareExpiryProblem } from '../shared/shareExpiry';
 import { WaitMark, Waiting } from '../components/Waiting';
 
 interface ShareSettingsProps {
@@ -438,10 +438,8 @@ const ShareSettings: React.FC<ShareSettingsProps> = ({
                             </p>
                         )}
 
-                        <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-                            <button type="button" onClick={onBack} className="btn-secondary">
-                                {t('btn.cancel')}
-                            </button>
+                        {/* As the journal's forms end: the button that does it, then Cancel. */}
+                        <div className="flex flex-wrap items-center gap-3">
                             <button
                                 type="submit"
                                 disabled={submitting || !events.length || passwordBlocked}
@@ -449,6 +447,9 @@ const ShareSettings: React.FC<ShareSettingsProps> = ({
                             >
                                 {submitting ? <WaitMark size={15} /> : <Link size={15} />}
                                 {submitting ? copy.creating : copy.create}
+                            </button>
+                            <button type="button" onClick={onBack} className="btn-secondary">
+                                {t('btn.cancel')}
                             </button>
                         </div>
                     </form>

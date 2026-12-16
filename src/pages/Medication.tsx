@@ -8,7 +8,7 @@ import {
     runSimulation,
     type DoseEvent,
     type SimulationResult,
-} from '../../logic';
+} from '../domain';
 import PageHeader, { PAGE_COLUMN, headerButtonAccent } from '../components/PageHeader';
 import { Molecule, Formula, useStructure } from '../components/Molecule';
 import LevelRail from '../components/LevelRail';

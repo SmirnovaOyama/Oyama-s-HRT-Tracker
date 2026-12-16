@@ -47,3 +47,6 @@ test_data_*.json
 playwright-report/
 test-results/
 blob-report/
+docs/validation/.pk_validation_runner.mjs
+docs/validation/.pk_stress_runner.mjs
+.pk-stress-tmp/

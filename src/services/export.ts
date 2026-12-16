@@ -1,6 +1,6 @@
 import { jsPDF } from 'jspdf';
 import { autoTable } from 'jspdf-autotable';
-import { DoseEvent, LabResult, activeCompoundName, isT_LabUnit } from '../../logic';
+import { DoseEvent, LabResult, activeCompoundName, isT_LabUnit } from '../domain';
 import { formatDate } from '../utils/helpers';
 import { Lang, TRANSLATIONS } from '../i18n/translations';
 

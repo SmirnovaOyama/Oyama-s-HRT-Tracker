@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { v4 as uuidv4 } from 'uuid';
-import { BODY_WEIGHT_KG_MAX, BODY_WEIGHT_KG_MIN, isPlausibleBodyWeightKG } from '../../logic';
+import { BODY_WEIGHT_KG_MAX, BODY_WEIGHT_KG_MIN, isPlausibleBodyWeightKG } from '../domain';
 import PageHeader, { PAGE_COLUMN, headerButtonAccent } from '../components/PageHeader';
+import PixelSnowwoman from '../components/PixelSnowwoman';
 import Odometer from '../components/Odometer';
 import Doodle from '../components/Doodle';
 import { useScrub } from '../components/scrub';
@@ -121,6 +122,7 @@ const JournalWeight = ({
         <div className="md:pb-32">
             <PageHeader
                 title={t('nav.journal')}
+                decoration={<PixelSnowwoman />}
                 subtitle={fill(t('weight.count'), { n: log.length })}
                 actions={
                     <button

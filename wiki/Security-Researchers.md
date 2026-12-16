@@ -9,47 +9,51 @@ fixed, and how to test without touching real data.
 Use the **latest commit on `main`**, not the release tag. Security fixes land on
 `main` first. Check `git log -1` for the current commit and read `git log` and
 `CHANGELOG.md` before you start so you know what is new. The latest release is
-`v1.5.3` (2026-10-31). It changes `TRUSTED_IP_SOURCE` to default to `none`,
-writes that default from the Docker entrypoint, keeps `cf` for Cloudflare, and
-fails closed on an unknown value. It builds on `v1.5.2` (2026-10-30), which caps
-decompressed share snapshots at 20 MiB, disables Wrangler's Local Explorer and
-local observability APIs in the Docker runtime, and refreshes the npm and Rust
-dependency trees. The VPS-native unit and proxy example in
-[Deployment-VPS](Deployment-VPS) apply the same switches and block `/cdn-cgi/*`;
-apply those lines if your unit predates them.
+`v1.6.0` (2026-12-07; rc10 was the final candidate). It includes the November
+security work — WebAuthn user verification, step-up for credential changes and
+account deletion, HRT device revocation, the global storage budget,
+encrypted-only share links, revocable admin sessions, and the remaining audit
+fixes — plus the post-quantum migration and Tor/I2P compatibility work (#357):
+versioned envelope v2 and optional hybrid ML-DSA-65 `hrt/1` device
+authentication. It follows `v1.5.3` (2026-10-31), the `TRUSTED_IP_SOURCE`
+default-to-`none` security release, which built on `v1.5.2` (2026-10-30) and its
+share decompression cap, Docker runtime hardening, and dependency refresh. The
+VPS-native unit and proxy example in [Deployment-VPS](Deployment-VPS) apply the
+same switches and block `/cdn-cgi/*`; apply those lines if your unit predates
+them.
 
-`main` is at 1.5.4 and contains security work that is **not in `v1.5.3`**:
-step-up authentication for credential changes, HRT device revocation, a global
-storage budget (#292), and encrypted-only shares with deletion step-up and
-revocable admin sessions (#321). At the time of writing there is no `v1.5.4`
-tag. If a deployment needs those fixes, wait for the 1.5.4 release; do not
-deploy `main` to production.
+`main` may now carry unreleased post-1.6.0 changes after the release tag. Do not
+deploy `main` to production to pick up an unreleased fix; wait for the next
+published stable tag.
 
 Recent security-relevant changes:
 
-| Date       | Change           | Why it matters                                                                                                          |
-| ---------- | ---------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| 2026-11-17 | #321             | Plaintext share path removed, deletion needs step-up, admin sessions revocable and destructive writes re-authenticated  |
-| 2026-11-08 | #292             | MFA/passkey/recovery/password step-up, device revocation deletes the paired session, global storage budget              |
-| 2026-10-31 | `v1.5.3`         | Latest release; `TRUSTED_IP_SOURCE` defaults to `none`, Docker writes `none`, unknown values fail closed                |
-| 2026-10-30 | `v1.5.2`         | Share-link decompression cap, Docker Local Explorer disabled, dependency refresh                                        |
-| 2026-10-28 | `v1.5.1`         | Previous release; contains the two Low-severity fixes from 2026-10-22                                                   |
-| 2026-10-22 | `40233a3` (#152) | `alg:none` JWTs now return 401 instead of 500; private session/2FA/passkey responses now send `Cache-Control: no-store` |
-| 2026-10-22 | `2f5fd93` (#151) | Wiki and deployment documentation                                                                                       |
-| 2026-10-14 | `v1.5.0`         | Previous release; predates the two Low-severity fixes above                                                             |
-| 2026-10-21 | Tools #3         | Tools wiki and 0.1.1 release engineering                                                                                |
+| Date       | Change           | Why it matters                                                                                                               |
+| ---------- | ---------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-07 | `v1.6.0`         | Latest release; carries the November security fixes and the rc9 post-quantum/Tor/I2P work                                    |
+| 2026-12-06 | #357             | Versioned envelope v2, optional hybrid ML-DSA-65 device auth, Tor/I2P compatibility, scoped-state persistence fix            |
+| 2026-11-18 | `766e3cb` (#322) | Remaining audit fixes: one-time WebAuthn challenge storage (migration 0019), local health-data cleanup and related hardening |
+| 2026-11-17 | #321             | Plaintext share path removed, deletion needs step-up, admin sessions revocable and destructive writes re-authenticated       |
+| 2026-11-08 | #292             | MFA/passkey/recovery/password step-up, device revocation deletes the paired session, global storage budget                   |
+| 2026-10-31 | `v1.5.3`         | Previous release; `TRUSTED_IP_SOURCE` defaults to `none`, Docker writes `none`, unknown values fail closed                   |
+| 2026-10-30 | `v1.5.2`         | Share-link decompression cap, Docker Local Explorer disabled, dependency refresh                                             |
+| 2026-10-28 | `v1.5.1`         | Earlier release; contains the two Low-severity fixes from 2026-10-22                                                         |
+| 2026-10-22 | `40233a3` (#152) | `alg:none` JWTs now return 401 instead of 500; private session/2FA/passkey responses now send `Cache-Control: no-store`      |
+| 2026-10-22 | `2f5fd93` (#151) | Wiki and deployment documentation                                                                                            |
+| 2026-10-21 | Tools #3         | Tools wiki and 0.1.1 release engineering                                                                                     |
+| 2026-10-14 | `v1.5.0`         | Earlier release; predates the two Low-severity fixes above                                                                   |
 
-The latest release, `v1.5.3`, contains the IP-source default and builds on the
-`v1.5.2` share and Docker mitigations. The 1.5.4 work above is only on `main`
-until a tag is published. Do not deploy `main` to production just to pick up an
-unreleased fix.
+The latest release, `v1.6.0`, includes the security fixes previously described
+as unreleased on `main` and builds on the `v1.5.3` IP-source default and the
+`v1.5.2` share and Docker mitigations. `v1.5.3` is the previous release. Do not
+deploy `main` or an rc tag to production just to pick up an unreleased fix.
 
 ## Scope
 
 In scope:
 
-- the web app and PWA (`src/`), the Worker and its API (`worker.ts`,
-  `src/server/routes/`, `toolApi.ts`, `contentStore.ts`, `f2f.ts`,
+- the web app and PWA (`src/`), the Worker and its API (`src/server/worker.ts`,
+  `src/server/routes/`, `src/server/toolApi.ts`, `src/server/contentStore.ts`, `src/server/f2f.ts`,
   `src/server/storageBudget.ts`), D1/R2 access, auth, sessions, shares, content,
   avatars, 2FA, passkeys, and admin routes;
 - the Docker deployment and `hrt-server/` raw transport when enabled;
@@ -117,7 +121,8 @@ coverage.
 ## Later audit and hardening (November 2026)
 
 A second, owner-authorized audit in November 2026 found one High and two Medium
-issues, all fixed before 1.5.4:
+issues. All three, and the follow-up items below, shipped in `v1.6.0`
+(2026-12-07):
 
 - **H-1, legacy plaintext shares.** The share API still accepted and live-synced
   plaintext snapshots. It now rejects plaintext create and live-update requests,
@@ -134,12 +139,18 @@ issues, all fixed before 1.5.4:
   `X-Admin-Reauth` token obtained by re-entering the admin password. Regression
   tests include `tests/toolInterface.test.ts`.
 
-Also merged for 1.5.4: MFA and passkey step-up, device revocation that deletes
-the paired session and binds the token to the device fingerprint and tool API,
-and the global storage budget (`tests/storageBudget.test.ts`,
-`tests/hrtPairing.test.ts`). A follow-up pull request for the remaining audit
-findings is open at the time of writing; check its state rather than assuming it
-is in `main`.
+Also shipped in `v1.6.0`: MFA and passkey step-up, device revocation that
+deletes the paired session and binds the token to the device fingerprint and
+tool API, and the global storage budget (`tests/storageBudget.test.ts`,
+`tests/hrtPairing.test.ts`). The remaining audit fixes merged as commit
+`766e3cb` (#322) and shipped in `v1.6.0`; they include one-time WebAuthn
+challenge storage (migration `0019_webauthn_challenges.sql`) and local
+health-data cleanup. The same release carries the rc9 post-quantum transition
+(#357): versioned envelope v2 for cloud backups and export files, optional
+hybrid ML-DSA-65 `hrt/1` device authentication, and Tor/I2P compatibility. It
+does not replace AES-256-GCM/PBKDF2, passkeys, OpenPGP, or the TLS certificate
+PKI, and Tor/I2P transport is not post-quantum; see
+`docs/hrt-protocol/PQ_MIGRATION.md`.
 
 ## Rules
 

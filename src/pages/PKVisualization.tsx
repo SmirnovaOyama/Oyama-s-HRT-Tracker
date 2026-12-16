@@ -3,7 +3,7 @@ import { useTranslation } from '../contexts/LanguageContext';
 import Segmented from '../components/Segmented';
 import ExplainMath from '../components/ExplainMath';
 import Odometer from '../components/Odometer';
-import { CorePK, DEFAULT_PK_PARAMS, OralPK, T_CorePK, T_GelPK } from '../../logic';
+import { CorePK, DEFAULT_PK_PARAMS, OralPK, T_CorePK, T_GelPK } from '../domain';
 
 const MODELS = [
     { id: 'e2-oral', labelKey: 'pk_viz.model.e2_oral' },

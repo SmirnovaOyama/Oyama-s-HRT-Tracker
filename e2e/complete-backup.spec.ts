@@ -5,6 +5,7 @@ import {
     baseStorage,
     confirmDialog,
     dismissAlert,
+    emptyMode,
     downloadCompleteBackup,
     gotoApp,
     makeBundle,
@@ -136,6 +137,174 @@ test.describe('complete backup export (L3 browser)', () => {
 });
 
 test.describe('complete backup import (L3 browser)', () => {
+    for (const newer of [false, true]) {
+        test(`merges records with ${newer ? 'newer' : 'older'} model settings and keeps the winning timestamp`, async ({
+            page,
+            context,
+        }) => {
+            const localAt = stamp();
+            const fileAt = stamp(newer ? 60_000 : 7_200_000);
+            await seedStorage(
+                context,
+                baseStorage({ 'hrt-model-settings-at': String(localAt), 'hrt-age-beta': 'false' }),
+            );
+            const incoming = {
+                ...makeBundle({
+                    modes: { transfem: { events: [event('new-dose', 2, fileAt)] }, transmasc: {} },
+                    calibration: { method: 'off', historyMode: 'forward' },
+                }),
+                modelSettings: { calibrationMethod: 'off', calibrationHistoryMode: 'forward', ageBeta: true },
+                modelSettingsUpdatedAt: fileAt,
+            };
+            await gotoApp(page);
+            await pasteAndImport(page, JSON.stringify(incoming));
+            await confirmDialog(page, 'Merge');
+            if (newer) await confirmDialog(page, "Use the backup's");
+            await expect(page.locator('[data-prompt="alert"]')).toContainText('Backup merged.');
+            await dismissAlert(page);
+            await page.reload();
+            await expect(page.getByRole('button', { name: 'Settings', exact: true })).toBeVisible();
+            expect(await readStorage(page, 'hrt-model-settings-at')).toBe(newer ? fileAt : localAt);
+            expect(await readStorage(page, 'hrt-cal-method')).toBe(newer ? 'off' : 'ekf');
+            expect(await readStorage(page, 'hrt-cal-history-mode')).toBe(newer ? 'forward' : 'retrospective');
+            expect(await readStorage(page, 'hrt-age-beta')).toBe(newer);
+            expect(await readStorage(page, 'hrt-events')).toMatchObject([{ id: 'new-dose' }]);
+        });
+    }
+
+    test('uses the checked merge plan when the clock crosses the boundary during the Merge click', async ({
+        page,
+        context,
+    }) => {
+        const now = Date.now();
+        const localAt = now - 60_000;
+        await page.clock.setFixedTime(now - 1);
+        await seedStorage(context, baseStorage({ 'hrt-model-settings-at': String(localAt) }));
+        const incoming = {
+            ...makeBundle({
+                modes: { transfem: { events: [event('new-dose', 2, localAt)] }, transmasc: {} },
+                calibration: { method: 'off', historyMode: 'forward' },
+            }),
+            modelSettings: { calibrationMethod: 'off', calibrationHistoryMode: 'forward', ageBeta: true },
+            modelSettingsUpdatedAt: now + 5 * 60_000,
+        };
+        await gotoApp(page);
+        await pasteAndImport(page, JSON.stringify(incoming));
+        await expect(page.locator('[data-prompt="confirm"]')).toContainText('modelSettings, calibration');
+
+        await page.evaluate(time => {
+            document.addEventListener(
+                'click',
+                () => {
+                    // Advance the clock after the merge starts reading the device's data.
+                    const getItem = Storage.prototype.getItem;
+                    Storage.prototype.getItem = function (key) {
+                        if (this === localStorage && key === 'hrt-deletions') {
+                            Date.now = () => time;
+                            Storage.prototype.getItem = getItem;
+                        }
+                        return getItem.call(this, key);
+                    };
+                },
+                { capture: true, once: true },
+            );
+        }, now);
+        await confirmDialog(page, 'Merge');
+        expect(await page.evaluate(() => Date.now())).toBe(now);
+        await expect(page.locator('[data-prompt="alert"]')).toContainText('modelSettings, calibration');
+        expect(await readStorage(page, 'hrt-events')).toMatchObject([{ id: 'new-dose' }]);
+        expect(await readStorage(page, 'hrt-cal-method')).toBe('ekf');
+        expect(await readStorage(page, 'hrt-model-settings-at')).toBe(localAt);
+    });
+
+    test('refreshes the merge preview if timestamps become eligible during either confirmation', async ({
+        page,
+        context,
+    }) => {
+        const now = Date.now();
+        const modelAt = now + 5 * 60_000;
+        const localAt = now - 60_000;
+        await page.clock.setFixedTime(now - 1);
+        await seedStorage(
+            context,
+            baseStorage({
+                'hrt-events': '[]',
+                'hrt-model-settings-at': String(localAt),
+                'hrt-weight': '70',
+                'hrt-weight-at': String(localAt),
+            }),
+        );
+        const incoming = {
+            ...makeBundle({
+                modes: { transfem: { events: [event('new-dose', 2, localAt)] }, transmasc: {} },
+                calibration: { method: 'off', historyMode: 'forward' },
+                weight: 64,
+                weightUpdatedAt: modelAt + 1,
+            }),
+            modelSettings: { calibrationMethod: 'off', calibrationHistoryMode: 'forward', ageBeta: true },
+            modelSettingsUpdatedAt: modelAt,
+        };
+        await gotoApp(page);
+        await pasteAndImport(page, JSON.stringify(incoming));
+        const dialog = page.locator('[data-prompt="confirm"]');
+        await expect(dialog).toContainText('modelSettings');
+
+        // Model settings enter the five-minute window first, then weight one millisecond later.
+        await page.clock.setFixedTime(now);
+        await confirmDialog(page, 'Merge');
+        await expect(dialog).toContainText('Merge this backup?');
+        await expect(dialog).not.toContainText('modelSettings');
+        await expect(dialog).toContainText('weight');
+        await confirmDialog(page, 'Merge');
+        await expect(dialog).toContainText("Use the backup's calibration too?");
+        await page.clock.setFixedTime(now + 1);
+        await confirmDialog(page, "Use the backup's");
+        await expect(dialog).toContainText('Merge this backup?');
+        await expect(dialog).not.toContainText('weight');
+        expect(await readStorage(page, 'hrt-events')).toEqual([]);
+        expect(await readStorage(page, 'hrt-cal-method')).toBe('ekf');
+        expect(await readStorage(page, 'hrt-weight')).toBe(70);
+
+        await confirmDialog(page, 'Merge');
+        await confirmDialog(page, "Use the backup's");
+        await expect(page.locator('[data-prompt="alert"]')).toContainText('Backup merged.');
+        expect(await readStorage(page, 'hrt-events')).toMatchObject([{ id: 'new-dose' }]);
+        expect(await readStorage(page, 'hrt-cal-method')).toBe('off');
+        expect(await readStorage(page, 'hrt-weight')).toBe(64);
+    });
+
+    test('keeps an unchanged plan timestamp when a merged backup adds no plan items', async ({ page, context }) => {
+        const old = stamp(7_200_000);
+        const planItem = {
+            id: 'tf-plan-1',
+            route: 'injection',
+            ester: 'EV',
+            doseMG: 5,
+            extras: {},
+            everyDays: 7,
+            timesPerDay: 1,
+        };
+        await seedStorage(context, baseStorage({ 'hrt-plan': JSON.stringify([planItem]), 'hrt-plan-at': String(old) }));
+        const incoming = makeBundle({
+            modes: {
+                transfem: { ...emptyMode(), events: [event('new-dose', 2, stamp(60_000))], plan: [] },
+                transmasc: emptyMode(),
+            },
+            calibration: { method: 'ekf', historyMode: 'retrospective' },
+        });
+
+        await gotoApp(page);
+        await pasteAndImport(page, JSON.stringify(incoming));
+        await confirmDialog(page, 'Merge');
+        await expect(page.locator('[data-prompt="alert"]')).toContainText('Backup merged.');
+        await dismissAlert(page);
+        await page.reload();
+        await expect(page.getByRole('button', { name: 'Settings', exact: true })).toBeVisible();
+
+        expect(await readStorage(page, 'hrt-plan')).toEqual([planItem]);
+        expect(await readStorage(page, 'hrt-plan-at')).toBe(old);
+    });
+
     test('previews, merges records and scalars, confirms calibration, then reloads and re-exports identically', async ({
         page,
         context,

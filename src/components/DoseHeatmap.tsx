@@ -1,6 +1,6 @@
 import React, { useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { useTranslation } from '../contexts/LanguageContext';
-import { DoseEvent, Ester, Route } from '../../logic';
+import { DoseEvent, Ester, Route } from '../domain';
 import { LOCALE_MAP, createDayLabelFormatter, toDayKey } from '../utils/helpers';
 import { useElementSize } from '../hooks/useElementSize';
 import { doseOf, esterName } from '../utils/regimenText';

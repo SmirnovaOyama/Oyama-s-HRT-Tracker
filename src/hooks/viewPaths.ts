@@ -24,6 +24,7 @@ export const VIEW_PATH: Record<ViewKey, string> = {
     'history-weight': '/journal/weight',
     forecast: '/journal/forecast',
     share: '/journal/share',
+    picture: '/journal/picture',
 
     // Search, and what it opens: a kind of medicine, and a medicine. A
     // medicine's own address is only /meds: which one stays in the page's
@@ -47,8 +48,9 @@ export const VIEW_PATH: Record<ViewKey, string> = {
     'settings-age': '/settings/age',
     'settings-export': '/settings/export',
     'settings-import': '/settings/import',
-    'settings-transparency': '/settings/transparency',
     'settings-credits': '/settings/credits',
+    'settings-updates': '/settings/updates',
+    'settings-hrt-guide': '/settings/hrt-guide',
     'settings-community': '/settings/community',
     'settings-disclaimer': '/settings/disclaimer',
     'settings-opsec': '/settings/opsec',
@@ -62,6 +64,7 @@ export const VIEW_PATH: Record<ViewKey, string> = {
     // The account, inside Settings as Oyama Journal keeps its own.
     account: '/settings/account',
     sessions: '/settings/sessions',
+    'account-diagnostics': '/settings/diagnostics',
     'hrt-security': '/settings/hrt-security',
     f2f: '/settings/f2f',
     'two-factor': '/settings/two-factor',
@@ -142,8 +145,9 @@ const TITLE_KEY: Partial<Record<ViewKey, string>> = {
     'settings-age': 'settings.age',
     'settings-export': 'export.title',
     'settings-import': 'import.title',
-    'settings-transparency': 'transparency.title',
     'settings-community': 'vote.title',
+    'settings-updates': 'updates.title',
+    'settings-hrt-guide': 'hrt_guide.title',
     'settings-disclaimer': 'disclaimer.title',
     'settings-opsec': 'opsec.title',
     'settings-pk-viz': 'pk_demo.title',
@@ -154,6 +158,8 @@ const TITLE_KEY: Partial<Record<ViewKey, string>> = {
     'pk-params': 'pk.title',
     account: 'account.title',
     sessions: 'account.sessions',
+    'account-diagnostics': 'diagnostics.title',
+    picture: 'picture.save',
     'hrt-security': 'hrt.title',
     f2f: 'f2f.title',
     'two-factor': 'account.2fa',

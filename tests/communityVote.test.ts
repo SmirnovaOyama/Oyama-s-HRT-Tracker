@@ -14,8 +14,12 @@ import {
     type VoteMe,
     type VotePublic,
     type VoteSubmitResponse,
-} from '../communityVote';
-import { handleCommunityVoteMe, handleCommunityVotePublic, handleCommunityVoteSubmit } from '../communityVoteServer';
+} from '../src/shared/communityVote';
+import {
+    handleCommunityVoteMe,
+    handleCommunityVotePublic,
+    handleCommunityVoteSubmit,
+} from '../src/server/communityVoteServer';
 import { communityVotePromptState, countHrtDaysSince, voteDaysLeft } from '../src/utils/communityVote';
 
 const DAY = 86_400;

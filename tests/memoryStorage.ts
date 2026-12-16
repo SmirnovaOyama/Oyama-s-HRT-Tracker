@@ -12,6 +12,12 @@ export class MemoryStorage implements StorageLike {
     removeItem(key: string): void {
         this.map.delete(key);
     }
+    get length(): number {
+        return this.map.size;
+    }
+    key(index: number): string | null {
+        return [...this.map.keys()][index] ?? null;
+    }
     snapshot(): string {
         return JSON.stringify([...this.map.entries()].sort(([a], [b]) => a.localeCompare(b)));
     }

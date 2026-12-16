@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { tabForView, type ViewKey } from '../hooks/useAppNavigation';
+import { pageAbove, type ViewKey } from '../hooks/useAppNavigation';
 
 interface ViewGoneGuardOptions {
     authToken: string | null;
@@ -25,7 +25,8 @@ export const isViewGone = ({
         (currentView === 'share' ||
             currentView === 'sessions' ||
             currentView === 'two-factor' ||
-            currentView === 'edit-avatar')) ||
+            currentView === 'edit-avatar' ||
+            currentView === 'account-diagnostics')) ||
     (!devMode &&
         (currentView === 'settings-milk-tea' ||
             currentView === 'settings-cat-states' ||
@@ -37,6 +38,6 @@ export const useViewGoneGuard = (options: ViewGoneGuardOptions) => {
     const { currentView, onLeave } = options;
 
     useEffect(() => {
-        if (gone) onLeave(tabForView(currentView));
+        if (gone) onLeave(pageAbove(currentView));
     }, [gone, currentView, onLeave]);
 };

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Ester, Route, runSimulation, hpgAxisCurve, DEFAULT_HPG_PARAMS } from '../logic';
+import { Ester, Route, runSimulation, hpgAxisCurve, DEFAULT_HPG_PARAMS } from '../src/domain';
 import { BW, NOW_H, dose } from './helpers';
 
 describe('HPG axis suppression wired (A3)', () => {

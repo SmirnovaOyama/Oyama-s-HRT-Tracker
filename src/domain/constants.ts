@@ -50,6 +50,15 @@ export function isUnmodelledDrug(e: Ester): boolean {
     return !KNOWN_ESTERS.has(e) || UNMODELLED_DRUGS.has(e);
 }
 
+/**
+ * A drug whose dose is only ever its own amount: cyproterone, bicalutamide and
+ * the unmodelled drugs contain no estradiol, so there is no "E2 equivalent" to
+ * convert to or show.
+ */
+export function hasNoE2Equivalent(e: Ester): boolean {
+    return e === Ester.CPA || e === Ester.BICA || isUnmodelledDrug(e);
+}
+
 /** An estradiol form, i.e. what feeds the E2 curve: not testosterone, not cyproterone, not an unmodelled drug. */
 export function isEstradiolEster(e: Ester): boolean {
     return !T_ESTERS.has(e) && e !== Ester.CPA && e !== Ester.BICA && !isUnmodelledDrug(e);
@@ -106,7 +115,7 @@ export function activeCompoundName(ester: Ester): string {
 export function getToE2Factor(ester: Ester): number {
     if (ester === Ester.E2) return 1.0;
     // No estradiol in these (or nothing known about them): a dose stays the number it was typed as.
-    if (isUnmodelledDrug(ester) || ester === Ester.CPA) return 1.0;
+    if (hasNoE2Equivalent(ester)) return 1.0;
     if (isTestosteroneEster(ester)) {
         // "to‑T" factor: mg of ester → mg of free testosterone
         return EsterInfo[Ester.T].mw / EsterInfo[ester].mw;

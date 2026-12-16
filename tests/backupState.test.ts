@@ -8,7 +8,7 @@ import {
 } from '../src/utils/backupState';
 import { defaultPack, normalizeSupply, packKindsFor, packUnitMG } from '../src/utils/regimen';
 import { normalizePlanItem } from '../src/utils/plan';
-import { DOSE_MG_MAX, Route, Ester } from '../logic';
+import { DOSE_MG_MAX, Route, Ester } from '../src/domain';
 import { emptyTombstones, type SyncState } from '../src/utils/syncMerge';
 import { MemoryStorage } from './memoryStorage';
 

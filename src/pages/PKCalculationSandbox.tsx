@@ -3,7 +3,7 @@ import katex from 'katex';
 import 'katex/dist/katex.min.css';
 import CustomSelect from '../components/CustomSelect';
 import { useTranslation } from '../contexts/LanguageContext';
-import { GEL_SITE_ORDER, PK_SANDBOX_MODELS, computePkSandbox } from '../../logic';
+import { GEL_SITE_ORDER, PK_SANDBOX_MODELS, computePkSandbox } from '../domain';
 import { fill } from '../utils/regimenText';
 
 const num = (v: string): number => {

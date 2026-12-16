@@ -10,7 +10,8 @@ import {
     getHormoneLevelAdvisory,
     isT_LabUnit,
     CPA_MIN_NGML,
-} from '../../logic';
+} from '../domain';
+import type { E2Projection } from '../domain/calibration';
 import ResultChart from '../components/ResultChart';
 import DoseHeatmap from '../components/DoseHeatmap';
 import DoseAdvisoryNotice from '../components/DoseAdvisory';
@@ -30,7 +31,12 @@ import { getShareCopy } from '../i18n/share';
 import { Regimen, Supply, supplyStatus } from '../utils/regimen';
 import { PlanItem, planStatus, matchesItem } from '../utils/plan';
 import { planItemLabel, supplyLabel, dueLabel, fill, fillNodes } from '../utils/regimenText';
-import { headerAction, headerActionAccent } from '../components/PageHeader';
+import PixelSnowwoman from '../components/PixelSnowwoman';
+import PageHeader, { PAGE_COLUMN, headerAction, headerActionAccent } from '../components/PageHeader';
+import SavePicture from '../components/SavePicture';
+import { LOCALE_MAP } from '../utils/helpers';
+import type { LevelPicture } from '../utils/levelPicture';
+import { chartPicture } from '../utils/chartPicture';
 
 interface HomeProps {
     t: (key: string) => string;
@@ -42,8 +48,11 @@ interface HomeProps {
     simulation: SimulationResult | null;
     /** The same model with the regimens' next doses added: what the chart draws, dashed, after "now". */
     simulationAhead: SimulationResult | null;
+    predictionE2?: E2Projection;
     /** Whether the chart carries on past "now" at all (Settings, off by default). */
     showPrediction: boolean;
+    /** Turns the prediction curve on or off from the chart's own header. */
+    setShowPrediction?: (v: boolean) => void;
     labResults: LabResult[];
     onEditEvent: (e: DoseEvent) => void;
     calibrationFn: (timeH: number) => number;
@@ -57,6 +66,7 @@ interface HomeProps {
     supplies: Supply[];
     nowH: number;
     onNavigateToForecast: () => void;
+    onNavigateToPicture: () => void;
     supplyLeadDays: number;
     /** The medication plan; each item gets a line saying where today stands, and a button that logs its dose. */
     plan: PlanItem[];
@@ -88,7 +98,9 @@ const Home: React.FC<HomeProps> = ({
     events,
     simulation,
     simulationAhead,
+    predictionE2,
     showPrediction,
+    setShowPrediction,
     labResults,
     onEditEvent,
     calibrationFn,
@@ -102,6 +114,7 @@ const Home: React.FC<HomeProps> = ({
     supplies,
     nowH,
     onNavigateToForecast,
+    onNavigateToPicture,
     supplyLeadDays,
     plan,
     onLogPlanItem,
@@ -319,8 +332,79 @@ const Home: React.FC<HomeProps> = ({
               )
             : null;
 
+    // Sharing is the page's own action, so it sits in the header's action
+    // slot, as the journal puts a page's actions beside its title.
+    const shareAction = hasReading ? (
+        <button
+            type="button"
+            onClick={() => {
+                if (!authToken) {
+                    onAuthRequired();
+                    return;
+                }
+                onNavigateToShare();
+            }}
+            className={`${headerAction} ${muted} tap-target`}
+            title={shareCopy.modalDescription}
+        >
+            <Share size={16} strokeWidth={1.75} />
+            {shareCopy.action}
+        </button>
+    ) : undefined;
+
+    // The Overview kept as a picture, as the journal keeps a night: the
+    // reading and the chart as they are drawn here (utils/levelPicture.ts).
+    const makePicture = (): LevelPicture | null => {
+        const chart = document.querySelector<HTMLElement>('.main-view [data-picture="chart"]');
+        const read = chart && chartPicture(chart);
+        if (!chart || !read) return null;
+        const now = new Date();
+        return {
+            read,
+            width: chart.getBoundingClientRect().width,
+            hormone: primary.label,
+            value: primary.value.toFixed(primary.decimals),
+            unit: primary.unit,
+            // The year goes without saying on a picture taken today.
+            when: now.toLocaleString(LOCALE_MAP[lang] || 'en-US', {
+                month: 'short',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+                hour12: false,
+            }),
+            titles: {
+                '7d': t('picture.title_7d'),
+                '30d': t('picture.title_30d'),
+                all: t('picture.title_all'),
+            },
+            target: t('chart.target'),
+            locale: LOCALE_MAP[lang] || 'en-US',
+            name: ['Oyama', 'Tracker'],
+            host: window.location.hostname,
+            file: `oyama-tracker-${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`,
+        };
+    };
+    const headerActions = hasReading ? (
+        <>
+            <SavePicture make={makePicture} onOpen={onNavigateToPicture} />
+            {shareAction}
+        </>
+    ) : undefined;
+
     return (
         <div className={chartFirst ? 'touch-short:flex touch-short:flex-col' : undefined}>
+            {/* The page's name at its top, as every tab of Oyama Journal has
+                one. Inside the Journal the Journal's own header is that, and
+                carries the snowwoman. */}
+            {!embedded && (
+                <PageHeader
+                    title={t('nav.home')}
+                    decoration={<PixelSnowwoman />}
+                    actions={headerActions}
+                    columnClassName={`${PAGE_COLUMN} ${overviewColumn}`}
+                />
+            )}
             {sideStatus}
             {/* Header and body share one column, centred in the pane. Pinned
                 to the left, the readings and chart filled a phone's width of a
@@ -330,74 +414,39 @@ const Home: React.FC<HomeProps> = ({
                 the far edge. */}
             {showHeader && (
                 <header
-                    className={`${embedded ? 'pt-1 pb-2' : 'pt-6 pb-5 border-b-(length:--hairline) border-[var(--border)]'} ${chartFirst ? 'touch-short:order-2 touch-short:border-b-0 touch-short:border-t-(length:--hairline) touch-short:pb-10' : ''}`}
+                    className={`${embedded ? 'pt-1 pb-2' : 'pt-2 pb-5 border-b-(length:--hairline) border-[var(--border)]'} ${chartFirst ? 'touch-short:order-2 touch-short:border-b-0 touch-short:border-t-(length:--hairline) touch-short:pb-10' : ''}`}
                 >
                     <div className={`mx-auto px-6 md:px-8 max-w-2xl ${overviewColumn}`}>
+                        {/* Inside the Journal there is no Overview title for
+                            them to sit beside, so the picture and the share
+                            stand at the top right of the readings. */}
+                        {embedded && headerActions && (
+                            <div className="-mr-2 mb-1 flex justify-end gap-1">{headerActions}</div>
+                        )}
                         {hasReading && (
                             <>
-                                {/* Title row. The whole title unfolds the explainer under
-                    it, not just the 13px icon after it. */}
-                                <div className="flex items-center justify-between gap-3 mb-4">
-                                    <button
-                                        type="button"
-                                        onClick={() => setIsEstimateInfoOpen(open => !open)}
-                                        aria-expanded={isEstimateInfoOpen}
-                                        aria-controls="estimate-explainer"
-                                        className={`tap-target group inline-flex min-w-0 items-center gap-1.5 text-left text-sm ${isEstimateInfoOpen ? 'text-[var(--text)]' : muted} hover:text-[var(--text)]`}
-                                        title={t('status.read_me')}
-                                    >
-                                        <span className="truncate">{t('status.estimate')}</span>
-                                        <Info
-                                            size={13}
-                                            className="shrink-0 opacity-70 transition-opacity group-hover:opacity-100"
-                                        />
-                                    </button>
-                                    <button
-                                        type="button"
-                                        onClick={() => {
-                                            if (!authToken) {
-                                                onAuthRequired();
-                                                return;
-                                            }
-                                            onNavigateToShare();
-                                        }}
-                                        className={`${muted} tap-target inline-flex shrink-0 items-center gap-1.5 rounded-md px-2 py-1 -mr-2 text-xs font-medium hover:text-[var(--text)] hover:bg-[var(--surface-hover)]`}
-                                        title={shareCopy.modalDescription}
-                                    >
-                                        <Share size={14} strokeWidth={1.75} />
-                                        {shareCopy.action}
-                                    </button>
-                                </div>
-
-                                {/* What the number is, unfolded in place under the
-                    title that asked. It used to open as a dialog. */}
-                                <div
-                                    id="estimate-explainer"
-                                    className="disclosure"
-                                    data-open={isEstimateInfoOpen}
-                                    {...(isEstimateInfoOpen ? {} : { inert: '' })}
-                                >
-                                    <div className="disclosure-inner">
-                                        <div className="pb-5 space-y-3 text-sm leading-relaxed text-[var(--text-muted)] max-w-prose">
-                                            <p>{t('modal.estimate.p1')}</p>
-                                            <p className="callout text-[var(--text)] font-medium">
-                                                {t('modal.estimate.p2')}
-                                            </p>
-                                            <p>{t('modal.estimate.p3')}</p>
-                                            <p className="text-xs">
-                                                {t('modal.estimate.source')}{' '}
-                                                <a
-                                                    href="https://transfemscience.org"
-                                                    target="_blank"
-                                                    rel="noopener noreferrer"
-                                                    className="text-[var(--accent-ink)] underline underline-offset-2"
-                                                >
-                                                    transfemscience.org
-                                                </a>
-                                            </p>
-                                        </div>
+                                {/* The title row is kept only where the readings move into
+                    the sidebar (a phone turned sideways). Elsewhere it took a
+                    whole row of the phone's first screen to say "estimate", so
+                    that word now rides beside the first reading's label. */}
+                                {sideStatus && (
+                                    <div className="hidden touch-short:flex items-center justify-between gap-3 mb-4">
+                                        <button
+                                            type="button"
+                                            onClick={() => setIsEstimateInfoOpen(open => !open)}
+                                            aria-expanded={isEstimateInfoOpen}
+                                            aria-controls="estimate-explainer"
+                                            className={`tap-target group inline-flex min-w-0 items-center gap-1.5 text-left text-sm ${isEstimateInfoOpen ? 'text-[var(--text)]' : muted} hover:text-[var(--text)]`}
+                                            title={t('status.read_me')}
+                                        >
+                                            <span className="truncate">{t('status.estimate')}</span>
+                                            <Info
+                                                size={13}
+                                                className="shrink-0 opacity-70 transition-opacity group-hover:opacity-100"
+                                            />
+                                        </button>
                                     </div>
-                                </div>
+                                )}
 
                                 {/* Readings. A grid rather than two flex columns so each row
                     lines up on its own: the labels share a baseline, and so do
@@ -416,8 +465,26 @@ const Home: React.FC<HomeProps> = ({
                             add one rides beside the label of the reading it would
                             correct: as a line of its own under the scale it took
                             a row of the header to say so. */}
-                                        <div className="col-start-1 row-start-1 flex min-w-0 items-baseline gap-3">
+                                        <div className="col-span-2 col-start-1 row-start-1 flex min-w-0 items-baseline gap-2.5">
                                             <p className={`shrink-0 text-xs font-medium ${muted}`}>{primary.label}</p>
+                                            {/* "Estimate" beside the label, as small as the
+                                label, unfolds what the number is. It was a
+                                row of its own above the readings. */}
+                                            <button
+                                                type="button"
+                                                onClick={() => setIsEstimateInfoOpen(open => !open)}
+                                                aria-expanded={isEstimateInfoOpen}
+                                                aria-controls="estimate-explainer"
+                                                aria-label={t('status.estimate')}
+                                                className={`tap-target group -ml-1 inline-flex shrink-0 items-center gap-1 text-xs ${isEstimateInfoOpen ? 'text-[var(--text)]' : muted} hover:text-[var(--text)]`}
+                                                title={t('status.read_me')}
+                                            >
+                                                {t('status.estimate_short')}
+                                                <Info
+                                                    size={11}
+                                                    className="shrink-0 self-center opacity-70 transition-opacity group-hover:opacity-100"
+                                                />
+                                            </button>
                                             {showCalibrate && (
                                                 <button
                                                     type="button"
@@ -426,6 +493,13 @@ const Home: React.FC<HomeProps> = ({
                                                 >
                                                     {t('advisory.calibrate.cta')}
                                                 </button>
+                                            )}
+                                            {companion?.label && (
+                                                <p
+                                                    className={`ml-auto shrink-0 pl-2 text-right text-xs font-medium ${muted}`}
+                                                >
+                                                    {companion.label}
+                                                </p>
                                             )}
                                         </div>
 
@@ -485,13 +559,6 @@ const Home: React.FC<HomeProps> = ({
 
                                         {companion && (
                                             <>
-                                                {companion.label && (
-                                                    <p
-                                                        className={`col-start-2 row-start-1 text-right text-xs font-medium ${muted}`}
-                                                    >
-                                                        {companion.label}
-                                                    </p>
-                                                )}
                                                 <span
                                                     className={`${readingSlot} ${pairedSize} col-start-2 row-start-2 justify-end whitespace-nowrap`}
                                                     style={{ minWidth: slotWidth(2, companion.decimals) }}
@@ -518,6 +585,36 @@ const Home: React.FC<HomeProps> = ({
                                                 </span>
                                             </>
                                         )}
+                                    </div>
+                                </div>
+
+                                {/* What the number is, unfolded in place under the
+                    readings whose label asked. It used to open as a dialog. */}
+                                <div
+                                    id="estimate-explainer"
+                                    className="disclosure"
+                                    data-open={isEstimateInfoOpen}
+                                    {...(isEstimateInfoOpen ? {} : { inert: '' })}
+                                >
+                                    <div className="disclosure-inner">
+                                        <div className="pt-4 space-y-3 text-sm leading-relaxed text-[var(--text-muted)] max-w-prose">
+                                            <p>{t('modal.estimate.p1')}</p>
+                                            <p className="callout text-[var(--text)] font-medium">
+                                                {t('modal.estimate.p2')}
+                                            </p>
+                                            <p>{t('modal.estimate.p3')}</p>
+                                            <p className="text-xs">
+                                                {t('modal.estimate.source')}{' '}
+                                                <a
+                                                    href="https://transfemscience.org"
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    className="text-[var(--accent-ink)] underline underline-offset-2"
+                                                >
+                                                    transfemscience.org
+                                                </a>
+                                            </p>
+                                        </div>
                                     </div>
                                 </div>
                             </>
@@ -793,7 +890,9 @@ const Home: React.FC<HomeProps> = ({
                             <ResultChart
                                 sim={simulation}
                                 showAhead={showPrediction}
-                                ahead={simulationAhead}
+                                onShowAheadChange={setShowPrediction}
+                                ahead={simulationAhead ?? (predictionE2 ? simulation : null)}
+                                predictionE2={predictionE2}
                                 aheadBasis={simulationAhead ? (plan.length ? 'plan' : 'rhythm') : 'none'}
                                 events={events}
                                 onPointClick={onEditEvent}

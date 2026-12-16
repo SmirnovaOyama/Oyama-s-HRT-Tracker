@@ -100,6 +100,8 @@
 
 .main-view {
     view-transition-name: main-view;
+    /* The page scroller stops at its edges instead of bouncing past them. */
+    overscroll-behavior-y: none;
 }
 
 ::view-transition-old(root),
@@ -147,6 +149,34 @@
     }
     .bottom-nav[data-hidden]:not(:focus-within) {
         translate: none;
+    }
+}
+
+/* A tab of the bar, as the journal's: the current one terracotta, the rest
+   grey, the colour easing over icon and label as one, since the doodle takes
+   its ink from the label's. Pressed, the icon sinks a little. In the bar a
+   doodle is one ink, without its wash. */
+.nav-tab {
+    transition: color var(--duration-base) var(--ease-standard);
+}
+.nav-tab svg {
+    color: inherit;
+}
+.nav-tab svg [class*="fill-"] {
+    fill: none;
+}
+.nav-ico {
+    transition: scale var(--duration-quick) var(--ease-out);
+}
+.nav-tab:active .nav-ico {
+    scale: 0.9;
+}
+@media (prefers-reduced-motion: reduce) {
+    .nav-ico {
+        transition: none;
+    }
+    .nav-tab:active .nav-ico {
+        scale: none;
     }
 }
 
@@ -320,12 +350,13 @@ path.ink-draw {
         busy-turn 1.2s linear infinite;
 }
 
-/* The wait itself (Waiting.tsx): rail ticks that write out the curve of one
-   dose, a quick rise, a peak and a long tail, left to right, hold it, and let
-   it wash away from the same end. Every tick runs the same 2.8s round, each
-   a little after the one before it (its delay is set inline), so the writing
-   and the washing both travel the way you read. A tick at rest is a faint
-   stub (--rest is the stub's share of the tick's full height). */
+/* The wait itself (Waiting.tsx), as Oyama Journal draws it: rail ticks that
+   write out the curve of one dose, a quick rise, a peak and a long tail, left
+   to right, hold it, and let it wash away from the same end. Every tick runs
+   the same 2.8s round, each a little after the one before it (its delay is
+   set inline), so the writing and the washing both travel the way you read.
+   A tick at rest is a faint stub (--rest is the stub's share of the tick's
+   full height). */
 @keyframes wait-write {
     0% {
         transform: scaleY(var(--rest));
@@ -608,9 +639,7 @@ path.ink-draw {
     transition: color var(--duration-base) var(--ease-standard);
 }
 /* The status flown from the reading's tick goes where the tick goes, in the
-   same frame: the reading moves with its value (a drag, a typed amount, or
-   the intro's glide drawn frame by frame), and a slide of the label's own
-   left it trailing behind, restarted on every frame. Only its colour eases. */
+   same frame, as in Oyama Journal. Only its colour eases. */
 .rail-label.rail-flag {
     transition: color var(--duration-base) var(--ease-standard);
 }
@@ -624,12 +653,75 @@ path.ink-draw {
     transition: opacity 320ms var(--ease-standard);
 }
 
-/* The intro's progress rings: `r` is animatable, so the current ring grows. */
-.onb-ring {
+/* ── the intro (pages/Onboarding.tsx), told as Oyama Journal tells its own ──
+   A screen's words rise in one after another as it comes in, and its stage
+   settles from a little smaller. The update screen (UpdatePrompt) is drawn
+   the same way. */
+@keyframes ob-pop {
+    from {
+        opacity: 0;
+        transform: scale(0.92);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+.ob-pop {
+    animation: ob-pop 520ms cubic-bezier(0.22, 0.9, 0.24, 1) both;
+}
+.ob-screen .ob-rise {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
     transition:
-        r var(--duration-base) var(--ease-standard),
-        fill var(--duration-base) var(--ease-standard),
-        stroke var(--duration-base) var(--ease-standard);
+        opacity 420ms ease,
+        transform 560ms cubic-bezier(0.22, 0.9, 0.24, 1);
+    transition-delay: calc(140ms + var(--i, 0) * 70ms);
+}
+.ob-screen[data-active="true"] .ob-rise {
+    opacity: 1;
+    transform: none;
+}
+.ob-screen .ob-stage {
+    transform: scale(0.95);
+    opacity: 0.55;
+    transition:
+        transform 640ms cubic-bezier(0.22, 0.9, 0.24, 1),
+        opacity 420ms ease;
+}
+.ob-screen[data-active="true"] .ob-stage {
+    transform: none;
+    opacity: 1;
+}
+/* A stage's caption changing with what it shows (the chart's beats): the old
+   one drifts up and is gone before the new one rises into its place. Flat, with
+   no blur on the way, so the two never stand over each other. */
+@keyframes ob-leave {
+    from {
+        opacity: 1;
+        transform: none;
+    }
+    to {
+        opacity: 0;
+        transform: translate3d(0, -10px, 0);
+    }
+}
+@keyframes ob-enter {
+    from {
+        opacity: 0;
+        transform: translate3d(0, 14px, 0);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+.ob-leave {
+    pointer-events: none;
+    animation: ob-leave 240ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+.ob-enter {
+    animation: ob-enter 640ms cubic-bezier(0.16, 1, 0.3, 1) 200ms both;
 }
 
 /* The intro chart (OnboardingCurve) plays three beats: doses land, the curve
@@ -669,7 +761,7 @@ path.ink-draw {
 }
 .oc-frame-in {
     opacity: 1;
-    animation: fade-in 800ms linear 1600ms both;
+    animation: fade-in 500ms var(--ease-standard) both;
 }
 .oc-model-draw {
     stroke-dasharray: 1;
@@ -686,10 +778,6 @@ path.ink-draw {
 .oc-cal-in {
     opacity: 1;
     animation: fade-in 1000ms var(--ease-standard) 800ms both;
-}
-.oc-legend-in {
-    opacity: 1;
-    animation: fade-in 500ms linear 1800ms both;
 }
 
 /* UpdateDoodle: the cat peeks up out of its parcel when a new version arrives
@@ -1017,6 +1105,111 @@ path.ink-draw {
     animation: px-zzz 4.6s ease-in-out infinite;
 }
 
+/* Christmas snow in the title bar (PixelSnow). It falls in 2px steps, the
+   grain of the pixels themselves, and fades out before the bar's lower edge. */
+.pixel-snow {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    container-type: size;
+    -webkit-mask-image: linear-gradient(to bottom, #000 50%, transparent);
+    mask-image: linear-gradient(to bottom, #000 50%, transparent);
+    view-transition-name: pixel-snow;
+}
+/* Like the lights below: on a page move the snow stays where it is, over
+   both pages, and goes on from the arriving page's own snow, which is falling
+   in step with the last. */
+::view-transition-group(pixel-snow) {
+    z-index: 2;
+    animation: none;
+}
+::view-transition-new(pixel-snow) {
+    animation: none;
+    mix-blend-mode: normal;
+}
+::view-transition-old(pixel-snow) {
+    display: none;
+}
+.view-in-push .pixel-snow {
+    animation: settle-from-start var(--duration-slow) var(--ease-out);
+}
+.view-in-pop .pixel-snow {
+    animation: settle-from-end var(--duration-slow) var(--ease-out);
+}
+.pixel-flake {
+    position: absolute;
+    top: -6px;
+    fill: var(--pixel-snow);
+    animation: pixel-fall linear infinite;
+    animation-timing-function: steps(45);
+}
+@media (max-width: 639px) {
+    .pixel-flake-wide {
+        display: none;
+    }
+}
+@keyframes pixel-fall {
+    from {
+        transform: translate(0, 0);
+    }
+    50% {
+        transform: translate(var(--drift), 50cqh);
+    }
+    to {
+        transform: translate(0, calc(100cqh + 6px));
+    }
+}
+
+/* Christmas lights along the title bar's top edge (PixelLights). Alternate
+   bulbs catch the light in turn, in whole steps; PixelLights sets each
+   string's delay so the blink keeps time across pages.
+
+   The lights hang over the window, not the page: on a page move they are
+   captured on their own and stay where they are while the page slides under
+   them. Inside the sliding page they slid across with it and then jumped back
+   to where the next page's string was. The old string's picture is dropped,
+   since the new one hangs in the same place. Where the arriving page settles
+   on its own (.view-in-*), the string moves the other way by as much, at the
+   same pace, and so holds still. */
+.pixel-lights {
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    pointer-events: none;
+    view-transition-name: pixel-lights;
+}
+::view-transition-group(pixel-lights) {
+    /* Above both pages, the one going back up included (z-index 1). */
+    z-index: 2;
+    animation: none;
+}
+::view-transition-new(pixel-lights) {
+    animation: none;
+    mix-blend-mode: normal;
+}
+::view-transition-old(pixel-lights) {
+    display: none;
+}
+.view-in-push .pixel-lights {
+    animation: settle-from-start var(--duration-slow) var(--ease-out);
+}
+.view-in-pop .pixel-lights {
+    animation: settle-from-end var(--duration-slow) var(--ease-out);
+}
+.pixel-glint-a,
+.pixel-glint-b {
+    animation: pixel-glint 3.2s steps(1) infinite;
+}
+@keyframes pixel-glint {
+    0% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0;
+    }
+}
+
 /* ── reduced motion ─────────────────────────────────────────────────────────
    Everything still lands in the same end state; it just gets there at once.
    Collapsibles keep grid-template-rows, so they still open and close. */
@@ -1028,6 +1221,10 @@ path.ink-draw {
     }
     .view-in-push,
     .view-in-pop,
+    .view-in-push .pixel-lights,
+    .view-in-pop .pixel-lights,
+    .view-in-push .pixel-snow,
+    .view-in-pop .pixel-snow,
     .view-enter-forward,
     .view-enter-backward,
     .m-appear,
@@ -1047,8 +1244,18 @@ path.ink-draw {
     .oc-model-out,
     .oc-ghost-in,
     .oc-cal-in,
-    .oc-legend-in {
+    .ob-pop,
+    .ob-enter {
         animation: none;
+    }
+    .ob-leave {
+        display: none;
+    }
+    .ob-screen .ob-rise,
+    .ob-screen .ob-stage {
+        transition: none;
+        opacity: 1;
+        transform: none;
     }
     .ink-draw path,
     path.ink-draw {
@@ -1063,6 +1270,14 @@ path.ink-draw {
         animation: none;
     }
     /* Hold a single resting pose instead of flicking between frames. */
+    .pixel-flake {
+        animation: none;
+        transform: translateY(var(--rest));
+    }
+    .pixel-glint-a,
+    .pixel-glint-b {
+        animation: none;
+    }
     .px-ear-rest,
     .px-ear-twitch,
     .px-blink,
@@ -1110,7 +1325,6 @@ path.ink-draw {
     .rail-label,
     .cal-mark,
     .cal-trail,
-    .onb-ring,
     .tick-draw,
     .tick-draw path,
     .tick-draw[data-on="true"] path,

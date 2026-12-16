@@ -54,6 +54,7 @@ const preview = (overrides: Partial<CompleteBackupPreview> = {}): CompleteBackup
     issues: [],
     conflicts: [],
     stats: { added: 0, updated: 0, skipped: 0, removed: 0 },
+    recordChanges: [],
     preferences: { values: {}, ignored: [], invalid: [] },
     deletionImpact: [],
     scalars: {},

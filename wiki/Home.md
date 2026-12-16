@@ -5,8 +5,8 @@ you, then follow the page. Every page says which version it describes.
 
 | You are...                                                          | Start here                                   | Version to use                                      |
 | ------------------------------------------------------------------- | -------------------------------------------- | --------------------------------------------------- |
-| **I use the tracker** — logging doses, labs, weight, or supplies    | [Usage](Usage)                               | Latest release, `v1.5.3`                            |
-| **I deploy it** — a server, a container, or Cloudflare              | [Deployment](Deployment)                     | **Latest release, `v1.5.3`. Do not deploy `main`.** |
+| **I use the tracker** — logging doses, labs, weight, or supplies    | [Usage](Usage)                               | Latest release, `v1.6.0`                            |
+| **I deploy it** — a server, a container, or Cloudflare              | [Deployment](Deployment)                     | **Latest release, `v1.6.0`. Do not deploy `main`.** |
 | **I develop it** — frontend, Worker, API, desktop, or raw transport | [Developers](Developers)                     | `main`, following `CONTRIBUTING.md`                 |
 | **I test its security** — pentest, code review, or a local lab      | [Security-Researchers](Security-Researchers) | **Latest commit on `main`**                         |
 | **I run it locally as a tool** — loopback only, no public port      | [Local-Tool](Local-Tool)                     | Release build + Docker on `127.0.0.1`               |
@@ -39,18 +39,17 @@ do not create yourself.
 
 ## Version policy
 
-- **Production deployments use the latest release, `v1.5.3` (2026-10-31).**
-  Do not deploy `main`. Unreleased commits have not gone through the release
-  checks, and a deployment should be reproducible from a tag. `v1.5.3` is a
-  security release: `TRUSTED_IP_SOURCE` now defaults to `none`, the Docker
-  entrypoint writes that default unless you opt in, Cloudflare keeps `cf`, and
-  an unknown value fails closed instead of trusting a spoofable header. It
-  builds on `v1.5.2`, which caps decompressed share snapshots at 20 MiB and
-  disables Wrangler's Local Explorer and local observability APIs in the Docker
-  runtime.
+- **Production deployments use the latest published stable release, `v1.6.0`
+  (2026-12-07).** Do not deploy `main`; it may carry unreleased post-1.6.0
+  changes that have not gone through the release checks, and a deployment should
+  be reproducible from a tag. `v1.6.0` includes the 1.6 security and data work,
+  the in-app HRT guide, local data recovery tools, and the post-quantum
+  migration and Tor/I2P compatibility work. It follows `v1.5.3` (2026-10-31),
+  the `TRUSTED_IP_SOURCE` default-to-`none` security release, which built on
+  `v1.5.2`'s share decompression cap and Docker runtime hardening.
 - **Security research starts from the latest commit on `main`**. Check
   `git log -1` for the current commit and read the log before testing so you
-  know what changed. Follow the fixes merged after the latest tag in
+  know what changed. Follow changes merged after the latest tag in
   `CHANGELOG.md` and [Security-Researchers](Security-Researchers); they are not
   in a release until the next tag.
 - **Developers work on `main`** and follow `CONTRIBUTING.md`.
@@ -62,7 +61,7 @@ do not create yourself.
 > substitute for blood tests or a clinician. Do not start, stop, or change any
 > medication based on this app alone.
 
-The wiki describes the `v1.5.3` release. The source tree is at 1.5.4 in
-development, so developer and security pages also cover unreleased changes on
-`main` and say when they do. Pages that describe a deployment path say whether
-that path was exercised while writing the page.
+The wiki describes the `v1.6.0` release (2026-12-07). `main` may carry
+unreleased post-1.6.0 changes, so developer and security pages also cover
+changes that are not yet in a release and say when they do. Pages that describe
+a deployment path say whether that path was exercised while writing the page.

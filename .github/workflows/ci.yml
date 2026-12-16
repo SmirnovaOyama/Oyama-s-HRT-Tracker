@@ -48,11 +48,16 @@ jobs:
         run: npm run format:check
 
       - name: Typecheck
-        # Covers the web app and worker.ts alike.
+        # Covers the web app and the Worker alike.
         run: npx tsc --noEmit
 
+      - name: Security test prerequisites
+        # Several security suites skip themselves without node:sqlite or
+        # openssl; fail here instead of reporting a misleading green run.
+        run: node scripts/checkTestPrerequisites.mjs
+
       - name: Unit tests
-        # Dose and concentration math in logic.ts; see tests/.
+        # Dose and concentration math in src/domain/; see tests/.
         run: npm test
 
       - name: Build

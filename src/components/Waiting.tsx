@@ -2,12 +2,11 @@ import React from 'react';
 import { useElementSize } from '../hooks/useElementSize';
 import { useTranslation } from '../contexts/LanguageContext';
 
-/* Waiting, drawn the way this app draws everything else it measures: as ticks
-   on a rail (LevelRail). The ticks write out the curve a dose follows in the
-   blood (a quick rise, a peak, a long tail), left to right as it's read,
-   hold it a moment, and let it wash away from the same end. Then again, for
-   as long as the wait lasts. It stands in for the spinner wherever the app
-   used to turn one.
+/* Waiting, as Oyama Journal draws it, the way this app draws everything else
+   it measures: as ticks on a rail (LevelRail). The ticks write out the curve every substance here
+   follows once taken (a quick rise, a peak, a long tail), left to right as
+   it's read, hold it a moment, and let it wash away from the same end. Then
+   again, for as long as the wait lasts.
 
    Three sizes of the one mark:
    - WaitMark: icon sized, beside a button's words or in a row's icon slot.

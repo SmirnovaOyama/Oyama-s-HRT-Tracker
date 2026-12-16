@@ -172,6 +172,7 @@ export async function verifyPasskeyAssertion(
     const rpHash = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(expectedRpId)));
     if (!rpIdHash.every((v, i) => v === rpHash[i])) throw new Error('RP ID mismatch');
     if (!(flags & 1)) throw new Error('User presence not set');
+    if (!(flags & 4)) throw new Error('User verification not set');
 
     const clientHash = new Uint8Array(await crypto.subtle.digest('SHA-256', b64urlDecode(clientDataJSONb64)));
     const sigBase = new Uint8Array(authBytes.length + clientHash.length);
@@ -196,7 +197,7 @@ export async function verifyPasskeyAssertion(
     const valid = await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, cryptoKey, rawSig, sigBase);
     if (!valid) throw new Error('Signature invalid');
 
-    if (storedCounter > 0 && signCount > 0 && storedCounter >= signCount)
+    if (storedCounter > 0 && signCount <= storedCounter)
         throw new Error('Counter not advancing (cloned authenticator?)');
     return signCount;
 }

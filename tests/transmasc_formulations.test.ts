@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Ester, Route, interpolateConcentration_T, runSimulation } from '../logic';
+import { Ester, Route, interpolateConcentration_T, runSimulation } from '../src/domain';
 import { BW, NOW_H, regimen } from './helpers';
 
 describe('transmasculine formulations (Phase 1.2-1.4)', () => {
