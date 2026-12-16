@@ -1,7 +1,7 @@
 # Deploy with Docker
 
-> **Production: pin the `v1.5.3` release tag.** Do not deploy `main`; build the
-> image from a release checkout.
+> **Production: pin the `v1.6.0` release tag.** Do not deploy `main`; it may
+> contain unreleased post-1.6.0 changes. Build the image from a release checkout.
 
 The container runs the complete app: the Worker API under Wrangler's local
 workerd runtime, a local D1 database, R2-compatible avatar storage, and
@@ -16,7 +16,7 @@ You need Git, Docker, and Docker Compose v2. The repository scripts can do the
 first deploy:
 
 ```bash
-git clone --branch v1.5.3 --depth 1 \
+git clone --branch v1.6.0 --depth 1 \
   https://github.com/xunxunProjects/Oyama-s-HRT-Tracker.git
 cd Oyama-s-HRT-Tracker
 ./Dependency-Detection.sh --docker   # read-only preflight
@@ -184,7 +184,7 @@ When the proxy supports it, enable a hybrid TLS 1.3 key-exchange group such
 as `X25519MLKEM768`. That protects the key exchange against
 harvest-now-decrypt-later; the certificate chain is still classical. The
 `hrt://` listener's TLS stack is separate and currently classical at the
-transport layer — its rc9 post-quantum work is an ML-DSA-65 signature above
+transport layer — its 1.6 post-quantum work is an ML-DSA-65 signature above
 TLS, not a PQ TLS claim. On a Tor/I2P mirror, keep `TRUSTED_IP_SOURCE=none`,
 do not force an HTTPS redirect, and remember that onion/I2P transport itself
 is not post-quantum. The health payloads remain AES-256-GCM. See
@@ -285,4 +285,4 @@ list.
   Docker-only.
 - The Docker and Cloudflare deployment paths were read from the repository and
   not deployed while writing this page. Commands are the ones in the README and
-  entrypoint at version 1.5.3.
+  entrypoint at version 1.6.0.

@@ -105,7 +105,7 @@ operational consequences.
 - **API:** `worker.ts` dispatch and `src/server/routes/` route groups: public,
   auth, user, admin, shares, content, sessions, 2FA, passkeys; plus tool, F2F,
   and voting modules.
-- **Storage:** D1 migrations `migrations/0000`–`0019`; R2 avatar/content objects.
+- **Storage:** D1 migrations `migrations/0000`–`0020`; R2 avatar/content objects.
   `src/server/storageBudget.ts` enforces a 9 GiB default ceiling over the
   `storage_usage` counter from migration 0014, tunable with
   `MAX_STORED_CONTENT_BYTES`.
