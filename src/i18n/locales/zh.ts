@@ -1384,5 +1384,5 @@ export const ZH = {
     'safety.notice.critical': '检测到极端值，请查看。',
     'safety.notice.high': '有需要关注的安全提示。',
     'safety.notice.notice': '有安全提示。',
-    'safety.notice.settings': '设置',
+    'safety.notice.settings': '安全设置',
 } as const;

@@ -1192,5 +1192,5 @@ export const JA = {
     'safety.notice.critical': '極端な値を検出しました。確認してください。',
     'safety.notice.high': '確認が必要な安全のお知らせがあります。',
     'safety.notice.notice': '安全のお知らせがあります。',
-    'safety.notice.settings': '設定',
+    'safety.notice.settings': '安全設定',
 } as const;

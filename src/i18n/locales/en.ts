@@ -1444,7 +1444,7 @@ export const EN_BASE = {
     'safety.notice.critical': 'Extreme value detected. Please review.',
     'safety.notice.high': 'There is a safety notice to review.',
     'safety.notice.notice': 'Safety notice.',
-    'safety.notice.settings': 'Settings',
+    'safety.notice.settings': 'Safety settings',
 } as const;
 
 export const EN = {

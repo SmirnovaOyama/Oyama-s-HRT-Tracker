@@ -1176,5 +1176,5 @@ export const KO = {
     'safety.notice.critical': '극단값이 감지되었습니다. 확인해 주세요.',
     'safety.notice.high': '확인이 필요한 안전 알림이 있습니다.',
     'safety.notice.notice': '안전 알림이 있습니다.',
-    'safety.notice.settings': '설정',
+    'safety.notice.settings': '안전 설정',
 } as const;

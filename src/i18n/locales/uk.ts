@@ -19,7 +19,7 @@ export const UK = {
     'safety.notice.critical': 'Виявлено екстремальне значення. Будь ласка, перевірте.',
     'safety.notice.high': 'Є повідомлення про безпеку, яке потребує уваги.',
     'safety.notice.notice': 'Є повідомлення про безпеку.',
-    'safety.notice.settings': 'Налаштування',
+    'safety.notice.settings': 'Налаштування безпеки',
     'settings.section.supplies': 'Запаси',
     'settings.section.display': 'Мова і відображення',
     'settings.section.admin': 'Адміністрування',

@@ -803,5 +803,5 @@ export const YUE = {
     'safety.notice.critical': '偵測到極端值，請查看。',
     'safety.notice.high': '有需要留意嘅安全提示。',
     'safety.notice.notice': '有安全提示。',
-    'safety.notice.settings': '設定',
+    'safety.notice.settings': '安全設定',
 } as const;

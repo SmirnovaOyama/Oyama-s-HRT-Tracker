@@ -66,7 +66,8 @@ test.describe('safety alert modal', () => {
         await page.goto('/');
         await expect(page.getByRole('button', { name: 'Settings', exact: true }).first()).toBeVisible();
 
-        await expect(page.getByText('Your recent estradiol dose looks a bit high.')).toBeVisible();
+        // The Journal's "now" (the banner), not the Log form, which carries its own copy.
+        await expect(page.getByRole('banner').getByText('Your recent estradiol dose looks a bit high.')).toBeVisible();
     });
 
     test('does not show the existing home dose advisory when safety reminders are off', async ({ page, context }) => {
@@ -80,14 +81,13 @@ test.describe('safety alert modal', () => {
         await page.goto('/');
         await expect(page.getByRole('button', { name: 'Settings', exact: true }).first()).toBeVisible();
 
-        await expect(page.getByText('Your recent estradiol dose looks a bit high.')).toBeHidden();
+        await expect(page.getByRole('banner').getByText('Your recent estradiol dose looks a bit high.')).toBeHidden();
     });
 
     test('shows the dose guidance in the quick-add form when safety reminders are on', async ({ page, context }) => {
         await seedStorage(context, baseStorage());
         await gotoApp(page);
-        await page.getByRole('button', { name: 'History', exact: true }).click();
-        await page.getByRole('button', { name: 'Add dose', exact: true }).first().click();
+        await page.getByRole('button', { name: 'Log', exact: true }).first().click();
         await page.waitForTimeout(300);
         await page.getByRole('spinbutton', { name: 'Dose (mg)' }).fill('20');
 
@@ -97,8 +97,7 @@ test.describe('safety alert modal', () => {
     test('hides the dose guidance in the quick-add form when safety reminders are off', async ({ page, context }) => {
         await seedStorage(context, baseStorage({ 'hrt-safety-reminder-enabled': 'false' }));
         await gotoApp(page);
-        await page.getByRole('button', { name: 'History', exact: true }).click();
-        await page.getByRole('button', { name: 'Add dose', exact: true }).first().click();
+        await page.getByRole('button', { name: 'Log', exact: true }).first().click();
         await page.waitForTimeout(300);
         await page.getByRole('spinbutton', { name: 'Dose (mg)' }).fill('20');
 

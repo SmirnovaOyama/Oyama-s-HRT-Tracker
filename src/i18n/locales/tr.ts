@@ -1199,5 +1199,5 @@ export const TR = {
     'safety.notice.critical': 'Aşırı değer tespit edildi. Lütfen inceleyin.',
     'safety.notice.high': 'İncelenmesi gereken bir güvenlik uyarısı var.',
     'safety.notice.notice': 'Güvenlik uyarısı var.',
-    'safety.notice.settings': 'Ayarlar',
+    'safety.notice.settings': 'Güvenlik ayarları',
 } as const;

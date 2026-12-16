@@ -19,7 +19,7 @@ export const RU = {
     'safety.notice.critical': 'Обнаружено экстремальное значение. Пожалуйста, проверьте.',
     'safety.notice.high': 'Есть уведомление о безопасности, требующее внимания.',
     'safety.notice.notice': 'Есть уведомление о безопасности.',
-    'safety.notice.settings': 'Настройки',
+    'safety.notice.settings': 'Настройки безопасности',
     'settings.section.supplies': 'Запасы',
     'settings.section.display': 'Язык и отображение',
     'settings.section.admin': 'Администрирование',
