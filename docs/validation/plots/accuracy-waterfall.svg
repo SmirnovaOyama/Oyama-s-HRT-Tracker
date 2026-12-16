@@ -1,0 +1,237 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1140" viewBox="0 0 1500 1140" role="img" aria-labelledby="plot-title plot-desc">
+<title id="plot-title">Baseline accuracy signed log2 fold-error waterfall</title>
+<desc id="plot-desc">Per-target signed log2 fold error for 47 literature validation targets, sorted descending, with 1.5x and 2x guide lines.</desc>
+<style>
+    text { font-family: 'DejaVu Sans', Arial, Helvetica, sans-serif; fill: #1f2933; }
+    .title { font-size: 22px; font-weight: 700; }
+    .subtitle { font-size: 12.5px; fill: #52606d; }
+    .axis-label { font-size: 13px; font-weight: 600; fill: #334e68; }
+    .tick-label { font-size: 11px; fill: #52606d; }
+    .small { font-size: 10.5px; fill: #52606d; }
+    .legend { font-size: 11.5px; fill: #334e68; }
+    .grid { stroke: #e4e7eb; stroke-width: 1; }
+    .axis { stroke: #52606d; stroke-width: 1.2; }
+    </style>
+<rect x="0" y="0" width="1500" height="1140" fill="#ffffff"/>
+<text x="32.0" y="36.0" font-size="22" text-anchor="start" font-weight="700" fill="#1f2933">Baseline literature accuracy: signed log2 fold-error waterfall</text>
+<text x="32.0" y="58.0" font-size="12.5" text-anchor="start" font-weight="normal" fill="#52606d">47 PubMed-validated targets; fold = max(predicted/observed, observed/predicted); positive = overprediction, negative = underprediction</text>
+<rect x="32.0" y="77.0" width="11.0" height="11.0" fill="#2f6fb3" stroke="none" stroke-width="0" rx="2" opacity="1"/>
+<text x="49.0" y="86.0" font-size="11.5" text-anchor="start" font-weight="normal" fill="#334e68">E2_PK (n=24)</text>
+<rect x="177.0" y="77.0" width="11.0" height="11.0" fill="#c45a2c" stroke="none" stroke-width="0" rx="2" opacity="1"/>
+<text x="194.0" y="86.0" font-size="11.5" text-anchor="start" font-weight="normal" fill="#334e68">T_PK (n=16)</text>
+<rect x="322.0" y="77.0" width="11.0" height="11.0" fill="#6a51a3" stroke="none" stroke-width="0" rx="2" opacity="1"/>
+<text x="339.0" y="86.0" font-size="11.5" text-anchor="start" font-weight="normal" fill="#334e68">CPA_PK (n=2)</text>
+<rect x="467.0" y="77.0" width="11.0" height="11.0" fill="#2e8b57" stroke="none" stroke-width="0" rx="2" opacity="1"/>
+<text x="484.0" y="86.0" font-size="11.5" text-anchor="start" font-weight="normal" fill="#334e68">PD (n=5)</text>
+<rect x="776.6" y="138.0" width="112.5" height="870.0" fill="#e8f5e9" stroke="none" stroke-width="0" rx="0" opacity="0.55"/>
+<line x1="776.6" y1="138.0" x2="776.6" y2="1008.0" stroke="#047857" stroke-width="1.3" stroke-dasharray="6,4" opacity="0.9"/>
+<line x1="889.1" y1="138.0" x2="889.1" y2="1008.0" stroke="#047857" stroke-width="1.3" stroke-dasharray="6,4" opacity="0.9"/>
+<line x1="736.7" y1="138.0" x2="736.7" y2="1008.0" stroke="#b45309" stroke-width="1.3" stroke-dasharray="2,4" opacity="0.9"/>
+<line x1="929.0" y1="138.0" x2="929.0" y2="1008.0" stroke="#b45309" stroke-width="1.3" stroke-dasharray="2,4" opacity="0.9"/>
+<line x1="832.9" y1="138.0" x2="832.9" y2="1008.0" stroke="#334e68" stroke-width="1.4" opacity="1"/>
+<line x1="448.1" y1="138.0" x2="448.1" y2="1008.0" stroke="#e4e7eb" stroke-width="0.8" opacity="0.75"/>
+<text x="448.1" y="1026.0" font-size="11" text-anchor="middle" font-weight="normal" fill="#52606d">-4</text>
+<text x="448.1" y="1041.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#52606d">1/16x</text>
+<line x1="544.3" y1="138.0" x2="544.3" y2="1008.0" stroke="#e4e7eb" stroke-width="0.8" opacity="0.75"/>
+<text x="544.3" y="1026.0" font-size="11" text-anchor="middle" font-weight="normal" fill="#52606d">-3</text>
+<text x="544.3" y="1041.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#52606d">1/8x</text>
+<line x1="640.5" y1="138.0" x2="640.5" y2="1008.0" stroke="#e4e7eb" stroke-width="0.8" opacity="0.75"/>
+<text x="640.5" y="1026.0" font-size="11" text-anchor="middle" font-weight="normal" fill="#52606d">-2</text>
+<text x="640.5" y="1041.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#52606d">1/4x</text>
+<line x1="736.7" y1="138.0" x2="736.7" y2="1008.0" stroke="#e4e7eb" stroke-width="0.8" opacity="0.75"/>
+<text x="736.7" y="1026.0" font-size="11" text-anchor="middle" font-weight="normal" fill="#52606d">-1</text>
+<text x="736.7" y="1041.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#52606d">1/2x</text>
+<line x1="832.9" y1="138.0" x2="832.9" y2="1008.0" stroke="#e4e7eb" stroke-width="0.8" opacity="0.75"/>
+<text x="832.9" y="1026.0" font-size="11" text-anchor="middle" font-weight="normal" fill="#52606d">0</text>
+<text x="832.9" y="1041.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#52606d">1x</text>
+<line x1="929.0" y1="138.0" x2="929.0" y2="1008.0" stroke="#e4e7eb" stroke-width="0.8" opacity="0.75"/>
+<text x="929.0" y="1026.0" font-size="11" text-anchor="middle" font-weight="normal" fill="#52606d">1</text>
+<text x="929.0" y="1041.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#52606d">2x</text>
+<line x1="1025.2" y1="138.0" x2="1025.2" y2="1008.0" stroke="#e4e7eb" stroke-width="0.8" opacity="0.75"/>
+<text x="1025.2" y="1026.0" font-size="11" text-anchor="middle" font-weight="normal" fill="#52606d">2</text>
+<text x="1025.2" y="1041.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#52606d">4x</text>
+<line x1="1121.4" y1="138.0" x2="1121.4" y2="1008.0" stroke="#e4e7eb" stroke-width="0.8" opacity="0.75"/>
+<text x="1121.4" y="1026.0" font-size="11" text-anchor="middle" font-weight="normal" fill="#52606d">3</text>
+<text x="1121.4" y="1041.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#52606d">8x</text>
+<line x1="1217.6" y1="138.0" x2="1217.6" y2="1008.0" stroke="#e4e7eb" stroke-width="0.8" opacity="0.75"/>
+<text x="1217.6" y="1026.0" font-size="11" text-anchor="middle" font-weight="normal" fill="#52606d">4</text>
+<text x="1217.6" y="1041.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#52606d">16x</text>
+<line x1="1313.8" y1="138.0" x2="1313.8" y2="1008.0" stroke="#e4e7eb" stroke-width="0.8" opacity="0.75"/>
+<text x="1313.8" y="1026.0" font-size="11" text-anchor="middle" font-weight="normal" fill="#52606d">5</text>
+<text x="1313.8" y="1041.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#52606d">32x</text>
+<line x1="1410.0" y1="138.0" x2="1410.0" y2="1008.0" stroke="#e4e7eb" stroke-width="0.8" opacity="0.75"/>
+<text x="1410.0" y="1026.0" font-size="11" text-anchor="middle" font-weight="normal" fill="#52606d">6</text>
+<text x="1410.0" y="1041.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#52606d">64x</text>
+<text x="905.0" y="1082.0" font-size="13" text-anchor="middle" font-weight="600" fill="#334e68">Signed log2 fold error = log2(predicted / observed)</text>
+<text x="732.7" y="130.0" font-size="10" text-anchor="end" font-weight="normal" fill="#b45309">2x under</text>
+<text x="772.6" y="130.0" font-size="10" text-anchor="end" font-weight="normal" fill="#047857">1.5x</text>
+<text x="893.1" y="130.0" font-size="10" text-anchor="start" font-weight="normal" fill="#047857">1.5x</text>
+<text x="933.0" y="130.0" font-size="10" text-anchor="start" font-weight="normal" fill="#b45309">2x over</text>
+<rect x="400.0" y="138.0" width="1010.0" height="18.5" fill="#f8fafc" stroke="none" stroke-width="0" rx="0" opacity="0.8"/>
+<rect x="832.9" y="141.0" width="474.6" height="12.6" fill="#2f6fb3" stroke="none" stroke-width="0" rx="1.5" opacity="1"/>
+<text x="390.0" y="151.3" font-size="10.5" text-anchor="end" font-weight="normal" fill="#9b1c1c">wiemeyer1986_en_10mg_half_life</text>
+<text x="1312.5" y="151.3" font-size="10" text-anchor="start" font-weight="normal" fill="#9b1c1c">30.57x</text>
+<rect x="832.9" y="159.5" width="237.6" height="12.6" fill="#2f6fb3" stroke="none" stroke-width="0" rx="1.5" opacity="1"/>
+<text x="390.0" y="169.8" font-size="10.5" text-anchor="end" font-weight="normal" fill="#9b1c1c">doll2022_sublingual_to_oral_auc0_8_ratio</text>
+<text x="1075.4" y="169.8" font-size="10" text-anchor="start" font-weight="normal" fill="#9b1c1c">5.54x</text>
+<rect x="400.0" y="175.0" width="1010.0" height="18.5" fill="#f8fafc" stroke="none" stroke-width="0" rx="0" opacity="0.8"/>
+<rect x="832.9" y="178.0" width="212.0" height="12.6" fill="#c45a2c" stroke="none" stroke-width="0" rx="1.5" opacity="1"/>
+<text x="390.0" y="188.3" font-size="10.5" text-anchor="end" font-weight="normal" fill="#9b1c1c">yin2012_oral_tu_200mg_t_eq_bid_cavg</text>
+<text x="1049.8" y="188.3" font-size="10" text-anchor="start" font-weight="normal" fill="#9b1c1c">4.61x</text>
+<rect x="832.9" y="196.5" width="184.6" height="12.6" fill="#c45a2c" stroke="none" stroke-width="0" rx="1.5" opacity="1"/>
+<text x="390.0" y="206.8" font-size="10.5" text-anchor="end" font-weight="normal" fill="#9b1c1c">swerdloff2020_oral_tu_mean_dose_cavg</text>
+<text x="1022.5" y="206.8" font-size="10" text-anchor="start" font-weight="normal" fill="#9b1c1c">3.78x</text>
+<rect x="400.0" y="212.0" width="1010.0" height="18.5" fill="#f8fafc" stroke="none" stroke-width="0" rx="0" opacity="0.8"/>
+<rect x="832.9" y="215.0" width="123.1" height="12.6" fill="#2f6fb3" stroke="none" stroke-width="0" rx="1.5" opacity="1"/>
+<text x="390.0" y="225.3" font-size="10.5" text-anchor="end" font-weight="normal" fill="#9b1c1c">doll2022_sublingual_e2_1mg_cmax  [F11-01]</text>
+<text x="961.0" y="225.3" font-size="10" text-anchor="start" font-weight="normal" fill="#9b1c1c">2.43x</text>
+<rect x="832.9" y="233.5" width="118.7" height="12.6" fill="#c45a2c" stroke="none" stroke-width="0" rx="1.5" opacity="1"/>
+<text x="390.0" y="243.8" font-size="10.5" text-anchor="end" font-weight="normal" fill="#9b1c1c">singh2001_t_patch_10mg_cavg</text>
+<text x="956.6" y="243.8" font-size="10" text-anchor="start" font-weight="normal" fill="#9b1c1c">2.35x</text>
+<rect x="400.0" y="249.1" width="1010.0" height="18.5" fill="#f8fafc" stroke="none" stroke-width="0" rx="0" opacity="0.8"/>
+<rect x="832.9" y="252.0" width="105.2" height="12.6" fill="#c45a2c" stroke="none" stroke-width="0" rx="1.5" opacity="1"/>
+<text x="390.0" y="262.3" font-size="10.5" text-anchor="end" font-weight="normal" fill="#9b1c1c">turner2019_im_tu_1000mg_tmax</text>
+<text x="943.0" y="262.3" font-size="10" text-anchor="start" font-weight="normal" fill="#9b1c1c">2.13x</text>
+<rect x="832.9" y="270.5" width="96.2" height="12.6" fill="#2e8b57" stroke="none" stroke-width="0" rx="1.5" opacity="1"/>
+<text x="390.0" y="280.8" font-size="10.5" text-anchor="end" font-weight="normal" fill="#9b1c1c">singh2001_free_t_at_total_506</text>
+<text x="934.1" y="280.8" font-size="10" text-anchor="start" font-weight="normal" fill="#9b1c1c">2.00x</text>
+<rect x="400.0" y="286.1" width="1010.0" height="18.5" fill="#f8fafc" stroke="none" stroke-width="0" rx="0" opacity="0.8"/>
+<rect x="832.9" y="289.0" width="87.8" height="12.6" fill="#2f6fb3" stroke="none" stroke-width="0" rx="1.5" opacity="1"/>
+<text x="390.0" y="299.3" font-size="10.5" text-anchor="end" font-weight="normal" fill="#9b1c1c">divigel2026_gel_0_5mg_cavg</text>
+<text x="925.7" y="299.3" font-size="10" text-anchor="start" font-weight="normal" fill="#9b1c1c">1.88x</text>
+<rect x="832.9" y="307.6" width="73.2" height="12.6" fill="#c45a2c" stroke="none" stroke-width="0" rx="1.5" opacity="1"/>
+<text x="390.0" y="317.9" font-size="10.5" text-anchor="end" font-weight="normal" fill="#9b1c1c">rogol2018_nasal_t_33mg_cavg</text>
+<text x="911.0" y="317.9" font-size="10" text-anchor="start" font-weight="normal" fill="#9b1c1c">1.69x</text>
+<rect x="400.0" y="323.1" width="1010.0" height="18.5" fill="#f8fafc" stroke="none" stroke-width="0" rx="0" opacity="0.8"/>
+<rect x="832.9" y="326.1" width="62.8" height="12.6" fill="#2f6fb3" stroke="none" stroke-width="0" rx="1.5" opacity="1"/>
+<text x="390.0" y="336.4" font-size="10.5" text-anchor="end" font-weight="normal" fill="#9b1c1c">divigel2026_gel_1_0mg_cavg</text>
+<text x="900.7" y="336.4" font-size="10" text-anchor="start" font-weight="normal" fill="#9b1c1c">1.57x</text>
+<rect x="832.9" y="344.6" width="55.0" height="12.6" fill="#c45a2c" stroke="none" stroke-width="0" rx="1.5" opacity="1"/>
+<text x="390.0" y="354.9" font-size="10.5" text-anchor="end" font-weight="normal" fill="#1f2933">behre1999_tu_1000mg_half_life</text>
+<text x="892.9" y="354.9" font-size="10" text-anchor="start" font-weight="normal" fill="#1f2933">1.49x</text>
+<rect x="400.0" y="360.1" width="1010.0" height="18.5" fill="#f8fafc" stroke="none" stroke-width="0" rx="0" opacity="0.8"/>
+<rect x="832.9" y="363.1" width="47.0" height="12.6" fill="#c45a2c" stroke="none" stroke-width="0" rx="1.5" opacity="1"/>
+<text x="390.0" y="373.4" font-size="10.5" text-anchor="end" font-weight="normal" fill="#1f2933">wang2000_t_gel_100mg_one_site_cavg</text>
+<text x="884.8" y="373.4" font-size="10" text-anchor="start" font-weight="normal" fill="#1f2933">1.40x</text>
+<rect x="832.9" y="381.6" width="40.2" height="12.6" fill="#2f6fb3" stroke="none" stroke-width="0" rx="1.5" opacity="1"/>
+<text x="390.0" y="391.9" font-size="10.5" text-anchor="end" font-weight="normal" fill="#1f2933">leinung2018_oral_e2_dose_slope</text>
+<text x="878.1" y="391.9" font-size="10" text-anchor="start" font-weight="normal" fill="#1f2933">1.34x</text>
+<rect x="400.0" y="397.1" width="1010.0" height="18.5" fill="#f8fafc" stroke="none" stroke-width="0" rx="0" opacity="0.8"/>
+<rect x="832.9" y="400.1" width="35.6" height="12.6" fill="#c45a2c" stroke="none" stroke-width="0" rx="1.5" opacity="1"/>
+<text x="390.0" y="410.4" font-size="10.5" text-anchor="end" font-weight="normal" fill="#1f2933">rogol2018_nasal_t_33mg_cmax</text>
+<text x="873.5" y="410.4" font-size="10" text-anchor="start" font-weight="normal" fill="#1f2933">1.29x</text>
+<rect x="832.9" y="418.6" width="33.6" height="12.6" fill="#2f6fb3" stroke="none" stroke-width="0" rx="1.5" opacity="1"/>
+<text x="390.0" y="428.9" font-size="10.5" text-anchor="end" font-weight="normal" fill="#1f2933">divigel2026_gel_1_5mg_cavg</text>
+<text x="871.4" y="428.9" font-size="10" text-anchor="start" font-weight="normal" fill="#1f2933">1.27x</text>
+<rect x="400.0" y="434.2" width="1010.0" height="18.5" fill="#f8fafc" stroke="none" stroke-width="0" rx="0" opacity="0.8"/>
+<rect x="832.9" y="437.1" width="18.3" height="12.6" fill="#c45a2c" stroke="none" stroke-width="0" rx="1.5" opacity="1"/>
+<text x="390.0" y="447.4" font-size="10.5" text-anchor="end" font-weight="normal" fill="#1f2933">wang2000_t_gel_100mg_four_site_cavg</text>
+<text x="856.2" y="447.4" font-size="10" text-anchor="start" font-weight="normal" fill="#1f2933">1.14x</text>
+<rect x="832.9" y="455.6" width="17.7" height="12.6" fill="#2f6fb3" stroke="none" stroke-width="0" rx="1.5" opacity="1"/>
+<text x="390.0" y="465.9" font-size="10.5" text-anchor="end" font-weight="normal" fill="#1f2933">thurman2013_ec_5mg_ss_tmax</text>
+<text x="855.6" y="465.9" font-size="10" text-anchor="start" font-weight="normal" fill="#1f2933">1.14x</text>
+<rect x="400.0" y="471.2" width="1010.0" height="18.5" fill="#f8fafc" stroke="none" stroke-width="0" rx="0" opacity="0.8"/>
+<rect x="832.9" y="474.2" width="12.4" height="12.6" fill="#2f6fb3" stroke="none" stroke-width="0" rx="1.5" opacity="1"/>
+<text x="390.0" y="484.4" font-size="10.5" text-anchor="end" font-weight="normal" fill="#1f2933">cortez2024_sublingual_1mg_bid_trough_rise</text>
+<text x="850.2" y="484.4" font-size="10" text-anchor="start" font-weight="normal" fill="#1f2933">1.09x</text>
+<rect x="832.0" y="492.7" width="1.0" height="12.6" fill="#c45a2c" stroke="none" stroke-width="0" rx="1.5" opacity="1"/>
+<text x="390.0" y="503.0" font-size="10.5" text-anchor="end" font-weight="normal" fill="#1f2933">turner2019_sc_tu_1000mg_tmax</text>
+<text x="827.0" y="503.0" font-size="10" text-anchor="end" font-weight="normal" fill="#1f2933">1.01x</text>
+<rect x="400.0" y="508.2" width="1010.0" height="18.5" fill="#f8fafc" stroke="none" stroke-width="0" rx="0" opacity="0.8"/>
+<rect x="828.8" y="511.2" width="4.1" height="12.6" fill="#c45a2c" stroke="none" stroke-width="0" rx="1.5" opacity="1"/>
+<text x="390.0" y="521.5" font-size="10.5" text-anchor="end" font-weight="normal" fill="#1f2933">mazer2005_patch_gel_cavg_ratio</text>
+<text x="823.8" y="521.5" font-size="10" text-anchor="end" font-weight="normal" fill="#1f2933">1.03x</text>
+<rect x="828.2" y="529.7" width="4.7" height="12.6" fill="#2e8b57" stroke="none" stroke-width="0" rx="1.5" opacity="1"/>
+<text x="390.0" y="540.0" font-size="10.5" text-anchor="end" font-weight="normal" fill="#1f2933">mcfarland2017_free_t_at_total_627</text>
+<text x="823.2" y="540.0" font-size="10" text-anchor="end" font-weight="normal" fill="#1f2933">1.03x</text>
+<rect x="400.0" y="545.2" width="1010.0" height="18.5" fill="#f8fafc" stroke="none" stroke-width="0" rx="0" opacity="0.8"/>
+<rect x="828.0" y="548.2" width="4.9" height="12.6" fill="#2f6fb3" stroke="none" stroke-width="0" rx="1.5" opacity="1"/>
+<text x="390.0" y="558.5" font-size="10.5" text-anchor="end" font-weight="normal" fill="#1f2933">zhang2024_oral_ev_1mg_half_life</text>
+<text x="823.0" y="558.5" font-size="10" text-anchor="end" font-weight="normal" fill="#1f2933">1.04x</text>
+<rect x="827.0" y="566.7" width="5.9" height="12.6" fill="#2f6fb3" stroke="none" stroke-width="0" rx="1.5" opacity="1"/>
+<text x="390.0" y="577.0" font-size="10.5" text-anchor="end" font-weight="normal" fill="#1f2933">thurman2013_ec_5mg_ss_cmax</text>
+<text x="822.0" y="577.0" font-size="10" text-anchor="end" font-weight="normal" fill="#1f2933">1.04x</text>
+<rect x="400.0" y="582.3" width="1010.0" height="18.5" fill="#f8fafc" stroke="none" stroke-width="0" rx="0" opacity="0.8"/>
+<rect x="824.7" y="585.2" width="8.2" height="12.6" fill="#2f6fb3" stroke="none" stroke-width="0" rx="1.5" opacity="1"/>
+<text x="390.0" y="595.5" font-size="10.5" text-anchor="end" font-weight="normal" fill="#1f2933">brennan2001_patch_50ug_cavg</text>
+<text x="819.7" y="595.5" font-size="10" text-anchor="end" font-weight="normal" fill="#1f2933">1.06x</text>
+<rect x="819.7" y="603.7" width="13.2" height="12.6" fill="#2f6fb3" stroke="none" stroke-width="0" rx="1.5" opacity="1"/>
+<text x="390.0" y="614.0" font-size="10.5" text-anchor="end" font-weight="normal" fill="#1f2933">cortez2024_sublingual_2mg_qd_trough_rise</text>
+<text x="814.7" y="614.0" font-size="10" text-anchor="end" font-weight="normal" fill="#1f2933">1.10x</text>
+<rect x="400.0" y="619.3" width="1010.0" height="18.5" fill="#f8fafc" stroke="none" stroke-width="0" rx="0" opacity="0.8"/>
+<rect x="813.5" y="622.2" width="19.4" height="12.6" fill="#c45a2c" stroke="none" stroke-width="0" rx="1.5" opacity="1"/>
+<text x="390.0" y="632.5" font-size="10.5" text-anchor="end" font-weight="normal" fill="#1f2933">mcfarland2017_sc_tc_75mg_weekly_cavg</text>
+<text x="808.5" y="632.5" font-size="10" text-anchor="end" font-weight="normal" fill="#1f2933">1.15x</text>
+<rect x="813.0" y="640.7" width="19.9" height="12.6" fill="#2e8b57" stroke="none" stroke-width="0" rx="1.5" opacity="1"/>
+<text x="390.0" y="651.0" font-size="10.5" text-anchor="end" font-weight="normal" fill="#1f2933">handelsman1990_200mg_pellet_release_rate</text>
+<text x="808.0" y="651.0" font-size="10" text-anchor="end" font-weight="normal" fill="#1f2933">1.15x</text>
+<rect x="400.0" y="656.3" width="1010.0" height="18.5" fill="#f8fafc" stroke="none" stroke-width="0" rx="0" opacity="0.8"/>
+<rect x="810.5" y="659.3" width="22.4" height="12.6" fill="#2e8b57" stroke="none" stroke-width="0" rx="1.5" opacity="1"/>
+<text x="390.0" y="669.6" font-size="10.5" text-anchor="end" font-weight="normal" fill="#1f2933">kaminski2021_oral_e2_1mg_shbg_fold</text>
+<text x="805.5" y="669.6" font-size="10" text-anchor="end" font-weight="normal" fill="#1f2933">1.18x</text>
+<rect x="810.4" y="677.8" width="22.5" height="12.6" fill="#2f6fb3" stroke="none" stroke-width="0" rx="1.5" opacity="1"/>
+<text x="390.0" y="688.1" font-size="10.5" text-anchor="end" font-weight="normal" fill="#1f2933">brennan2001_gel_0_75mg_cavg</text>
+<text x="805.4" y="688.1" font-size="10" text-anchor="end" font-weight="normal" fill="#1f2933">1.18x</text>
+<rect x="400.0" y="693.3" width="1010.0" height="18.5" fill="#f8fafc" stroke="none" stroke-width="0" rx="0" opacity="0.8"/>
+<rect x="802.1" y="696.3" width="30.8" height="12.6" fill="#6a51a3" stroke="none" stroke-width="0" rx="1.5" opacity="1"/>
+<text x="390.0" y="706.6" font-size="10.5" text-anchor="end" font-weight="normal" fill="#1f2933">kuhnz1993_cpa_2mg_terminal_half_life</text>
+<text x="797.1" y="706.6" font-size="10" text-anchor="end" font-weight="normal" fill="#1f2933">1.25x</text>
+<rect x="801.6" y="714.8" width="31.3" height="12.6" fill="#2f6fb3" stroke="none" stroke-width="0" rx="1.5" opacity="1"/>
+<text x="390.0" y="725.1" font-size="10.5" text-anchor="end" font-weight="normal" fill="#1f2933">aedo1985_ev_5mg_ss_cmax</text>
+<text x="796.6" y="725.1" font-size="10" text-anchor="end" font-weight="normal" fill="#1f2933">1.25x</text>
+<rect x="400.0" y="730.3" width="1010.0" height="18.5" fill="#f8fafc" stroke="none" stroke-width="0" rx="0" opacity="0.8"/>
+<rect x="799.9" y="733.3" width="32.9" height="12.6" fill="#2f6fb3" stroke="none" stroke-width="0" rx="1.5" opacity="1"/>
+<text x="390.0" y="743.6" font-size="10.5" text-anchor="end" font-weight="normal" fill="#1f2933">zhang2024_oral_ev_1mg_cmax</text>
+<text x="794.9" y="743.6" font-size="10" text-anchor="end" font-weight="normal" fill="#1f2933">1.27x</text>
+<rect x="798.8" y="751.8" width="34.1" height="12.6" fill="#2f6fb3" stroke="none" stroke-width="0" rx="1.5" opacity="1"/>
+<text x="390.0" y="762.1" font-size="10.5" text-anchor="end" font-weight="normal" fill="#1f2933">rahimy1999_ec_5mg_terminal_half_life</text>
+<text x="793.8" y="762.1" font-size="10" text-anchor="end" font-weight="normal" fill="#1f2933">1.28x</text>
+<rect x="400.0" y="767.4" width="1010.0" height="18.5" fill="#f8fafc" stroke="none" stroke-width="0" rx="0" opacity="0.8"/>
+<rect x="789.4" y="770.3" width="43.5" height="12.6" fill="#2f6fb3" stroke="none" stroke-width="0" rx="1.5" opacity="1"/>
+<text x="390.0" y="780.6" font-size="10.5" text-anchor="end" font-weight="normal" fill="#1f2933">pines1998_sublingual_e2_4mg_1h</text>
+<text x="784.4" y="780.6" font-size="10" text-anchor="end" font-weight="normal" fill="#1f2933">1.37x</text>
+<rect x="785.2" y="788.8" width="47.7" height="12.6" fill="#2f6fb3" stroke="none" stroke-width="0" rx="1.5" opacity="1"/>
+<text x="390.0" y="799.1" font-size="10.5" text-anchor="end" font-weight="normal" fill="#1f2933">zhang2024_oral_ev_1mg_auc</text>
+<text x="780.2" y="799.1" font-size="10" text-anchor="end" font-weight="normal" fill="#1f2933">1.41x</text>
+<rect x="400.0" y="804.4" width="1010.0" height="18.5" fill="#f8fafc" stroke="none" stroke-width="0" rx="0" opacity="0.8"/>
+<rect x="780.1" y="807.3" width="52.8" height="12.6" fill="#2f6fb3" stroke="none" stroke-width="0" rx="1.5" opacity="1"/>
+<text x="390.0" y="817.6" font-size="10.5" text-anchor="end" font-weight="normal" fill="#1f2933">hossain2003_estradot_100_cmax</text>
+<text x="775.1" y="817.6" font-size="10" text-anchor="end" font-weight="normal" fill="#1f2933">1.46x</text>
+<rect x="776.4" y="825.9" width="56.5" height="12.6" fill="#c45a2c" stroke="none" stroke-width="0" rx="1.5" opacity="1"/>
+<text x="390.0" y="836.1" font-size="10.5" text-anchor="end" font-weight="normal" fill="#9b1c1c">mazer2005_patch_gel_cmax_ratio</text>
+<text x="771.4" y="836.1" font-size="10" text-anchor="end" font-weight="normal" fill="#9b1c1c">1.50x</text>
+<rect x="400.0" y="841.4" width="1010.0" height="18.5" fill="#f8fafc" stroke="none" stroke-width="0" rx="0" opacity="0.8"/>
+<rect x="775.7" y="844.4" width="57.2" height="12.6" fill="#2f6fb3" stroke="none" stroke-width="0" rx="1.5" opacity="1"/>
+<text x="390.0" y="854.7" font-size="10.5" text-anchor="end" font-weight="normal" fill="#9b1c1c">hossain2003_estradot_50_cmax</text>
+<text x="770.7" y="854.7" font-size="10" text-anchor="end" font-weight="normal" fill="#9b1c1c">1.51x</text>
+<rect x="772.8" y="862.9" width="60.0" height="12.6" fill="#c45a2c" stroke="none" stroke-width="0" rx="1.5" opacity="1"/>
+<text x="390.0" y="873.2" font-size="10.5" text-anchor="end" font-weight="normal" fill="#9b1c1c">moisey2008_tu_1000mg_w0_w6_week18_conc</text>
+<text x="767.8" y="873.2" font-size="10" text-anchor="end" font-weight="normal" fill="#9b1c1c">1.54x</text>
+<rect x="400.0" y="878.4" width="1010.0" height="18.5" fill="#f8fafc" stroke="none" stroke-width="0" rx="0" opacity="0.8"/>
+<rect x="765.0" y="881.4" width="67.9" height="12.6" fill="#c45a2c" stroke="none" stroke-width="0" rx="1.5" opacity="1"/>
+<text x="390.0" y="891.7" font-size="10.5" text-anchor="end" font-weight="normal" fill="#9b1c1c">turner2019_im_tu_1000mg_cmax</text>
+<text x="760.0" y="891.7" font-size="10" text-anchor="end" font-weight="normal" fill="#9b1c1c">1.63x</text>
+<rect x="758.5" y="899.9" width="74.4" height="12.6" fill="#2f6fb3" stroke="none" stroke-width="0" rx="1.5" opacity="1"/>
+<text x="390.0" y="910.2" font-size="10.5" text-anchor="end" font-weight="normal" fill="#1f2933">zhang2024_oral_ev_1mg_tmax</text>
+<text x="753.5" y="910.2" font-size="10" text-anchor="end" font-weight="normal" fill="#1f2933">1.71x</text>
+<rect x="400.0" y="915.4" width="1010.0" height="18.5" fill="#f8fafc" stroke="none" stroke-width="0" rx="0" opacity="0.8"/>
+<rect x="747.4" y="918.4" width="85.5" height="12.6" fill="#2f6fb3" stroke="none" stroke-width="0" rx="1.5" opacity="1"/>
+<text x="390.0" y="928.7" font-size="10.5" text-anchor="end" font-weight="normal" fill="#9b1c1c">rosano1993_sublingual_e2_1mg_40min</text>
+<text x="742.4" y="928.7" font-size="10" text-anchor="end" font-weight="normal" fill="#9b1c1c">1.85x</text>
+<rect x="726.4" y="936.9" width="106.5" height="12.6" fill="#2f6fb3" stroke="none" stroke-width="0" rx="1.5" opacity="1"/>
+<text x="390.0" y="947.2" font-size="10.5" text-anchor="end" font-weight="normal" fill="#9b1c1c">doll2022_oral_e2_1mg_8h  [F11-02]</text>
+<text x="721.4" y="947.2" font-size="10" text-anchor="end" font-weight="normal" fill="#9b1c1c">2.15x</text>
+<rect x="400.0" y="952.5" width="1010.0" height="18.5" fill="#f8fafc" stroke="none" stroke-width="0" rx="0" opacity="0.8"/>
+<rect x="696.7" y="955.4" width="136.1" height="12.6" fill="#6a51a3" stroke="none" stroke-width="0" rx="1.5" opacity="1"/>
+<text x="390.0" y="965.7" font-size="10.5" text-anchor="end" font-weight="normal" fill="#9b1c1c">kuhnz1993_cpa_2mg_cmax</text>
+<text x="691.7" y="965.7" font-size="10" text-anchor="end" font-weight="normal" fill="#9b1c1c">2.67x</text>
+<rect x="692.3" y="973.9" width="140.6" height="12.6" fill="#c45a2c" stroke="none" stroke-width="0" rx="1.5" opacity="1"/>
+<text x="390.0" y="984.2" font-size="10.5" text-anchor="end" font-weight="normal" fill="#9b1c1c">turner2019_sc_tu_1000mg_cmax</text>
+<text x="687.3" y="984.2" font-size="10" text-anchor="end" font-weight="normal" fill="#9b1c1c">2.75x</text>
+<rect x="400.0" y="989.5" width="1010.0" height="18.5" fill="#f8fafc" stroke="none" stroke-width="0" rx="0" opacity="0.8"/>
+<rect x="513.3" y="992.5" width="319.5" height="12.6" fill="#2e8b57" stroke="none" stroke-width="0" rx="1.5" opacity="1"/>
+<text x="390.0" y="1002.7" font-size="10.5" text-anchor="end" font-weight="normal" fill="#9b1c1c">rivero2023_im_tc_200mg_q2w_hct_delta</text>
+<text x="508.3" y="1002.7" font-size="10" text-anchor="end" font-weight="normal" fill="#9b1c1c">10.00x</text>
+<text x="32.0" y="1118.0" font-size="10.5" text-anchor="start" font-weight="normal" fill="#52606d">Bars sorted descending by signed log2 fold error. Red labels mark targets outside the predeclared acceptance band (known gaps F11-01 and F11-02 are labelled explicitly).</text>
+</svg>

@@ -216,7 +216,7 @@ export function runSimulation(
                 totalAmountMG_T += amount;
             } else {
                 totalAmountMG_E2 += amount;
-                if (options.swallowedE2) swallowedAmountMG_E2 += model.swallowedAmount(t);
+                if (options.swallowedE2 || dynamicShbgRequested) swallowedAmountMG_E2 += model.swallowedAmount(t);
             }
         }
 

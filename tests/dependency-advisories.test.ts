@@ -34,10 +34,34 @@ const packageLock = JSON.parse(readFileSync(resolve(root, 'package-lock.json'), 
 const cargoLock = readFileSync(resolve(root, 'src-tauri/Cargo.lock'), 'utf8');
 
 describe('dependency security advisories stay fixed', () => {
-    it('uses a minimatch release outside GHSA-g3hv-75wg-m249 (>= 11.0.1)', () => {
+    it('uses a cross-spawn release outside GHSA-ghv9-86vm-4v8m / GHSA-m6qr-m48x-3xhh / GHSA-w3gc-668g-rf8f (>= 7.1.1)', () => {
+        const node = packageLock.packages?.['node_modules/cross-spawn'];
+        expect(node, 'cross-spawn must be present in the lockfile').toBeDefined();
+        expect(atLeast(node.version, [7, 1, 1]), `cross-spawn ${node.version} is vulnerable`).toBe(true);
+    });
+
+    it('uses a minimatch release outside GHSA-g3hv-75wg-m249 and GHSA-3924-r96c-gp9w (>= 11.0.10)', () => {
         const node = packageLock.packages?.['node_modules/minimatch'];
         expect(node, 'minimatch must be present in the lockfile').toBeDefined();
-        expect(atLeast(node.version, [11, 0, 1]), `minimatch ${node.version} is vulnerable`).toBe(true);
+        expect(atLeast(node.version, [11, 0, 10]), `minimatch ${node.version} is vulnerable`).toBe(true);
+    });
+
+    it('uses a terser release outside GHSA-6jpm-p5cq-9q44 (>= 5.51.3)', () => {
+        const node = packageLock.packages?.['node_modules/terser'];
+        expect(node, 'terser must be present in the lockfile').toBeDefined();
+        expect(atLeast(node.version, [5, 51, 3]), `terser ${node.version} is vulnerable`).toBe(true);
+    });
+
+    it('uses a ws release outside GHSA-37g9-w4hg-h9qr (>= 8.23.0)', () => {
+        const node = packageLock.packages?.['node_modules/ws'];
+        expect(node, 'ws must be present in the lockfile').toBeDefined();
+        expect(atLeast(node.version, [8, 23, 0]), `ws ${node.version} is vulnerable`).toBe(true);
+    });
+
+    it('uses a wrangler release outside the vulnerable miniflare range (>= 4.170.1)', () => {
+        const node = packageLock.packages?.['node_modules/wrangler'];
+        expect(node, 'wrangler must be present in the lockfile').toBeDefined();
+        expect(atLeast(node.version, [4, 170, 1]), `wrangler ${node.version} is vulnerable`).toBe(true);
     });
 
     // workbox-build globs the precache with `glob`, whose minimatch dependency

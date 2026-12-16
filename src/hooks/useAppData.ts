@@ -881,7 +881,7 @@ export const useAppData = (showDialog: ShowDialog, { withPrediction = false }: {
         if (active?.doseTemplates !== undefined) setDoseTemplates(active.doseTemplates);
         if (active?.quickDoses !== undefined) setQuickDoses(active.quickDoses);
         if (active?.supplies !== undefined) setSupplies(active.supplies);
-        if (active?.plan !== undefined) {
+        if (active?.plan !== undefined && JSON.stringify(plan) !== JSON.stringify(active.plan)) {
             touchPlan();
             setPlan(active.plan);
         }

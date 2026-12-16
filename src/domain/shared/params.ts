@@ -18,10 +18,16 @@ export function e2Clearance(event: DoseEvent, birthYear: number | null, bodyWeig
     );
 }
 
-/** Testosterone clearance rate for this event's route and age; as for estradiol, k3 holds only the weight remainder. */
+/**
+ * Testosterone clearance rate for this event's route and age; as for estradiol,
+ * k3 holds only the weight remainder. Route.sc is a subcutaneous depot
+ * injection (t-sc.ts) and shares the depot/injection clearance; using the fast
+ * native clearance there made SC exposure ~14x lower than the same IM dose.
+ */
 export function tClearance(event: DoseEvent, birthYear: number | null, bodyWeightKG: number): number {
+    const depotRoute = event.route === Route.injection || event.route === Route.sc;
     return (
-        (event.route === Route.injection ? _activePKParams.t_kClearInj : _activePKParams.t_kClear) *
+        (depotRoute ? _activePKParams.t_kClearInj : _activePKParams.t_kClear) *
         ageClearanceMultiplier('t', birthYear, event.timeH) *
         weightK3Factor(bodyWeightKG)
     );
