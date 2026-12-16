@@ -295,8 +295,13 @@ const Account: React.FC<AccountProps> = ({
     const acceptedPasswordRef = useRef<string | null>(null);
     // A passkey assertion the server verified but that still needs TOTP.
     // The same challenge token is retried with the code; the worker consumes
-    // it only after both factors succeed.
-    const pendingPasskeyRef = useRef<{ challengeToken: string; credential: object } | null>(null);
+    // it only after both factors succeed. It keeps the accepted password too,
+    // when there was one, so the TOTP retry can still derive the cloud key.
+    const pendingPasskeyRef = useRef<{
+        challengeToken: string;
+        credential: object;
+        verifiedPassword?: string;
+    } | null>(null);
     const formId = useId();
     const { login, register, loginWithToken, weakPassword } = useAuth();
     // The worker refuses the same passwords on register; this says why before
@@ -576,7 +581,7 @@ const Account: React.FC<AccountProps> = ({
                         useBackupCode ? backupCode : undefined,
                     );
                     pendingPasskeyRef.current = null;
-                    await loginWithToken(result);
+                    await loginWithToken(result, pendingPasskey.verifiedPassword);
                 } else {
                     await login(
                         username,
@@ -593,6 +598,7 @@ const Account: React.FC<AccountProps> = ({
                 await register(username, password);
                 return;
             }
+            acceptedPasswordRef.current = null;
             setUsername('');
             setPassword('');
             setNeedsTOTP(false);
@@ -657,7 +663,11 @@ const Account: React.FC<AccountProps> = ({
                 if (e.needs2FA) {
                     // Keep the verified assertion so the TOTP form can finish
                     // this sign-in without asking for the authenticator again.
-                    pendingPasskeyRef.current = { challengeToken: opts.challengeToken, credential: assertion };
+                    pendingPasskeyRef.current = {
+                        challengeToken: opts.challengeToken,
+                        credential: assertion,
+                        verifiedPassword: verified,
+                    };
                     setNeedsTOTP(true);
                     setTwoFAMethod('totp');
                     setTotpCode('');
@@ -1390,6 +1400,7 @@ const Account: React.FC<AccountProps> = ({
                             setNeedsTOTP(false);
                             setTwoFAMethod(null);
                             pendingPasskeyRef.current = null;
+                            acceptedPasswordRef.current = null;
                         }}
                         className="mb-5"
                     />
