@@ -5,6 +5,7 @@ import {
     baseStorage,
     confirmDialog,
     dismissAlert,
+    emptyMode,
     downloadCompleteBackup,
     gotoApp,
     makeBundle,
@@ -170,6 +171,38 @@ test.describe('complete backup import (L3 browser)', () => {
             expect(await readStorage(page, 'hrt-events')).toMatchObject([{ id: 'new-dose' }]);
         });
     }
+
+    test('keeps an unchanged plan timestamp when a merged backup adds no plan items', async ({ page, context }) => {
+        const old = stamp(7_200_000);
+        const planItem = {
+            id: 'tf-plan-1',
+            route: 'injection',
+            ester: 'EV',
+            doseMG: 5,
+            extras: {},
+            everyDays: 7,
+            timesPerDay: 1,
+        };
+        await seedStorage(context, baseStorage({ 'hrt-plan': JSON.stringify([planItem]), 'hrt-plan-at': String(old) }));
+        const incoming = makeBundle({
+            modes: {
+                transfem: { ...emptyMode(), events: [event('new-dose', 2, stamp(60_000))], plan: [] },
+                transmasc: emptyMode(),
+            },
+            calibration: { method: 'ekf', historyMode: 'retrospective' },
+        });
+
+        await gotoApp(page);
+        await pasteAndImport(page, JSON.stringify(incoming));
+        await confirmDialog(page, 'Merge');
+        await expect(page.locator('[data-prompt="alert"]')).toContainText('Backup merged.');
+        await dismissAlert(page);
+        await page.reload();
+        await expect(page.getByRole('button', { name: 'Settings', exact: true })).toBeVisible();
+
+        expect(await readStorage(page, 'hrt-plan')).toEqual([planItem]);
+        expect(await readStorage(page, 'hrt-plan-at')).toBe(old);
+    });
 
     test('previews, merges records and scalars, confirms calibration, then reloads and re-exports identically', async ({
         page,
