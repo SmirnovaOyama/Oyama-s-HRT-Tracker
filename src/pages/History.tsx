@@ -568,7 +568,7 @@ const History: React.FC<HistoryProps> = ({
                                 aria-label={t('timeline.select_all')}
                                 className={`${headerButton} ${iconOnNarrow} tap-target`}
                             >
-                                <Select size={15} strokeWidth={1.5} />
+                                <Select size={20} strokeWidth={1.5} />
                                 <span className={labelOnWide}>{t('timeline.select_all')}</span>
                             </button>
                             <button
@@ -596,7 +596,7 @@ const History: React.FC<HistoryProps> = ({
                                     aria-label={t('timeline.select')}
                                     className={`${headerButton} ${iconOnNarrow} tap-target`}
                                 >
-                                    <Select size={15} strokeWidth={1.5} />
+                                    <Select size={20} strokeWidth={1.5} />
                                     <span className={labelOnWide}>{t('timeline.select')}</span>
                                 </button>
                             )}
