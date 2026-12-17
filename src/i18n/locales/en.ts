@@ -153,6 +153,8 @@ export const EN_BASE = {
     'label.e2': 'Estradiol',
     'label.cpa_chart': 'CPA',
     'label.t': 'Testosterone',
+    'dose.equivalent_e2': '{mg} mg as estradiol',
+    'dose.equivalent_t': '{mg} mg as testosterone',
     'label.total_t': 'Total T',
     'mode.transfem': 'Feminizing HRT',
     'mode.transmasc': 'Masculinizing HRT',

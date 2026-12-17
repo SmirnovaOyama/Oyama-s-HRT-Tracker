@@ -78,6 +78,10 @@ interface PlanWizardProps {
     /** Its bar of buttons sits above the phone's bottom bar, as on the Plan
      *  page. The intro has none, so there it goes down to the screen's edge. */
     aboveNav?: boolean;
+    /** The level of each question's heading. The intro has no other title, so
+     *  the question is the page's; on the Plan page the header's "Add to plan"
+     *  is, and each question sits under it. */
+    headingLevel?: 1 | 2;
 }
 
 /**
@@ -90,7 +94,7 @@ interface PlanWizardProps {
  * route, so the later screens open already answered and Next is enough when
  * the usual fits.
  */
-const PlanWizard: React.FC<PlanWizardProps> = ({ plan, onAdd, onCancel, aboveNav = true }) => {
+const PlanWizard: React.FC<PlanWizardProps> = ({ plan, onAdd, onCancel, aboveNav = true, headingLevel = 1 }) => {
     const { t } = useTranslation();
     const { mode } = useHRTMode();
     // Half-answered questions aren't cut short by the update screen.
@@ -212,7 +216,11 @@ const PlanWizard: React.FC<PlanWizardProps> = ({ plan, onAdd, onCancel, aboveNav
                     key={step}
                     className={`mx-auto w-full max-w-md pt-2 pb-8 lg:pt-[6vh] ${direction === 'backward' ? 'view-enter-backward' : 'view-enter-forward'}`}
                 >
-                    <h1 className="text-[1.625rem] font-semibold text-body">{heading}</h1>
+                    {React.createElement(
+                        headingLevel === 1 ? 'h1' : 'h2',
+                        { className: 'font-display text-[1.625rem] font-semibold text-body' },
+                        heading,
+                    )}
                     {draft && soFar && (
                         <div className="mt-3 flex items-center gap-2.5">
                             <Doodle name={draft.route} size={1.75} />

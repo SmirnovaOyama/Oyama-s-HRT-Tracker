@@ -88,6 +88,42 @@ colour on focus. Keyboard focus on everything else is one ring of ink.
 - **Pages.** Signing in, the disclaimer and adding to the plan are pages, not
   layers over the app, so the sidebar and the way back stay where they are.
 
+## Adapts to the reader
+
+The calm look is the default, never a ceiling. When the reader has already
+asked their device for something, the app answers it (`src/styles/adaptive.css`)
+and changes nothing for anyone who hasn't.
+
+- **AA at rest.** Every text colour meets 4.5:1 on every surface it sits on,
+  tints and hover fills included. That's why `--accent-ink` is a step darker
+  than `--accent` in light: the fill colour measured 4.3 to 4.5 as a selected
+  chip's label. Secondary text is `--text-muted`, never faded further with
+  opacity (that fell to 3:1).
+- **More contrast** (`prefers-contrast: more`). The same palette with its
+  quiet ends brought in: muted text near the body ink, hairlines a whole
+  pixel at 3:1, the accent and the field rule a step deeper, the glass solid.
+  No new colours.
+- **Less transparency** (`prefers-reduced-transparency: reduce`). Glass
+  becomes solid page; nothing in the chrome sits over moving text.
+- **Forced colours** (Windows contrast themes). Whatever was said only with a
+  tint or a shadow is said again in system colours: chips and capsule buttons
+  get an edge in `ButtonText` (the primary and danger a heavier one), the
+  chosen chip, the current tab and a switch that's on are `Highlight`, the
+  level scale keeps its ticks (band in `Highlight`), and a field is a border
+  that thickens into `Highlight` on focus. Charts and drawings are SVG and
+  keep their own colours.
+- **Native parts follow the theme.** `color-scheme` is set from the app's
+  theme, so a scrollbar, an autofilled field or a native picker is dark on a
+  dark page.
+- **Landmarks and headings.** The page area is the one `<main>`. Every page
+  has an `h1`: a page with a way back wraps its title button in one, so a
+  screen reader that jumps by headings still finds it.
+
+When a new control says something only with a fill, a tint or a shadow, add
+its forced-colours line to `adaptive.css` in the same change, and check it
+with `page.emulateMedia({ forcedColors: 'active' })` and `{ contrast: 'more' }`
+in light and dark.
+
 ## Motion
 
 The rules: motion says what changed; one action, one motion; ink, not glow;

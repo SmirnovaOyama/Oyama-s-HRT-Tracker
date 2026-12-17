@@ -154,6 +154,8 @@ export const UK = {
     'label.e2': 'Естрадіол',
     'label.cpa_chart': 'ЦПА',
     'label.t': 'Тестостерон',
+    'dose.equivalent_e2': '{mg} мг у перерахунку на естрадіол',
+    'dose.equivalent_t': '{mg} мг у перерахунку на тестостерон',
     'label.total_t': 'Загальний тестостерон',
     'mode.transfem': 'Фемінізувальна ЗГТ',
     'mode.transmasc': 'Маскулінізувальна ЗГТ',

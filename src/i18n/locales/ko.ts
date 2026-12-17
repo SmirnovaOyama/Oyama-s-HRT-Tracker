@@ -1094,6 +1094,8 @@ export const KO = {
     'supplies.days': '{n}일',
     'settings.show_intro': '안내 다시 보기',
     'label.t': '테스토스테론',
+    'dose.equivalent_e2': '에스트라디올 환산 {mg} mg',
+    'dose.equivalent_t': '테스토스테론 환산 {mg} mg',
     'label.total_t': '총 테스토스테론',
     'mode.transfem': '여성화 HRT',
     'mode.transmasc': '남성화 HRT',

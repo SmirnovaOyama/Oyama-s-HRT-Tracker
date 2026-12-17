@@ -163,6 +163,8 @@ export const TR = {
     'label.e2': 'Östradiol',
     'label.cpa_chart': 'Siproteron asetat',
     'label.t': 'Testosteron',
+    'dose.equivalent_e2': '{mg} mg östradiol eşdeğeri',
+    'dose.equivalent_t': '{mg} mg testosteron eşdeğeri',
     'label.total_t': 'Toplam T',
 
     'mode.transfem': 'Feminizan HRT',

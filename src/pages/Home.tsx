@@ -825,7 +825,7 @@ const Home: React.FC<HomeProps> = ({
             {/* On a desktop the dose heatmap sits on the chart's right, a third
                 of the row up to its own width, and the chart takes the rest;
                 narrower than that it drops underneath. */}
-            <main
+            <div
                 className={`w-full mx-auto max-w-2xl px-6 pt-5 md:pb-32 md:px-8 ${overviewColumn} ${chartFirst ? 'touch-short:order-1 touch-short:max-w-none touch-short:pt-4 touch-short:pb-6' : ''}`}
             >
                 {events.length === 0 ? (
@@ -890,7 +890,7 @@ const Home: React.FC<HomeProps> = ({
                     </div>
                 )}
                 <CommunityVotePrompt onVote={onNavigateToCommunityVote} onSignIn={onCommunityVoteSignIn} />
-            </main>
+            </div>
         </div>
     );
 };

@@ -204,7 +204,7 @@ export const useAppNavigation = (user: any) => {
         }, 60_000);
         return () => window.clearInterval(id);
     }, []);
-    const mainScrollRef = useRef<HTMLDivElement>(null);
+    const mainScrollRef = useRef<HTMLElement>(null);
     // The view on screen, for the history listener, which outlives renders.
     const viewRef = useRef<ViewKey>('home');
     // How far down each page was when it was last left, and whether the move

@@ -8,7 +8,7 @@ import Doodle from '../components/Doodle';
 import { v4 as uuidv4 } from 'uuid';
 import { DoseEvent, Route, Ester, ExtraKey, getToE2Factor, isEstradiolEster, isTestosteroneEster } from '../domain';
 import { formatTime, formatWearDays } from '../utils/helpers';
-import { drugLabel } from '../utils/regimenText';
+import { drugLabel, fill } from '../utils/regimenText';
 import { useDialog } from '../contexts/DialogContext';
 import DoseForm from '../components/DoseForm';
 import Stepper from '../components/Stepper';
@@ -443,14 +443,21 @@ const History: React.FC<HistoryProps> = ({
                                 ) : (
                                     <>
                                         <span className="text-[var(--text)] font-medium">{`${ev.doseMG.toFixed(2)} mg`}</span>
+                                        {/* What the ester carries of the hormone itself, said as
+                                            a phrase in the reader's language and in the row's own
+                                            muted ink: faded further, it fell to 3:1. */}
                                         {ev.ester !== Ester.E2 && isEstradiolEster(ev.ester) && (
-                                            <span className="opacity-70">
-                                                {`(${t('label.e2')} eq: ${(ev.doseMG * getToE2Factor(ev.ester)).toFixed(2)} mg)`}
+                                            <span>
+                                                {fill(t('dose.equivalent_e2'), {
+                                                    mg: (ev.doseMG * getToE2Factor(ev.ester)).toFixed(2),
+                                                })}
                                             </span>
                                         )}
                                         {isTestosteroneEster(ev.ester) && ev.ester !== Ester.T && (
-                                            <span className="opacity-70">
-                                                {`(${t('label.t')} eq: ${(ev.doseMG * getToE2Factor(ev.ester)).toFixed(2)} mg)`}
+                                            <span>
+                                                {fill(t('dose.equivalent_t'), {
+                                                    mg: (ev.doseMG * getToE2Factor(ev.ester)).toFixed(2),
+                                                })}
                                             </span>
                                         )}
                                     </>

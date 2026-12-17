@@ -151,6 +151,8 @@ export const JA = {
     'label.e2': 'エストラジオール',
     'label.cpa_chart': '酢酸シプロテロン',
     'label.t': 'テストステロン',
+    'dose.equivalent_e2': 'エストラジオール換算 {mg} mg',
+    'dose.equivalent_t': 'テストステロン換算 {mg} mg',
     'label.total_t': '総テストステロン',
     'mode.transfem': '女性化 HRT',
     'mode.transmasc': '男性化 HRT',

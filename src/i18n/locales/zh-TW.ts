@@ -1137,6 +1137,8 @@ export const ZH_TW = {
     'supplies.days': '{n} 天',
     'settings.show_intro': '重新看一遍新手導覽',
     'label.t': '睪固酮',
+    'dose.equivalent_e2': '折合雌二醇 {mg} mg',
+    'dose.equivalent_t': '折合睪固酮 {mg} mg',
     'label.total_t': '總睪固酮',
     'mode.transfem': '女性化 HRT',
     'mode.transmasc': '男性化 HRT',

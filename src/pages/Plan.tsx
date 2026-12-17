@@ -197,6 +197,7 @@ const Plan: React.FC<PlanProps> = ({ onBack, plan, onSave, onDelete, events }) =
                 <PageHeader onBack={cancelAdding} title={t('plan.add')} />
                 <PlanWizard
                     plan={plan}
+                    headingLevel={2}
                     onAdd={item => {
                         onSave(item);
                         setAdding(false);
