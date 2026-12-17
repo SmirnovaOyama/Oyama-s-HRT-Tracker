@@ -1,7 +1,12 @@
 import React, { useState } from 'react';
 import { Calendar, ChevronDown, Download, Plus } from '../components/icons';
 import { ExtraKey, GEL_SITE_ORDER, Route, SL_TIER_ORDER, SublingualTierParams } from '../domain';
-import PageHeader, { PAGE_COLUMN, headerAction, headerActionAccent } from '../components/PageHeader';
+import PageHeader, {
+    PAGE_COLUMN,
+    headerAction,
+    headerActionAccent,
+    headerButtonAccent,
+} from '../components/PageHeader';
 import CustomSelect from '../components/CustomSelect';
 import ChipChoice from '../components/ChipChoice';
 import Doodle from '../components/Doodle';
@@ -216,7 +221,7 @@ const Plan: React.FC<PlanProps> = ({ onBack, plan, onSave, onDelete, events }) =
                 title={t('plan.title')}
                 actions={
                     canAdd && (
-                        <button type="button" onClick={() => setAdding(true)} className={`${headerActionAccent}`}>
+                        <button type="button" onClick={() => setAdding(true)} className={headerButtonAccent}>
                             <Plus size={15} />
                             <span>{t('plan.add')}</span>
                         </button>

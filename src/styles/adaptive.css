@@ -105,6 +105,24 @@
         border-color: Highlight;
     }
 
+    /* A route tile is a box with an edge; the chosen one is filled, and its
+       drawing goes with it into the system's highlight colours. */
+    .route-tile {
+        border: 1px solid ButtonText;
+    }
+    .route-tile[aria-pressed="true"] {
+        forced-color-adjust: none;
+        color: HighlightText;
+        background: Highlight;
+        border-color: Highlight;
+        box-shadow: none;
+        --illustration-line: HighlightText;
+        --illustration-wash: Highlight;
+        --illustration-shade: Highlight;
+        --illustration-deep: Highlight;
+        --illustration-shine: HighlightText;
+    }
+
     /* Every capsule button has an edge; the one action a view is for, and a
        delete, have a heavier one. */
     .btn-primary,
@@ -197,6 +215,13 @@
     .choice-trigger:not(.choice-trigger-row)[aria-expanded="true"] {
         border-bottom: 2px solid Highlight;
         padding-bottom: calc(0.5rem - 1px);
+    }
+    .dose-figure {
+        border-bottom-color: CanvasText;
+    }
+    .dose-figure:focus-within {
+        border-bottom: 2px solid Highlight;
+        padding-bottom: calc(0.375rem - 1px);
     }
     textarea.input-base:focus {
         outline: 2px solid Highlight;

@@ -32,7 +32,7 @@ import { Regimen, Supply, supplyStatus } from '../utils/regimen';
 import { PlanItem, planStatus, matchesItem } from '../utils/plan';
 import { planItemLabel, supplyLabel, dueLabel, fill, fillNodes } from '../utils/regimenText';
 import PixelSnowwoman from '../components/PixelSnowwoman';
-import PageHeader, { PAGE_COLUMN, headerAction, headerActionAccent } from '../components/PageHeader';
+import PageHeader, { PAGE_COLUMN, headerAction, headerActionAccent, headerButton } from '../components/PageHeader';
 import SavePicture from '../components/SavePicture';
 import { LOCALE_MAP } from '../utils/helpers';
 import type { LevelPicture } from '../utils/levelPicture';
@@ -334,7 +334,7 @@ const Home: React.FC<HomeProps> = ({
                 }
                 onNavigateToShare();
             }}
-            className={`${headerAction} ${muted} tap-target`}
+            className={headerButton}
             title={shareCopy.modalDescription}
         >
             <Share size={16} strokeWidth={1.75} />

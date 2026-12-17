@@ -91,39 +91,77 @@ const DRAWINGS: Partial<Record<DoodleName, React.ReactNode>> = {
             </g>
         </>
     ),
-    // DoseDoodle's capsule, brought down to this size.
+    // A capsule in the syringe's hand: lying the same way, its coloured cap
+    // in the deeper wash with a glint along its top, the clear half with its
+    // underside a shade deeper, the seam where the two meet, and the same
+    // soft shadow under it.
     [Route.oral]: (
-        <g transform="translate(20 20) scale(0.58) rotate(-28) translate(-48.8 -37.4)" strokeWidth={3.2}>
-            <path
-                className={WASH}
-                stroke="none"
-                d="M34.6 27.2 C 29 26.6, 23.6 30.6, 23 37.6 C 22.6 43.4, 27 47, 34 46.6 C 39 46.4, 43.6 46.8, 46 46.4 C 46.8 40, 45.6 33.4, 46.2 27.6 C 42 27.4, 38.4 27.6, 34.6 27.2 Z"
-            />
-            <Line d="M34 25.6 C 47 24.4, 62 26, 65 25.2 C 73.4 24.4, 78.8 30.6, 78 37.6 C 77.2 45, 71.6 50, 64.6 49.2 C 52.6 50.4, 40.4 48.8, 32.8 49.6 C 24.6 50.2, 19.4 44.4, 19.8 37.2 C 20.2 30, 26 25.4, 35.2 25.5" />
-            <Line d="M47 25.6 C 45.8 31.4, 48.2 43, 46.6 49.4" />
-            <Line d="M56 31.4 C 60 30.6, 64 31, 67.4 30.4" w={2.4} />
-        </g>
-    ),
-    // A scored tablet, beginning to dissolve: a crumb has come away from its
-    // edge. (Lines radiating off it read as a shine, not as melting.)
-    [Route.sublingual]: (
         <>
             <path
+                className={SHADE}
+                stroke="none"
+                d="M10.6 33.4 C 15 32.6, 25.4 32.8, 29.8 33.6 C 25 34.5, 14.8 34.4, 10.6 33.4 Z"
+            />
+            <g transform="translate(20 18.6) rotate(-34)">
+                <path
+                    className={WASH}
+                    stroke="none"
+                    d="M0.3 -5 C 2.4 -4.9, 4.4 -5.1, 6.5 -5 C 9.3 -5, 11.5 -2.8, 11.5 0 C 11.5 2.8, 9.3 5, 6.5 5 C 4.4 4.9, 2.4 5.1, 0.3 5 C 1.2 2.5, 1.2 -2.5, 0.3 -5 Z"
+                />
+                <path
+                    className={SHADE}
+                    stroke="none"
+                    d="M1.1 2 C 4.2 2.4, 7.8 2.2, 11 1.9 C 10.3 3.8, 8.6 5, 6.5 5 C 4.4 4.9, 2.4 5.1, 0.3 5 C 0.7 4.1, 1 3.1, 1.1 2 Z"
+                />
+                <path
+                    className={DEEP}
+                    stroke="none"
+                    d="M0.3 -5 C -2.2 -5.2, -4.4 -4.9, -6.5 -5 C -9.3 -5, -11.5 -2.8, -11.5 0 C -11.5 2.8, -9.3 5, -6.5 5 C -4.4 5.1, -2.2 4.9, 0.3 5 C 1.2 2.5, 1.2 -2.5, 0.3 -5 Z"
+                />
+                {/* The capsule, its round ends overshooting where it closes */}
+                <Line d="M-6.1 -5.1 C -1.8 -5.3, 2.6 -4.8, 6.5 -5 C 9.4 -5, 11.6 -2.8, 11.6 0 C 11.6 2.9, 9.3 5.1, 6.5 5 C 2.3 5.2, -2.3 4.8, -6.5 5 C -9.4 5, -11.6 2.8, -11.6 0 C -11.6 -2.9, -9.3 -5.2, -5.7 -5.2" />
+                {/* The seam */}
+                <Line d="M0.3 -5 C 1.2 -2.5, 1.2 2.5, 0.3 5" w={1.4} />
+                <path
+                    className="stroke-[var(--illustration-shine)]"
+                    d="M-9.6 -2.1 C -7.8 -2.9, -5.2 -3, -2.6 -2.8"
+                    strokeWidth={1.5}
+                />
+            </g>
+        </>
+    ),
+    // A round tablet seen a little from above, so it has an edge to stand on
+    // and can't be taken for a sign: the top face, the score across it, the
+    // rim in the deeper wash with a glint, and its shadow on the table.
+    [Route.sublingual]: (
+        <g transform="translate(20 15.8) rotate(-8)">
+            <path
+                className={SHADE}
+                stroke="none"
+                d="M-12 6.4 C -12 9.9, -6.4 12.8, 0.6 12.8 C 7.6 12.8, 13.2 9.9, 13.2 6.4 C 13.2 2.9, 7.6 0, 0.6 0 C -6.4 0, -12 2.9, -12 6.4 Z"
+            />
+            <path
+                className={DEEP}
+                stroke="none"
+                d="M-12 0 C -12 3.4, -6.6 6.2, 0 6.2 C 6.6 6.2, 12 3.4, 12 0 L 12 4.2 C 12 7.6, 6.6 10.4, 0 10.4 C -6.6 10.4, -12 7.6, -12 4.2 Z"
+            />
+            <path
                 className={WASH}
                 stroke="none"
-                d="M20.2 12.6 C 26 12.4, 30.4 16.6, 30.2 22.2 C 30.4 27.8, 26 32, 20.2 31.8 C 14.4 32, 10 27.8, 10.2 22.2 C 10 16.6, 14.4 12.4, 20.2 12.6 Z"
+                d="M-12 0 C -12 -3.4, -6.6 -6.2, 0 -6.2 C 6.6 -6.2, 12 -3.4, 12 0 C 12 3.4, 6.6 6.2, 0 6.2 C -6.6 6.2, -12 3.4, -12 0 Z"
             />
-            {/* The tablet */}
-            <Line d="M20.2 12.6 C 26 12.4, 30.4 16.6, 30.2 22.2 C 30.4 27.8, 26 32, 20.2 31.8 C 14.4 32, 10 27.8, 10.2 22.2 C 10 16.6, 14.4 12.4, 20.6 12.7" />
-            {/* Score line */}
-            <Line d="M11.4 22.4 C 16 21.8, 25 22.4, 29 21.9" w={1.6} />
-            {/* Crumbs come away */}
-            <Line
-                d="M32.6 10.2 C 33.4 9.6, 34.4 9.8, 34.6 10.8 C 34.6 11.6, 33.6 12.2, 32.8 11.6 C 32.4 11.2, 32.3 10.6, 32.8 10.1"
-                w={1.4}
+            {/* The top face */}
+            <Line d="M-12 0.2 C -12.1 -3.4, -6.6 -6.3, 0 -6.2 C 6.7 -6.3, 12.1 -3.4, 12 0 C 12.1 3.4, 6.6 6.3, 0 6.2 C -6.6 6.3, -12.1 3.4, -12 -0.4" />
+            {/* The rim */}
+            <Line d="M-12 0 C -11.9 1.4, -12.1 2.8, -12 4.2 C -12.1 7.7, -6.6 10.5, 0 10.4 C 6.6 10.5, 12.1 7.6, 12 4.2 C 11.9 2.8, 12.1 1.4, 12 0" />
+            {/* The score, from the far edge to the near one */}
+            <Line d="M-2 -5.9 C -1 -2, 0.3 2, 1.6 6" w={1.4} />
+            <path
+                className="stroke-[var(--illustration-shine)]"
+                d="M-9.8 5.4 C -8 6.9, -5.8 7.8, -3.4 8.2"
+                strokeWidth={1.4}
             />
-            <Line d="M34.9 15.8 L 35 16" w={2.2} />
-        </>
+        </g>
     ),
     // A tube, squeezed: crimped end up to the right, a bead of gel at the nozzle.
     [Route.gel]: (
@@ -397,6 +435,9 @@ const DRAWINGS: Partial<Record<DoodleName, React.ReactNode>> = {
 
 /** Each page's own drawing, for the sidebar. A page
  *  without one (Admin) keeps its line icon. */
+/** Whether there is a drawing by this name: testosterone's nasal gel and pellet have none yet. */
+export const hasDoodle = (name: DoodleName): boolean => name in DRAWINGS;
+
 export const NAV_DOODLES: Record<string, DoodleName> = {
     home: 'house',
     history: 'notebook',

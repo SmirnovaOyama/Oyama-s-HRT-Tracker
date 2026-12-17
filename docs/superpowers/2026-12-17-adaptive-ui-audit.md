@@ -43,11 +43,13 @@ purpose, or needs a design call. Listed in the order they matter to readers.
    each heading holds one row, so a phone shows five doses. Grouping by week
    or month, and saying the gap since the dose before ("7 days after the
    last"), would show adherence at a glance.
-3. **The dose form's warning shouts.** "Do NOT use if…" in the caution colour
-   breaks the system's own tone rules (sentence case, nothing performs). The
-   same facts read calmer as a sentence under the compound.
-4. **The dose form has two Cancels** (header and foot) and an unlabelled `+`
-   under the compound.
+3. **The dose form's warning shouts.** Partly done with the dose form
+   redesign (design/system/README.md "The dose form"): it is now a line in
+   the text colour beside the alert mark, not a paragraph in the caution
+   colour. The words themselves still say "Do NOT" in every pack; a calmer
+   sentence is a wording change for each language.
+4. **The dose form has two Cancels** (header and foot). The unlabelled `+`
+   is gone: the way to keep a quick dose now says so in words.
 5. **Wide Overview.** On a 1440px window the level scale runs 1300px and the
    heatmap sits alone at the top right of an empty column.
 6. **The chart and the heatmap carry hex copies of the tokens**

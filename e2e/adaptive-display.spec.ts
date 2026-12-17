@@ -3,7 +3,7 @@ import { baseStorage, gotoApp, seedStorage } from './helpers';
 
 // The app answers the reader's own display settings (src/styles/adaptive.css,
 // design/system/README.md "Adapts to the reader"). These pin the parts that
-// went missing before: in a contrast theme the switch, the chosen chip and the
+// went missing before: in a contrast theme the switch, the chosen route and the
 // capsule buttons were said only with fills and shadows, which the browser
 // drops; with more contrast asked for, nothing changed at all.
 
@@ -24,15 +24,17 @@ const openDoseForm = async (page: Page) => {
     await expect(page.getByRole('switch').first()).toBeVisible();
 };
 
-test('a contrast theme still shows the chosen chip, the switch and button edges', async ({ page, context }) => {
+test('a contrast theme still shows the chosen route, the switch and button edges', async ({ page, context }) => {
     await seedStorage(context, baseStorage());
     await page.emulateMedia({ forcedColors: 'active' });
     await gotoApp(page);
     await openDoseForm(page);
 
     const highlight = await systemColor(page, 'Highlight');
-    const chosen = page.locator('.chip-on').first();
-    await expect(chosen).toHaveCSS('background-color', highlight);
+    const routes = page.getByRole('group', { name: 'Route' });
+    await expect(routes.getByRole('button', { pressed: true })).toHaveCSS('background-color', highlight);
+    // The others lose their muted fill, so each keeps an edge to be seen by.
+    await expect(routes.getByRole('button', { pressed: false }).first()).toHaveCSS('border-top-style', 'solid');
 
     const track = page.getByRole('switch').first();
     expect(await track.evaluate(el => getComputedStyle(el).boxShadow)).not.toBe('none');

@@ -165,6 +165,8 @@ export const TR = {
     'label.t': 'Testosteron',
     'dose.equivalent_e2': '{mg} mg östradiol eşdeğeri',
     'dose.equivalent_t': '{mg} mg testosteron eşdeğeri',
+    'dose.last_time': 'Son doz {ago}',
+    'dose.same_again': 'Aynı dozu kullan',
     'label.total_t': 'Toplam T',
 
     'mode.transfem': 'Feminizan HRT',
@@ -1191,7 +1193,6 @@ export const TR = {
     'avatar.crop_failed': 'Görsel kırpılamadı',
     'avatar.upload_failed': 'Avatar yüklenemedi',
     'nav.admin': 'Yönetim',
-    'patch.rate_placeholder': 'örn. 50, 100',
     'unit.min_short': 'dk',
     'session.unknown_browser': 'Bilinmeyen tarayıcı',
     'session.unknown_device': 'Bilinmeyen cihaz',
