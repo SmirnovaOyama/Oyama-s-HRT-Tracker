@@ -537,6 +537,7 @@ Doll 2022 另报告 0-8 h 的 AUC 为口服的 1.8 倍（总浓度）；按 issu
   - 逐点按药物分组累加药量：CPA 一组，睾酮各形式一组，其余（雌二醇各形式）一组；分别换算为 E2 pg/mL、CPA ng/mL、总睾酮 ng/dL（§0）。
   - **AUC**：对 E2 浓度梯形法累计（§7）。
   - 传入 `{ swallowedE2: true }` 时，另把每个 E2 事件中被吞下的部分（口服全部，舌下的慢支）单独累加为 `concPGmL_E2_swallowed`，供 §18 的 SHBG 子模型使用；不传时不计算也不返回，其余输出不受影响。
+  - 可选开关（`dynamicShbg`、`hpg`、`bicalutamide`、`antiandrogen`、`swallowedE2`）取值为 `false`、`null`、`0` 或空字符串时视为关闭；睾酮基线（`testosteroneBaselineNgDl` 及其别名，§20）只接受非负数字或表示数字的字符串，`null`、空字符串与布尔值按未提供处理（此前开关只看键名，`false` 也会打开；`null` 与空字符串被读成基线 0）。
 
 ---
 

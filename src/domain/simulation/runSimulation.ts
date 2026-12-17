@@ -66,7 +66,10 @@ export function runSimulation(
                 key === 'ttbaseline' ||
                 key === 'ttbaselinengdl'
             ) {
-                const n = typeof v === 'number' ? v : Number(v);
+                // Only a number, or a string spelling one. Number() alone reads
+                // null, '', false and [] as 0, which is a baseline of zero, not
+                // "no baseline": it switched the endogenous curves on.
+                const n = typeof v === 'number' ? v : typeof v === 'string' && v.trim() !== '' ? Number(v) : NaN;
                 if (Number.isFinite(n) && n >= 0) return n;
             }
         }
@@ -92,6 +95,8 @@ export function runSimulation(
     const dynamicShbgRequested = (() => {
         if (!options) return false;
         for (const [k, v] of Object.entries(options)) {
+            // A switch set to false (or null, 0, '') is off, whatever its name.
+            if (!v) continue;
             const key = k.toLowerCase();
             if (key.includes('shbg') && (key.includes('dynamic') || v === 'dynamic' || v === true)) {
                 // Only treat as "dynamic" when explicitly requested, not plain swallowedE2.
@@ -307,7 +312,8 @@ export function runSimulation(
     // testosterone is reported only when a baseline was supplied.
     const hpgRequested = (() => {
         if (!options) return false;
-        for (const [k] of Object.entries(options)) {
+        for (const [k, v] of Object.entries(options)) {
+            if (!v) continue;
             const key = k.toLowerCase();
             if (key.includes('hpg') || key.includes('endogenous')) return true;
             if (key === 'rhp' || key === 'rhpG'.toLowerCase()) return true;
