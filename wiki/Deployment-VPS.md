@@ -40,7 +40,7 @@ After cloning, run the read-only checker before installing anything:
 
 ```bash
 cd /opt/hrt-tracker
-./Dependency-Detection.sh --vps
+./scripts/Dependency-Detection.sh --vps
 ```
 
 It checks the app version in `package.json` (1.5.2 or newer), the release tag,

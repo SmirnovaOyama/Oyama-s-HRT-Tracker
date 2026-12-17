@@ -5,6 +5,9 @@
 # repository. It reports what the selected deployment path still needs.
 set -eu
 
+# Checks files relative to the repository root, one level above scripts/.
+cd "$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
+
 MODE=vps
 JSON=0
 FAILS=0
@@ -18,7 +21,7 @@ CONTAINER_NAME=hrt-tracker
 
 usage() {
     cat <<'EOF'
-Usage: ./Dependency-Detection.sh [--vps | --docker | --all] [--port N] [--json]
+Usage: ./scripts/Dependency-Detection.sh [--vps | --docker | --all] [--port N] [--json]
 
 Modes:
   --vps       Check a native Node + systemd deployment (default)

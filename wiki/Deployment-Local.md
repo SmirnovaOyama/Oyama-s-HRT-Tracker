@@ -109,7 +109,7 @@ npm run test:e2e:install   # once per machine, or after a Playwright upgrade
 npm run test:e2e
 ```
 
-`playwright.config.ts` starts its own Worker on `:8787` and Vite on `:3000`,
+`e2e/playwright.config.ts` starts its own Worker on `:8787` and Vite on `:3000`,
 with a temporary D1/R2 directory and a random `JWT_SECRET` for each run. It
 reuses an existing server only outside CI, so stop your own `:8787` and `:3000`
 processes first if the ports are taken. Set `E2E_API_PORT=8788` to move the
@@ -150,7 +150,7 @@ The repository runs:
 - `.github/workflows/release.yml` — release packaging.
 
 Run the same commands locally before opening a pull request; the
-[contributing guide](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/blob/main/CONTRIBUTING.md)
+[contributing guide](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/blob/main/.github/CONTRIBUTING.md)
 lists them in one place.
 
 ## Troubleshooting

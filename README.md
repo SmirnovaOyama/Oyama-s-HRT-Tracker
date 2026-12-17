@@ -8,7 +8,7 @@
 <p align="center">
   <b>English</b>
   &nbsp;&nbsp;&nbsp;
-  <a href="./README.zh-CN.md">简体中文</a>
+  <a href="./docs/README.zh-CN.md">简体中文</a>
 </p>
 
 <p align="center">
@@ -71,7 +71,7 @@ Why we ask: running the public instance, the domain, and the AI calls used durin
 - Monero: `86fnX9pg9VqD5SjJNDjbxKemf5wEvHz7mDojKztJyov8PVKCGVeC7QKijLQrb9QT7KabaXhXFn3HoPbDvWAk6dYrUBgB9p5`
 - Bitcoin: `bc1qdgfj0rm0tguna4nk36lxmeq45h59hscusrthk2`
 
-See [DONATE.md](./DONATE.md) for how donations are split (40% project, 30% @fantuanmtf, 30% @SmirnovaOyama).
+See [DONATE.md](./docs/DONATE.md) for how donations are split (40% project, 30% @fantuanmtf, 30% @SmirnovaOyama).
 
 # Features
 
@@ -79,7 +79,7 @@ See [DONATE.md](./DONATE.md) for how donations are split (40% project, 30% @fant
 
 - **Private by default**: your records stay in your browser unless you turn on cloud backup or make a share link, and both are end-to-end encrypted.
 - **Open source**: every line is public under the MIT License, so anyone can check how the estimates are made.
-- **Free**: no subscriptions, no paid features, no ads. Donations are optional and never unlock anything; see [DONATE.md](./DONATE.md).
+- **Free**: no subscriptions, no paid features, no ads. Donations are optional and never unlock anything; see [DONATE.md](./docs/DONATE.md).
 - **Speaks your language**: Simplified Chinese, Traditional Chinese, Cantonese, English, Japanese, Korean, Turkish, Russian and Ukrainian.
 
 ## Hormone levels
@@ -115,7 +115,7 @@ See [DONATE.md](./DONATE.md) for how donations are split (40% project, 30% @fant
 
 The estradiol pharmacokinetic model is based on `PKcore.swift` and `PKparameter.swift` by **@LaoZhong-Mihari**, from the **[HRT-Recorder-PKcomponent-Test](https://github.com/LaoZhong-Mihari/HRT-Recorder-PKcomponent-Test)** repository. Its three-compartment structure, two-part injection depot kinetics and sublingual absorption tiers come from there.
 
-This project has since adjusted and extended the model: it adds testosterone (injection esters, gel and patch) for the masculinizing mode, cyproterone acetate on its own curve, and estradiol undecylate injections; it revises the gel and sublingual handling; and it can calibrate the estradiol curve against your lab results. See [Algorithm Explanation.md](./Algorithm%20Explanation.md) for the details.
+This project has since adjusted and extended the model: it adds testosterone (injection esters, gel and patch) for the masculinizing mode, cyproterone acetate on its own curve, and estradiol undecylate injections; it revises the gel and sublingual handling; and it can calibrate the estradiol curve against your lab results. See [Algorithm Explanation.md](./docs/Algorithm%20Explanation.md) for the details.
 
 # Command-line tools
 
@@ -145,15 +145,15 @@ install Docker itself.
 ```bash
 git clone https://github.com/xunxunProjects/Oyama-s-HRT-Tracker.git
 cd Oyama-s-HRT-Tracker
-./Dependency-Detection.sh --docker   # read-only preflight
-./docker-install.sh                  # asks: loopback, public domain, or LAN
+./scripts/Dependency-Detection.sh --docker   # read-only preflight
+./scripts/docker-install.sh                  # asks: loopback, public domain, or LAN
 ```
 
-`Dependency-Detection.sh --docker` checks the app version and release tag,
+`scripts/Dependency-Detection.sh --docker` checks the app version and release tag,
 Docker, Compose, the daemon, `.env`, `./data`, and the port; the Docker path does
 not need Node.js on the host. An app version older than 1.5.2 fails the check,
 and a checkout that is not a release tag gets a warning.
-`docker-install.sh` creates `.env` with a generated `JWT_SECRET` (mode 600),
+`scripts/docker-install.sh` creates `.env` with a generated `JWT_SECRET` (mode 600),
 prepares `./data` for uid 1000, starts the Compose stack, and waits for
 `/api/transparency`. It never prints the secret. For a public domain it keeps
 the app on loopback and prints a Caddy, nginx, Cloudflare, or Tailscale
@@ -164,7 +164,7 @@ the plan, `--yes --mode loopback` for an unattended loopback install, or
 If you prefer the manual path:
 
 ```bash
-cp .env.docker.example .env
+cp docker/env.example .env
 # Replace JWT_SECRET in .env with the output of:
 openssl rand -base64 48
 mkdir -p ./data
@@ -175,7 +175,7 @@ docker compose up -d --build
 Then open <http://localhost:8787>. The port is published on `127.0.0.1` only,
 so the app is not reachable from the LAN by default. Keep it that way unless a
 reverse proxy sits in front, or deliberately set `HRT_BIND_HOST=0.0.0.0` in
-`.env` (or use `./docker-install.sh --mode lan`). LAN mode has no TLS; never
+`.env` (or use `./scripts/docker-install.sh --mode lan`). LAN mode has no TLS; never
 expose it directly to the internet.
 
 The first build takes a few minutes. To update later, pull the new code and
@@ -190,7 +190,7 @@ docker compose up -d --build
 
 To open the app over plain http from another device (for example
 `http://192.168.1.5:8787`), set `HRT_BIND_HOST=0.0.0.0` in `.env` or run
-`./docker-install.sh --mode lan --port 18787`, or put the container behind a
+`./scripts/docker-install.sh --mode lan --port 18787`, or put the container behind a
 reverse proxy first. Backups, exports and share links stay end-to-end encrypted
 over plain http too. Browsers do hold back a few features until the page is
 served over https (or opened as `localhost`): installing it as an app, offline
@@ -250,7 +250,7 @@ can set either forwarding header itself. Set `cf` only when Cloudflare is
 actually in front and its edge overwrites `CF-Connecting-IP`; set
 `x-forwarded-for` only when exactly one trusted reverse proxy in front appends
 the client address. With `none`, each endpoint gets one shared limit instead
-of one per address. `docker-install.sh` sets these values for its modes; if
+of one per address. `scripts/docker-install.sh` sets these values for its modes; if
 you configure a proxy by hand, make it overwrite the matching header rather
 than passing the client's value through.
 
@@ -350,13 +350,13 @@ If you deploy this app publicly, please:
 
 # Contributing
 
-Contributions are welcome, and you do not need to be a programmer to help. See [CONTRIBUTING.md](./CONTRIBUTING.md) for running the app locally, a map of the code, adding a translation and making a release, and please follow the [Code of Conduct](./.github/CODE_OF_CONDUCT.md). To report a security problem, see [SECURITY.md](./.github/SECURITY.md).
+Contributions are welcome, and you do not need to be a programmer to help. See [CONTRIBUTING.md](./.github/CONTRIBUTING.md) for running the app locally, a map of the code, adding a translation and making a release, and please follow the [Code of Conduct](./.github/CODE_OF_CONDUCT.md). To report a security problem, see [SECURITY.md](./.github/SECURITY.md).
 
 # For AI contributors
 
 If you are an AI agent working in this repository, read [docs/AI-GUIDE.md](./docs/AI-GUIDE.md) before changing code. It maps the repository structure and modules, the data and trust boundaries, the checks CI runs, and the rules for changing the model, database, API, and deployment scripts.
 
-The guide is in English so different agents and tools can share one canonical reference. This README and [CONTRIBUTING.md](./CONTRIBUTING.md) stay bilingual for people.
+The guide is in English so different agents and tools can share one canonical reference. This README and [CONTRIBUTING.md](./.github/CONTRIBUTING.md) stay bilingual for people.
 
 # Maintainers
 

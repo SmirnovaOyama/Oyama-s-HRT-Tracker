@@ -172,6 +172,6 @@ If you run your own copy:
 
   及时跟进新版本；本仓库由 Dependabot 与 CodeQL 持续检查，修复会随新版本发布。
 
-The history of past security changes is in [CHANGELOG.md](../CHANGELOG.md).
+The history of past security changes is in [CHANGELOG.md](../docs/CHANGELOG.md).
 
-以往的安全改进记录见 [CHANGELOG.md](../CHANGELOG.md)。
+以往的安全改进记录见 [CHANGELOG.md](../docs/CHANGELOG.md)。
