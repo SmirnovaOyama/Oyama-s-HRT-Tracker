@@ -136,6 +136,11 @@ next publish would overwrite it. The same rule applies to the Tools wiki.
   not evidence. Do not invent output, paths, or commit hashes.
 - If you used a subagent or a tool, verify its claims against the repository
   before reporting success.
+- Do not credit the AI tool in commits or pull requests. No `Co-Authored-By:`
+  trailer naming an assistant, and no "Generated with Claude Code", Codex,
+  Cursor, Copilot, Base44, or similar footer or badge in a commit message or a
+  pull-request description. The person who opens the pull request is its
+  author and answers for it.
 
 ## Pull-request checklist
 
@@ -143,6 +148,8 @@ next publish would overwrite it. The same rule applies to the Tools wiki.
 - [ ] Tests were added or updated, and the failing-first step was observed.
 - [ ] The checks above pass; the commands and results are in the description.
 - [ ] No secrets, data, build outputs, or local artifacts are in the diff.
+- [ ] No AI co-author trailer or "Generated with …" line in the commits or the
+      description.
 - [ ] `docs/CHANGELOG.md` and the `wiki/` source are updated when needed.
 - [ ] Security-sensitive changes have a maintainer review.
 - [ ] CI is green; required checks were not bypassed.
