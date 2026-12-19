@@ -189,6 +189,12 @@ export const EN_BASE = {
     'picture.part_doses': 'Doses',
     'picture.part_ahead': 'Forecast after now',
     'picture.part_footer': 'App name and address',
+    'picture.notice_title': 'Before you share',
+    'picture.notice_found': 'Pictures saved here get throttled on Douyin. The worse cases are deleted outright.',
+    'picture.notice_angry':
+        'It is a curve of hormone levels. No nudity. Nothing illegal. No one harmed. The platform deletes it anyway and never tells you why. There is only one reason. It has to do with trans people. This is what a “clean and righteous” internet means. It wipes away the traces that a whole group of people ever existed.',
+    'picture.notice_rage': 'A punishment nobody earned. We are beyond angry.',
+    'picture.notice_you': 'It was never your fault. The ones deleting it should be ashamed.',
     'chart.cal_factor': 'Calibration ×{n}',
     'chart.range_7d': '7d',
     'chart.range_30d': '30d',

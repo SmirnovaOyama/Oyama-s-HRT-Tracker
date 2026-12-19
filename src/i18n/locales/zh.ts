@@ -181,6 +181,12 @@ export const ZH = {
     'picture.part_doses': '用药记录',
     'picture.part_ahead': '此刻之后的预测',
     'picture.part_footer': '应用名称和网址',
+    'picture.notice_title': '写在分享之前',
+    'picture.notice_found': '这里保存的图片发到抖音会被限流。严重的直接删除。',
+    'picture.notice_angry':
+        '一张血药浓度曲线。没有裸露。没有违法。没有伤害任何人。平台照删不误，也从不告诉你理由。原因只有一个，它和跨性别者有关。这就是所谓的“清朗”。它清掉的是一群人存在过的痕迹。',
+    'picture.notice_rage': '无妄之灾。我们出离愤怒。',
+    'picture.notice_you': '错的从来不是你。该心虚的是删帖的人。',
     'chart.cal_factor': '校准倍率 ×{n}',
     'chart.range_7d': '7天',
     'chart.range_30d': '30天',

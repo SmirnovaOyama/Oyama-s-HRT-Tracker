@@ -177,6 +177,12 @@ export const ZH_TW = {
     'picture.part_doses': '用藥記錄',
     'picture.part_ahead': '此刻之後的預測',
     'picture.part_footer': '應用程式名稱和網址',
+    'picture.notice_title': '寫在分享之前',
+    'picture.notice_found': '這裡儲存的圖片發到抖音會被限流。嚴重的直接刪除。',
+    'picture.notice_angry':
+        '一張血藥濃度曲線。沒有裸露。沒有違法。沒有傷害任何人。平台照刪不誤，也從不告訴你理由。原因只有一個，它和跨性別者有關。這就是所謂的「清朗」。它清掉的是一群人存在過的痕跡。',
+    'picture.notice_rage': '無妄之災。我們出離憤怒。',
+    'picture.notice_you': '錯的從來不是你。該心虛的是刪帖的人。',
     'chart.cal_factor': '校準倍率 ×{n}',
     'chart.range_7d': '7天',
     'chart.range_30d': '30天',

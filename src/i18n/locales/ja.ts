@@ -188,6 +188,13 @@ export const JA = {
     'picture.part_doses': '投与',
     'picture.part_ahead': '現在以降の予測',
     'picture.part_footer': 'アプリ名とアドレス',
+    'picture.notice_title': 'シェアする前に',
+    'picture.notice_found':
+        'ここで保存した画像は抖音（Douyin）で表示を制限されます。ひどい場合はそのまま削除されます。',
+    'picture.notice_angry':
+        'ただのホルモン濃度のグラフです。露出もありません。違法でもありません。誰も傷つけていません。それでもプラットフォームは削除し、理由も告げません。理由はひとつだけ。トランスジェンダーに関わるからです。これがいわゆる「清朗」です。消されているのは、ある人々が存在した痕跡そのものです。',
+    'picture.notice_rage': 'いわれのない仕打ちです。私たちは怒りを抑えられません。',
+    'picture.notice_you': 'あなたは何も悪くありません。恥じるべきは削除する側です。',
     'chart.range_7d': '7日',
     'chart.range_30d': '30日',
     'chart.range_all': '全期間',
