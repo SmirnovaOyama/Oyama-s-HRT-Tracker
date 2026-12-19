@@ -95,6 +95,9 @@ interface DoseFormProps {
     /** Asked under the time, as the journal asks what hangs on when a dose
      *  was taken there: History's batch add. */
     afterTime?: React.ReactNode;
+    /** A new dose that starts already chosen: a medicine page's Log, with
+     *  the route and the amount it showed. */
+    prefill?: Pick<DoseTemplate, 'route' | 'ester' | 'doseMG' | 'extras'> | null;
 }
 
 // A stored dose as it is put back into a field: "12.5", not "12.500". Still
@@ -142,6 +145,7 @@ const DoseForm: React.FC<DoseFormProps> = ({
     onDeleteQuickDose,
     events = [],
     afterTime,
+    prefill = null,
 }) => {
     const { t, lang } = useTranslation();
     const { showDialog } = useDialog();
@@ -382,7 +386,8 @@ const DoseForm: React.FC<DoseFormProps> = ({
                         : best,
                 null,
             );
-            if (last) fillFrom(last, false);
+            if (prefill) fillFrom(prefill, prefill.doseMG > 0 || !!prefill.extras.releaseRateUGPerDay);
+            else if (last) fillFrom(last, false);
         }
 
         // Use timeout to allow state to settle

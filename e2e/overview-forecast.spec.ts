@@ -149,7 +149,8 @@ test('editing only the patch release rate updates the forecast without a reload'
     await page.getByRole('button', { name: /100/ }).click();
     await page.getByRole('spinbutton', { name: /Rate/ }).fill('200');
     await page.getByRole('button', { name: 'Save', exact: true }).click();
-    await page.getByRole('button', { name: /Back$/ }).click();
+    // The plan is a tab of its own: back to the Journal, where the chart is.
+    await page.getByRole('button', { name: 'Journal', exact: true }).click();
     await page.getByRole('tab', { name: 'All', exact: true }).click();
     expect(Math.abs((await forecastAt(page, 82, 120)) - 2 * before)).toBeLessThan(1.5);
 });

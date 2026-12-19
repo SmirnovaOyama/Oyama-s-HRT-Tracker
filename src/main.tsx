@@ -1,6 +1,8 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import './index.css';
+// Oyama Journal's page styles: molecules, dials, timelines, chips, the intro.
+import './styles/app.css';
 import App from './App';
 import { watchForAppUpdates } from './utils/swUpdate';
 import { preventPinchZoom } from './utils/preventPinchZoom';

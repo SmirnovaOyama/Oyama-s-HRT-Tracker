@@ -1,6 +1,5 @@
 import React, { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { PHONE_TAB_ICONS } from './PhoneTabIcons';
-import Doodle, { NAV_DOODLES } from './Doodle';
+import { Icon, type GlyphName } from './icons';
 
 interface NavTab {
     id: string;
@@ -15,8 +14,7 @@ interface NavTab {
  * grey: that is the whole difference. The colour eases over, icon and label
  * as one, since the icon takes its ink from the label's (index.css,
  * .nav-tab); a tab pressed sinks a little under the finger. The icons are
- * the hand-drawn doodles the sidebar shows, in one ink like the label under
- * them.
+ * the sidebar's, outlined at rest and filled for the tab showing.
  *
  * Labels stay on one line: a wrapped one raised its icon above the rest and
  * grew the island past the scroller's bottom padding. Below 340px they drop to
@@ -31,8 +29,11 @@ interface NavTab {
  * being shown, so the bar knows when that happens.
  *
  * It also stays out of the way for as long as something on the page holds it
- * there (useNavHeldAway): a form a dose or a result is written in, whose Save
- * would otherwise sit under the bar.
+ * there (useNavHeldAway): a dose or a lab being logged, whose Save would
+ * otherwise sit under the bar, and the plan's wizard with its own buttons.
+ *
+ * Each tab is its icon in outline, filled in the accent for the tab showing,
+ * as the sidebar draws them.
  */
 const BottomNav: React.FC<{
     tabs: NavTab[];
@@ -74,9 +75,8 @@ const BottomNav: React.FC<{
         >
             <div className="flex items-stretch p-1.5 gap-0.5">
                 {tabs.map(({ id, icon, label }) => {
-                    // The sidebar's doodle where there is one; the line set otherwise.
-                    const doodle = NAV_DOODLES[id];
-                    const TabIcon = PHONE_TAB_ICONS[id] ?? icon;
+                    const glyph = TAB_GLYPHS[id];
+                    const TabIcon = icon;
                     const isActive = activeTab === id;
                     return (
                         <button
@@ -86,10 +86,10 @@ const BottomNav: React.FC<{
                             className={`nav-tab flex-1 flex flex-col items-center justify-center gap-0.5 py-1 rounded-[var(--radius-lg)] ${isActive ? 'text-[var(--accent-ink)]' : 'text-[var(--text-muted)]'}`}
                         >
                             <span className="nav-ico grid h-[30px] w-[52px] place-items-center">
-                                {doodle ? (
-                                    <Doodle name={doodle} size={1.875} className="-my-1" />
+                                {glyph ? (
+                                    <Icon name={glyph} size={24} weight={isActive ? 'fill' : 'regular'} />
                                 ) : (
-                                    <TabIcon size={22} />
+                                    <TabIcon size={24} />
                                 )}
                             </span>
                             <span className="whitespace-nowrap text-xs leading-4 font-medium">{label}</span>
@@ -99,6 +99,18 @@ const BottomNav: React.FC<{
             </div>
         </nav>
     );
+};
+
+/** Each tab's icon, outline at rest and filled while its tab is showing. */
+export const TAB_GLYPHS: Record<string, GlyphName> = {
+    home: 'search',
+    history: 'log',
+    lab: 'labs',
+    plan: 'heart',
+    settings: 'gear',
+    account: 'account',
+    admin: 'shield',
+    'settings-community': 'users',
 };
 
 // How many things on the page are holding the bar away just now.
@@ -116,18 +128,17 @@ const setHolds = (by: number) => {
 };
 
 /**
- * Keeps the phone's bottom bar out of the way while `held` (by default, for as
- * long as the component calling it is on the page), wherever the page is
- * scrolled: for a form that needs the whole screen and is closed by its own
- * buttons. A form that stays mounted folded away passes whether it's open.
- * The bar comes back the moment the last one holding it is gone.
+ * Keeps the phone's bottom bar out of the way while `active`, wherever the
+ * page is scrolled: for a task that needs the whole screen and is closed by
+ * its own buttons (a form being filled in, the plan's wizard). The bar comes
+ * back the moment the last one holding it lets go.
  */
-export function useNavHeldAway(held = true) {
+export function useNavHeldAway(active = true) {
     useEffect(() => {
-        if (!held) return;
+        if (!active) return;
         setHolds(1);
         return () => setHolds(-1);
-    }, [held]);
+    }, [active]);
 }
 
 /** How far the page must move one way before the bar follows, so a finger

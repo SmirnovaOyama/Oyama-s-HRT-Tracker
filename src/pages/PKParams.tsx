@@ -185,9 +185,7 @@ const PKParamsPage: React.FC<PKParamsPageProps> = ({ pkParams, onSave, onReset, 
                 onBack={handleBack}
                 title={t('pk.title')}
                 actions={
-                    pkParams && (
-                        <span className="mr-2 text-xs font-medium text-[var(--warning)]">{t('pk.customized')}</span>
-                    )
+                    pkParams && <span className="text-xs font-medium text-[var(--warning)]">{t('pk.customized')}</span>
                 }
             />
 

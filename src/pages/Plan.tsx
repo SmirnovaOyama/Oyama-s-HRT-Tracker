@@ -1,7 +1,12 @@
 import React, { useState } from 'react';
 import { Calendar, ChevronDown, Download, Plus } from '../components/icons';
 import { ExtraKey, GEL_SITE_ORDER, Route, SL_TIER_ORDER, SublingualTierParams } from '../domain';
-import PageHeader, { PAGE_COLUMN, headerAction, headerActionAccent } from '../components/PageHeader';
+import PageHeader, {
+    PAGE_COLUMN,
+    headerAction,
+    headerActionAccent,
+    headerButtonAccent,
+} from '../components/PageHeader';
 import CustomSelect from '../components/CustomSelect';
 import ChipChoice from '../components/ChipChoice';
 import Doodle from '../components/Doodle';
@@ -128,7 +133,8 @@ const AmountFields: React.FC<{
 };
 
 interface PlanProps {
-    onBack: () => void;
+    /** None as a tab of its own, as Oyama Journal's Saved is. */
+    onBack?: () => void;
     plan: PlanItem[];
     onSave: (item: PlanItem) => void;
     onDelete: (id: string) => void;
@@ -187,7 +193,7 @@ const Plan: React.FC<PlanProps> = ({ onBack, plan, onSave, onDelete, events }) =
     };
 
     // Backing out of the questions this page opened with goes back where they came from.
-    const cancelAdding = () => (cameInEmpty ? onBack() : setAdding(false));
+    const cancelAdding = () => (cameInEmpty && onBack ? onBack() : setAdding(false));
 
     // Adding is this page's content while it runs: the questions, under a
     // title whose back arrow backs out of them.
@@ -215,7 +221,7 @@ const Plan: React.FC<PlanProps> = ({ onBack, plan, onSave, onDelete, events }) =
                 title={t('plan.title')}
                 actions={
                     canAdd && (
-                        <button type="button" onClick={() => setAdding(true)} className={`${headerActionAccent}`}>
+                        <button type="button" onClick={() => setAdding(true)} className={`${headerButtonAccent}`}>
                             <Plus size={15} />
                             <span>{t('plan.add')}</span>
                         </button>

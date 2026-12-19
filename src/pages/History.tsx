@@ -1,6 +1,11 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AddCancelLabel } from '../components/StableLabel';
-import PageHeader, { PAGE_COLUMN, headerAction } from '../components/PageHeader';
+import PageHeader, {
+    PAGE_COLUMN,
+    headerButton,
+    headerButtonAccent,
+    headerButtonDanger,
+} from '../components/PageHeader';
 import { Trash, Select, Repeat, ChevronDown } from '../components/icons';
 import Tick from '../components/Tick';
 import Switch from '../components/Switch';
@@ -19,6 +24,8 @@ import { DoseDayGroup } from '../hooks/useAppData';
 import { inertWhen } from '../utils/inert';
 import { useUpdateHeld } from '../utils/swUpdate';
 import { useNavHeldAway } from '../components/BottomNav';
+import PixelSnowwoman from '../components/PixelSnowwoman';
+import { useChristmas } from '../lib/season';
 
 const MAX_BATCH_COUNT = 365;
 
@@ -28,14 +35,13 @@ const hoursNow = () => Date.now() / 3600000;
 
 const muted = 'text-[var(--text-muted)]';
 const on = 'text-[var(--text)]';
-const headerBtn = headerAction;
 
 // On a phone, Select and Select all are only their icon, and Delete only its
 // word. Spelled out in full they cut an English title to "Dose Hist…", and in
 // select mode to "D…" with the count wrapping under it, which grew the header
 // past the 5rem the day labels are pinned at. The rest comes back once there
 // is room, and an icon-only button keeps its words as its aria-label.
-const iconOnNarrow = 'max-sm:w-11 max-sm:justify-center max-sm:px-0';
+const iconOnNarrow = 'max-sm:w-8 max-sm:justify-center max-sm:px-0';
 const labelOnWide = 'max-sm:hidden';
 
 // The add form folds away over --duration-base. The saved row is looked for
@@ -63,6 +69,9 @@ const centerRow = (row: HTMLElement) => {
 const PinnedDayLabel: React.FC<{ children: React.ReactNode }> = ({ children }) => {
     const [marker, setMarker] = useState<HTMLDivElement | null>(null);
     const [held, setHeld] = useState(false);
+    // The header is half a line taller while the Christmas lights hang in it
+    // (PageHeader), so the label pins that much lower.
+    const lights = useChristmas().on;
     useEffect(() => {
         const label = marker?.nextElementSibling;
         if (!marker || !label || typeof IntersectionObserver === 'undefined') return;
@@ -73,13 +82,13 @@ const PinnedDayLabel: React.FC<{ children: React.ReactNode }> = ({ children }) =
         );
         io.observe(marker);
         return () => io.disconnect();
-    }, [marker]);
+    }, [marker, lights]);
     return (
         <>
             <div ref={setMarker} aria-hidden="true" className="h-0" />
             <div
                 data-held={held}
-                className="sticky top-[5rem] z-10 -mx-6 px-6 md:-mx-8 md:px-8 bg-[var(--bg)] pt-2 pb-1 after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-3 after:bg-[linear-gradient(var(--bg),transparent)] after:opacity-0 after:content-[''] data-[held=true]:after:opacity-100"
+                className={`sticky ${lights ? 'top-[5.5rem]' : 'top-[5rem]'} z-10 -mx-6 px-6 md:-mx-8 md:px-8 bg-[var(--bg)] pt-2 pb-1 after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-3 after:bg-[linear-gradient(var(--bg),transparent)] after:opacity-0 after:content-[''] data-[held=true]:after:opacity-100`}
             >
                 {children}
             </div>
@@ -113,6 +122,16 @@ interface HistoryProps {
      *  the Overview's chart) sent someone here to change it. */
     openEditId?: string | null;
     onOpenEditHandled?: () => void;
+    /** The page's title, when it is the Journal rather than the dose list alone. */
+    title?: string;
+    /** Under the title: the Journal's tabs. */
+    belowHeader?: React.ReactNode;
+    /** Above the list: the Journal's "now". */
+    beforeList?: React.ReactNode;
+    /** The list's own heading, once something sits above it. */
+    listHeading?: string;
+    /** What the add form starts on when a medicine's page sent someone here to log it. */
+    addPrefill?: Pick<DoseTemplate, 'route' | 'ester' | 'doseMG' | 'extras'> | null;
 }
 
 const History: React.FC<HistoryProps> = ({
@@ -133,6 +152,11 @@ const History: React.FC<HistoryProps> = ({
     onDeleteQuickDose,
     openEditId,
     onOpenEditHandled,
+    title,
+    belowHeader,
+    beforeList,
+    listHeading,
+    addPrefill = null,
 }) => {
     const { showDialog } = useDialog();
     const [editingId, setEditingId] = useState<string | null>(openEditId ?? null);
@@ -151,6 +175,10 @@ const History: React.FC<HistoryProps> = ({
     // Batch delete: selection mode over the list.
     const [selectMode, setSelectMode] = useState(false);
     const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+
+    // While a dose is being logged or changed, the phone's bottom bar steps
+    // aside: the form ends in Save, and the bar sat right over it.
+    useNavHeldAway(isQuickAddOpen || (editingId !== null && !selectMode));
 
     // Doses later than now fold into one section above the list, closed. A
     // batch add writes up to a year ahead, and newest first, those weeks that
@@ -530,7 +558,9 @@ const History: React.FC<HistoryProps> = ({
     return (
         <div className="relative md:pb-32">
             <PageHeader
-                title={t('timeline.title')}
+                title={title ?? t('timeline.title')}
+                // The Overview's snowwoman, now that the Overview is the Journal's top.
+                decoration={<PixelSnowwoman />}
                 // Always one line: wrapped, it grew the header past the 5rem
                 // the day labels are pinned at. In select mode it counts the
                 // selection, which is what the page is about to act on.
@@ -550,16 +580,16 @@ const History: React.FC<HistoryProps> = ({
                                 type="button"
                                 onClick={toggleSelectAll}
                                 aria-label={t('timeline.select_all')}
-                                className={`${headerBtn} ${muted} ${iconOnNarrow} tap-target`}
+                                className={`${headerButton} ${iconOnNarrow} tap-target`}
                             >
-                                <Select size={15} strokeWidth={1.5} />
+                                <Select size={20} strokeWidth={1.5} />
                                 <span className={labelOnWide}>{t('timeline.select_all')}</span>
                             </button>
                             <button
                                 type="button"
                                 onClick={handleDeleteSelected}
                                 disabled={!selectedIds.size}
-                                className={`${headerBtn} text-[var(--danger)] disabled:opacity-40 tap-target`}
+                                className={`${headerButtonDanger} tap-target`}
                             >
                                 <Trash size={15} strokeWidth={1.5} className={labelOnWide} />
                                 <span>
@@ -567,11 +597,7 @@ const History: React.FC<HistoryProps> = ({
                                     {selectedIds.size ? ` (${selectedIds.size})` : ''}
                                 </span>
                             </button>
-                            <button
-                                type="button"
-                                onClick={exitSelectMode}
-                                className={`${headerBtn} ${muted} tap-target`}
-                            >
+                            <button type="button" onClick={exitSelectMode} className={`${headerButton} tap-target`}>
                                 <span>{t('btn.cancel')}</span>
                             </button>
                         </>
@@ -582,9 +608,9 @@ const History: React.FC<HistoryProps> = ({
                                     type="button"
                                     onClick={enterSelectMode}
                                     aria-label={t('timeline.select')}
-                                    className={`${headerBtn} ${muted} ${iconOnNarrow} tap-target`}
+                                    className={`${headerButton} ${iconOnNarrow} tap-target`}
                                 >
-                                    <Select size={15} strokeWidth={1.5} />
+                                    <Select size={20} strokeWidth={1.5} />
                                     <span className={labelOnWide}>{t('timeline.select')}</span>
                                 </button>
                             )}
@@ -592,14 +618,20 @@ const History: React.FC<HistoryProps> = ({
                                 type="button"
                                 onClick={() => (isQuickAddOpen ? closeQuickAdd() : setIsQuickAddOpen(true))}
                                 aria-expanded={isQuickAddOpen}
-                                className={`${headerBtn} text-[var(--accent-ink)] tap-target`}
+                                className={`${headerButtonAccent} tap-target`}
                             >
-                                <AddCancelLabel open={isQuickAddOpen} add={t('btn.add')} cancel={t('btn.cancel')} />
+                                <AddCancelLabel
+                                    open={isQuickAddOpen}
+                                    add={title ? t('med.log') : t('btn.add')}
+                                    cancel={t('btn.cancel')}
+                                />
                             </button>
                         </>
                     )
                 }
             />
+
+            {belowHeader}
 
             {/* Said aloud when a save is marked, for anyone who cannot see the tick. */}
             <p className="sr-only" aria-live="polite">
@@ -622,6 +654,7 @@ const History: React.FC<HistoryProps> = ({
                             onDeleteTemplate={onDeleteTemplate}
                             isInline={true}
                             events={events ?? allEvents}
+                            prefill={addPrefill}
                             quickDoses={quickDoses}
                             onAddQuickDose={onAddQuickDose}
                             onDeleteQuickDose={onDeleteQuickDose}
@@ -683,6 +716,13 @@ const History: React.FC<HistoryProps> = ({
                     <button type="button" onClick={() => setIsQuickAddOpen(true)} className="btn-primary">
                         {t('home.empty_cta')}
                     </button>
+                </div>
+            )}
+
+            {beforeList}
+            {listHeading && groupedEvents.length > 0 && (
+                <div className={`${PAGE_COLUMN} mt-2`}>
+                    <h2 className="group-heading mb-1">{listHeading}</h2>
                 </div>
             )}
 

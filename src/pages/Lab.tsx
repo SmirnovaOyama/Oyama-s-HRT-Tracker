@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
-import PageHeader, { PAGE_COLUMN, headerActionAccent } from '../components/PageHeader';
+import PageHeader, { PAGE_COLUMN, headerButtonAccent } from '../components/PageHeader';
 import { ChevronRight } from '../components/icons';
 import {
     LabResult,
@@ -70,6 +70,9 @@ const Lab: React.FC<LabProps> = ({
     useUpdateHeld(isQuickAddLabOpen || editingLabId !== null);
     useNavHeldAway(isQuickAddLabOpen || editingLabId !== null);
     const rootRef = useRef<HTMLDivElement>(null);
+    // The phone's bottom bar steps aside while a result is being entered or
+    // changed, so the form's Save isn't under it.
+    useNavHeldAway(isQuickAddLabOpen || editingLabId !== null);
     const { isTransmasc } = useHRTMode();
 
     // The add form always opens at the top of the page, so when Add is
@@ -151,7 +154,7 @@ const Lab: React.FC<LabProps> = ({
                 actions={
                     <button
                         onClick={() => setIsQuickAddLabOpen(!isQuickAddLabOpen)}
-                        className={`${headerActionAccent}`}
+                        className={`${headerButtonAccent}`}
                     >
                         <AddCancelLabel open={isQuickAddLabOpen} add={t('lab.add_title')} cancel={t('btn.cancel')} />
                     </button>

@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { v4 as uuidv4 } from 'uuid';
 import { Ester, GEL_SITE_ORDER, GNRH_AGONISTS, Route, SL_TIER_ORDER, SublingualTierParams } from '../domain';
 import Tick from './Tick';
+import { useNavHeldAway } from './BottomNav';
 import Doodle from './Doodle';
 import StepFoot from './StepFoot';
 import { useTranslation } from '../contexts/LanguageContext';
@@ -75,9 +76,6 @@ interface PlanWizardProps {
     plan: PlanItem[];
     onAdd: (item: PlanItem) => void;
     onCancel: () => void;
-    /** Its bar of buttons sits above the phone's bottom bar, as on the Plan
-     *  page. The intro has none, so there it goes down to the screen's edge. */
-    aboveNav?: boolean;
 }
 
 /**
@@ -89,8 +87,12 @@ interface PlanWizardProps {
  * Choosing a route fills in everything after it with what is usual for that
  * route, so the later screens open already answered and Next is enough when
  * the usual fits.
+ *
+ * While it runs, the phone's bottom bar steps aside (useNavHeldAway), so its
+ * own bar of buttons goes down to the screen's edge, as in the intro.
  */
-const PlanWizard: React.FC<PlanWizardProps> = ({ plan, onAdd, onCancel, aboveNav = true }) => {
+const PlanWizard: React.FC<PlanWizardProps> = ({ plan, onAdd, onCancel }) => {
+    useNavHeldAway();
     const { t } = useTranslation();
     const { mode } = useHRTMode();
     // Half-answered questions aren't cut short by the update screen.
@@ -204,7 +206,7 @@ const PlanWizard: React.FC<PlanWizardProps> = ({ plan, onAdd, onCancel, aboveNav
     const heading = step === 'dose' && isPatch ? t('plan.q_rate') : t(`plan.q_${step}`);
 
     return (
-        <section aria-label={t('plan.add')} className="flex flex-1 select-none flex-col">
+        <section aria-label={t('plan.add')} data-own-footer className="flex flex-1 select-none flex-col">
             {/* Top-aligned, unlike the intro: these steps differ in height, and
                 centring each one would move the heading from step to step. */}
             <div ref={scroller} className="flex flex-1 items-start px-6">
@@ -377,9 +379,7 @@ const PlanWizard: React.FC<PlanWizardProps> = ({ plan, onAdd, onCancel, aboveNav
                 </div>
             </div>
 
-            <div
-                className={`sticky bottom-0 shrink-0 border-t-(length:--hairline) border-[var(--border)] glass glass-bar px-6 pt-4 ${aboveNav ? 'pb-4 max-md:bottom-[calc(5.75rem+env(safe-area-inset-bottom,0px))]' : 'pb-[calc(1rem+env(safe-area-inset-bottom,0px))]'}`}
-            >
+            <div className="sticky bottom-0 shrink-0 border-t-(length:--hairline) border-[var(--border)] glass glass-bar px-6 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))]">
                 <div className="mx-auto w-full max-w-md">
                     <StepFoot
                         count={steps.length}

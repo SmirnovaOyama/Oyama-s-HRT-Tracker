@@ -396,13 +396,6 @@ const Onboarding: React.FC<OnboardingProps> = ({
                     style={{ touchAction: 'pan-y' }}
                 >
                     <div className="flex min-h-full flex-col justify-center">
-                        {plan.length === 0 && (
-                            <div className="mb-2 flex justify-center gap-2" aria-hidden="true">
-                                {routes.map(r => (
-                                    <Doodle key={r} name={r} />
-                                ))}
-                            </div>
-                        )}
                         {plan.map(item => (
                             <div key={item.id} className={`flex items-center gap-3.5 py-3.5 ${divider}`}>
                                 <Doodle name={item.route} />
@@ -567,7 +560,6 @@ const Onboarding: React.FC<OnboardingProps> = ({
                             setAddingPlan(false);
                         }}
                         onCancel={() => setAddingPlan(false)}
-                        aboveNav={false}
                     />
                 </div>
             </div>

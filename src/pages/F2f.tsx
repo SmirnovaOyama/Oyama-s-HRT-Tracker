@@ -1,5 +1,5 @@
 import React, { useEffect, useId, useState } from 'react';
-import { Busy, ChevronDown } from '../components/icons';
+import { ChevronDown } from '../components/icons';
 import PageHeader, { PAGE_COLUMN } from '../components/PageHeader';
 import { settingsSection } from '../components/SettingsListItem';
 import { useDialog } from '../contexts/DialogContext';
@@ -8,6 +8,7 @@ import { BusyLabel, SwapLabel } from '../components/StableLabel';
 import PasswordPrompt from '../components/PasswordPrompt';
 import { apiErrorCode } from '../services/apiClient';
 import { f2fService, F2fMember, F2fStatus } from '../services/f2f';
+import { Waiting } from '../components/Waiting';
 
 interface F2fProps {
     token: string;
@@ -348,9 +349,7 @@ const F2f: React.FC<F2fProps> = ({ token, onBack }) => {
             />
             <div className={`${PAGE_COLUMN} mt-2`}>
                 {loading ? (
-                    <div className="flex justify-center py-16">
-                        <Busy className="animate-spin text-[var(--text-muted)]" size={20} />
-                    </div>
+                    <Waiting className="justify-center py-16" />
                 ) : loadError ? (
                     <div className="flex items-center justify-between gap-3 py-3">
                         <p role="alert" className="text-sm text-[var(--text-muted)]">

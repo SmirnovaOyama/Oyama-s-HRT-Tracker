@@ -20,6 +20,21 @@ export const headerAction =
 export const headerActionAccent =
     'inline-flex h-8 items-center gap-1 px-2.5 text-sm font-medium rounded-full text-[var(--accent-ink)] hover:bg-[var(--accent-subtle)]';
 
+// The buttons in a PageHeader's actions are filled, so they read as buttons
+// at the top of a page rather than as words in its header. The text-only
+// capsules above stay for buttons inside a page's own rows.
+const headerFill =
+    'inline-flex h-8 shrink-0 items-center gap-1 px-3 text-sm font-medium rounded-full transition-colors duration-150 motion-reduce:transition-none disabled:opacity-40';
+
+/** A filled header button for a page's secondary actions (Select, Cancel…). */
+export const headerButton = `${headerFill} bg-[var(--surface-muted)] text-[var(--text)] hover:bg-[var(--surface-pressed)]`;
+
+/** A filled header button for the action that does the page's job (Add, Log…). */
+export const headerButtonAccent = `${headerFill} bg-[var(--accent)] text-[var(--on-accent)] hover:bg-[var(--accent-hover)]`;
+
+/** A filled header button that deletes. */
+export const headerButtonDanger = `${headerFill} bg-[var(--danger-fill)] text-[var(--on-danger)] hover:bg-[var(--danger-fill-hover)]`;
+
 const on = 'text-[var(--text)]';
 const muted = 'text-[var(--text-muted)]';
 
@@ -151,12 +166,8 @@ const PageHeader: React.FC<{
                             )}
                             {decoration}
                         </div>
-                        {actions && <div className="flex items-center gap-1 -mr-2 shrink-0">{actions}</div>}
+                        {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
                     </div>
-                    {/* History pins its day labels at exactly this header's
-                        height (top-[5rem]): 16 + 32 + 2 + 18 + 12 at the base
-                        size. All of it is in rem, so on a wide screen, where
-                        --ui-scale lifts the root size, the two grow together. */}
                     {subtitle && <p className={`text-xs ${muted} mt-0.5`}>{subtitle}</p>}
                 </div>
             </div>
