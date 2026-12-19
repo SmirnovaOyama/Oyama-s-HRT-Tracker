@@ -42,6 +42,10 @@ const QuickDoseButtons: React.FC<QuickDoseButtonsProps> = ({
         .filter(d => d.route === route && d.ester === ester)
         .sort((a, b) => a.value - b.value);
 
+    const typed = parseFloat(currentDose);
+    const isCurrent = (value: number) => Number.isFinite(typed) && Math.abs(value - typed) < 0.0001;
+    const canAdd = Number.isFinite(typed) && typed > 0 && !filteredDoses.some(d => isCurrent(d.value));
+
     const handleAdd = () => {
         const val = parseFloat(currentDose);
         if (!Number.isFinite(val) || val <= 0) {
@@ -82,16 +86,14 @@ const QuickDoseButtons: React.FC<QuickDoseButtonsProps> = ({
     };
 
     return (
-        <div className="flex flex-wrap items-center gap-1.5 mt-2">
+        <div className="flex flex-wrap items-center gap-2">
             {filteredDoses.map(dose => (
                 <div key={dose.id} className="group relative inline-flex items-center">
                     <button
                         type="button"
                         onClick={() => onSelectDose(dose.value)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-md border
- border-[var(--border)]
-                            text-body
- hover:bg-[var(--surface-hover)]"
+                        aria-pressed={isCurrent(dose.value)}
+                        className={`chip tabular-nums ${isCurrent(dose.value) ? 'chip-on' : 'chip-static text-[var(--text)]'}`}
                     >
                         {formatValue(dose.value)} {unit}
                     </button>
@@ -108,7 +110,7 @@ const QuickDoseButtons: React.FC<QuickDoseButtonsProps> = ({
                             handleDelete(dose);
                         }}
                         aria-label={`${t('btn.delete')} ${formatValue(dose.value)} ${unit}`}
-                        className="tap-target absolute -top-1.5 -right-1.5 w-4 h-4 rounded-md flex items-center justify-center
+                        className="tap-target absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full flex items-center justify-center
  bg-[var(--surface-hover)]
  text-muted border-(length:--hairline) border-[var(--border)]
                             opacity-0 group-hover:opacity-100 focus-visible:opacity-100
@@ -118,18 +120,16 @@ const QuickDoseButtons: React.FC<QuickDoseButtonsProps> = ({
                     </button>
                 </div>
             ))}
+            {/* Says what it does, and only does it when there is a new amount
+                to keep: a bare + under the compound read as "add a drug". */}
             <button
                 type="button"
                 onClick={handleAdd}
-                className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-md border border-dashed
- border-[var(--border)]
-                    text-[var(--text-muted)]
- hover:border-[var(--border-strong)]
-                    hover:text-[var(--text)]"
-                title={t('quickdose.add')}
-                aria-label={t('quickdose.add')}
+                disabled={!canAdd}
+                className="chip chip-static gap-1 disabled:cursor-default disabled:opacity-[var(--opacity-disabled)]"
             >
-                <Plus size={14} strokeWidth={2.5} />
+                <Plus size={14} strokeWidth={2} aria-hidden="true" />
+                {t('quickdose.add')}
             </button>
         </div>
     );

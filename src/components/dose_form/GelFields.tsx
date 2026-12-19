@@ -3,7 +3,7 @@ import { useTranslation } from '../../contexts/LanguageContext';
 import { Ester, GEL_SITE_ORDER } from '../../domain';
 import { useHRTMode } from '../../contexts/HRTModeContext';
 import GelDoseConverter from './GelDoseConverter';
-import { refusedFieldProps } from './refusedField';
+import DoseFigure from './DoseFigure';
 
 interface GelFieldsProps {
     ester: Ester;
@@ -38,7 +38,6 @@ const GelFields: React.FC<GelFieldsProps> = ({
     const absorbed = hasDose && bioMultiplier ? appliedVal * bioMultiplier : null;
     const bioPct = bioMultiplier ? bioMultiplier * 100 : null;
     const siteLabelId = React.useId();
-    const doseId = React.useId();
 
     return (
         <div className="space-y-4">
@@ -64,34 +63,27 @@ const GelFields: React.FC<GelFieldsProps> = ({
             </div>
 
             {/* Applied dose */}
-            <div className="space-y-1.5">
-                <label htmlFor={doseId} className="field-label">
-                    {t(equivLabelKey)}
-                </label>
-                <input
-                    id={doseId}
-                    {...refusedFieldProps(e2Dose, invalid, errorId)}
-                    type="number"
-                    inputMode="decimal"
-                    min="0"
-                    step="0.001"
+            <div>
+                <DoseFigure
+                    label={t(equivLabelKey)}
                     value={e2Dose}
-                    onChange={e => onE2Change(e.target.value)}
-                    className="input-base w-full text-[var(--text)] font-medium [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
-                    placeholder="0.0"
-                    style={{ fontSize: '16px' }}
-                />
-                {/* Absorbed estimate from site bioavailability */}
-                {bioPct !== null && (
-                    <p className="field-hint">
-                        {t('gel.bioavailability')}: {bioPct.toFixed(0)}%
-                        {absorbed !== null && (
+                    onChange={onE2Change}
+                    unit="mg"
+                    invalid={invalid}
+                    errorId={errorId}
+                    note={
+                        bioPct !== null ? (
                             <>
-                                , {t('gel.absorbed')} ≈ {absorbed.toFixed(3).replace(/\.?0+$/, '')} mg
+                                {t('gel.bioavailability')}: {bioPct.toFixed(0)}%
+                                {absorbed !== null && (
+                                    <>
+                                        , {t('gel.absorbed')} ≈ {absorbed.toFixed(3).replace(/\.?0+$/, '')} mg
+                                    </>
+                                )}
                             </>
-                        )}
-                    </p>
-                )}
+                        ) : undefined
+                    }
+                />
                 {/* Gel is sold by rulers and pumps, but the model takes mg. */}
                 {ester === Ester.E2 && <GelDoseConverter onApply={onE2Change} />}
             </div>

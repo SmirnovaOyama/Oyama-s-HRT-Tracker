@@ -230,6 +230,10 @@ The share key must never be sent to the server. It belongs in the URL fragment
   the v3 document and `src/styles/oyama-tokens.css` win.
 - Use the existing tokens and components. Do not hard-code colors, spacing,
   radii, or shadows.
+- `src/styles/adaptive.css` answers the reader's display settings (more
+  contrast, less transparency, forced colors). A new control that shows its
+  state only with a fill, tint or shadow needs its forced-colors line there in
+  the same change; `e2e/adaptive-display.spec.ts` pins the existing ones.
 - Every visible string goes through `t()`. Add the key to every language pack
   under `src/i18n/locales/`; `translations.ts` composes them and
   `tests/translations.test.ts` checks parity. Share-page copy is in

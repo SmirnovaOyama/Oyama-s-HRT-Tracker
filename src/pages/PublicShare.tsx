@@ -6,7 +6,7 @@ import ResultChart from '../components/ResultChart';
 import { useTranslation } from '../contexts/LanguageContext';
 import { getShareCopy } from '../i18n/share';
 import { LOCALE_MAP, formatWearDays } from '../utils/helpers';
-import { drugLabel } from '../utils/regimenText';
+import { drugLabel, fill } from '../utils/regimenText';
 import {
     LockedShare,
     SHARE_KEY_INVALID,
@@ -563,14 +563,17 @@ const DoseHistoryRow = ({ event, time, wornH }: { event: DoseEvent; time: string
                             <>
                                 <span className="font-medium text-body">{event.doseMG.toFixed(2)} mg</span>
                                 {event.ester !== Ester.E2 && isEstradiolEster(event.ester) && (
-                                    <span className="opacity-70">
-                                        ({t('label.e2')} eq: {(event.doseMG * getToE2Factor(event.ester)).toFixed(2)}{' '}
-                                        mg)
+                                    <span>
+                                        {fill(t('dose.equivalent_e2'), {
+                                            mg: (event.doseMG * getToE2Factor(event.ester)).toFixed(2),
+                                        })}
                                     </span>
                                 )}
                                 {isTestosteroneEster(event.ester) && event.ester !== Ester.T && (
-                                    <span className="opacity-70">
-                                        ({t('label.t')} eq: {(event.doseMG * getToE2Factor(event.ester)).toFixed(2)} mg)
+                                    <span>
+                                        {fill(t('dose.equivalent_t'), {
+                                            mg: (event.doseMG * getToE2Factor(event.ester)).toFixed(2),
+                                        })}
                                     </span>
                                 )}
                             </>

@@ -1,7 +1,9 @@
 import React from 'react';
 import { useTranslation } from '../../contexts/LanguageContext';
 import { Route, Ester, SL_TIER_ORDER, SublingualTierParams } from '../../domain';
-import { refusedFieldProps } from './refusedField';
+import DoseFigure from './DoseFigure';
+import { fill } from '../../utils/regimenText';
+import { shortMg } from './DoseFigure';
 
 interface SublingualFieldsProps {
     ester: Ester;
@@ -47,8 +49,6 @@ const SublingualFields: React.FC<SublingualFieldsProps> = ({
     const tierLabelId = React.useId();
     const holdLabelId = React.useId();
     const holdId = React.useId();
-    const rawId = React.useId();
-    const e2Id = React.useId();
 
     const handleCustomHoldChange = (str: string) => {
         setCustomHoldInput(str);
@@ -63,6 +63,9 @@ const SublingualFields: React.FC<SublingualFieldsProps> = ({
         label: t(`sl.tier.${tierKey}`),
         description: `${SublingualTierParams[tierKey].hold} min`,
     }));
+
+    const evOnly = ester === Ester.EV && route === Route.sublingual;
+    const equivalent = e2Dose ? fill(t('dose.equivalent_e2'), { mg: shortMg(e2Dose) }) : '';
 
     return (
         <div className="space-y-4">
@@ -139,57 +142,33 @@ const SublingualFields: React.FC<SublingualFieldsProps> = ({
                 )}
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
                 {ester !== Ester.E2 && (
-                    <div
-                        className={`space-y-2 ${ester === Ester.EV && route === Route.sublingual ? 'col-span-2' : ''}`}
-                    >
-                        <label htmlFor={rawId} className="field-label">
-                            {t('field.dose_raw')}
-                        </label>
-                        <input
-                            id={rawId}
-                            {...refusedFieldProps(rawDose, invalid, errorId)}
-                            type="number"
-                            inputMode="decimal"
-                            min="0"
-                            step="0.001"
+                    <div className={evOnly || ester === Ester.CPA ? 'sm:col-span-2' : ''}>
+                        <DoseFigure
+                            label={t('field.dose_raw')}
                             value={rawDose}
-                            onChange={e => onRawChange(e.target.value)}
-                            className="input-base w-full text-[var(--text)] font-medium text-sm [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
-                            placeholder="0.0"
-                            style={{ fontSize: '16px' }}
+                            onChange={onRawChange}
+                            unit="mg"
+                            compact={!evOnly && ester !== Ester.CPA}
+                            note={evOnly ? equivalent : undefined}
+                            invalid={invalid}
+                            errorId={errorId}
                         />
                     </div>
                 )}
 
-                {!(ester === Ester.EV && route === Route.sublingual) && ester !== Ester.CPA && (
-                    <div className={`space-y-2 ${ester === Ester.E2 ? 'col-span-2' : ''}`}>
-                        <label htmlFor={e2Id} className="field-label">
-                            {t('field.dose_e2')}
-                        </label>
-                        <input
-                            id={e2Id}
-                            {...refusedFieldProps(e2Dose, invalid, errorId)}
-                            type="number"
-                            inputMode="decimal"
-                            min="0"
-                            step="0.001"
+                {!evOnly && ester !== Ester.CPA && (
+                    <div className={ester === Ester.E2 ? 'sm:col-span-2' : ''}>
+                        <DoseFigure
+                            label={t('field.dose_e2')}
                             value={e2Dose}
-                            onChange={e => onE2Change(e.target.value)}
-                            className="input-base w-full text-[var(--text)] font-medium text-sm [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
-                            placeholder="0.0"
-                            style={{ fontSize: '16px' }}
+                            onChange={onE2Change}
+                            unit="mg"
+                            compact={ester !== Ester.E2}
+                            invalid={invalid}
+                            errorId={errorId}
                         />
-                    </div>
-                )}
-
-                {ester === Ester.EV && route === Route.sublingual && (
-                    <div className="col-span-2">
-                        {/* No unit after the number: the label already ends in (mg). */}
-                        <p className="field-hint">
-                            {t('field.dose_e2')}: {e2Dose || '--'}
-                        </p>
                     </div>
                 )}
             </div>

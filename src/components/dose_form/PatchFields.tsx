@@ -1,7 +1,7 @@
 import React from 'react';
 import { useTranslation } from '../../contexts/LanguageContext';
 import Tabs, { useSwitchAnimation } from '../Tabs';
-import { refusedFieldProps } from './refusedField';
+import DoseFigure from './DoseFigure';
 
 const MODE_ORDER = ['rate', 'dose'] as const;
 
@@ -33,12 +33,9 @@ const WEAR_PRESETS: { days: number; labelKey: string }[] = [
 
 const formatNum = (val: number) => String(val);
 
-const chipCls = (active: boolean) =>
-    `inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-md border transition-colors ${
-        active
-            ? 'border-[var(--accent-ink)] bg-[var(--accent-subtle)] dark:bg-[var(--accent-subtle)]/30 text-[var(--text)]'
-            : 'border-[var(--border)] text-[var(--text-muted)] hover:bg-[var(--surface-hover)]'
-    }`;
+// The shared pill (index.css .chip): the chosen preset in the accent, the
+// others outlined, as the quick doses under a figure are.
+const chipCls = (active: boolean) => `chip tabular-nums ${active ? 'chip-on' : 'chip-static'}`;
 
 const PatchFields: React.FC<PatchFieldsProps> = ({
     patchMode,
@@ -62,8 +59,6 @@ const PatchFields: React.FC<PatchFieldsProps> = ({
 
     const currentRate = parseFloat(patchRate);
     const currentWear = parseFloat(patchWearDays);
-    const rateId = React.useId();
-    const rawId = React.useId();
     const wearId = React.useId();
 
     return (
@@ -74,60 +69,44 @@ const PatchFields: React.FC<PatchFieldsProps> = ({
 
             <div key={patchMode} className={modeAnim}>
                 {patchMode === 'rate' ? (
-                    <div className="space-y-1.5">
-                        <label htmlFor={rateId} className="field-label">
-                            {t('field.patch_rate')}
-                        </label>
-                        <input
-                            id={rateId}
-                            {...refusedFieldProps(patchRate, invalid, errorId)}
-                            type="number"
-                            inputMode="decimal"
-                            min="0"
-                            step="1"
+                    <div>
+                        <DoseFigure
+                            label={t('field.patch_rate')}
                             value={patchRate}
-                            onChange={e => setPatchRate(e.target.value)}
-                            className={inputCls}
-                            placeholder={t('patch.rate_placeholder')}
-                            style={{ fontSize: '16px' }}
+                            onChange={setPatchRate}
+                            unit="µg/d"
+                            invalid={invalid}
+                            errorId={errorId}
                         />
                         {/* Quick presets for common patch strengths. They are
                         the common rates themselves, so the line that used to
                         list the same five numbers under them is gone. */}
-                        <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                            {RATE_PRESETS.map(r => (
-                                <button
-                                    key={r}
-                                    type="button"
-                                    onClick={() => setPatchRate(String(r))}
-                                    className={chipCls(
-                                        Number.isFinite(currentRate) && Math.abs(currentRate - r) < 1e-6,
-                                    )}
-                                >
-                                    {formatNum(r)} µg/d
-                                </button>
-                            ))}
+                        <div className="flex flex-wrap items-center gap-2 pt-3">
+                            {RATE_PRESETS.map(r => {
+                                const on = Number.isFinite(currentRate) && Math.abs(currentRate - r) < 1e-6;
+                                return (
+                                    <button
+                                        key={r}
+                                        type="button"
+                                        onClick={() => setPatchRate(String(r))}
+                                        aria-pressed={on}
+                                        className={chipCls(on)}
+                                    >
+                                        {formatNum(r)} µg/d
+                                    </button>
+                                );
+                            })}
                         </div>
                     </div>
                 ) : (
-                    <div className="space-y-1.5">
-                        <label htmlFor={rawId} className="field-label">
-                            {t('field.dose_raw')}
-                        </label>
-                        <input
-                            id={rawId}
-                            {...refusedFieldProps(rawDose, invalid, errorId)}
-                            type="number"
-                            inputMode="decimal"
-                            min="0"
-                            step="0.001"
-                            value={rawDose}
-                            onChange={e => onRawChange(e.target.value)}
-                            className={inputCls}
-                            placeholder="0.0"
-                            style={{ fontSize: '16px' }}
-                        />
-                    </div>
+                    <DoseFigure
+                        label={t('field.dose_raw')}
+                        value={rawDose}
+                        onChange={onRawChange}
+                        unit="mg"
+                        invalid={invalid}
+                        errorId={errorId}
+                    />
                 )}
             </div>
 
@@ -149,12 +128,13 @@ const PatchFields: React.FC<PatchFieldsProps> = ({
                     placeholder={t('field.patch_wear_placeholder')}
                     style={{ fontSize: '16px' }}
                 />
-                <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                <div className="flex flex-wrap items-center gap-2 pt-2">
                     {WEAR_PRESETS.map(w => (
                         <button
                             key={w.days}
                             type="button"
                             onClick={() => setPatchWearDays(String(w.days))}
+                            aria-pressed={Number.isFinite(currentWear) && Math.abs(currentWear - w.days) < 1e-6}
                             className={chipCls(Number.isFinite(currentWear) && Math.abs(currentWear - w.days) < 1e-6)}
                         >
                             {t(w.labelKey)} ({formatNum(w.days)} d)
@@ -163,6 +143,7 @@ const PatchFields: React.FC<PatchFieldsProps> = ({
                     <button
                         type="button"
                         onClick={() => setPatchWearDays('')}
+                        aria-pressed={!patchWearDays.trim()}
                         className={chipCls(!patchWearDays.trim())}
                     >
                         {t('field.patch_until_removed')}

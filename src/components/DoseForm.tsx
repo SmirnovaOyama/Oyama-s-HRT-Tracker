@@ -18,10 +18,11 @@ import {
     sublingualThetaFromHold as thetaFromHold,
     sublingualHoldFromTheta as holdFromTheta,
 } from '../domain';
-import { Info, BookmarkPlus, Close, Check, External, Busy, Clock } from './icons';
+import { Info, BookmarkPlus, Close, Check, External, Busy, Clock, Alert } from './icons';
+import Doodle, { hasDoodle, type DoodleName } from './Doodle';
 import { DoseAdvisoryLine } from './DoseAdvisory';
 import { LOCALE_MAP } from '../utils/helpers';
-import { doseOf, drugLabel, productNames } from '../utils/regimenText';
+import { doseOf, drugLabel, fill, productNames } from '../utils/regimenText';
 import InjectionFields from './dose_form/InjectionFields';
 import OralFields from './dose_form/OralFields';
 import SublingualFields from './dose_form/SublingualFields';
@@ -74,6 +75,14 @@ const formatGuideNumber = (val: number) => {
     if (Number.isInteger(val)) return val.toString();
     const rounded = val < 1 ? val.toFixed(2) : val.toFixed(1);
     return rounded.replace(/\.0+$/, '').replace(/(\.\d*?)0+$/, '$1');
+};
+
+/** "Estradiol valerate: 5 mg every 5–7 days / 10 mg every 1–2 weeks" as the
+ *  drug and its schedules, one to a line. Copy without a colon stays whole. */
+const splitRegimen = (text: string): { name: string; schedules: string[] } => {
+    const m = text.match(/^([^:：]+)[:：]\s*(.+)$/);
+    if (!m) return { name: text, schedules: [] };
+    return { name: m[1].trim(), schedules: m[2].split(/\s*[/／]\s*/).filter(Boolean) };
 };
 
 interface DoseFormProps {
@@ -799,6 +808,43 @@ const DoseForm: React.FC<DoseFormProps> = ({
         const short = t(key);
         return short === key ? t(`route.${r}`) : short;
     };
+    // A route's drawing: its own, a subcutaneous shot the injection's, and
+    // none yet for testosterone's nasal gel or pellet.
+    const routeDrawing = (r: Route): DoodleName | null =>
+        hasDoodle(r) ? r : r === Route.sc && hasDoodle(Route.injection) ? Route.injection : null;
+
+    // The latest dose already taken, for the line at the top of a new log.
+    // The clock as the form opened (History remounts it on each open), so
+    // "4 days ago" holds still while it's filled in.
+    const [openedAt] = useState(() => Date.now());
+    const lastDose = useMemo(() => {
+        if (eventToEdit || !events?.length) return null;
+        const nowH = openedAt / 3600000;
+        let latest: DoseEvent | null = null;
+        for (const ev of events) {
+            if (ev.route === Route.patchRemove || ev.timeH > nowH) continue;
+            if (!latest || ev.timeH > latest.timeH) latest = ev;
+        }
+        return latest;
+    }, [events, eventToEdit, openedAt]);
+    const describeAmount = (ev: DoseEvent) => {
+        const rate = ev.extras[ExtraKey.releaseRateUGPerDay];
+        return doseOf(rate ? `${rate} µg/d` : `${trimDose(ev.doseMG)} mg`, drugLabel(ev.ester, t), t);
+    };
+    // "4 days ago", "yesterday", "3 hours ago", in the page's language.
+    const agoText = (timeH: number) => {
+        const rtf = new Intl.RelativeTimeFormat(LOCALE_MAP[lang] || 'en-US', { numeric: 'auto' });
+        const diffH = timeH - openedAt / 3600000;
+        if (diffH > -1) return rtf.format(Math.round(diffH * 60), 'minute');
+        if (diffH > -24) return rtf.format(Math.round(diffH), 'hour');
+        return rtf.format(Math.round(diffH / 24), 'day');
+    };
+    const sameAsLast =
+        !!lastDose &&
+        lastDose.route === route &&
+        lastDose.ester === ester &&
+        Math.abs((parseFloat(rawDose) || 0) - lastDose.doseMG) < 0.0005;
+
     const isPatch = route === Route.patchApply || route === Route.patchRemove;
     const label = 'block text-xs font-medium text-[var(--text-muted)] mb-1.5';
 
@@ -841,26 +887,69 @@ const DoseForm: React.FC<DoseFormProps> = ({
             >
                 {renderTemplateChips()}
 
+                {/* Where the last dose stands, before this one is chosen: a row
+                    like History's, what it was and how long ago, and one tap to
+                    log the same again, which is what most logs are. Once the
+                    form holds it, a tick takes the button's place, so nothing
+                    under the row moves. */}
+                {lastDose && (
+                    <div className="flex items-center gap-3 pb-1">
+                        {routeDrawing(lastDose.route) && (
+                            <Doodle name={routeDrawing(lastDose.route)!} size={1.75} asleep={sameAsLast} />
+                        )}
+                        <div className="min-w-0 flex-1">
+                            <p className="text-sm text-[var(--text)]">{describeAmount(lastDose)}</p>
+                            <p className="text-xs text-[var(--text-muted)]">
+                                {fill(t('dose.last_time'), { ago: agoText(lastDose.timeH) })}
+                            </p>
+                        </div>
+                        <span className="grid shrink-0 items-center justify-items-end">
+                            <button
+                                type="button"
+                                onClick={() => fillFrom(lastDose, true)}
+                                className={`btn-tonal btn-sm col-start-1 row-start-1 ${sameAsLast ? 'invisible' : ''}`}
+                                tabIndex={sameAsLast ? -1 : undefined}
+                                aria-hidden={sameAsLast || undefined}
+                            >
+                                {t('dose.same_again')}
+                            </button>
+                            <span className="pointer-events-none col-start-1 row-start-1 grid place-items-center">
+                                <Tick on={sameAsLast} size={18} />
+                            </span>
+                        </span>
+                    </div>
+                )}
+
                 {/* How: the routes as chips, as the journal's are, each by its
                     short name. The journal keeps chips to a few short words;
                     so the patch is one chip, and whether it goes on or comes
                     off is asked under it. */}
                 <div>
                     <span className={label}>{t('field.route')}</span>
-                    <div className="flex flex-wrap gap-2" role="group" aria-label={t('field.route')}>
+                    {/* Each route by its drawing over its short name, so the
+                        syringe or the tablet is found before the word is
+                        read. Three across on a phone, all five on a wider
+                        page. */}
+                    <div className="grid grid-cols-3 gap-2 sm:grid-cols-5" role="group" aria-label={t('field.route')}>
                         {routeChips.map(r => {
                             const on = r === Route.patchApply ? isPatch : route === r;
+                            const drawing = routeDrawing(r);
                             return (
                                 <button
                                     type="button"
                                     key={r}
-                                    className={chip(on)}
+                                    className="route-tile"
                                     aria-pressed={on}
                                     onClick={() => {
                                         if (!on) setRoute(r);
                                     }}
                                 >
-                                    {routeName(r)}
+                                    {drawing ? (
+                                        <Doodle name={drawing} size={2} />
+                                    ) : (
+                                        <span aria-hidden="true" className="block size-8" />
+                                    )}
+                                    <span className="max-w-full">{routeName(r)}</span>
                                 </button>
                             );
                         })}
@@ -911,20 +1000,6 @@ const DoseForm: React.FC<DoseFormProps> = ({
                                     description: productNames(route, e, t) || undefined,
                                 }))}
                             />
-                        )}
-
-                        {quickDoses && onAddQuickDose && onDeleteQuickDose && (
-                            <div className="mt-2">
-                                <QuickDoseButtons
-                                    route={route}
-                                    ester={ester}
-                                    quickDoses={quickDoses}
-                                    currentDose={rawDose}
-                                    onSelectDose={val => handleRawChange(val.toString())}
-                                    onAddQuickDose={onAddQuickDose}
-                                    onDeleteQuickDose={onDeleteQuickDose}
-                                />
-                            </div>
                         )}
 
                         <div ref={fieldsRef} className="dose-fields mt-2">
@@ -1010,6 +1085,21 @@ const DoseForm: React.FC<DoseFormProps> = ({
                             </p>
                         )}
 
+                        {/* Amounts kept for one tap, under the figure they fill. */}
+                        {quickDoses && onAddQuickDose && onDeleteQuickDose && (
+                            <div className="mt-3">
+                                <QuickDoseButtons
+                                    route={route}
+                                    ester={ester}
+                                    quickDoses={quickDoses}
+                                    currentDose={rawDose}
+                                    onSelectDose={val => handleRawChange(val.toString())}
+                                    onAddQuickDose={onAddQuickDose}
+                                    onDeleteQuickDose={onDeleteQuickDose}
+                                />
+                            </div>
+                        )}
+
                         {/* Injection-specific guide from mtf.wiki */}
                         {route === Route.injection && !isTransmasc && isEstradiolEster(ester) && (
                             <div className="mt-3 border-t-(length:--hairline) border-[var(--border)] pt-3">
@@ -1022,27 +1112,53 @@ const DoseForm: React.FC<DoseFormProps> = ({
                                         </span>
                                     }
                                     lead={
-                                        <span className="block text-sm text-[var(--warning)] mt-0.5">
-                                            {t('inj.guide.safety')}
+                                        // The caution in the body's ink beside its mark, so it
+                                        // is read rather than shouted.
+                                        <span className="mt-1.5 flex items-start gap-2 text-sm leading-relaxed text-[var(--text)]">
+                                            <span className="icon-line text-[var(--warning)]">
+                                                <Alert size={16} aria-hidden="true" />
+                                            </span>
+                                            <span>{t('inj.guide.safety')}</span>
                                         </span>
                                     }
                                 >
-                                    <div className="pt-3 space-y-3">
+                                    <div className="pt-3 space-y-4">
                                         {/* Usage & Dosage */}
-                                        <div className="space-y-1.5">
+                                        <div className="space-y-2">
                                             <p className="text-sm text-[var(--text-muted)]">
                                                 {t('inj.guide.route_methods')}
                                             </p>
-                                            <p className="text-xs font-medium text-[var(--danger)]">
-                                                {t('inj.guide.route_warn')}
+                                            <p className="flex items-start gap-2 text-sm leading-relaxed text-[var(--text)]">
+                                                <span className="icon-line text-[var(--danger)]">
+                                                    <Alert size={16} aria-hidden="true" />
+                                                </span>
+                                                <span>{t('inj.guide.route_warn')}</span>
                                             </p>
-                                            <p className="text-sm font-semibold text-[var(--text)] mt-1">
-                                                {t('inj.guide.dosage_title')}
+                                            <p className="pt-1 text-sm font-semibold text-[var(--text)]">
+                                                {t('inj.guide.dosage_title').replace(/[:：]\s*$/, '')}
                                             </p>
-                                            <ul className="text-sm text-[var(--text-muted)] space-y-0.5 list-disc list-inside">
-                                                <li>{t('inj.guide.dosage_ev')}</li>
-                                                <li>{t('inj.guide.dosage_ec')}</li>
-                                            </ul>
+                                            {/* Each regimen as a row: the drug, then its schedules
+                                                one to a line, rather than one run-on sentence. */}
+                                            <div className="settings-section">
+                                                {(['inj.guide.dosage_ev', 'inj.guide.dosage_ec'] as const).map(key => {
+                                                    const { name, schedules } = splitRegimen(t(key));
+                                                    return (
+                                                        <div key={key} className="py-2.5">
+                                                            <p className="text-sm font-medium text-[var(--text)]">
+                                                                {name}
+                                                            </p>
+                                                            {schedules.map(line => (
+                                                                <p
+                                                                    key={line}
+                                                                    className="text-sm tabular-nums text-[var(--text-muted)]"
+                                                                >
+                                                                    {line}
+                                                                </p>
+                                                            ))}
+                                                        </div>
+                                                    );
+                                                })}
+                                            </div>
                                             <a
                                                 href="https://transfemscience.org/misc/injectable-e2-simulator/"
                                                 target="_blank"
@@ -1061,11 +1177,11 @@ const DoseForm: React.FC<DoseFormProps> = ({
                                         </div>
 
                                         {/* Precautions */}
-                                        <div className="space-y-1">
+                                        <div className="space-y-1.5">
                                             <p className="text-sm font-semibold text-[var(--text)]">
-                                                {t('inj.guide.notes_title')}
+                                                {t('inj.guide.notes_title').replace(/[:：]\s*$/, '')}
                                             </p>
-                                            <ul className="text-xs text-[var(--text-muted)] space-y-1.5 list-disc list-inside leading-relaxed">
+                                            <ul className="ps-4 text-sm text-[var(--text-muted)] space-y-1.5 list-disc marker:text-[var(--border-strong)] leading-relaxed">
                                                 <li>{t('inj.guide.note_1')}</li>
                                                 <li>{t('inj.guide.note_2')}</li>
                                                 <li className="font-semibold text-[var(--danger)]">

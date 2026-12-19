@@ -1,0 +1,230 @@
+/* The instrument adapts to the reader (design/system/README.md, "Adapts to
+   the reader"). Everything here answers a setting the reader has already
+   made on their own device, and nothing here changes the app for anyone who
+   hasn't: more contrast, less transparency, or a high-contrast theme where
+   the system picks every colour. Loaded after index.css (main.tsx), so a rule
+   here wins over the one it answers at the same specificity, and the token
+   overrides use :root:not(.dark) and :root.dark so they win over oyama-tokens'
+   :root and .dark wherever they sit. */
+
+/* Native parts the browser draws itself (a scrollbar, an autofilled field, a
+   native picker, the canvas behind an overscroll) follow the app's theme,
+   not the system's: a dark page no longer brings up a white date wheel. */
+:root.light {
+    color-scheme: light;
+}
+:root.dark {
+    color-scheme: dark;
+}
+
+/* ── More contrast ────────────────────────────────────────────────────────────
+   macOS and iOS "Increase contrast", Android "High contrast text", and the
+   Windows contrast themes that aren't forced colours. The same palette with
+   its quiet ends brought in: secondary text near the body ink, hairlines a
+   whole pixel at 3:1, the accent a step deeper, the field rule darker, and
+   the glass solid. No new colours, so the app still looks like itself. */
+@media (prefers-contrast: more) {
+    :root:not(.dark) {
+        --text-muted: oklch(42% 0.011 90);
+        --text-disabled: oklch(60% 0.012 89);
+        --status-neutral: oklch(42% 0.011 90);
+        --border: oklch(65% 0.01 89);
+        --border-strong: oklch(42% 0.011 90);
+        --accent: oklch(49% 0.105 37);
+        --accent-hover: oklch(40.5% 0.085 37);
+        --accent-ink: oklch(45% 0.1 37);
+        --on-accent-subtle: oklch(40.5% 0.085 37);
+        --chart-grid: oklch(85% 0.008 89);
+        --chart-axis: oklch(42% 0.011 90);
+        --chart-second: oklch(55% 0.012 89);
+        --surface-glass: var(--surface);
+        --surface-glass-bar: var(--bg);
+        --hairline: 1px;
+        --ink-rule: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 6' preserveAspectRatio='none'%3E%3Cpath d='M0 3.5H320' fill='none' stroke='%23504d45' stroke-width='1' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+        --ink-rule-color: #504d45;
+    }
+    :root.dark {
+        --text-muted: oklch(84% 0.008 88);
+        --text-disabled: oklch(62% 0.012 89);
+        --status-neutral: oklch(84% 0.008 88);
+        --border: oklch(55% 0.012 89);
+        --border-strong: oklch(72% 0.01 88);
+        --accent: oklch(80.5% 0.085 40);
+        --accent-hover: oklch(88.5% 0.055 42);
+        --accent-ink: oklch(88.5% 0.055 42);
+        --on-accent-subtle: oklch(94.5% 0.028 44);
+        --chart-grid: oklch(40% 0.009 88);
+        --chart-axis: oklch(84% 0.008 88);
+        --chart-second: oklch(72% 0.01 88);
+        --surface-glass: var(--surface);
+        --surface-glass-bar: var(--bg);
+        --hairline: 1px;
+        --ink-rule: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 6' preserveAspectRatio='none'%3E%3Cpath d='M0 3.5H320' fill='none' stroke='%23bab7b0' stroke-width='1' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+        --ink-rule-color: #bab7b0;
+    }
+    .glass {
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+}
+
+/* ── Less transparency ────────────────────────────────────────────────────────
+   "Reduce transparency" on Apple systems, "Transparency effects" off on
+   Windows. The chrome that content scrolls under is solid page instead of
+   frosted glass, so what's in it never sits over moving text. */
+@media (prefers-reduced-transparency: reduce) {
+    :root:not(.dark),
+    :root.dark {
+        --surface-glass: var(--surface);
+        --surface-glass-bar: var(--bg);
+    }
+    .glass {
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+}
+
+/* ── Forced colours ───────────────────────────────────────────────────────────
+   Windows contrast themes, and any browser told to use the system's colours.
+   The browser repaints every text, border and fill in a few system colours
+   and drops every shadow, so whatever the app said with a tint or a shadow
+   alone is gone: which chip is chosen, where a button's edge is, the switch,
+   the level scale, which tab is current, the ink under a focused field. Each
+   of those is said again here in the system's own words: an edge in
+   ButtonText, the chosen thing in Highlight. Charts and drawings are SVG and
+   keep their own colours. */
+@media (forced-colors: active) {
+    /* A chip is a pill with an edge; the chosen one is filled. */
+    .chip {
+        border: 1px solid ButtonText;
+    }
+    .chip-on {
+        forced-color-adjust: none;
+        color: HighlightText;
+        background: Highlight;
+        border-color: Highlight;
+    }
+
+    /* A route tile is a box with an edge; the chosen one is filled, and its
+       drawing goes with it into the system's highlight colours. */
+    .route-tile {
+        border: 1px solid ButtonText;
+    }
+    .route-tile[aria-pressed="true"] {
+        forced-color-adjust: none;
+        color: HighlightText;
+        background: Highlight;
+        border-color: Highlight;
+        box-shadow: none;
+        --illustration-line: HighlightText;
+        --illustration-wash: Highlight;
+        --illustration-shade: Highlight;
+        --illustration-deep: Highlight;
+        --illustration-shine: HighlightText;
+    }
+
+    /* Every capsule button has an edge; the one action a view is for, and a
+       delete, have a heavier one. */
+    .btn-primary,
+    .btn-tonal,
+    .btn-secondary,
+    .btn-danger {
+        border: 1px solid ButtonText;
+    }
+    .btn-primary,
+    .btn-danger {
+        border-width: 2px;
+    }
+    .btn-primary:disabled,
+    .btn-tonal:disabled,
+    .btn-secondary:disabled,
+    .btn-danger:disabled {
+        border-color: GrayText;
+    }
+
+    /* The switch is a track and a knob with nothing but fills, so it draws
+       itself: an outlined track and a knob in the button ink when off, the
+       track in Highlight when on. The outline is an inset shadow, kept by
+       forced-color-adjust, so the knob's travel doesn't change. */
+    .switch-track {
+        forced-color-adjust: none;
+        background: Canvas;
+        box-shadow: inset 0 0 0 1px ButtonText;
+    }
+    .switch-track[aria-checked="true"] {
+        background: Highlight;
+        box-shadow: none;
+    }
+    .switch-knob {
+        background: ButtonText;
+    }
+    .switch-track[aria-checked="true"] .switch-knob {
+        background: HighlightText;
+    }
+
+    /* The level scale is a row of filled ticks. Kept as drawn, in system
+       colours: the target band in Highlight, the ticks up to the reading in
+       the text colour, the rest in GrayText, and the reading's tall tick and
+       its status in the text colour, which its height already sets apart. */
+    .rail-tick,
+    .rail-label {
+        forced-color-adjust: none;
+        --text: CanvasText;
+        --text-muted: CanvasText;
+        --border: GrayText;
+        --accent-ink: Highlight;
+        --status-positive: CanvasText;
+        --status-info: CanvasText;
+        --status-violet: CanvasText;
+        --status-neutral: CanvasText;
+        --warning: CanvasText;
+        --danger: CanvasText;
+    }
+
+    /* The current tab, in the bottom bar and the sidebar. */
+    .nav-tab[aria-current="page"],
+    .side-nav [aria-current="page"] {
+        forced-color-adjust: none;
+        color: HighlightText;
+        background: Highlight;
+        --accent-ink: HighlightText;
+        --text: HighlightText;
+        --illustration-line: HighlightText;
+        --illustration-wash: Highlight;
+        --illustration-shade: Highlight;
+        --illustration-deep: Highlight;
+        --illustration-shine: HighlightText;
+    }
+    /* The underline that follows the chosen tab inside a page (Tabs). */
+    .chip-slide {
+        forced-color-adjust: none;
+        background: Highlight;
+    }
+
+    /* A field is still a line, drawn as a border the system can colour; the
+       ink stroke a focus draws is a picture in the app's ink, which can be
+       the same colour as the forced page. Focused, the line thickens into
+       Highlight, without moving the text. */
+    .input-base:not(textarea),
+    .choice-trigger:not(.choice-trigger-row) {
+        background-image: none;
+        border-bottom: 1px solid CanvasText;
+    }
+    .input-base:not(textarea):focus,
+    .choice-trigger:not(.choice-trigger-row):focus-visible,
+    .choice-trigger:not(.choice-trigger-row)[aria-expanded="true"] {
+        border-bottom: 2px solid Highlight;
+        padding-bottom: calc(0.5rem - 1px);
+    }
+    .dose-figure {
+        border-bottom-color: CanvasText;
+    }
+    .dose-figure:focus-within {
+        border-bottom: 2px solid Highlight;
+        padding-bottom: calc(0.375rem - 1px);
+    }
+    textarea.input-base:focus {
+        outline: 2px solid Highlight;
+        outline-offset: 2px;
+    }
+}
