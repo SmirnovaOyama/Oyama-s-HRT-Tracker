@@ -177,6 +177,11 @@ export const ZH_TW = {
     'picture.part_doses': '用藥記錄',
     'picture.part_ahead': '此刻之後的預測',
     'picture.part_footer': '應用程式名稱和網址',
+    'picture.notice_title': '寫在分享之前',
+    'picture.notice_found': '最近我們發現，把這裡儲存的圖片發到抖音，會被限流，甚至直接刪除。',
+    'picture.notice_angry':
+        '這只是一張記錄自己身體的圖表，沒有違反任何規定，也沒有傷害任何人。僅僅因為它和跨性別者有關，就被悄悄藏起、抹掉，這是徹頭徹尾的無妄之災，我們對此感到非常憤怒。',
+    'picture.notice_you': '如果你的貼文也遭遇了這樣的對待，錯的不是你。',
     'chart.cal_factor': '校準倍率 ×{n}',
     'chart.range_7d': '7天',
     'chart.range_30d': '30天',

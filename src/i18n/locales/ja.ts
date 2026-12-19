@@ -188,6 +188,12 @@ export const JA = {
     'picture.part_doses': '投与',
     'picture.part_ahead': '現在以降の予測',
     'picture.part_footer': 'アプリ名とアドレス',
+    'picture.notice_title': 'シェアする前に',
+    'picture.notice_found':
+        'ここで保存した画像を抖音（Douyin）に投稿すると、表示が制限されたり、削除されたりすることがわかりました。',
+    'picture.notice_angry':
+        'これはあなた自身の体を記録したグラフです。どんな規則にも反していないし、誰も傷つけていません。トランスジェンダーに関わるというだけで隠され、消されるのは、まったくいわれのない仕打ちで、私たちは強い怒りを感じています。',
+    'picture.notice_you': 'あなたの投稿がそうなっても、あなたは何も悪くありません。',
     'chart.range_7d': '7日',
     'chart.range_30d': '30日',
     'chart.range_all': '全期間',
