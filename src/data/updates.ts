@@ -26,9 +26,9 @@ export const UPDATES: UpdateDay[] = [
         date: '2026-12-19',
         lines: [
             {
-                en: 'The Save as image page now says, below the button, that these pictures have been throttled and taken down on Douyin, and that if it happens to yours, you did nothing wrong.',
-                zh: '“保存为图片”页面的按钮下方多了一段话，说明这些图片在抖音上遭到限流和删除，如果你也遇到，错的不是你。',
-                'zh-TW': '「儲存為圖片」頁面的按鈕下方多了一段話，說明這些圖片在抖音上遭到限流和刪除，如果你也遇到，錯的不是你。',
+                en: 'Below the button on the Save as image page there is now a note. These pictures get throttled and taken down on Douyin. If it happens to yours, it was never your fault.',
+                zh: '“保存为图片”页面的按钮下方多了一段话。这些图片在抖音上会被限流和删除。如果你也遇到，错的从来不是你。',
+                'zh-TW': '「儲存為圖片」頁面的按鈕下方多了一段話。這些圖片在抖音上會被限流和刪除。如果你也遇到，錯的從來不是你。',
             },
         ],
     },

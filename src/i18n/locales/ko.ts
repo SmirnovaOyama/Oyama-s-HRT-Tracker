@@ -172,11 +172,11 @@ export const KO = {
     'picture.part_ahead': '지금 이후 예측',
     'picture.part_footer': '앱 이름과 주소',
     'picture.notice_title': '공유하기 전에',
-    'picture.notice_found':
-        '여기서 저장한 이미지를 더우인(Douyin)에 올리면 노출이 제한되거나 바로 삭제된다는 것을 알게 되었습니다.',
+    'picture.notice_found': '여기서 저장한 이미지를 더우인(Douyin)에 올리면 노출이 제한되거나 바로 삭제됩니다.',
     'picture.notice_angry':
-        '이것은 당신의 몸을 기록한 그래프일 뿐입니다. 어떤 규칙도 어기지 않았고 누구에게도 해를 끼치지 않습니다. 트랜스젠더와 관련 있다는 이유만으로 숨기고 지우는 것은 아무 잘못 없는 사람을 벌하는 일이며, 우리는 이에 몹시 분노합니다.',
-    'picture.notice_you': '당신의 게시물이 그런 일을 겪었다면, 당신은 아무 잘못도 하지 않았습니다.',
+        '이것은 당신의 몸을 기록한 그래프입니다. 법을 어기지 않습니다. 누구도 해치지 않습니다. 트랜스젠더와 관련 있다는 이유 하나로 숨겨지고 지워집니다. 무슨 권리로 그럽니까?',
+    'picture.notice_rage': '아무 잘못 없는 사람을 벌하는 일입니다. 우리는 분노합니다.',
+    'picture.notice_you': '당신의 게시물이 그런 일을 겪었다면, 잘못은 결코 당신에게 있지 않습니다.',
     'chart.range_7d': '7일',
     'chart.range_30d': '30일',
     'chart.range_all': '전체',

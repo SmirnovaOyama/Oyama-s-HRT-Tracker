@@ -229,6 +229,9 @@ const PicturePage: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                         </h2>
                         <p>{t('picture.notice_found')}</p>
                         <p className="mt-2">{t('picture.notice_angry')}</p>
+                        <p className="mt-2 text-sm font-semibold text-[var(--accent-ink)]">
+                            {t('picture.notice_rage')}
+                        </p>
                         <p className="mt-2 text-[var(--text)]">{t('picture.notice_you')}</p>
                     </section>
                 </div>

@@ -190,11 +190,11 @@ export const EN_BASE = {
     'picture.part_ahead': 'Forecast after now',
     'picture.part_footer': 'App name and address',
     'picture.notice_title': 'Before you share',
-    'picture.notice_found':
-        'We have found that pictures saved here and posted on Douyin get their reach cut, or are taken down outright.',
+    'picture.notice_found': 'Pictures saved here and posted on Douyin get throttled or taken down outright.',
     'picture.notice_angry':
-        'This is a chart of your own body. It breaks no rule and harms no one. Hiding it or wiping it away only because it has to do with trans people is a punishment nobody earned, and it makes us very angry.',
-    'picture.notice_you': 'If it happens to your post, you did nothing wrong.',
+        'This is a chart of your own body. It breaks no law. It hurts no one. It gets hidden and wiped away for one reason. It has to do with trans people. By what right?',
+    'picture.notice_rage': 'This is a punishment nobody earned. We are furious.',
+    'picture.notice_you': 'If it happens to your post, it was never your fault.',
     'chart.cal_factor': 'Calibration ×{n}',
     'chart.range_7d': '7d',
     'chart.range_30d': '30d',
