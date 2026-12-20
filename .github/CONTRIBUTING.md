@@ -4,12 +4,12 @@ Thank you for helping with **HRT Recorder Web**. Bug reports, translations,
 documentation and code are all welcome, and you do not need to be a programmer
 to help.
 
-感谢你愿意为 **HRT Recorder Web** 出一份力。无论是报告问题、翻译、完善文档还是写代码，
+感谢您愿意为 **HRT Recorder Web** 出一份力。无论是报告问题、翻译、完善文档还是写代码，
 我们都非常欢迎；不会写代码也一样可以参与。
 
 By taking part you agree to follow our [Code of Conduct](./CODE_OF_CONDUCT.md).
 
-参与本项目即表示你同意遵守我们的[行为准则](./CODE_OF_CONDUCT.md)。
+参与本项目即表示您同意遵守我们的[行为准则](./CODE_OF_CONDUCT.md)。
 
 ---
 
@@ -23,7 +23,7 @@ By taking part you agree to follow our [Code of Conduct](./CODE_OF_CONDUCT.md).
   lab result, use the _Question about a concentration estimate_ template. These
   reports help us check the model.
 
-  **询问浓度估算**：如果模型估算的浓度与你的化验结果差距很大，请使用
+  **询问浓度估算**：如果模型估算的浓度与您的化验结果差距很大，请使用
   _Question about a concentration estimate_ 模板。这类反馈能帮助我们检验模型。
 
 - **Suggest a feature**: use the _Feature request_ template.
@@ -42,7 +42,7 @@ By taking part you agree to follow our [Code of Conduct](./CODE_OF_CONDUCT.md).
 Please never paste real personal or medical data you would not want made public
 into an issue. Round numbers or made-up values are fine.
 
-请不要在 issue 中粘贴任何你不希望公开的真实个人信息或医疗数据，用近似值或虚构数据即可。
+请不要在 issue 中粘贴任何您不希望公开的真实个人信息或医疗数据，用近似值或虚构数据即可。
 
 ---
 
@@ -50,7 +50,7 @@ into an issue. Round numbers or made-up values are fine.
 
 You need **Node.js 22** (the version CI uses) and npm.
 
-你需要 **Node.js 22**（与 CI 相同的版本）以及 npm。
+您需要 **Node.js 22**（与 CI 相同的版本）以及 npm。
 
 ### Frontend only 仅前端
 
@@ -98,7 +98,7 @@ the [README](../README.md#docker). To test your own changes in a container,
 build the image from your checkout:
 
 如果想像自托管用户那样运行完整应用，请参考 [README](../README.md#docker) 中的 Docker 一节。
-若要在容器中测试你自己的修改，请从本地代码构建镜像：
+若要在容器中测试您自己的修改，请从本地代码构建镜像：
 
 ```bash
 cp docker/env.example .env      # then set JWT_SECRET 然后填写 JWT_SECRET
@@ -150,7 +150,7 @@ npm run tauri:dev
 1. **Open an issue first** for anything larger than a small fix, so we can agree
    on the approach before you spend time on it.
 
-   **先开 issue 讨论**：除了很小的修复，请先开 issue，确认方向后再动手，避免白费功夫。
+   **先提交 issue 讨论**：除细微修复外，请先提交 issue，确认方向后再开始修改，以免无效投入。
 
 2. **Fork and branch.** Create a branch from `main` with a short descriptive
    name, for example `fix/patch-removal-time`.
@@ -264,7 +264,7 @@ Add the other languages too if you can; if not, say so in the pull request and
 the fallback covers them until someone translates it.
 
 请同时在 `src/i18n/locales/zh.ts` 和 `src/i18n/locales/en.ts` 中添加该键，这两个语言包合起来覆盖所有键，
-所以界面上永远不会出现裸键名。能翻译其他语言最好；如果不能，请在 PR 中说明，回退机制会先顶上，直到有人补全。
+所以界面上永远不会出现裸键名。如能同时提供其他语言的翻译则更佳；如不能，请在 PR 中说明，补全之前将显示回退语言的文字。
 
 ### Adding a new language 新增语言
 
@@ -273,7 +273,7 @@ the fallback covers them until someone translates it.
    Start by translating the keys you can; the rest fall back.
 
    新建 `src/i18n/locales/<code>.ts` 导出语言包，在 `translations.ts` 的 `Lang` 类型中加入语言代码，
-   并在该文件的 `TRANSLATIONS` 中导入它。先翻译你能翻译的键，其余会自动回退。
+   并在该文件的 `TRANSLATIONS` 中导入它。先翻译您能翻译的键，其余会自动回退。
 
 2. Add it to `LANG_LOCALE` and `FALLBACK` in `src/contexts/LanguageContext.tsx`
    (and to `RTL_LANGS` if it is written right to left).
@@ -296,7 +296,7 @@ the fallback covers them until someone translates it.
 The typechecker points out any `Record<Lang, …>` you missed, so run
 `npx tsc --noEmit` when you are done.
 
-如果遗漏了某个 `Record<Lang, …>`，类型检查会指出来，完成后请运行 `npx tsc --noEmit`。
+如果遗漏了某个 `Record<Lang, …>`，类型检查会指出，完成后请运行 `npx tsc --noEmit`。
 
 ---
 
@@ -349,4 +349,4 @@ Secrets 后，发布版本会自动签名并公证；未添加时应用仅做临
 If anything here is unclear or out of date, open an issue or ask in your pull
 request. Improving this guide is a contribution too.
 
-如果本指南有不清楚或过时的地方，欢迎开 issue 或在 PR 中提问。完善这份指南本身也是一种贡献。
+如果本指南有不清楚或过时的地方，欢迎提交 issue 或在 PR 中提问。完善这份指南本身也是一种贡献。

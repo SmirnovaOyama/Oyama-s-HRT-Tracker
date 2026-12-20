@@ -1,6 +1,6 @@
 # Who are you?
 
-This wiki is organized by what you need to do. Pick the row that sounds like
+This wiki is organized by what you need to do. Select the row that describes
 you, then follow the page. Every page says which version it describes.
 
 | You are...                                                          | Start here                                   | Version to use                                      |

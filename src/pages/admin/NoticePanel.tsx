@@ -87,7 +87,7 @@ export function useNotice({ active }: { active: boolean }) {
         const startsAt = fromLocalInput(noticeStart);
         const expiresAt = fromLocalInput(noticeEnd);
         if (startsAt != null && expiresAt != null && expiresAt <= startsAt) {
-            showDialog('alert', 'The end has to come after the start.');
+            showDialog('alert', 'The end time must be later than the start time.');
             return;
         }
         setNoticeSaving(true);
@@ -97,7 +97,7 @@ export function useNotice({ active }: { active: boolean }) {
             );
             showDialog(
                 'alert',
-                'Notice published. New visits see it right away, open tabs within ten minutes, and people who closed the last one see it again.',
+                'Notice published. It appears immediately on new visits and within ten minutes in open tabs. Users who dismissed the previous notice will see this one.',
             );
         } catch (e: unknown) {
             showDialog('alert', errorMessage(e) || 'Could not publish the notice.');
@@ -110,14 +110,14 @@ export function useNotice({ active }: { active: boolean }) {
         if (!token) return;
         showDialog(
             'confirm',
-            'Take the banner down for everyone?',
+            'Remove the banner for all users?',
             async () => {
                 try {
                     await noticeService.clear(token);
                     applyNotice(null);
                     setNoticeLang('default');
                 } catch {
-                    showDialog('alert', 'Could not take the notice down.');
+                    showDialog('alert', 'The notice could not be removed.');
                 }
             },
             { danger: true },

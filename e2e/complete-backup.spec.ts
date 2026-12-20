@@ -513,12 +513,12 @@ test.describe('complete backup import (L3 browser)', () => {
         const dialog = page.locator('[data-prompt="confirm"]');
         await pasteAndImport(page, JSON.stringify(exported));
         await expect(dialog).toContainText(`It was exported from the account ${user.user.username}.`);
-        await expect(dialog).not.toContainText('make sure');
+        await expect(dialog).not.toContainText('Please confirm');
         await dialog.getByRole('button', { name: 'Cancel', exact: true }).click();
 
         await pasteAndImport(page, JSON.stringify({ ...exported, sourceAccount: 'f'.repeat(64) }));
         await expect(dialog).toContainText(
-            `It was exported from another account and merges into ${user.user.username}, so make sure that's what you want.`,
+            `It was exported from another account and merges into ${user.user.username}. Please confirm that you wish to proceed.`,
         );
     });
 
@@ -588,7 +588,7 @@ test.describe('complete backup import (L3 browser)', () => {
         await gotoApp(page);
         await pasteAndImport(page, JSON.stringify(incoming));
         const preview = page.locator('[data-prompt="confirm"]');
-        await expect(preview).toContainText(/These can't be merged and stay as they are: .*doses/);
+        await expect(preview).toContainText(/These cannot be merged and stay as they are: .*doses/);
         await confirmDialog(page, 'Merge');
         await expect(page.locator('[data-prompt="alert"]')).toContainText('Nothing in the backup could be merged.');
         await dismissAlert(page);

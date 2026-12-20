@@ -6,13 +6,13 @@ body:
     id: problem
     attributes:
       label: What problem would this solve? 这能解决什么问题？
-      description: Tell us what you are trying to do and what gets in the way. 告诉我们你想做什么，以及遇到了什么阻碍。
+      description: Describe what you are trying to do and what prevents it. 请说明您希望完成的事项，以及遇到的阻碍。
     validations:
       required: true
   - type: textarea
     id: solution
     attributes:
-      label: What would you like to happen? 你希望怎样实现？
+      label: What would you like to happen? 您希望怎样实现？
     validations:
       required: true
   - type: textarea

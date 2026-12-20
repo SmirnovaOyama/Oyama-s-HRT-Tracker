@@ -50,7 +50,7 @@ export const UsersPanel: FC<{ state: UsersState }> = ({ state }) => {
                 </p>
             ) : users.length === 0 ? (
                 <p className={`text-sm ${muted} py-10 text-center`}>
-                    {searchDebounce ? `Nobody matches ${searchDebounce}` : 'No accounts yet'}
+                    {searchDebounce ? `No accounts match ${searchDebounce}` : 'No accounts yet'}
                 </p>
             ) : (
                 <div className={settingsSection}>

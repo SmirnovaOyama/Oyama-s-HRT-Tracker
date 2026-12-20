@@ -8,7 +8,7 @@
 
 ## How it was tested 测试方式
 
-<!-- What you ran and what you checked by hand. Add screenshots for anything visible in the app. 说明你运行了什么、手动检查了什么；界面上可见的修改请附截图。 -->
+<!-- What you ran and what you checked by hand. Add screenshots for anything visible in the app. 说明您运行了什么、手动检查了什么；界面上可见的修改请附截图。 -->
 
 ## Checklist 自查清单
 
