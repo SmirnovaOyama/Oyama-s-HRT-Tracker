@@ -765,7 +765,7 @@ export const ZH_TW = {
     'account.2fa_secret': '或手動輸入此金鑰：',
     'account.2fa_verify': '開啟驗證器應用程式，輸入顯示的 6 位數驗證碼：',
     'account.2fa_code': '驗證碼',
-    'account.step_up_passkey_hint': '儲存時會請你用通行密鑰確認。',
+    'account.step_up_passkey_hint': '繼續時會請你用通行密鑰確認。',
     'account.step_up_use_code': '改用驗證碼或備份碼',
     'account.step_up_use_backup': '改用備份碼',
     'account.step_up_use_passkey': '改用通行密鑰',

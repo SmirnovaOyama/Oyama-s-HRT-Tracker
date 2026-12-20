@@ -45,7 +45,12 @@ interface AuthContextType {
         backupCode?: string,
         passkeyAssertion?: PasskeyStepUp,
     ) => Promise<PasswordChangeResult>;
-    deleteAccount: (password: string, code?: string, backupCode?: string) => Promise<void>;
+    deleteAccount: (
+        password: string,
+        code?: string,
+        backupCode?: string,
+        passkeyAssertion?: PasskeyStepUp,
+    ) => Promise<void>;
     /** The signed-in account's password was below the strength floor at its last sign-in. */
     weakPassword: boolean;
 }
@@ -242,9 +247,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         return { rotation, shareRewrapFailed };
     };
 
-    const deleteAccount = async (password: string, code?: string, backupCode?: string) => {
+    const deleteAccount = async (
+        password: string,
+        code?: string,
+        backupCode?: string,
+        passkeyAssertion?: PasskeyStepUp,
+    ) => {
         if (!token) return;
-        await authService.deleteAccount(token, password, code, backupCode);
+        await authService.deleteAccount(token, password, code, backupCode, passkeyAssertion);
         // The account delete already dropped every sessions row for this user.
         clearLocalSession(true);
     };

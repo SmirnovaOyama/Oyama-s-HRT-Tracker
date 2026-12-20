@@ -1123,7 +1123,7 @@ export const RU = {
     'account.2fa_secret': 'Или введите этот ключ вручную:',
     'account.2fa_verify': 'Откройте приложение-аутентификатор и введите показанный 6-значный код:',
     'account.2fa_code': 'Код подтверждения',
-    'account.step_up_passkey_hint': 'При сохранении вас попросят подтвердить ключом доступа.',
+    'account.step_up_passkey_hint': 'Затем вас попросят подтвердить ключом доступа.',
     'account.step_up_use_code': 'Использовать код',
     'account.step_up_use_backup': 'Использовать резервный код',
     'account.step_up_use_passkey': 'Использовать ключ доступа',

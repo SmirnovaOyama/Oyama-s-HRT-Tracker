@@ -1119,7 +1119,7 @@ export const UK = {
     'account.2fa_secret': 'Або введіть цей ключ вручну:',
     'account.2fa_verify': 'Відкрийте застосунок-автентифікатор і введіть показаний 6-значний код:',
     'account.2fa_code': 'Код підтвердження',
-    'account.step_up_passkey_hint': 'Під час збереження вас попросять підтвердити ключем доступу.',
+    'account.step_up_passkey_hint': 'Далі вас попросять підтвердити ключем доступу.',
     'account.step_up_use_code': 'Використати код',
     'account.step_up_use_backup': 'Використати резервний код',
     'account.step_up_use_passkey': 'Використати ключ доступу',

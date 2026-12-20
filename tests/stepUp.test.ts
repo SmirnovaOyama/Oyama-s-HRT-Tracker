@@ -414,6 +414,45 @@ describe.skipIf(!hasSqlite)('second-factor step-up for account changes', () => {
         expect(refused.body?.code).toBe('TWO_FACTOR_INVALID');
     });
 
+    it('lets a passkey-only account confirm its other security changes with the passkey', async () => {
+        const registration = await makeRegistration();
+        const enrolled = await call('/api/user/passkey/register', {
+            token,
+            body: { ...registration, password: PASSWORD, totp_code: await currentTotp() },
+        });
+        expect(enrolled.response.status).toBe(201);
+        db.prepare('UPDATE users SET totp_secret = NULL WHERE id = ?').run('user-1');
+        let counter = 1;
+        const prove = () => makeStepUpAssertion(registration.privateKey, registration.credentialId, counter++);
+
+        const regenerated = await call('/api/user/2fa/backup-codes/generate', {
+            token,
+            body: { password: PASSWORD, passkey_assertion: await prove() },
+        });
+        expect(regenerated.response.status).toBe(200);
+
+        const secret = generateTOTPSecret();
+        const totpOn = await call('/api/user/2fa/enable', {
+            token,
+            body: {
+                secret,
+                code: await hotp(secret, Math.floor(Date.now() / 30_000)),
+                password: PASSWORD,
+                passkey_assertion: await prove(),
+            },
+        });
+        expect(totpOn.response.status).toBe(200);
+
+        const pk = db.prepare('SELECT id FROM passkeys WHERE user_id = ?').get('user-1') as { id: string };
+        const removed = await call(`/api/user/passkeys/${pk.id}`, {
+            method: 'DELETE',
+            token,
+            body: { password: PASSWORD, passkey_assertion: await prove() },
+        });
+        expect(removed.response.status).toBe(200);
+        expect((db.prepare('SELECT COUNT(*) AS n FROM passkeys').get() as { n: number }).n).toBe(0);
+    });
+
     it('offers no passkey step-up challenge to an account without a passkey', async () => {
         const options = await call('/api/user/passkey/step-up-options', { method: 'POST', token, body: {} });
         expect(options.response.status).toBe(404);

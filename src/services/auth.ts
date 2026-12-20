@@ -276,10 +276,19 @@ export const authService = {
         return { challengeToken: opts.challengeToken, credential: serializeAssertionCredential(credential) };
     },
 
-    async deleteAccount(token: string, password: string, code?: string, backupCode?: string): Promise<void> {
-        const body: { password: string; code?: string; backup_code?: string } = { password };
+    async deleteAccount(
+        token: string,
+        password: string,
+        code?: string,
+        backupCode?: string,
+        passkeyAssertion?: PasskeyStepUp,
+    ): Promise<void> {
+        const body: { password: string; code?: string; backup_code?: string; passkey_assertion?: PasskeyStepUp } = {
+            password,
+        };
         if (code) body.code = code;
         if (backupCode) body.backup_code = backupCode;
+        if (passkeyAssertion) body.passkey_assertion = passkeyAssertion;
         const res = await apiFetch('/api/user/me', {
             method: 'DELETE',
             headers: {
@@ -343,11 +352,17 @@ export const authService = {
         code: string,
         password: string,
         currentCode?: string,
+        backupCode?: string,
+        passkeyAssertion?: PasskeyStepUp,
     ): Promise<{ backupCodes: string[] }> {
-        const body: { secret: string; code: string; password: string; currentCode?: string } = {
+        // An account that already has a passkey or backup codes proves one of
+        // them before TOTP replaces its backup codes.
+        const body: Record<string, unknown> = {
             secret,
             code,
             password,
+            ...(backupCode ? { backup_code: backupCode } : {}),
+            ...(passkeyAssertion ? { passkey_assertion: passkeyAssertion } : {}),
         };
         if (currentCode) body.currentCode = currentCode;
         const res = await apiFetch('/api/user/2fa/enable', {
@@ -368,6 +383,7 @@ export const authService = {
         password: string,
         totpCode?: string,
         backupCode?: string,
+        passkeyAssertion?: PasskeyStepUp,
     ): Promise<string[]> {
         const res = await apiFetch('/api/user/2fa/backup-codes/generate', {
             method: 'POST',
@@ -376,6 +392,7 @@ export const authService = {
                 password,
                 ...(totpCode ? { totp_code: totpCode } : {}),
                 ...(backupCode ? { backup_code: backupCode } : {}),
+                ...(passkeyAssertion ? { passkey_assertion: passkeyAssertion } : {}),
             }),
         });
         if (!res.ok) throw await apiErrorFrom(res);
@@ -433,6 +450,7 @@ export const authService = {
         password: string,
         totpCode?: string,
         backupCode?: string,
+        passkeyAssertion?: PasskeyStepUp,
     ): Promise<{ backupCodes?: string[] }> {
         const res = await apiFetch('/api/user/passkey/register', {
             method: 'POST',
@@ -444,6 +462,7 @@ export const authService = {
                 password,
                 ...(totpCode ? { totp_code: totpCode } : {}),
                 ...(backupCode ? { backup_code: backupCode } : {}),
+                ...(passkeyAssertion ? { passkey_assertion: passkeyAssertion } : {}),
             }),
         });
         if (!res.ok) throw await apiErrorFrom(res);
@@ -457,6 +476,7 @@ export const authService = {
         password: string,
         totpCode?: string,
         backupCode?: string,
+        passkeyAssertion?: PasskeyStepUp,
     ): Promise<void> {
         const res = await apiFetch(`/api/user/passkeys/${id}`, {
             method: 'DELETE',
@@ -465,6 +485,7 @@ export const authService = {
                 password,
                 ...(totpCode ? { totp_code: totpCode } : {}),
                 ...(backupCode ? { backup_code: backupCode } : {}),
+                ...(passkeyAssertion ? { passkey_assertion: passkeyAssertion } : {}),
             }),
         });
         if (!res.ok) throw await apiErrorFrom(res);

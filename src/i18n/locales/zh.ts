@@ -1106,7 +1106,7 @@ export const ZH = {
     'account.2fa_secret': '或手动输入以下密钥：',
     'account.2fa_verify': '请打开验证器应用，输入显示的 6 位验证码：',
     'account.2fa_code': '验证码',
-    'account.step_up_passkey_hint': '保存时会请你用通行密钥确认。',
+    'account.step_up_passkey_hint': '继续时会请你用通行密钥确认。',
     'account.step_up_use_code': '改用验证码或备份码',
     'account.step_up_use_backup': '改用备份码',
     'account.step_up_use_passkey': '改用通行密钥',
