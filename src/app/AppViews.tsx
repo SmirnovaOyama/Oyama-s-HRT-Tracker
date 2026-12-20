@@ -490,6 +490,7 @@ const AppViews = ({ shell }: { shell: AppShell }) => {
                                 events={events}
                                 labResults={labResults}
                                 weight={weight}
+                                plan={plan}
                                 onExport={handleExportConfirm}
                                 onQuickExport={handleQuickExport}
                                 onExportCompleteBackup={handleCompleteBackupExport}

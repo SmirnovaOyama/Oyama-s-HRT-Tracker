@@ -3,7 +3,9 @@ import { useTranslation } from '../contexts/LanguageContext';
 import { DoseEvent, LabResult } from '../domain';
 import { Lock } from './icons';
 import { CopyTick } from './Tick';
-import { exportToCSV, exportToPDF } from '../services/export';
+import { exportToCSV } from '../services/export';
+import { exportToPDF } from '../services/pdfReport';
+import type { PlanItem } from '../utils/plan';
 import { settingsSection, rowBleed } from './SettingsListItem';
 import { copyText } from '../utils/clipboard';
 import { MIN_PASSWORD_LENGTH, newPasswordLevel } from '../shared/passwordStrength';
@@ -14,6 +16,7 @@ interface ExportSectionProps {
     events: DoseEvent[];
     labResults: LabResult[];
     weight: number;
+    plan: PlanItem[];
     onExport: (encrypt: boolean, password?: string) => Promise<string | null>;
     /** Copies the export to the clipboard. Resolving to false means the copy
      *  failed; nothing returned is taken as done. */
@@ -34,6 +37,7 @@ const ExportSection: React.FC<ExportSectionProps> = ({
     events,
     labResults,
     weight,
+    plan,
     onExport,
     onQuickExport,
     onExportCompleteBackup,
@@ -280,7 +284,7 @@ const ExportSection: React.FC<ExportSectionProps> = ({
 
                         {/* PDF */}
                         <button
-                            onClick={() => exportToPDF({ events, labResults, weight, lang, t })}
+                            onClick={() => exportToPDF({ events, labResults, plan })}
                             className={`${rowBase} ${rowBleed}`}
                         >
                             <span>
