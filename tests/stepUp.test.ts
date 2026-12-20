@@ -107,11 +107,57 @@ const makeRegistration = async () => {
     ).toString('base64url');
 
     return {
+        privateKey: keys.privateKey,
         challengeToken,
         credentialId: Buffer.from(credentialId).toString('base64url'),
         credential: {
             id: Buffer.from(credentialId).toString('base64url'),
             response: { clientDataJSON, attestationObject },
+        },
+    };
+};
+
+// WebCrypto signs ECDSA as raw r||s; WebAuthn authenticators send DER.
+const rawSigToDer = (raw: Uint8Array): Uint8Array => {
+    const int = (bytes: Uint8Array) => {
+        let i = 0;
+        while (i < bytes.length - 1 && bytes[i] === 0) i += 1;
+        const trimmed = bytes.slice(i);
+        const body = trimmed[0] & 0x80 ? [0, ...trimmed] : [...trimmed];
+        return [0x02, body.length, ...body];
+    };
+    const seq = [...int(raw.slice(0, 32)), ...int(raw.slice(32))];
+    return Uint8Array.from([0x30, seq.length, ...seq]);
+};
+
+const makeStepUpAssertion = async (privateKey: CryptoKey, credentialId: string, counter: number) => {
+    const options = await call('/api/user/passkey/step-up-options', { method: 'POST', token, body: {} });
+    expect(options.response.status).toBe(200);
+    const challenge = options.body!.challenge as string;
+    const clientDataBytes = new TextEncoder().encode(
+        JSON.stringify({ type: 'webauthn.get', challenge, origin: 'https://example.com' }),
+    );
+    const rpIdHash = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('example.com')));
+    const authData = new Uint8Array([
+        ...rpIdHash,
+        0x05,
+        (counter >>> 24) & 0xff,
+        (counter >>> 16) & 0xff,
+        (counter >>> 8) & 0xff,
+        counter & 0xff,
+    ]);
+    const clientHash = new Uint8Array(await crypto.subtle.digest('SHA-256', clientDataBytes));
+    const signed = new Uint8Array([...authData, ...clientHash]);
+    const raw = new Uint8Array(await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, privateKey, signed));
+    return {
+        challengeToken: options.body!.challengeToken as string,
+        credential: {
+            id: credentialId,
+            response: {
+                clientDataJSON: Buffer.from(clientDataBytes).toString('base64url'),
+                authenticatorData: Buffer.from(authData).toString('base64url'),
+                signature: Buffer.from(rawSigToDer(raw)).toString('base64url'),
+            },
         },
     };
 };
@@ -320,6 +366,96 @@ describe.skipIf(!hasSqlite)('second-factor step-up for account changes', () => {
             totp_secret: string | null;
         };
         expect(row.totp_secret).toBeNull();
+    });
+
+    it('accepts a passkey as the second factor for a password change on a passkey-only account', async () => {
+        const registration = await makeRegistration();
+        const enrolled = await call('/api/user/passkey/register', {
+            token,
+            body: { ...registration, password: PASSWORD, totp_code: await currentTotp() },
+        });
+        expect(enrolled.response.status).toBe(201);
+        db.prepare('UPDATE users SET totp_secret = NULL WHERE id = ?').run('user-1');
+
+        const assertion = await makeStepUpAssertion(registration.privateKey, registration.credentialId, 1);
+        const accepted = await call('/api/user/password', {
+            token,
+            body: { currentPassword: PASSWORD, newPassword: NEW_PASSWORD, passkey_assertion: assertion },
+        });
+        expect(accepted.response.status).toBe(200);
+        const after = db.prepare('SELECT password_hash FROM users WHERE id = ?').get('user-1') as {
+            password_hash: string;
+        };
+        expect(bcrypt.compareSync(NEW_PASSWORD, after.password_hash)).toBe(true);
+
+        // The same assertion cannot be spent twice.
+        const replay = await call('/api/user/password', {
+            token,
+            body: { currentPassword: NEW_PASSWORD, newPassword: PASSWORD, passkey_assertion: assertion },
+        });
+        expect(replay.response.status).toBe(401);
+        expect(replay.body?.code).toBe('TWO_FACTOR_INVALID');
+    });
+
+    it('rejects a passkey step-up assertion signed by a different key', async () => {
+        const registration = await makeRegistration();
+        const enrolled = await call('/api/user/passkey/register', {
+            token,
+            body: { ...registration, password: PASSWORD, totp_code: await currentTotp() },
+        });
+        expect(enrolled.response.status).toBe(201);
+        const other = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign']);
+        const forged = await makeStepUpAssertion(other.privateKey, registration.credentialId, 1);
+        const refused = await call('/api/user/password', {
+            token,
+            body: { currentPassword: PASSWORD, newPassword: NEW_PASSWORD, passkey_assertion: forged },
+        });
+        expect(refused.response.status).toBe(401);
+        expect(refused.body?.code).toBe('TWO_FACTOR_INVALID');
+    });
+
+    it('lets a passkey-only account confirm its other security changes with the passkey', async () => {
+        const registration = await makeRegistration();
+        const enrolled = await call('/api/user/passkey/register', {
+            token,
+            body: { ...registration, password: PASSWORD, totp_code: await currentTotp() },
+        });
+        expect(enrolled.response.status).toBe(201);
+        db.prepare('UPDATE users SET totp_secret = NULL WHERE id = ?').run('user-1');
+        let counter = 1;
+        const prove = () => makeStepUpAssertion(registration.privateKey, registration.credentialId, counter++);
+
+        const regenerated = await call('/api/user/2fa/backup-codes/generate', {
+            token,
+            body: { password: PASSWORD, passkey_assertion: await prove() },
+        });
+        expect(regenerated.response.status).toBe(200);
+
+        const secret = generateTOTPSecret();
+        const totpOn = await call('/api/user/2fa/enable', {
+            token,
+            body: {
+                secret,
+                code: await hotp(secret, Math.floor(Date.now() / 30_000)),
+                password: PASSWORD,
+                passkey_assertion: await prove(),
+            },
+        });
+        expect(totpOn.response.status).toBe(200);
+
+        const pk = db.prepare('SELECT id FROM passkeys WHERE user_id = ?').get('user-1') as { id: string };
+        const removed = await call(`/api/user/passkeys/${pk.id}`, {
+            method: 'DELETE',
+            token,
+            body: { password: PASSWORD, passkey_assertion: await prove() },
+        });
+        expect(removed.response.status).toBe(200);
+        expect((db.prepare('SELECT COUNT(*) AS n FROM passkeys').get() as { n: number }).n).toBe(0);
+    });
+
+    it('offers no passkey step-up challenge to an account without a passkey', async () => {
+        const options = await call('/api/user/passkey/step-up-options', { method: 'POST', token, body: {} });
+        expect(options.response.status).toBe(404);
     });
 
     it('rate-limits HRT pairing management per account', async () => {

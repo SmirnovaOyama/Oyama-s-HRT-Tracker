@@ -6,6 +6,7 @@ import { useDialog } from '../contexts/DialogContext';
 import { useTranslation } from '../contexts/LanguageContext';
 import { BusyLabel, SwapLabel } from '../components/StableLabel';
 import PasswordPrompt from '../components/PasswordPrompt';
+import type { PasskeyStepUp } from '../services/auth';
 import { apiErrorCode } from '../services/apiClient';
 import { f2fService, F2fMember, F2fStatus } from '../services/f2f';
 
@@ -220,20 +221,27 @@ const F2f: React.FC<F2fProps> = ({ token, onBack }) => {
         );
     };
 
-    const confirmReauth = async (password: string, code: string) => {
+    const confirmReauth = async (password: string, code: string, assertion?: PasskeyStepUp) => {
         const action = reauth;
         if (!action) return;
         setReauthBusy(true);
         setReauthError(null);
         try {
             if (action.action === 'upload') {
-                await f2fService.upload(token, publicKey.trim(), fingerprint.replace(/\s+/g, ''), password, code);
+                await f2fService.upload(
+                    token,
+                    publicKey.trim(),
+                    fingerprint.replace(/\s+/g, ''),
+                    password,
+                    code,
+                    assertion,
+                );
                 setPublicKey('');
                 setFingerprint('');
             } else if (action.action === 'retire' && action.keyId) {
-                await f2fService.retire(token, action.keyId, password, code);
+                await f2fService.retire(token, action.keyId, password, code, assertion);
             } else if (action.action === 'revoke' && action.keyId) {
-                await f2fService.revoke(token, action.keyId, password, code);
+                await f2fService.revoke(token, action.keyId, password, code, assertion);
             }
             setReauth(null);
             await fetchAll();
@@ -337,7 +345,7 @@ const F2f: React.FC<F2fProps> = ({ token, onBack }) => {
                     setReauth(null);
                     setReauthError(null);
                 }}
-                onConfirm={(password, code) => void confirmReauth(password, code)}
+                onConfirm={(password, code, assertion) => void confirmReauth(password, code, assertion)}
                 title={t('account.reauth_title')}
                 description={t('account.reauth_desc')}
                 error={reauthError}
@@ -345,6 +353,7 @@ const F2f: React.FC<F2fProps> = ({ token, onBack }) => {
                 masked
                 secondFactor
                 secondFactorOptional
+                token={token}
             />
             <div className={`${PAGE_COLUMN} mt-2`}>
                 {loading ? (

@@ -26,6 +26,11 @@ export const UPDATES: UpdateDay[] = [
         date: '2026-12-20',
         lines: [
             {
+                en: 'Security changes on an account with a passkey (changing the password, adding or removing a passkey, new backup codes, turning on an authenticator, deleting the account, approving a device) now confirm with the passkey, not a code you may not have. Backup codes still work on the same screens.',
+                zh: '有通行密钥的账户在做安全相关的操作时（修改密码、添加或删除通行密钥、重新生成备份码、开启验证器、删除账户、批准新设备），现在会直接用通行密钥确认，不再要你输入可能并不存在的验证码。备份码在这些地方仍然可以用。',
+                'zh-TW': '有通行密鑰的帳戶在做安全相關的操作時（修改密碼、新增或刪除通行密鑰、重新產生備份碼、開啟驗證器、刪除帳戶、核准新裝置），現在會直接用通行密鑰確認，不再要你輸入可能並不存在的驗證碼。備份碼在這些地方仍然可以用。',
+            },
+            {
                 en: 'Swiping back from the edge of the screen on iPhone and iPad no longer shows the page you left for a moment and slides it away a second time.',
                 zh: '在 iPhone 和 iPad 上从屏幕边缘滑动返回时，刚离开的页面不会再闪回来、再滑走一次了。',
                 'zh-TW': '在 iPhone 和 iPad 上從螢幕邊緣滑動返回時，剛離開的頁面不會再閃回來、再滑走一次了。',
