@@ -90,6 +90,7 @@ const AppViews = ({ shell }: { shell: AppShell }) => {
         doseTemplates,
         simulation,
         calibrationFn,
+        errorSdFn,
         calibrationMethod,
         setCalibrationMethod,
         calibrationHistoryMode,
@@ -261,6 +262,7 @@ const AppViews = ({ shell }: { shell: AppShell }) => {
                                 labResults={labResults}
                                 onEditEvent={handleEditEvent}
                                 calibrationFn={calibrationFn}
+                                errorSdFn={errorSdFn}
                                 theme={theme}
                                 onNavigateToHistory={() => {
                                     setIsQuickAddOpen(true);

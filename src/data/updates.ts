@@ -23,6 +23,16 @@ export interface UpdateDay {
 
 export const UPDATES: UpdateDay[] = [
     {
+        date: '2026-12-21',
+        lines: [
+            {
+                en: 'The hormone level timeline now draws a band around the estimated curve, showing how far the estimate typically falls from your own blood tests. It appears only once you have logged enough results for the calibration to measure that error, and the curve\u2019s name carries the figure. The target range keeps its two dashed lines and its label, and gives up the tint between them, since two tinted blocks in the one colour read as a muddle.',
+                zh: '激素水平曲线现会在估算曲线周围绘制一条误差带，表示估算值与您本人化验结果之间的典型偏差。该带仅在化验结果足以估算该误差后出现，具体数值标于曲线名称之后。目标范围保留上下两条虚线与标签，不再填充中间的色块，因为同色的两块区域叠加难以分辨。',
+                'zh-TW': '荷爾蒙水平曲線現會在估算曲線周圍繪製一條誤差帶，表示估算值與您本人檢驗結果之間的典型偏差。該帶僅在檢驗結果足以估算該誤差後出現，具體數值標於曲線名稱之後。目標範圍保留上下兩條虛線與標籤，不再填充中間的色塊，因為同色的兩塊區域疊加難以分辨。',
+            },
+        ],
+    },
+    {
         date: '2026-12-20',
         lines: [
             {
