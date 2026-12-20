@@ -22,6 +22,12 @@ const ChangePassword: React.FC<{ onBack: () => void }> = ({ onBack }) => {
     // Changing a password hands out a new credential, so an account with a
     // second factor has to prove it. Accounts without one keep the old flow.
     const [stepUp, setStepUp] = useState(false);
+    const [hasTotp, setHasTotp] = useState(false);
+    // An account with a passkey proves it with the passkey on Save, so a
+    // passkey-only account is not asked for a code it does not have. The
+    // code field stays one tap away for backup codes and authenticators.
+    const [hasPasskey, setHasPasskey] = useState(false);
+    const [useCode, setUseCode] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState('');
     const id = useId();
@@ -32,7 +38,10 @@ const ChangePassword: React.FC<{ onBack: () => void }> = ({ onBack }) => {
         authService
             .get2FAStatus(token)
             .then(status => {
-                if (!cancelled) setStepUp(Boolean(status.totp || status.passkey || (status.backupCodes ?? 0) > 0));
+                if (cancelled) return;
+                setStepUp(Boolean(status.totp || status.passkey || (status.backupCodes ?? 0) > 0));
+                setHasTotp(Boolean(status.totp));
+                setHasPasskey(Boolean(status.passkey) && typeof window !== 'undefined' && !!window.PublicKeyCredential);
             })
             .catch(() => undefined);
         return () => {
@@ -47,12 +56,14 @@ const ChangePassword: React.FC<{ onBack: () => void }> = ({ onBack }) => {
     // local and worded in the reader's language.
     const level = newPasswordLevel(newPass);
     const passwordBlocked = level === 'weak' || level === 'tooLong';
+    const passkeyMode = stepUp && hasPasskey && !useCode;
+    const needsCode = stepUp && !passkeyMode;
 
     // A form, so Enter in the last field submits and password managers see
     // which field is which.
     const handleSubmit = async (ev: React.FormEvent) => {
         ev.preventDefault();
-        if (!current || !newPass || !confirm || (stepUp && !code.trim())) return;
+        if (!current || !newPass || !confirm || (needsCode && !code.trim())) return;
         if (newPass !== confirm) {
             setError(t('pw.mismatch'));
             return;
@@ -69,10 +80,18 @@ const ChangePassword: React.FC<{ onBack: () => void }> = ({ onBack }) => {
         setIsLoading(true);
         setError('');
         try {
-            const trimmed = code.trim();
-            const totpCode = /^\d{6}$/.test(trimmed) ? trimmed : undefined;
-            const backupCode = trimmed && !totpCode ? trimmed : undefined;
-            const result = await changePassword(current, newPass, totpCode, backupCode);
+            let result;
+            if (passkeyMode) {
+                const assertion = await authService.passkeyStepUp(token!);
+                // Dismissing the passkey sheet is a change of mind, not an error.
+                if (!assertion) return;
+                result = await changePassword(current, newPass, undefined, undefined, assertion);
+            } else {
+                const trimmed = code.trim();
+                const totpCode = /^\d{6}$/.test(trimmed) ? trimmed : undefined;
+                const backupCode = trimmed && !totpCode ? trimmed : undefined;
+                result = await changePassword(current, newPass, totpCode, backupCode);
+            }
             onBack();
             const backupSafe =
                 result.rotation === 'rotated' || result.rotation === 'empty' || result.rotation === 'unchanged';
@@ -142,10 +161,22 @@ const ChangePassword: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                                 aria-describedby={error ? errorId : undefined}
                             />
                         </div>
-                        {stepUp && (
+                        {passkeyMode && (
+                            <div>
+                                <p className={`text-xs ${muted}`}>{t('account.step_up_passkey_hint')}</p>
+                                <button
+                                    type="button"
+                                    onClick={() => setUseCode(true)}
+                                    className="mt-1.5 text-xs text-[var(--text-muted)] hover:text-[var(--text)] underline underline-offset-2"
+                                >
+                                    {t(hasTotp ? 'account.step_up_use_code' : 'account.step_up_use_backup')}
+                                </button>
+                            </div>
+                        )}
+                        {needsCode && (
                             <div>
                                 <label htmlFor={`${id}-code`} className={labelCls}>
-                                    {t('account.2fa_code')}
+                                    {t(hasTotp ? 'account.2fa_code' : 'account.step_up_backup_placeholder')}
                                 </label>
                                 <input
                                     id={`${id}-code`}
@@ -153,10 +184,26 @@ const ChangePassword: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                                     value={code}
                                     onChange={e => setCode(e.target.value)}
                                     className="input-base"
-                                    placeholder={t('auth.totp_placeholder')}
+                                    placeholder={t(
+                                        hasTotp ? 'auth.totp_placeholder' : 'account.step_up_backup_placeholder',
+                                    )}
                                     autoComplete="one-time-code"
                                 />
-                                <p className={`mt-1.5 text-xs ${muted}`}>{t('account.step_up_hint')}</p>
+                                <p className={`mt-1.5 text-xs ${muted}`}>
+                                    {t(hasTotp ? 'account.step_up_hint' : 'account.step_up_backup_hint')}
+                                </p>
+                                {hasPasskey && (
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            setUseCode(false);
+                                            setCode('');
+                                        }}
+                                        className="mt-1 text-xs text-[var(--text-muted)] hover:text-[var(--text)] underline underline-offset-2"
+                                    >
+                                        {t('account.step_up_use_passkey')}
+                                    </button>
+                                )}
                             </div>
                         )}
                         <div>
@@ -197,7 +244,12 @@ const ChangePassword: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                     <button
                         type="submit"
                         disabled={
-                            !current || !newPass || !confirm || (stepUp && !code.trim()) || isLoading || passwordBlocked
+                            !current ||
+                            !newPass ||
+                            !confirm ||
+                            (needsCode && !code.trim()) ||
+                            isLoading ||
+                            passwordBlocked
                         }
                         className="btn-primary w-full"
                     >

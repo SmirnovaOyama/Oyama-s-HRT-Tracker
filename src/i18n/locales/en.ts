@@ -1147,6 +1147,12 @@ export const EN_BASE = {
     'account.2fa_secret': 'Or enter this key manually:',
     'account.2fa_verify': 'Open your authenticator app and enter the 6-digit code shown:',
     'account.2fa_code': 'Verification code',
+    'account.step_up_passkey_hint': 'You will confirm with your passkey when you save.',
+    'account.step_up_use_code': 'Use a code instead',
+    'account.step_up_use_backup': 'Use a backup code instead',
+    'account.step_up_use_passkey': 'Use passkey instead',
+    'account.step_up_backup_hint': 'Enter one of your single-use backup codes.',
+    'account.step_up_backup_placeholder': 'Backup code',
     'account.step_up_hint': 'Enter an authenticator code, or use a single-use backup code instead.',
     'account.reauth_title': 'Confirm it’s you',
     'account.reauth_desc':

@@ -82,6 +82,12 @@ function ab2b64url(buf: ArrayBuffer): string {
         .replace(/=/g, '');
 }
 
+/** A passkey's answer to a step-up challenge, sent with a security change. */
+export interface PasskeyStepUp {
+    challengeToken: string;
+    credential: object;
+}
+
 // Decode a base64url string to an ArrayBuffer
 function b64url2ab(s: string): ArrayBuffer {
     const b64 = s.replace(/-/g, '+').replace(/_/g, '/');
@@ -216,6 +222,7 @@ export const authService = {
         newPass: string,
         totpCode?: string,
         backupCode?: string,
+        passkeyAssertion?: PasskeyStepUp,
     ): Promise<void> {
         const res = await apiFetch('/api/user/password', {
             method: 'POST',
@@ -228,9 +235,45 @@ export const authService = {
                 newPassword: newPass,
                 ...(totpCode ? { totp_code: totpCode } : {}),
                 ...(backupCode ? { backup_code: backupCode } : {}),
+                ...(passkeyAssertion ? { passkey_assertion: passkeyAssertion } : {}),
             }),
         });
         if (!res.ok) throw await apiErrorFrom(res);
+    },
+
+    /**
+     * Ask one of the account's passkeys to confirm a security change. The
+     * result goes with that change's request as `passkey_assertion`; null
+     * means the reader dismissed the passkey sheet.
+     */
+    async passkeyStepUp(token: string): Promise<PasskeyStepUp | null> {
+        const res = await apiFetch('/api/user/passkey/step-up-options', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+            body: '{}',
+        });
+        if (!res.ok) throw await apiErrorFrom(res);
+        const opts = (await res.json()) as { challengeToken: string; challenge: string; credentialIds: string[] };
+        let credential: PublicKeyCredential | null;
+        try {
+            credential = (await navigator.credentials.get({
+                publicKey: {
+                    rpId: window.location.hostname,
+                    challenge: b64url2ab(opts.challenge),
+                    allowCredentials: opts.credentialIds.map(id => ({
+                        type: 'public-key' as const,
+                        id: b64url2ab(id),
+                    })),
+                    timeout: 60000,
+                    userVerification: 'required',
+                },
+            })) as PublicKeyCredential | null;
+        } catch (e: any) {
+            if (e?.name === 'NotAllowedError' || e?.name === 'AbortError') return null;
+            throw e;
+        }
+        if (!credential) return null;
+        return { challengeToken: opts.challengeToken, credential: serializeAssertionCredential(credential) };
     },
 
     async deleteAccount(token: string, password: string, code?: string, backupCode?: string): Promise<void> {

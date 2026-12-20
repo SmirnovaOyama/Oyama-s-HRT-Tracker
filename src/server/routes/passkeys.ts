@@ -96,6 +96,29 @@ export async function handlePasskeysRoute(
         );
     }
 
+    // POST /api/user/passkey/step-up-options — challenge for proving a
+    // passkey before a security change (password, factors, deletion). The
+    // assertion goes back as `passkey_assertion` on that change's request.
+    if (url.pathname === '/api/user/passkey/step-up-options' && request.method === 'POST') {
+        const origin = resolvePasskeyOrigin(request, url, env);
+        if (!origin) return jsonError('FORBIDDEN', 'Origin not allowed', 403);
+        const rows = await env.DB.prepare('SELECT credential_id FROM passkeys WHERE user_id = ?').bind(userId).all();
+        const credentialIds = (rows.results || []).map((r: any) => r.credential_id as string);
+        if (credentialIds.length === 0) return jsonError('NOT_FOUND', 'No passkey on this account', 404);
+        const challenge = b64urlEncode(crypto.getRandomValues(new Uint8Array(32)));
+        await storeWebAuthnChallenge(env, challenge, 'passkey-step-up', userId);
+        const challengeToken = await new SignJWT({ challenge, purpose: 'passkey-step-up', uid: userId, origin })
+            .setProtectedHeader({ alg: 'HS256' })
+            .setExpirationTime('5m')
+            .sign(new TextEncoder().encode(jwtSecret));
+        return withSecurityHeaders(
+            new Response(JSON.stringify({ challengeToken, challenge, credentialIds }), {
+                status: 200,
+                headers: { ...corsHeaders, ...privateCacheHeaders, 'Content-Type': 'application/json' },
+            }),
+        );
+    }
+
     // POST /api/user/passkey/register — verify attestation and save passkey
     if (url.pathname === '/api/user/passkey/register' && request.method === 'POST') {
         const parsedRegBody = await readSmallJsonBody(request);

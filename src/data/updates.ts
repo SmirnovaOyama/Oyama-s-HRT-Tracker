@@ -26,6 +26,11 @@ export const UPDATES: UpdateDay[] = [
         date: '2026-12-20',
         lines: [
             {
+                en: 'Changing your password on an account protected only by a passkey now asks for the passkey, not a code you do not have. Backup codes still work from the same page.',
+                zh: '只开了通行密钥的账户修改密码时，现在会直接用通行密钥确认，不再要你输入并不存在的验证码。备份码在同一页面仍然可以用。',
+                'zh-TW': '只開了通行密鑰的帳戶修改密碼時，現在會直接用通行密鑰確認，不再要你輸入並不存在的驗證碼。備份碼在同一頁面仍然可以用。',
+            },
+            {
                 en: 'Swiping back from the edge of the screen on iPhone and iPad no longer shows the page you left for a moment and slides it away a second time.',
                 zh: '在 iPhone 和 iPad 上从屏幕边缘滑动返回时，刚离开的页面不会再闪回来、再滑走一次了。',
                 'zh-TW': '在 iPhone 和 iPad 上從螢幕邊緣滑動返回時，剛離開的頁面不會再閃回來、再滑走一次了。',
