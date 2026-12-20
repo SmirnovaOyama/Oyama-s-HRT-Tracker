@@ -26,6 +26,11 @@ export const UPDATES: UpdateDay[] = [
         date: '2026-12-20',
         lines: [
             {
+                en: 'The PDF report has a new layout in the style of the app. It opens with a summary of the current medicines and the latest lab results, and doses are grouped by month with their year and time. Medicines and routes are written out in full, and patches show their release rate rather than 0 mg.',
+                zh: 'PDF 报告采用与应用一致的新版式。报告开头为当前用药与最近检查结果的摘要，用药记录按月分组并显示年份和时间。药物与给药途径以全称列出，贴片显示释放速率而不再显示 0 mg。',
+                'zh-TW': 'PDF 報告採用與應用程式一致的新版式。報告開頭為目前用藥與最近檢驗結果的摘要，用藥紀錄按月分組並顯示年份和時間。藥物與給藥途徑以全稱列出，貼片顯示釋放速率而不再顯示 0 mg。',
+            },
+            {
                 en: 'Security changes on an account with a passkey (changing the password, adding or removing a passkey, new backup codes, turning on an authenticator, deleting the account, approving a device) now confirm with the passkey, rather than a code you may not have. Backup codes still work on the same screens.',
                 zh: '设有通行密钥的账户在执行安全相关操作时（修改密码、添加或删除通行密钥、重新生成备份码、启用验证器、删除账户、批准新设备），现改为直接使用通行密钥确认，不再要求输入可能并不存在的验证码。上述操作仍可使用备份码。',
                 'zh-TW': '設有通行密鑰的帳戶在執行安全相關操作時（修改密碼、新增或刪除通行密鑰、重新產生備份碼、啟用驗證器、刪除帳戶、核准新裝置），現改為直接使用通行密鑰確認，不再要求輸入可能並不存在的驗證碼。上述操作仍可使用備份碼。',
