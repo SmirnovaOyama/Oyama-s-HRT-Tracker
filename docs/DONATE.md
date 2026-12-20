@@ -2,14 +2,14 @@
 
 Oyama's HRT Tracker is free: no subscriptions, no paid features, no ads.
 Donations are **optional and never required**, and they never unlock or add
-anything in the app. They only give the maintainers a bit of motivation to
-keep going.
+anything in the app. They serve only to support the
+maintainers in continuing the work.
 
-## Why we ask
+## Why donations are needed
 
-Running the project costs real money: hosting the public instance, the
+Operating the project incurs real costs: hosting the public instance, the
 domain, and the AI calls used during development and testing. If funding
-stays short for a long time, development will slow down.
+remains insufficient for an extended period, development will slow down.
 
 ## Where the money goes
 

@@ -94,7 +94,7 @@ describe('complete-backup confirmation copy', () => {
     it('says the same in Chinese when the file names no account', () => {
         const warning = describeCompleteBackupAccountWarning({ username: '合成账户' }, translate('zh'));
 
-        expect(warning.lines).toEqual(['它会合并到账户 合成账户，请确认这份备份是你的。']);
+        expect(warning.lines).toEqual(['此备份将合并至账户 合成账户，请确认其属于您本人。']);
     });
 
     it('says the file came from this account, or warns that it came from another one', () => {
@@ -104,10 +104,10 @@ describe('complete-backup confirmation copy', () => {
 
         expect(line('en', 'same')).toEqual(['It was exported from the account synthetic-user.']);
         expect(line('en', 'other')).toEqual([
-            "It was exported from another account and merges into synthetic-user, so make sure that's what you want.",
+            'It was exported from another account and merges into synthetic-user. Please confirm that you wish to proceed.',
         ]);
-        expect(line('zh', 'same')).toEqual(['它是从账户 synthetic-user 导出的。']);
-        expect(line('zh', 'other')).toEqual(['它是从另一个账户导出的，会合并到 synthetic-user，请确认这是你想要的。']);
+        expect(line('zh', 'same')).toEqual(['此备份由账户 synthetic-user 导出。']);
+        expect(line('zh', 'other')).toEqual(['此备份由另一账户导出，将合并至 synthetic-user，请确认是否继续。']);
         // Signed out there is no account to compare with, so only the check is asked for.
         expect(describeCompleteBackupAccountWarning(null, translate('en'), 'other').lines).toEqual([
             'Make sure this backup is yours.',
@@ -127,7 +127,7 @@ describe('complete-backup confirmation copy', () => {
 
         const zh = describeCompleteBackupExportWarning(translate('zh'));
         expect(zh.title).toBe('下载未加密的备份？');
-        expect(zh.message).toContain('没有加密');
+        expect(zh.message).toContain('未加密');
     });
 });
 
@@ -173,10 +173,10 @@ describe('complete-backup preview copy', () => {
             { t: translate('zh'), lang: 'zh', user: { username: 'synthetic-user' } },
         );
 
-        expect(text).toContain('的备份，会更新 1 条记录。');
-        expect(text).toContain('有 2 条记录在备份里已经删掉，这里也会删掉。');
-        expect(text).toContain('这些合并不了，保持原样：男性化 HRT 用药记录、男性化 HRT 删掉的记录、体重。');
-        expect(text.endsWith('它会合并到账户 synthetic-user，请确认这份备份是你的。')).toBe(true);
+        expect(text).toContain('，将更新 1 条记录。');
+        expect(text).toContain('备份中已删除的 2 条记录，在此设备上也将被删除。');
+        expect(text).toContain('以下内容无法合并，将保持原样：男性化 HRT 用药记录、男性化 HRT 已删除的记录、体重。');
+        expect(text.endsWith('此备份将合并至账户 synthetic-user，请确认其属于您本人。')).toBe(true);
         // Chinese sentences run on without a space after the full stop.
         expect(text).not.toContain('。 ');
         for (const jargon of ['transfem', 'transmasc', 'mipd', 'ekf', 'updatedAt', 'unknown route', '2030-01-01T']) {
@@ -243,24 +243,22 @@ describe('complete-backup outcome copy', () => {
 
     it('says a merge went through, and names the parts it left alone', () => {
         const t = translate('zh');
-        expect(describeCompleteBackupResult(mergeResult({ added: 3, updated: 1 }), 'applied', t)).toBe(
-            '备份合并好了。',
-        );
+        expect(describeCompleteBackupResult(mergeResult({ added: 3, updated: 1 }), 'applied', t)).toBe('备份已合并。');
         expect(
             describeCompleteBackupResult(
                 mergeResult({ added: 3, updated: 1, removed: 0, blocked: ['transfem.plan'] }),
                 'applied',
                 t,
             ),
-        ).toBe('备份合并好了。这些合并不了，保持原样：女性化 HRT 用药方案。');
+        ).toBe('备份已合并。以下内容无法合并，将保持原样：女性化 HRT 用药方案。');
         expect(describeCompleteBackupResult(mergeResult(), 'settings-only', t)).toBe(
-            '只导入了设置，备份里没有能合并的记录。',
+            '仅导入了设置，备份中没有可合并的记录。',
         );
         expect(describeCompleteBackupResult(mergeResult({ blocked: ['weight'] }), 'nothing', t)).toBe(
-            '备份里没有能合并的内容。这些合并不了，保持原样：体重。',
+            '备份中没有可合并的内容。以下内容无法合并，将保持原样：体重。',
         );
         expect(describeCompleteBackupResult(mergeResult({ blocked: ['weight'] }), 'applied', translate('en'))).toBe(
-            "Backup merged. These can't be merged and stay as they are: weight.",
+            'Backup merged. These cannot be merged and stay as they are: weight.',
         );
     });
 
@@ -274,7 +272,7 @@ describe('complete-backup outcome copy', () => {
         );
     });
 
-    it('warns before replacing in three sentences, counting records and not deletions', () => {
+    it('warns before replacing, counting records and not deletions', () => {
         const t = translate('en');
         const text = describeCompleteBackupReplace(
             preview({
@@ -291,7 +289,7 @@ describe('complete-backup outcome copy', () => {
         expect(
             text.endsWith(
                 ' and holds 4 records. The records and settings on this device will be replaced by the ones in it, and with cloud sync on, your other devices change too. ' +
-                    "You're signed in as synthetic-user, so make sure this backup is yours.",
+                    'You are signed in as synthetic-user. Please confirm that this backup is yours.',
             ),
         ).toBe(true);
         // No merge wording in a replace, and no machinery.
@@ -310,8 +308,8 @@ describe('complete-backup outcome copy', () => {
             preview({ counts: { transfem: counts({ events: 3 }), transmasc: counts() } }),
             { t: translate('zh'), lang: 'zh', user: { username: '合成账户' } },
         );
-        expect(text).toContain('的备份，有 3 条记录。这台设备上的记录和设置会换成它的内容，');
-        expect(text.endsWith('你登录的是 合成账户，请确认这份备份是你的。')).toBe(true);
+        expect(text).toContain('，包含 3 条记录。此设备上的记录和设置将替换为备份中的内容。');
+        expect(text.endsWith('您当前登录的账户为 合成账户，请确认此备份属于您本人。')).toBe(true);
         expect(text).not.toContain('。 ');
         expect(text).not.toMatch(/合并|日志/);
     });
@@ -334,7 +332,7 @@ describe('complete-backup outcome copy', () => {
         });
         expect(
             other.endsWith(
-                '其他设备也会跟着换。它是从另一个账户导出的，你登录的是 synthetic-user，请确认这是你想要的。',
+                '其他设备也将同步替换。此备份由另一账户导出，您当前登录的账户为 synthetic-user，请确认是否继续。',
             ),
         ).toBe(true);
         expect(other).not.toMatch(/合并|日志/);
@@ -346,7 +344,7 @@ describe('complete-backup outcome copy', () => {
             'Restore failed. Nothing on this device was changed.',
         );
         expect(describeCompleteBackupReplaceFailure(new Error(REPLACE_PARTIAL_MESSAGE), t)).toBe(
-            'The restore did not finish. The app will reload and put this device back the way it was.',
+            'The restore did not finish. The app will reload and return this device to its previous state.',
         );
         expect(isPartialReplaceFailure(new Error(REPLACE_PARTIAL_MESSAGE))).toBe(true);
         expect(isPartialReplaceFailure(new Error('synthetic write failure'))).toBe(false);
