@@ -23,6 +23,16 @@ export interface UpdateDay {
 
 export const UPDATES: UpdateDay[] = [
     {
+        date: '2026-12-20',
+        lines: [
+            {
+                en: 'Swiping back from the edge of the screen on iPhone and iPad no longer shows the page you left for a moment and slides it away a second time.',
+                zh: '在 iPhone 和 iPad 上从屏幕边缘滑动返回时，刚离开的页面不会再闪回来、再滑走一次了。',
+                'zh-TW': '在 iPhone 和 iPad 上從螢幕邊緣滑動返回時，剛離開的頁面不會再閃回來、再滑走一次了。',
+            },
+        ],
+    },
+    {
         date: '2026-12-19',
         lines: [
             {

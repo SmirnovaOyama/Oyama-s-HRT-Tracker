@@ -334,7 +334,7 @@ export const useAppNavigation = (user: any) => {
     }, []);
 
     useEffect(() => {
-        const onPop = () => {
+        const onPop = (event: PopStateEvent) => {
             const entry = readNavEntry();
             // Not an entry the app wrote: left to the /share route check in App.
             if (!entry) return;
@@ -363,12 +363,19 @@ export const useAppNavigation = (user: any) => {
             }
             // Back up to the page this one was opened from, or Forward into one.
             const from = viewRef.current;
-            const how: ViewMove =
-                parentOf(from) === entry.view || ALSO_UNDER[from] === entry.view
-                    ? 'pop'
-                    : parentOf(entry.view) === from || entry.under === from
-                      ? 'push'
-                      : 'fade';
+            // A swipe from the screen's edge (Safari on iPhone and iPad) has
+            // already slid the page away with the browser's own snapshot. A
+            // move of ours on top would bring the page back for a moment and
+            // slide it out a second time, so the swiped-to page just shows.
+            const swiped =
+                (event as PopStateEvent & { hasUAVisualTransition?: boolean }).hasUAVisualTransition === true;
+            const how: ViewMove = swiped
+                ? 'none'
+                : parentOf(from) === entry.view || ALSO_UNDER[from] === entry.view
+                  ? 'pop'
+                  : parentOf(entry.view) === from || entry.under === from
+                    ? 'push'
+                    : 'fade';
             show(entry.view, directionOf(from, entry.view), true, entry.under, how);
         };
         window.addEventListener('popstate', onPop);
