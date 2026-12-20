@@ -367,14 +367,15 @@ export const useAppNavigation = (user: any) => {
             // already slid the page away with the browser's own snapshot. A
             // move of ours on top would bring the page back for a moment and
             // slide it out a second time, so the swiped-to page just shows.
-            const swiped = (event as PopStateEvent & { hasUAVisualTransition?: boolean }).hasUAVisualTransition === true;
+            const swiped =
+                (event as PopStateEvent & { hasUAVisualTransition?: boolean }).hasUAVisualTransition === true;
             const how: ViewMove = swiped
                 ? 'none'
                 : parentOf(from) === entry.view || ALSO_UNDER[from] === entry.view
-                    ? 'pop'
-                    : parentOf(entry.view) === from || entry.under === from
-                      ? 'push'
-                      : 'fade';
+                  ? 'pop'
+                  : parentOf(entry.view) === from || entry.under === from
+                    ? 'push'
+                    : 'fade';
             show(entry.view, directionOf(from, entry.view), true, entry.under, how);
         };
         window.addEventListener('popstate', onPop);
