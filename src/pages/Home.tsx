@@ -56,6 +56,8 @@ interface HomeProps {
     labResults: LabResult[];
     onEditEvent: (e: DoseEvent) => void;
     calibrationFn: (timeH: number) => number;
+    /** The error band's half-width in log space, or null when the labs cannot estimate one. */
+    errorSdFn?: ((timeH: number) => number) | null;
     theme: AppTheme;
     onNavigateToHistory: () => void;
     onNavigateToLab: () => void;
@@ -97,6 +99,7 @@ const Home: React.FC<HomeProps> = ({
     labResults,
     onEditEvent,
     calibrationFn,
+    errorSdFn,
     theme,
     onNavigateToHistory,
     onNavigateToLab,
@@ -865,6 +868,7 @@ const Home: React.FC<HomeProps> = ({
                                 onPointClick={onEditEvent}
                                 labResults={labResults}
                                 calibrationFn={calibrationFn}
+                                errorSdFn={errorSdFn}
                                 isDarkMode={isDarkMode}
                                 isMono={isMono}
                                 fillShort={chartFirst}

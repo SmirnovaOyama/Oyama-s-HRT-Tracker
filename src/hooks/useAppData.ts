@@ -17,6 +17,7 @@ import {
     isPlausibleBirthYear,
 } from '../domain';
 import { fitCalibration } from '../domain/calibration';
+import { errorSdFn as bandErrorSdFn } from '../utils/chartBand';
 import { createDayLabelFormatter, toDayKey } from '../utils/helpers';
 import { detectRegimens, dosesAhead, normalizeSupply, Supply } from '../utils/regimen';
 import { PlanItem, normalizePlanItem, legacyCpaItem, regimensFromPlan } from '../utils/plan';
@@ -490,6 +491,9 @@ export const useAppData = (showDialog: ShowDialog, { withPrediction = false }: {
         );
     }, [simulation, events, weight, modelBirthYear, labResults, calibrationMethod, calibrationHistoryMode]);
     const calibrationFn = calibration.factorFn;
+    // How wide the chart's error band is at a moment; null until the labs can
+    // estimate one (utils/chartBand.ts).
+    const errorSdFn = useMemo(() => bandErrorSdFn(calibration, isTransmasc), [calibration, isTransmasc]);
     const predictionE2 = useMemo(() => {
         if (!withPrediction || !projectE2 || !simulation) return undefined;
         // With no new doses, the recorded schedule still has a fitted washout tail.
@@ -1016,6 +1020,7 @@ export const useAppData = (showDialog: ShowDialog, { withPrediction = false }: {
         simulation,
         currentTime,
         calibrationFn,
+        errorSdFn,
         calibrationMethod,
         setCalibrationMethod,
         calibrationHistoryMode,
