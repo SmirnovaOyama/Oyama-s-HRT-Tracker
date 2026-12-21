@@ -20,6 +20,12 @@ export const logSdFromPct = (pct: number): number => Math.log(1 + pct / 100);
 /** The reverse, for naming the band on screen. */
 export const pctFromLogSd = (sd: number): number => (Math.exp(sd) - 1) * 100;
 
+/** The band's label: a small positive band reads as "under 1%", never as ±0%. */
+export const formatBandPct = (pct: number): string => {
+    if (!Number.isFinite(pct) || pct <= 0) return '';
+    return pct < 0.5 ? '±<1%' : `±${Math.round(pct)}%`;
+};
+
 /**
  * The band's half-width at a moment, or null when nothing estimates one:
  * testosterone has no calibration, and neither has estradiol before two labs.

@@ -24,7 +24,7 @@ import { useHRTMode } from '../contexts/HRTModeContext';
 import { useElementSize } from '../hooks/useElementSize';
 import Segmented from './Segmented';
 import { dayOf, monotonePath } from '../utils/chartGeometry';
-import { bandAround, pctFromLogSd } from '../utils/chartBand';
+import { bandAround, formatBandPct, pctFromLogSd } from '../utils/chartBand';
 import { keepChartPicture } from '../utils/chartPicture';
 
 const HOUR = 3600000;
@@ -992,6 +992,7 @@ const ResultChart = ({
                   }
                 : null,
             target: primaryTarget,
+            errorSdFn: bandSd,
             doses: allMarkers.map(m => ({ t: m.t, axis: m.axis })),
             labs: allLabPoints.map(l => ({ t: l.t, v: l.v })),
             colours: { grid: c.grid, axis: c.axis, dot: c.dot, lab: c.lab },
@@ -1014,11 +1015,12 @@ const ResultChart = ({
     // The band's width where it is read off: at "now", the moment the
     // Overview's own reading is taken.
     const bandErrPct = bandSd ? pctFromLogSd(bandSd(nowH)) : null;
+    const bandErrLabel = bandErrPct === null ? '' : formatBandPct(bandErrPct);
     const seriesLabels = [
         {
             key: 'p',
             y: mT - 14 * ui,
-            text: `${primaryMeta.label} ${primaryMeta.unit}${bandErrPct === null ? '' : ` ±${Math.round(bandErrPct)}%`}`,
+            text: `${primaryMeta.label} ${primaryMeta.unit}${bandErrLabel ? ` ${bandErrLabel}` : ''}`,
             color: c.primary,
             weight: 2,
             dash: isMono && primaryIsCPA ? '2 5' : undefined,

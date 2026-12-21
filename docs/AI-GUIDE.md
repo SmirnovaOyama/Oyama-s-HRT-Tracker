@@ -277,6 +277,11 @@ handlers live in `src/server/routes/` and the root server modules listed below.
 - `src/shared/backupPolicy.ts`: `MAX_CLOUD_BACKUP_BYTES`, `MAX_CLOUD_BACKUPS`, and
   retention horizons.
 - `src/server/contentStore.ts`: the single copy of content-row SQL and pruning.
+- `src/server/rateLimit.ts`: `checkRateLimit()` for per-account or per-address
+  buckets and `passwordCheckAllowed()` for password guesses. Passkey challenge
+  option endpoints share the per-user `passkey-user-options:<id>` bucket
+  (10/min), and the memory fallback keeps isolates safe when a rate-limit
+  binding is absent.
 
 ### Worker pitfalls
 
@@ -390,7 +395,9 @@ Treat these as hard constraints, not suggestions:
    per-account/per-address backoff. Do not weaken the limits to make a test or
    a client flow easier.
 6. **Sessions and 2FA:** JWT with revocation, idle expiry, session listing and
-   termination, TOTP, and passkeys. A 401 must clear the client session.
+   termination, TOTP, and passkeys. Passkey registration and step-up challenges
+   are single-use, consumed only after the password and step-up checks pass.
+   A 401 must clear the client session.
 7. **Admin is not a database flag users can set.** The admin account comes from
    `ADMIN_USERNAME`/`ADMIN_PASSWORD`; there is no promote route.
 8. **Bound request bodies.** Use `readSmallJsonBody` for small JSON; large
@@ -410,23 +417,23 @@ Treat these as hard constraints, not suggestions:
 
 ## 7. Change recipes
 
-| Goal                            | Read / edit                                                                                                                                                                        | Verify                                                                  |
-| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| Change UI copy or add a string  | `src/i18n/locales/*.ts` (one file per language), `src/i18n/translations.ts` (aggregator), `src/i18n/share.ts` for share pages                                                      | `npx vitest run tests/translations.test.ts`, `npm run build`            |
-| Add or change a screen          | `src/pages/`, `src/routes/lazyPages.ts`, `src/app/AppViews.tsx`, `src/hooks/useAppNavigation.ts` (`ViewKey`, `VIEW_ORDER`, `VIEW_TAB`), translations                               | typecheck, unit tests, `npm run build`, Playwright if user-visible      |
-| Change visual design            | `design/system/README.md`, `src/styles/oyama-tokens.css`, existing components                                                                                                      | visual check at phone and desktop widths; no hard-coded tokens          |
-| Add an API endpoint             | `src/server/worker.ts` dispatch + matching `src/server/routes/` module, `src/services/apiClient.ts`, client service, docs if public                                                | `npx tsc --noEmit`, `tests/routes.test.ts`, hardening/cache tests       |
-| Change the database             | New file in `migrations/`, `src/server/worker.ts` or route-module queries, tests                                                                                                   | fresh local D1 + upgrade path; `tests/workerHardening.test.ts`          |
-| Change backup format            | `src/utils/backupState.ts`, `backupBundle.ts`, `backupImport.ts`, `src/utils/sync/`, `backupWarnings.ts`, `src/shared/backupPolicy.ts`, `docs/backup-schema-audit/`                | `backupBundle`, `backupImport`, `backupState`, `backupWarnings` tests   |
-| Change share format or crypto   | `src/services/shareCrypto.ts`, `shareSnapshot.ts`, `sharing.ts`, `src/shared/shareSnapshotSchema.ts`, `src/shared/shareExpiry.ts`                                                  | `shareCrypto`, `shareExpiry`, `sharePasswordLockout`, `f2f`/share tests |
-| Change the PK model             | `src/domain/`, `Algorithm Explanation.md`, `tests/literature.test.ts`, `tests/simulation.test.ts`, `tests/hrtEndToEnd.test.ts`                                                     | targeted simulation/literature tests, then full `npm test`              |
-| Change auth, sessions, or 2FA   | `src/server/routes/auth.ts`, `sessions.ts`, `twoFactor.ts`, `passkeys.ts`, `src/server/worker.ts` auth gate, `src/services/auth.ts`, `src/contexts/AuthContext.tsx`, `SECURITY.md` | `loginLockout`, `securityHardening`, `workerHardening`, `routes` tests  |
-| Change deployment or versions   | `scripts/Dependency-Detection.sh`, `scripts/docker-install.sh`, `Dockerfile`, `compose.yaml`, `scripts/set_version.py`, `README.md`, `wiki/Deployment*`                            | `deploymentScripts`, `dockerRuntime`, `set_version.py --check`          |
-| Change docs or wiki             | `docs/`, `wiki/` (source), `README.md`, `docs/README.zh-CN.md`                                                                                                                     | `npx prettier --check` on tracked files; publish wiki if needed         |
-| Add or upgrade a dependency     | `package.json`, `package-lock.json` (only with a dependency change), security floors                                                                                               | `npm ci`, audit, full test/build; explain why the dependency is needed  |
-| Touch the desktop shell         | `src-tauri/`, `tauri.conf.json`, `Cargo.toml`, `Cargo.lock`                                                                                                                        | `npm run tauri:build` or at least Rust checks, `rustDependencies` test  |
-| Touch F2F, tool API, or `hrt/1` | `src/server/f2f.ts`, `src/server/hrtPairing.ts`, `src/server/toolApi.ts`, `hrt-server/`, the matching `docs/` page                                                                 | `f2f`, `hrtPairing`, `hrtServer`, `toolInterface` tests                 |
-| Fix a bug                       | Reproduce first, add a regression test, then fix                                                                                                                                   | targeted test, full `npm test`, typecheck, build                        |
+| Goal                            | Read / edit                                                                                                                                                                        | Verify                                                                                                      |
+| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Change UI copy or add a string  | `src/i18n/locales/*.ts` (one file per language), `src/i18n/translations.ts` (aggregator), `src/i18n/share.ts` for share pages                                                      | `npx vitest run tests/translations.test.ts`, `npm run build`                                                |
+| Add or change a screen          | `src/pages/`, `src/routes/lazyPages.ts`, `src/app/AppViews.tsx`, `src/hooks/useAppNavigation.ts` (`ViewKey`, `VIEW_ORDER`, `VIEW_TAB`), translations                               | typecheck, unit tests, `npm run build`, Playwright if user-visible                                          |
+| Change visual design            | `design/system/README.md`, `src/styles/oyama-tokens.css`, existing components                                                                                                      | visual check at phone and desktop widths; no hard-coded tokens                                              |
+| Add an API endpoint             | `src/server/worker.ts` dispatch + matching `src/server/routes/` module, `src/services/apiClient.ts`, client service, docs if public                                                | `npx tsc --noEmit`, `tests/routes.test.ts`, hardening/cache tests                                           |
+| Change the database             | New file in `migrations/`, `src/server/worker.ts` or route-module queries, tests                                                                                                   | fresh local D1 + upgrade path; `tests/workerHardening.test.ts`                                              |
+| Change backup format            | `src/utils/backupState.ts`, `backupBundle.ts`, `backupImport.ts`, `src/utils/sync/`, `backupWarnings.ts`, `src/shared/backupPolicy.ts`, `docs/backup-schema-audit/`                | `backupBundle`, `backupImport`, `backupState`, `backupWarnings` tests                                       |
+| Change share format or crypto   | `src/services/shareCrypto.ts`, `shareSnapshot.ts`, `sharing.ts`, `src/shared/shareSnapshotSchema.ts`, `src/shared/shareExpiry.ts`                                                  | `shareCrypto`, `shareExpiry`, `sharePasswordLockout`, `f2f`/share tests                                     |
+| Change the PK model             | `src/domain/`, `Algorithm Explanation.md`, `tests/literature.test.ts`, `tests/simulation.test.ts`, `tests/hrtEndToEnd.test.ts`                                                     | targeted simulation/literature tests, then full `npm test`                                                  |
+| Change auth, sessions, or 2FA   | `src/server/routes/auth.ts`, `sessions.ts`, `twoFactor.ts`, `passkeys.ts`, `src/server/worker.ts` auth gate, `src/services/auth.ts`, `src/contexts/AuthContext.tsx`, `SECURITY.md` | `loginLockout`, `securityHardening`, `securityReviewFollowups`, `stepUp`, `workerHardening`, `routes` tests |
+| Change deployment or versions   | `scripts/Dependency-Detection.sh`, `scripts/docker-install.sh`, `Dockerfile`, `compose.yaml`, `scripts/set_version.py`, `README.md`, `wiki/Deployment*`                            | `deploymentScripts`, `dockerRuntime`, `set_version.py --check`                                              |
+| Change docs or wiki             | `docs/`, `wiki/` (source), `README.md`, `docs/README.zh-CN.md`                                                                                                                     | `npx prettier --check` on tracked files; publish wiki if needed                                             |
+| Add or upgrade a dependency     | `package.json`, `package-lock.json` (only with a dependency change), security floors                                                                                               | `npm ci`, audit, full test/build; explain why the dependency is needed                                      |
+| Touch the desktop shell         | `src-tauri/`, `tauri.conf.json`, `Cargo.toml`, `Cargo.lock`                                                                                                                        | `npm run tauri:build` or at least Rust checks, `rustDependencies` test                                      |
+| Touch F2F, tool API, or `hrt/1` | `src/server/f2f.ts`, `src/server/hrtPairing.ts`, `src/server/toolApi.ts`, `hrt-server/`, the matching `docs/` page                                                                 | `f2f`, `hrtPairing`, `hrtServer`, `toolInterface` tests                                                     |
+| Fix a bug                       | Reproduce first, add a regression test, then fix                                                                                                                                   | targeted test, full `npm test`, typecheck, build                                                            |
 
 ## 8. Build, test, and CI
 
@@ -475,8 +482,12 @@ changed area touches, then the full set before opening a pull request.
 - `tests/shareCrypto.test.ts`, `tests/shareExpiry.test.ts`,
   `tests/sharePasswordLockout.test.ts`: share links.
 - `tests/workerHardening.test.ts`, `tests/securityHardening.test.ts`,
+  `tests/securityReviewFollowups.test.ts`, `tests/stepUp.test.ts`,
   `tests/privateCacheHeaders.test.ts`, `tests/smallJsonBody.test.ts`,
-  `tests/loginLockout.test.ts`: server hardening.
+  `tests/loginLockout.test.ts`: server hardening, passkey/step-up flows, and
+  challenge throttling.
+- `tests/chartBand.test.ts`, `tests/levelPicture.test.ts`: error-band labels and
+  saved chart drawing.
 - `tests/routes.test.ts`, `tests/toolInterface.test.ts`, `tests/f2f.test.ts`,
   `tests/hrtPairing.test.ts`, `tests/hrtServer.test.ts`: API contracts.
 - `tests/deploymentScripts.test.ts`, `tests/dockerRuntime.test.ts`,

@@ -131,9 +131,10 @@ issues. All three, and the follow-up items below, shipped in `v1.6.0`
   Regression tests: `tests/shareEncryptionRequired.test.ts`.
 - **M-3, password-only deletion.** A passkey-only account could be deleted with
   only the account password. Deletion now uses the same step-up check as other
-  credential changes: a passkey-only account needs a backup code, a TOTP account
-  needs a current code or backup code, and an account with no second factor
-  still deletes with the password. Regression tests: `tests/stepUp.test.ts`.
+  credential changes: a second factor is required, and an account with no second
+  factor still deletes with the password. A passkey-only account initially had
+  to use a backup code; since #396 its passkey can confirm too. Regression
+  tests: `tests/stepUp.test.ts`.
 - **M-4, non-revocable admin session.** Admin login now creates a revocable
   session, and destructive admin writes require a short-lived, session-bound
   `X-Admin-Reauth` token obtained by re-entering the admin password. Regression

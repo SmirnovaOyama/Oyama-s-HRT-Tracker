@@ -90,4 +90,25 @@ describe('security review follow-ups', () => {
         expect(csp).toContain("script-src 'self'");
         expect(csp).not.toContain("script-src 'self' 'unsafe-inline'");
     });
+
+    it('resets and reloads the password-prompt factors instead of flashing a code field', () => {
+        const prompt = read('src/components/PasswordPrompt.tsx');
+
+        expect(prompt).toContain('setFactors(null)');
+        expect(prompt).toContain('setFactorsChecked(false)');
+        expect(prompt).toContain('setFactors({ totp: true, passkey: false })');
+        expect(prompt).toContain('factorsLoading');
+        expect(prompt).toContain('passkeyError ?? error');
+        expect(prompt).not.toContain('shownError = error ?? passkeyError');
+    });
+
+    it('reveals the second-factor field when password change needs step-up', () => {
+        const page = read('src/pages/ChangePassword.tsx');
+        const start = page.indexOf('} catch (e: any) {');
+        const catchBlock = page.slice(start, page.indexOf('} finally {', start));
+
+        expect(start).toBeGreaterThan(-1);
+        expect(catchBlock).toContain('setStepUp(true)');
+        expect(catchBlock).toContain("errCode === 'STEP_UP_REQUIRED'");
+    });
 });

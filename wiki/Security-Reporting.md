@@ -195,9 +195,9 @@ Add to the common skeleton:
   transport, or the desktop wrapper;
 - whether the response differs from the documented permission model. For a
   credential or admin finding, say whether the step-up check was bypassed:
-  current TOTP or backup code for account changes, a session-bound
-  `X-Admin-Reauth` token for destructive admin writes, or the device fingerprint
-  and tool-API scope for a paired `hrt://` token.
+  a passkey, current TOTP code, or backup code for account changes, a
+  session-bound `X-Admin-Reauth` token for destructive admin writes, or the
+  device fingerprint and tool-API scope for a paired `hrt://` token.
 
 ## Privacy and metadata reports
 

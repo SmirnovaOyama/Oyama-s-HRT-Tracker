@@ -106,10 +106,21 @@ const ChangePassword: React.FC<{ onBack: () => void }> = ({ onBack }) => {
             // The worker's "Incorrect password" is English; say it in the
             // reader's language.
             const errCode = apiErrorCode(e);
+            // If the status probe failed, the page did not show the second
+            // factor field. The server's rejection tells us one is required.
+            if (
+                errCode === 'STEP_UP_REQUIRED' ||
+                errCode === 'TWO_FACTOR_INVALID' ||
+                errCode === 'TWO_FACTOR_REQUIRED'
+            ) {
+                setStepUp(true);
+            }
             setError(
                 errCode === 'INVALID_CREDENTIALS'
                     ? t('account.current_password_wrong')
-                    : errCode === 'TWO_FACTOR_INVALID' || errCode === 'STEP_UP_REQUIRED'
+                    : errCode === 'TWO_FACTOR_INVALID' ||
+                        errCode === 'STEP_UP_REQUIRED' ||
+                        errCode === 'TWO_FACTOR_REQUIRED'
                       ? t('account.2fa_verify_failed')
                       : e.message,
             );

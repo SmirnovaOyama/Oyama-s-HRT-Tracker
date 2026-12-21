@@ -137,8 +137,8 @@ An account adds:
 - **Profile and avatar** editing.
 - **Password change** and **two-factor authentication**, including recovery
   codes. Once a second factor exists, changing the password, MFA, passkeys, or
-  recovery codes requires the current code as well; a stolen session and
-  password are not enough.
+  recovery codes also requires confirmation with a passkey, the current code, or
+  a backup code; a stolen session and password are not enough.
 - **Sessions**: review and revoke signed-in devices.
 - **Passkey sign-in**, where the deployment supports it. Passkeys require a
   secure context (https or localhost).
@@ -220,8 +220,8 @@ with the [Tools wiki Quick Start](https://github.com/xunxunProjects/Oyama-s-HRT-
 - **A page is blank offline.** Only pages opened before going offline are
   cached. Reconnect once to fetch the chunk.
 - **A credential change asks for a code.** The account has a second factor;
-  enter the current TOTP code or a backup code. This is the step-up check, not
-  an error.
+  enter the current TOTP code or a backup code, or confirm with your passkey
+  when the page offers it. This is the step-up check, not an error.
 - **Admin actions return `ADMIN_REAUTH_REQUIRED`.** Re-enter the admin password
   when prompted; the step-up token expires after five minutes.
 - **A self-hosted instance answers 503 on every route.** The Worker rejected

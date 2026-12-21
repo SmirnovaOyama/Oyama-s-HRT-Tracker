@@ -212,9 +212,10 @@ sign-up. No usernames are shown.
 
 ## Deleting your data
 
-**Delete account** (Account page) requires your password, plus an
-authenticator or backup code if TOTP is on. It immediately deletes your share
-links, cloud backups, sessions, passkeys, backup codes, account row and avatar.
+**Delete account** (Account page) requires your password, plus confirmation
+with a passkey, the current TOTP code, or a backup code if a second factor is
+configured. It immediately deletes your share links, cloud backups, sessions,
+passkeys, backup codes, account row and avatar.
 
 One anonymous row is then added to `deletion_log`: whether you or an admin
 deleted the account, when the account was created, and when it was deleted. It
