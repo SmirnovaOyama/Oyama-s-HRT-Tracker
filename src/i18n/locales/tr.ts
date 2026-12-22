@@ -200,19 +200,19 @@ export const TR = {
     'year.entry': '{year} yılınıza bakış',
     'year.pick': 'Yıl',
     'year.caption':
-        'Yılınızdan büyüyen bir kış manzarası. Her karlı sırt bir aydır, en uzaktaki ocaktır ve tahmini düzey yükseldikçe sırt da yükselir. Her doz bir kar tanesi olarak düşer ve her ilacın kendi renginde bir ağaca dönüşür.',
+        'Bu şekil, ilgili yılın doz kayıtlarına dayanarak oluşturulmuştur. On iki sırt, en uzaktan en yakına doğru ocaktan aralığa kadar olan ayları temsil eder, sırt yüksekliği tahmini hormon düzeyinin göreli büyüklüğünü gösterir. Her ağaç kaydedilmiş bir dozu temsil eder, rengi ise ilacın türünü ayırt eder.',
     'year.caption_doses':
-        'Yılınızdan büyüyen bir kış manzarası. Her karlı sırt bir aydır, en uzaktaki ocaktır. Her doz bir kar tanesi olarak düşer ve her ilacın kendi renginde bir ağaca dönüşür.',
+        'Bu şekil, ilgili yılın doz kayıtlarına dayanarak oluşturulmuştur. On iki sırt, en uzaktan en yakına doğru ocaktan aralığa kadar olan ayları temsil eder. Her ağaç kaydedilmiş bir dozu temsil eder, rengi ise ilacın türünü ayırt eder.',
     'year.replay': 'Yeniden oynat',
     'year.doses': 'Kaydedilen doz',
     'year.days': 'Doz alınan günler',
     'year.stretch': 'En uzun düzenli dönem',
     'year.stretch_hint':
-        'En uzun düzenli dönem: {what}\nDozlar arasındaki süre her zamankinden çok daha uzun olmadıkça dönem sürer.',
+        'En uzun düzenli dönem: {what}\nDozlar arasındaki süre, ilgili ilacın ortanca doz aralığının 1,5 katını aşmadığı sürece dönem kesintisiz kabul edilir.',
     'year.average': 'Ortalama tahmini düzey',
     'year.levels': 'Tahmini hormon düzeyleri',
     'year.levels_hint':
-        'Tahmini {hormone}, {unit}: çizgi her haftanın ortalamasını, gölgeli alan o haftanın en düşük gününden en yükseğine kadar olan aralığı gösterir. Bunlar modelin tahminleridir, ölçüm değildir.',
+        'Tahmini {hormone} ({unit}). Çizgi haftalık ortalamayı, gölgeli alan her hafta içindeki günlük ortalamaların aralığını gösterir. Tüm değerler model tahminidir, ölçüm değildir.',
     'year.medicines': 'Kullandıklarınız',
     'year.new': 'ilk kez bu yıl kaydedildi',
     'year.part_totals': 'Toplamlar',

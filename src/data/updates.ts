@@ -26,9 +26,9 @@ export const UPDATES: UpdateDay[] = [
         date: '2026-12-22',
         lines: [
             {
-                en: 'A year in review, in Settings, Data management, and from the Overview in December and January. The year opens as a pixel winter landscape in motion: each month is a range of snow, higher where the estimated level was higher, and every dose falls as a snowflake and grows into a tree. Below it are the totals, the estimated level over the year, what was taken and the lab results. It can be saved as an image, made on your device, and medicine names and lab results stay off that image unless you turn them on.',
-                zh: '新增年度回顾，位于设置的数据管理，十二月与一月也可从概览进入。开头是一幅会动的像素雪景：每道雪岭是一个月，估算浓度越高雪岭越高，每次用药落下一片雪花，长成一棵树。下方列有总计、全年估算浓度、所用药物与化验结果。回顾可保存为图片，图片在您的设备上生成，除非您主动开启，不会包含药物名称与化验结果。',
-                'zh-TW': '新增年度回顧，位於設定的資料管理，十二月與一月也可從總覽進入。開頭是一幅會動的像素雪景：每道雪嶺是一個月，估算濃度越高雪嶺越高，每次用藥落下一片雪花，長成一棵樹。下方列有總計、全年估算濃度、所用藥物與檢驗結果。回顧可儲存為圖片，圖片在您的裝置上產生，除非您主動開啟，不會包含藥物名稱與檢驗結果。',
+                en: 'A year in review, in Settings, Data management, and from the Overview in December and January. It opens with an animated pixel winter landscape generated from the dose records: twelve ridges represent the months, ridge height indicates the relative estimated hormone level, and each tree represents one recorded dose. Below it are the totals, the estimated level over the year, what was taken and the lab results. It can be saved as an image, made on your device, and medicine names and lab results stay off that image unless you turn them on.',
+                zh: '新增年度回顾，位于设置的数据管理，十二月与一月也可从概览进入。页首为依据用药记录生成的动态像素雪景：十二道山脊对应十二个月份，山脊高度表示激素估算浓度的相对高低，每棵树代表一次用药记录。下方列有总计、全年估算浓度、所用药物与化验结果。回顾可保存为图片，图片在您的设备上生成，除非您主动开启，不会包含药物名称与化验结果。',
+                'zh-TW': '新增年度回顧，位於設定的資料管理，十二月與一月也可從總覽進入。頁首為依據用藥記錄產生的動態像素雪景：十二道山脊對應十二個月份，山脊高度表示荷爾蒙估算濃度的相對高低，每棵樹代表一次用藥記錄。下方列有總計、全年估算濃度、所用藥物與檢驗結果。回顧可儲存為圖片，圖片在您的裝置上產生，除非您主動開啟，不會包含藥物名稱與檢驗結果。',
             },
         ],
     },

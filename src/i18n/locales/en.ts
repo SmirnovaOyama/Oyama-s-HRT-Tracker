@@ -210,19 +210,19 @@ export const EN_BASE = {
     'year.entry': 'Your {year} in review',
     'year.pick': 'Year',
     'year.caption':
-        'A winter landscape grown from your year. Each range of snow is a month, January the furthest away, and it stands higher where the estimated level was higher. Every dose falls as a snowflake and grows into a tree, with a colour for each medicine.',
+        'This figure is generated from the dose records of the year. The twelve ridges represent the months, from January (farthest) to December (nearest), and ridge height indicates the relative estimated hormone level. Each tree represents one recorded dose, and its colour distinguishes the medicine.',
     'year.caption_doses':
-        'A winter landscape grown from your year. Each range of snow is a month, January the furthest away. Every dose falls as a snowflake and grows into a tree, with a colour for each medicine.',
+        'This figure is generated from the dose records of the year. The twelve ridges represent the months, from January (farthest) to December (nearest). Each tree represents one recorded dose, and its colour distinguishes the medicine.',
     'year.replay': 'Play again',
     'year.doses': 'Doses logged',
     'year.days': 'Days with a dose',
     'year.stretch': 'Longest steady stretch',
     'year.stretch_hint':
-        'Longest steady stretch: {what}\nA stretch lasts as long as no gap between doses is much longer than usual.',
+        'Longest steady stretch: {what}\nA stretch is considered continuous while each interval between doses does not exceed 1.5 times the median interval for that medicine.',
     'year.average': 'Average estimated level',
     'year.levels': 'Estimated hormone levels',
     'year.levels_hint':
-        'Estimated {hormone} in {unit}: the average of each week, shaded from its lowest day to its highest. These are estimates from the model, not measurements.',
+        'Estimated {hormone} ({unit}). The line shows the weekly mean, and the shaded band the range of daily means within each week. All values are model estimates, not measurements.',
     'year.medicines': 'What you took',
     'year.new': 'first logged this year',
     'year.part_totals': 'Totals',
