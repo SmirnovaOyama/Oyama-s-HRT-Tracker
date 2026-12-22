@@ -95,7 +95,7 @@ const SPAN: Record<PictureRange, number> = { '7d': 7 * DAY, '30d': 30 * DAY, all
 
 /** A colour as any canvas reads it: a token may be oklch(), which an older
  *  canvas doesn't know, so it is painted once and read back. */
-function colour(css: string, fallback = '#000'): string {
+export function colour(css: string, fallback = '#000'): string {
     const probe = document.createElement('canvas');
     probe.width = probe.height = 1;
     const ctx = probe.getContext('2d', { willReadFrequently: true });
@@ -108,7 +108,7 @@ function colour(css: string, fallback = '#000'): string {
 }
 
 /** The theme's tokens as the page has them now. */
-function tokens() {
+export function tokens() {
     const root = getComputedStyle(document.documentElement);
     const v = (name: string) => root.getPropertyValue(name).trim();
     return {
@@ -121,7 +121,7 @@ function tokens() {
     };
 }
 
-function loadImage(src: string): Promise<HTMLImageElement> {
+export function loadImage(src: string): Promise<HTMLImageElement> {
     return new Promise((resolve, reject) => {
         const img = new Image();
         img.onload = () => resolve(img);
@@ -144,7 +144,8 @@ export function axisTop(peak: number, target: { low: number; high: number } | nu
     return niceTop(Math.max(peak, target ? target.high * 1.1 : 0) * 1.05);
 }
 
-const fmtAxis = (v: number) => (v >= 100 || v % 1 === 0 ? String(Math.round(v)) : v < 1 ? v.toFixed(2) : v.toFixed(1));
+export const fmtAxis = (v: number) =>
+    v >= 100 || v % 1 === 0 ? String(Math.round(v)) : v < 1 ? v.toFixed(2) : v.toFixed(1);
 const fmtValue = (v: number, decimals: number) => (v >= 10 ? v.toFixed(Math.min(1, decimals)) : v.toFixed(decimals));
 
 /** Linear read-off between samples. */
