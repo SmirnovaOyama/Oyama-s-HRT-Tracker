@@ -35,6 +35,8 @@ export interface ChartPicture {
     secondary: PictureSeries | null;
     /** The typical range for the upper plot's hormone. */
     target: { low: number; high: number } | null;
+    /** The fitted estradiol curve's typical error as a log-space half-width at a moment. */
+    errorSdFn?: ((timeH: number) => number) | null;
     /** Doses, by which plot their compound belongs to. */
     doses: { t: number; axis: 'p' | 's' }[];
     /** Lab results on the upper plot's scale. */

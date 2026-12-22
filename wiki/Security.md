@@ -54,14 +54,18 @@ user exports a backup, the file is their responsibility.
 - **WebAuthn user verification.** Passkey registration and authentication
   require the authenticator's user-verification flag. An assertion with user
   presence but no user verification is rejected, so a stolen non-UV
-  authenticator cannot complete sign-in.
+  authenticator cannot complete sign-in. Challenges are single-use and are
+  consumed only after the password and step-up checks pass, so a retry works
+  while a completed challenge cannot be replayed.
 - **Step-up for credential changes.** When an account has a second factor,
   changing the password, enrolling or deleting a passkey, or regenerating
-  recovery codes requires the current TOTP code or a backup code as well as the
-  password. Accounts without a second factor keep the password-only flow.
-- **Step-up for account deletion.** A passkey-only account must supply a backup
-  code; a TOTP account must supply a current code or a backup code. Deletion is
-  not a password-only action once a second factor exists.
+  recovery codes requires the password plus a passkey confirmation, the current
+  TOTP code, or a backup code. Accounts without a second factor keep the
+  password-only flow.
+- **Step-up for account deletion.** A passkey-only account can confirm with its
+  passkey or a backup code; a TOTP account can use its passkey, a current TOTP
+  code, or a backup code. Deletion is not a password-only action once a second
+  factor exists.
 - **Admin re-authentication.** Destructive admin writes need a short-lived
   `X-Admin-Reauth` token, bound to the admin session, that is issued only after
   the administrator re-enters the admin password. Admin sessions are revocable

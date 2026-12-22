@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bandAround, errorSdFn, logSdFromPct, pctFromLogSd } from '../src/utils/chartBand';
+import { bandAround, errorSdFn, formatBandPct, logSdFromPct, pctFromLogSd } from '../src/utils/chartBand';
 
 const cal = (fitErrPct: number | null, factorSdFn?: (timeH: number) => number) => ({ fitErrPct, factorSdFn });
 
@@ -64,5 +64,13 @@ describe('the chart error band', () => {
                 false,
             )!(0),
         ).toBeCloseTo(flat, 9);
+    });
+
+    it('names a small band as under one percent instead of rounding it to zero', () => {
+        expect(formatBandPct(0.4)).toBe('±<1%');
+        expect(formatBandPct(0.5)).toBe('±1%');
+        expect(formatBandPct(18.4)).toBe('±18%');
+        expect(formatBandPct(0)).toBe('');
+        expect(formatBandPct(Number.NaN)).toBe('');
     });
 });

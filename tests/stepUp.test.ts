@@ -249,18 +249,40 @@ describe.skipIf(!hasSqlite)('second-factor step-up for account changes', () => {
 
     it('rejects a replayed passkey registration challenge', async () => {
         const registration = await makeRegistration();
-        const body = {
-            ...registration,
-            password: PASSWORD,
-            totp_code: await currentTotp(),
-        };
-
-        const first = await call('/api/user/passkey/register', { token, body });
+        const step = Math.floor(Date.now() / 30_000);
+        const first = await call('/api/user/passkey/register', {
+            token,
+            body: { ...registration, password: PASSWORD, totp_code: await hotp(totpSecret, step) },
+        });
         expect(first.response.status).toBe(201);
 
-        const replay = await call('/api/user/passkey/register', { token, body });
+        // A new TOTP step reaches the challenge check instead of being stopped
+        // by the one-time TOTP check.
+        const replay = await call('/api/user/passkey/register', {
+            token,
+            body: { ...registration, password: PASSWORD, totp_code: await hotp(totpSecret, step + 1) },
+        });
         expect(replay.response.status).toBe(400);
         expect(replay.body?.code).toBe('INVALID_REQUEST');
+        expect((db.prepare('SELECT COUNT(*) AS n FROM passkeys').get() as { n: number }).n).toBe(1);
+    });
+
+    it('keeps a passkey registration challenge after a wrong password so the user can retry', async () => {
+        const registration = await makeRegistration();
+
+        const wrong = await call('/api/user/passkey/register', {
+            token,
+            body: { ...registration, password: 'not the right password', totp_code: await currentTotp() },
+        });
+        expect(wrong.response.status).toBe(401);
+        expect(wrong.body?.code).toBe('INVALID_CREDENTIALS');
+        expect((db.prepare('SELECT COUNT(*) AS n FROM passkeys').get() as { n: number }).n).toBe(0);
+
+        const retried = await call('/api/user/passkey/register', {
+            token,
+            body: { ...registration, password: PASSWORD, totp_code: await currentTotp() },
+        });
+        expect(retried.response.status).toBe(201);
         expect((db.prepare('SELECT COUNT(*) AS n FROM passkeys').get() as { n: number }).n).toBe(1);
     });
 
@@ -280,12 +302,11 @@ describe.skipIf(!hasSqlite)('second-factor step-up for account changes', () => {
         expect(refused.body?.code).toBe('STEP_UP_REQUIRED');
         expect((db.prepare('SELECT COUNT(*) AS n FROM passkeys').get() as { n: number }).n).toBe(0);
 
-        const acceptedRegistration = await makeRegistration();
         const accepted = await call('/api/user/passkey/register', {
             token,
             body: {
-                challengeToken: acceptedRegistration.challengeToken,
-                credential: acceptedRegistration.credential,
+                challengeToken: registration.challengeToken,
+                credential: registration.credential,
                 deviceName: 'laptop',
                 password: PASSWORD,
                 totp_code: await currentTotp(),
@@ -508,6 +529,30 @@ describe.skipIf(!hasSqlite)('second-factor step-up for account changes', () => {
         }
         const limited = await call('/api/auth/passkey-options', { body: { username: 'Alice' } });
         expect(limited.response.status).toBe(429);
+    });
+
+    it('rate-limits repeated passkey registration option requests', async () => {
+        for (let i = 0; i < 10; i += 1) {
+            const allowed = await call('/api/user/passkey/register-options', { method: 'POST', token });
+            expect(allowed.response.status).toBe(200);
+        }
+        const limited = await call('/api/user/passkey/register-options', { method: 'POST', token });
+        expect(limited.response.status).toBe(429);
+        expect(limited.body?.code).toBe('RATE_LIMITED');
+    });
+
+    it('rate-limits repeated passkey step-up option requests', async () => {
+        db.prepare(
+            'INSERT INTO passkeys (id, user_id, credential_id, public_key_x, public_key_y, counter, device_name) VALUES (?, ?, ?, ?, ?, ?, ?)',
+        ).run('passkey-1', 'user-1', 'credential-1', 'x', 'y', 0, 'test');
+
+        for (let i = 0; i < 10; i += 1) {
+            const allowed = await call('/api/user/passkey/step-up-options', { method: 'POST', token, body: {} });
+            expect(allowed.response.status).toBe(200);
+        }
+        const limited = await call('/api/user/passkey/step-up-options', { method: 'POST', token, body: {} });
+        expect(limited.response.status).toBe(429);
+        expect(limited.body?.code).toBe('RATE_LIMITED');
     });
 
     it('spends the same bcrypt work on the env-managed Admin row as on an unknown name', async () => {

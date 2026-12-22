@@ -1,7 +1,7 @@
 import { SignJWT, jwtVerify } from 'jose';
 import bcrypt from 'bcryptjs';
 
-import { passwordCheckAllowed } from '../rateLimit';
+import { checkRateLimit, passwordCheckAllowed } from '../rateLimit';
 import { readSmallJsonBody } from '../requestInput';
 import { generateAndStoreBackupCodes } from '../totp';
 import { checkStepUp } from '../stepUp';
@@ -48,6 +48,11 @@ export async function handlePasskeysRoute(
 
     // POST /api/user/passkey/register-options — generate registration challenge
     if (url.pathname === '/api/user/passkey/register-options' && request.method === 'POST') {
+        if (!(await checkRateLimit(env, `passkey-user-options:${userId}`, 10))) {
+            return jsonError('RATE_LIMITED', 'Too many attempts. Please try again later.', 429, {
+                'Retry-After': '60',
+            });
+        }
         const userRow = (await env.DB.prepare('SELECT username FROM users WHERE id = ?').bind(userId).first()) as any;
         const origin = resolvePasskeyOrigin(request, url, env);
         if (!origin) return jsonError('FORBIDDEN', 'Origin not allowed', 403);
@@ -100,6 +105,11 @@ export async function handlePasskeysRoute(
     // passkey before a security change (password, factors, deletion). The
     // assertion goes back as `passkey_assertion` on that change's request.
     if (url.pathname === '/api/user/passkey/step-up-options' && request.method === 'POST') {
+        if (!(await checkRateLimit(env, `passkey-user-options:${userId}`, 10))) {
+            return jsonError('RATE_LIMITED', 'Too many attempts. Please try again later.', 429, {
+                'Retry-After': '60',
+            });
+        }
         const origin = resolvePasskeyOrigin(request, url, env);
         if (!origin) return jsonError('FORBIDDEN', 'Origin not allowed', 403);
         const rows = await env.DB.prepare('SELECT credential_id FROM passkeys WHERE user_id = ?').bind(userId).all();
@@ -142,9 +152,6 @@ export async function handlePasskeysRoute(
         if (challengePayload.purpose !== 'passkey-register' || challengePayload.uid !== userId) {
             return jsonError('INVALID_REQUEST', 'Invalid challenge', 400);
         }
-        if (!(await consumeWebAuthnChallenge(env, challengePayload.challenge as string, 'passkey-register'))) {
-            return jsonError('INVALID_REQUEST', 'Challenge already used or expired', 400);
-        }
         const expectedOrigin = challengePayload.origin as string;
         if (!allowedPasskeyOrigins(url, env).has(expectedOrigin)) {
             return jsonError('INVALID_REQUEST', 'Challenge origin not allowed', 400);
@@ -177,10 +184,6 @@ export async function handlePasskeysRoute(
             return jsonError('INVALID_REQUEST', 'No credential data in authData', 400);
 
         const credentialIdStr = b64urlEncode(credentialId);
-        const existing = await env.DB.prepare('SELECT id FROM passkeys WHERE credential_id = ?')
-            .bind(credentialIdStr)
-            .first();
-        if (existing) return jsonError('CONFLICT', 'Credential already registered', 409);
 
         if (!(await passwordCheckAllowed(env, userId)))
             return jsonError('RATE_LIMITED', 'Too many attempts. Please try again later.', 429, {
@@ -202,6 +205,16 @@ export async function handlePasskeysRoute(
         if (stepUp === 'invalid') {
             return jsonError('TWO_FACTOR_INVALID', 'Invalid second factor', 401);
         }
+        // Consume the challenge only after every credential check passed, so a
+        // wrong password or second factor can be retried with the same challenge.
+        if (!(await consumeWebAuthnChallenge(env, challengePayload.challenge as string, 'passkey-register'))) {
+            return jsonError('INVALID_REQUEST', 'Challenge already used or expired', 400);
+        }
+
+        const existing = await env.DB.prepare('SELECT id FROM passkeys WHERE credential_id = ?')
+            .bind(credentialIdStr)
+            .first();
+        if (existing) return jsonError('CONFLICT', 'Credential already registered', 409);
 
         const pkCountRow = (await env.DB.prepare('SELECT COUNT(*) as cnt FROM passkeys WHERE user_id = ?')
             .bind(userId)

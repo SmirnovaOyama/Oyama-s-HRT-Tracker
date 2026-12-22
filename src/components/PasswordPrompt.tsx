@@ -50,6 +50,7 @@ const PasswordPrompt = ({
     const [password, setPassword] = useState('');
     const [code, setCode] = useState('');
     const [factors, setFactors] = useState<{ totp: boolean; passkey: boolean } | null>(null);
+    const [factorsChecked, setFactorsChecked] = useState(false);
     const [useCode, setUseCode] = useState(false);
     const [proving, setProving] = useState(false);
     const [passkeyError, setPasskeyError] = useState<string | null>(null);
@@ -59,12 +60,12 @@ const PasswordPrompt = ({
     useEscape(onClose, isOpen);
 
     useEffect(() => {
-        if (isOpen) {
-            setPassword('');
-            setCode('');
-            setUseCode(false);
-            setPasskeyError(null);
-        }
+        setPassword('');
+        setCode('');
+        setUseCode(false);
+        setPasskeyError(null);
+        setFactors(null);
+        setFactorsChecked(false);
     }, [isOpen]);
 
     // Which factors the account has decides between the passkey and a code.
@@ -79,8 +80,14 @@ const PasswordPrompt = ({
                     totp: Boolean(s.totp),
                     passkey: Boolean(s.passkey) && typeof window !== 'undefined' && !!window.PublicKeyCredential,
                 });
+                setFactorsChecked(true);
             })
-            .catch(() => undefined);
+            .catch(() => {
+                if (cancelled) return;
+                // Surface the generic code field if the status probe fails.
+                setFactors({ totp: true, passkey: false });
+                setFactorsChecked(true);
+            });
         return () => {
             cancelled = true;
         };
@@ -88,20 +95,21 @@ const PasswordPrompt = ({
 
     if (!isOpen) return null;
 
+    const factorsLoading = !!secondFactor && !!token && !factorsChecked;
     const passkeyMode = !!secondFactor && !!token && !!factors?.passkey && !useCode;
-    const showCode = !!secondFactor && !passkeyMode;
+    const showCode = !!secondFactor && !passkeyMode && !factorsLoading;
     // A passkey-only account has backup codes but no authenticator.
     const backupOnly = !!factors && !factors.totp;
     const codeNeeded = showCode && !secondFactorOptional;
-    const busy = loading || proving;
+    const busy = loading || proving || factorsLoading;
 
     const confirm = async () => {
+        setPasskeyError(null);
         if (!passkeyMode) {
             onConfirm(password, code);
             return;
         }
         setProving(true);
-        setPasskeyError(null);
         try {
             const assertion = await authService.passkeyStepUp(token!);
             // Dismissing the passkey sheet is a change of mind, not an error.
@@ -112,7 +120,7 @@ const PasswordPrompt = ({
             setProving(false);
         }
     };
-    const shownError = error ?? passkeyError;
+    const shownError = passkeyError ?? error;
 
     const line = (
         <form
@@ -131,7 +139,10 @@ const PasswordPrompt = ({
                 <input
                     type={masked ? 'password' : 'text'}
                     value={password}
-                    onChange={e => setPassword(e.target.value)}
+                    onChange={e => {
+                        setPassword(e.target.value);
+                        setPasskeyError(null);
+                    }}
                     className="input-base mt-2"
                     placeholder={t('auth.password')}
                     aria-label={t('auth.password')}
@@ -145,7 +156,10 @@ const PasswordPrompt = ({
                         <p className="mt-2 text-xs text-[var(--text-muted)]">{t('account.step_up_passkey_hint')}</p>
                         <button
                             type="button"
-                            onClick={() => setUseCode(true)}
+                            onClick={() => {
+                                setUseCode(true);
+                                setPasskeyError(null);
+                            }}
                             className="mt-1 text-xs text-[var(--text-muted)] hover:text-[var(--text)] underline underline-offset-2"
                         >
                             {t(backupOnly ? 'account.step_up_use_backup' : 'account.step_up_use_code')}
@@ -157,7 +171,10 @@ const PasswordPrompt = ({
                         <input
                             type="text"
                             value={code}
-                            onChange={e => setCode(e.target.value)}
+                            onChange={e => {
+                                setCode(e.target.value);
+                                setPasskeyError(null);
+                            }}
                             className="input-base mt-2"
                             placeholder={t(backupOnly ? 'account.step_up_backup_placeholder' : 'auth.totp_placeholder')}
                             aria-label={t(backupOnly ? 'account.step_up_backup_placeholder' : 'account.2fa_code')}
@@ -173,6 +190,7 @@ const PasswordPrompt = ({
                                 onClick={() => {
                                     setUseCode(false);
                                     setCode('');
+                                    setPasskeyError(null);
                                 }}
                                 className="mt-1 text-xs text-[var(--text-muted)] hover:text-[var(--text)] underline underline-offset-2"
                             >
