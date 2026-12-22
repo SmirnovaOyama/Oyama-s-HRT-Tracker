@@ -8,6 +8,7 @@ export const EN_BASE = {
     'settings.section.sync': 'Sync',
     'settings.section.backup': 'Backups',
     'settings.section.clear': 'Clearing data',
+    'settings.section.records': 'Records',
     'settings.section.about': 'About the app',
     'settings.section.developer': 'For developers',
     'plan.freq_custom': 'Another rhythm',
@@ -205,6 +206,33 @@ export const EN_BASE = {
     'chart.ahead_rhythm': 'Ahead: your usual rhythm',
     'chart.ahead_none': 'Ahead: no more doses',
 
+    'year.title': 'Year in review',
+    'year.entry': 'Your {year} in review',
+    'year.pick': 'Year',
+    'year.caption':
+        'This figure is generated from the dose records of the year. The twelve ridges represent the months, from January (farthest) to December (nearest), and ridge height indicates the relative estimated hormone level. Each tree represents one recorded dose, and its colour distinguishes the medicine.',
+    'year.caption_doses':
+        'This figure is generated from the dose records of the year. The twelve ridges represent the months, from January (farthest) to December (nearest). Each tree represents one recorded dose, and its colour distinguishes the medicine.',
+    'year.replay': 'Play again',
+    'year.doses': 'Doses logged',
+    'year.days': 'Days with a dose',
+    'year.stretch': 'Longest steady stretch',
+    'year.stretch_hint':
+        'Longest steady stretch: {what}\nA stretch is considered continuous while each interval between doses does not exceed 1.5 times the median interval for that medicine.',
+    'year.average': 'Average estimated level',
+    'year.levels': 'Estimated hormone levels',
+    'year.levels_hint':
+        'Estimated {hormone} ({unit}). The line shows the weekly mean, and the shaded band the range of daily means within each week. All values are model estimates, not measurements.',
+    'year.medicines': 'What you took',
+    'year.new': 'first logged this year',
+    'year.part_totals': 'Totals',
+    'year.part_medicines': 'Medicine names',
+    'year.part_greeting': 'Greeting',
+    'year.thanks': 'Thank You',
+    'year.christmas': 'Merry Christmas',
+    'year.private':
+        'The image is made on this device. Medicine names and lab results stay off it unless you turn them on.',
+    'year.empty': 'Once you have logged a dose, the year you logged it in can be looked back on here',
     'heatmap.title': 'Dose activity',
     'heatmap.summary': '{n} doses in the last {d} days',
     'heatmap.summary_one': '1 dose in the last {d} days',

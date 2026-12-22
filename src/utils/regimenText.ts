@@ -48,7 +48,7 @@ const glue = (a: string, b: string) => (CJK.test(a.slice(-1)) && CJK.test(b.slic
  * In the app's language, so an English word stays English on a Turkish
  * system ("injection", not "ınjection").
  */
-const inPhrase = (word: string) =>
+export const inPhrase = (word: string) =>
     /^\p{Lu}\p{Ll}/u.test(word) ? word[0].toLocaleLowerCase(appLocale()) + word.slice(1) : word;
 
 /** "4 mg of estradiol valerate (EV)": an amount of a drug, in the language's order, the drug lowered when it isn't first. */

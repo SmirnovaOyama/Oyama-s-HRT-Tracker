@@ -56,6 +56,7 @@ export type ViewKey =
     | 'settings-simulator'
     | 'forecast'
     | 'supplies'
+    | 'year-review'
     | 'plan';
 
 /**
@@ -89,6 +90,7 @@ const VIEW_TAB: Partial<Record<ViewKey, ViewKey>> = {
     'settings-simulator': 'settings',
     'pk-params': 'settings',
     supplies: 'settings',
+    'year-review': 'settings',
     // The account is a page of Settings, its first row, as in Oyama Journal;
     // its own pages sit under it.
     account: 'settings',
@@ -126,6 +128,8 @@ const parentOf = (view: ViewKey): ViewKey | undefined => (view === 'admin' ? 'se
  */
 const ALSO_UNDER: Partial<Record<ViewKey, ViewKey>> = {
     supplies: 'home',
+    // The Overview has a way in too, in December and January.
+    'year-review': 'home',
 };
 
 const VIEW_ORDER: ViewKey[] = [
@@ -151,6 +155,7 @@ const VIEW_ORDER: ViewKey[] = [
     'edit-avatar',
     'pk-params',
     'supplies',
+    'year-review',
     'settings-hrt-mode',
     'settings-language',
     'settings-appearance',

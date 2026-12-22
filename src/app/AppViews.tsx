@@ -51,6 +51,7 @@ import {
     Supplies,
     TwoFactorPage,
     WeightSettings,
+    YearReview,
 } from '../routes/lazyPages';
 import type { AppShell } from './useAppShell';
 
@@ -286,6 +287,7 @@ const AppViews = ({ shell }: { shell: AppShell }) => {
                                 nowH={nowH}
                                 onNavigateToForecast={() => handleViewChange('forecast')}
                                 onNavigateToPicture={() => handleViewChange('picture')}
+                                onNavigateToYearReview={() => handleViewChange('year-review')}
                                 supplyLeadDays={supplyLeadDays}
                                 onNavigateToCommunityVote={() => openCommunityVote('home')}
                                 onCommunityVoteSignIn={() => signInForCommunityVote('home')}
@@ -441,6 +443,7 @@ const AppViews = ({ shell }: { shell: AppShell }) => {
                                 onNavigateToAdmin={() => handleViewChange('admin')}
                                 onNavigateToSupplies={() => handleViewChange('supplies')}
                                 supplyCount={supplies.length}
+                                onNavigateToYearReview={() => handleViewChange('year-review')}
                                 onNavigateToAccount={() => handleViewChange('account')}
                                 accountHint={
                                     user
@@ -626,6 +629,16 @@ const AppViews = ({ shell }: { shell: AppShell }) => {
                                 events={events}
                                 regimens={regimens}
                                 nowH={nowH}
+                            />
+                        )}
+
+                        {currentView === 'year-review' && (
+                            <YearReview
+                                onBack={() => handleViewChange('settings')}
+                                events={events}
+                                labResults={labResults}
+                                simulation={simulation}
+                                calibrationFn={calibrationFn}
                             />
                         )}
 

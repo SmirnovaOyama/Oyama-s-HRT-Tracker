@@ -93,6 +93,7 @@ See [DONATE.md](./docs/DONATE.md) for how donations are split (40% project, 30% 
 
 - Record what you take and how often; the overview shows what is due today and logs it with one tap
 - Compare continuing the current regimen with a planned change in the what-if view
+- Look back on a year: an animated pixel winter landscape grown from your doses and estimated levels, with its totals, estimated levels and lab results, to save as an image made on the device
 - Log spironolactone, bicalutamide, medroxyprogesterone acetate, raloxifene, leuprorelin and triptorelin as well; they have no level model, so they draw no curve
 
 ## Lab results

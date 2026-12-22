@@ -176,7 +176,7 @@ Important product constraints:
 
 | Group                 | Files                                                                                                                                                                                                                      |
 | --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Core tracking         | `Home`, `History`, `Lab`, `Plan`, `Forecast`, `Supplies`                                                                                                                                                                   |
+| Core tracking         | `Home`, `History`, `Lab`, `Plan`, `Forecast`, `Supplies`, `YearReview`                                                                                                                                                     |
 | Settings              | `Settings`, `AppearanceSettings`, `LanguageSettings`, `HRTModeSettings`, `WeightSettings`, `AgeSettings`, `PKParams`, `ExportSettings`, `ImportSettings`, `TransparencySettings`, `Credits`, `CommunityVote`, `Disclaimer` |
 | Account and security  | `Account`, `ChangePassword`, `DeleteAccount`, `EditProfile`, `EditAvatar`, `Sessions`, `TwoFactor`, `HrtSecurity`, `F2f`, `Admin` (`src/pages/admin/`)                                                                     |
 | Public and onboarding | `PublicShare`, `Onboarding`                                                                                                                                                                                                |

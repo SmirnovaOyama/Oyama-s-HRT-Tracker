@@ -9,6 +9,7 @@ export const KO = {
     'settings.section.sync': '동기화',
     'settings.section.backup': '백업',
     'settings.section.clear': '데이터 지우기',
+    'settings.section.records': '기록',
     'settings.section.about': '앱 정보',
     'settings.section.developer': '개발자용',
     'plan.freq_custom': '다른 주기',
@@ -186,6 +187,33 @@ export const KO = {
     'chart.ahead_rhythm': '예상: 지금까지의 주기대로',
     'chart.ahead_none': '예상: 추가 투여 없음',
 
+    'year.title': '연간 돌아보기',
+    'year.entry': '{year}년 돌아보기',
+    'year.pick': '연도',
+    'year.caption':
+        '본 그림은 해당 연도의 투약 기록을 바탕으로 생성되었습니다. 열두 개의 능선은 먼 곳에서 가까운 곳 순으로 1월부터 12월에 대응하며 능선의 높이는 호르몬 추정 농도의 상대적 수준을 나타냅니다. 나무 한 그루는 투약 기록 한 건을 나타내고, 색은 약물의 종류를 구분합니다.',
+    'year.caption_doses':
+        '본 그림은 해당 연도의 투약 기록을 바탕으로 생성되었습니다. 열두 개의 능선은 먼 곳에서 가까운 곳 순으로 1월부터 12월에 대응합니다. 나무 한 그루는 투약 기록 한 건을 나타내고, 색은 약물의 종류를 구분합니다.',
+    'year.replay': '다시 재생',
+    'year.doses': '투약 횟수',
+    'year.days': '투약한 날',
+    'year.stretch': '가장 오래 이어진 기간',
+    'year.stretch_hint':
+        '가장 오래 이어진 기간: {what}\n투약 간격이 해당 약물 간격 중앙값의 1.5배를 넘지 않으면 연속된 것으로 간주합니다.',
+    'year.average': '평균 예상 농도',
+    'year.levels': '호르몬 농도 추정값',
+    'year.levels_hint':
+        '{hormone} 추정값({unit}). 선은 주간 평균을, 음영은 각 주의 일평균 범위를 나타냅니다. 모든 값은 모델에 의한 추정값이며 실측값이 아닙니다.',
+    'year.medicines': '사용한 약',
+    'year.new': '올해 처음 기록',
+    'year.part_totals': '합계',
+    'year.part_medicines': '약 이름',
+    'year.part_greeting': '인사말',
+    'year.thanks': '감사합니다',
+    'year.christmas': '메리 크리스마스',
+    'year.private':
+        '이미지는 이 기기에서 만들어집니다. 약 이름과 검사 결과는 직접 켜지 않는 한 이미지에 포함되지 않습니다.',
+    'year.empty': '투약을 기록하면 그해를 여기에서 돌아볼 수 있습니다',
     'heatmap.title': '투약 히트맵',
     'heatmap.summary': '최근 {d}일 동안 {n}회 투약',
     'heatmap.summary_one': '최근 {d}일 동안 1회 투약',

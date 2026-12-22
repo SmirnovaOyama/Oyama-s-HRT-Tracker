@@ -37,6 +37,7 @@ import SavePicture from '../components/SavePicture';
 import { LOCALE_MAP } from '../utils/helpers';
 import type { LevelPicture } from '../utils/levelPicture';
 import { chartPicture } from '../utils/chartPicture';
+import { yearInSeason, yearsLogged } from '../utils/yearReview';
 
 interface HomeProps {
     t: (key: string) => string;
@@ -69,6 +70,7 @@ interface HomeProps {
     nowH: number;
     onNavigateToForecast: () => void;
     onNavigateToPicture: () => void;
+    onNavigateToYearReview: () => void;
     supplyLeadDays: number;
     /** The medication plan; each item gets a line saying where today stands, and a button that logs its dose. */
     plan: PlanItem[];
@@ -111,6 +113,7 @@ const Home: React.FC<HomeProps> = ({
     nowH,
     onNavigateToForecast,
     onNavigateToPicture,
+    onNavigateToYearReview,
     supplyLeadDays,
     plan,
     onLogPlanItem,
@@ -148,6 +151,13 @@ const Home: React.FC<HomeProps> = ({
                 ),
         [supplies, events, regimens, nowH, supplyLeadDays],
     );
+    // In December the year so far, in January the one just gone, if it has
+    // anything in it. The rest of the year it is reached from Settings.
+    const reviewYear = React.useMemo(() => {
+        const now = nowH * 3600000;
+        const year = yearInSeason(now);
+        return year !== null && yearsLogged(events, now).includes(year) ? year : null;
+    }, [events, nowH]);
     const hormoneAdvisory = React.useMemo(() => getHormoneLevelAdvisory(labResults), [labResults]);
     const hasLabForMode = labResults.some(l => (isTransmasc ? isT_LabUnit(l.unit) : !isT_LabUnit(l.unit)));
     // With no lab yet to anchor the estimate, the way to add one sits by the
@@ -882,7 +892,17 @@ const Home: React.FC<HomeProps> = ({
                     </div>
                 )}
                 {events.length > 0 && (
-                    <div className="mt-6 -mr-2 flex justify-end">
+                    <div className="mt-6 -mx-2 flex flex-wrap justify-end gap-y-2">
+                        {reviewYear !== null && (
+                            <button
+                                type="button"
+                                onClick={onNavigateToYearReview}
+                                className={`${headerActionAccent} tap-target me-auto`}
+                            >
+                                {fill(t('year.entry'), { year: reviewYear })}
+                                <ChevronRight size={15} />
+                            </button>
+                        )}
                         <button
                             type="button"
                             onClick={onNavigateToForecast}
