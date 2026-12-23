@@ -29,22 +29,22 @@ test('the last dose is one tap from being logged again', async ({ page, context 
     const note = (text: string) => page.getByRole('paragraph').filter({ hasText: text });
     const route = (name: string) =>
         page.getByRole('group', { name: 'Route' }).getByRole('button', { name, exact: true });
-    await expect(page.getByText('Last time, 4 days ago')).toBeVisible();
+    await expect(page.getByText('Last dose 4 days ago')).toBeVisible();
     await route('Oral').click();
     await expect(route('Oral')).toHaveAttribute('aria-pressed', 'true');
 
-    await page.getByRole('button', { name: 'Same again' }).click();
+    await page.getByRole('button', { name: 'Use the same dose' }).click();
     await expect(route('Injection')).toHaveAttribute('aria-pressed', 'true');
     await expect(route('Oral')).toHaveAttribute('aria-pressed', 'false');
     await expect(page.getByLabel('Dose (mg)')).toHaveValue('4');
     await expect(note('3.06 mg as estradiol')).toBeVisible();
     // Already the same dose: the offer steps aside, and keeps its place.
-    await expect(page.getByRole('button', { name: 'Same again' })).toBeHidden();
+    await expect(page.getByRole('button', { name: 'Use the same dose' })).toBeHidden();
 
     // The figure takes a new amount like any field.
     await page.getByLabel('Dose (mg)').fill('5');
     await expect(note('3.82 mg as estradiol')).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Same again' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Use the same dose' })).toBeVisible();
 });
 
 test('with nothing logged yet there is no last dose, and the quick option says what it does', async ({
@@ -57,7 +57,7 @@ test('with nothing logged yet there is no last dose, and the quick option says w
     await page.getByRole('button', { name: 'Add dose' }).first().click();
 
     await expect(page.getByRole('group', { name: 'Route' }).getByRole('button', { pressed: true })).toHaveCount(1);
-    await expect(page.getByText(/^Last time/)).toHaveCount(0);
+    await expect(page.getByText(/^Last dose/)).toHaveCount(0);
     const keep = page.getByRole('button', { name: 'Save current dose as quick option' });
     await expect(keep).toBeDisabled();
     await page.getByLabel('Dose (mg)').fill('4');

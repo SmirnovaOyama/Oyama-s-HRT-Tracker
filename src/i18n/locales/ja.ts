@@ -157,7 +157,7 @@ export const JA = {
     'dose.equivalent_e2': 'エストラジオール換算 {mg} mg',
     'dose.equivalent_t': 'テストステロン換算 {mg} mg',
     'dose.last_time': '前回 {ago}',
-    'dose.same_again': '同じ量で記録',
+    'dose.same_again': '同じ用量を入力',
     'label.total_t': '総テストステロン',
     'mode.transfem': '女性化 HRT',
     'mode.transmasc': '男性化 HRT',

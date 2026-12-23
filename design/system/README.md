@@ -87,8 +87,8 @@ Two figures side by side (an ester and its estradiol) are the compact size.
   accent's wash and a ring in its ink. A route with no drawing of its own
   keeps the doodle's room empty, so the names line up.
 - **The last dose on top.** A new dose opens with the last one taken as a
-  row: its drawing, "4 mg of estradiol valerate (EV)", "Last time, 4 days
-  ago", and "Same again", which fills the form with it. Once the form holds
+  row: its drawing, "4 mg of estradiol valerate (EV)", "Last dose 4 days
+  ago", and "Use the same dose", which fills the form with it. Once the form holds
   that dose the button gives way to a tick in the same place, and the drawing
   sleeps, so nothing under it moves. Editing a dose has no such row.
 - **Quick doses** are the shared pills, the current one in the accent, and
