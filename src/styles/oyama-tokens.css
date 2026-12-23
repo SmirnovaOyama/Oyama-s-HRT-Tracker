@@ -124,6 +124,31 @@
     --pixel-gold: #e2ae45;
     --pixel-glint: rgba(255, 255, 255, 0.75);
 
+    /* The year in review's winter evening (utils/yearSnowArt.ts). A picture
+       of one hour, so it is the same in the light theme and the dark. */
+    --winter-sky-0: #1a2145;
+    --winter-sky-1: #2c3566;
+    --winter-sky-2: #554f88;
+    --winter-sky-3: #a1789f;
+    --winter-sky-4: #eba98f;
+    --winter-far: #d3b6cb;
+    --winter-far-shade: #a38bb4;
+    --winter-near: #f5f9fe;
+    --winter-near-shade: #a5bddd;
+    --winter-rock: #6d7bab;
+    --winter-snow: #ffffff;
+    --winter-letter: #4d659c;
+    --winter-red: #c2473f;
+    --winter-green: #2f6b55;
+    --winter-log: #7a5443;
+    --winter-log-shade: #523830;
+    --winter-window: #ffd37c;
+    --winter-tree-0: #2b5f53;
+    --winter-tree-1: #3d6fb0;
+    --winter-tree-2: #dc9f3c;
+    --winter-tree-3: #cf6c86;
+    --winter-tree-4: #7c5cab;
+
     --space-0_5: 2px;
     --space-1: 4px;
     --space-1_5: 6px;

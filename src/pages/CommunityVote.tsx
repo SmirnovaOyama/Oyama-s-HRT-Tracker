@@ -706,7 +706,7 @@ const CommunityVote: React.FC<CommunityVoteProps> = ({ onBack, onSignIn }) => {
                                         {t('vote.donation.split_note')}
                                     </p>
                                     <a
-                                        href="https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/blob/main/DONATE.md"
+                                        href="https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/blob/main/docs/DONATE.md"
                                         target="_blank"
                                         rel="noreferrer"
                                         className="mt-2 inline-flex items-center gap-1 pl-[21px] text-xs text-[var(--accent-ink)] underline"

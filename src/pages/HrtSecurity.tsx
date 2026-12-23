@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Alert, Busy, Plus, Trash } from '../components/icons';
 import PageHeader, { PAGE_COLUMN } from '../components/PageHeader';
 import PasswordPrompt from '../components/PasswordPrompt';
+import type { PasskeyStepUp } from '../services/auth';
 import { useTranslation } from '../contexts/LanguageContext';
 import { formatRelative } from '../utils/helpers';
 import { hrtService, HrtDevice, HrtRequest, HrtStatus, HrtTrustedIp } from '../services/hrt';
@@ -88,13 +89,13 @@ const HrtSecurity: React.FC<HrtSecurityProps> = ({ token, onBack }) => {
         setApproveTarget({ id, code });
     };
 
-    const confirmApprove = async (password: string, code: string) => {
+    const confirmApprove = async (password: string, code: string, assertion?: PasskeyStepUp) => {
         const target = approveTarget;
         if (!target) return;
         setReauthBusy(true);
         setReauthError(null);
         try {
-            await hrtService.approve(token, target.id, target.code, password, code);
+            await hrtService.approve(token, target.id, target.code, password, code, assertion);
             setCodes(previous => {
                 const next = { ...previous };
                 delete next[target.id];
@@ -138,7 +139,7 @@ const HrtSecurity: React.FC<HrtSecurityProps> = ({ token, onBack }) => {
                     setApproveTarget(null);
                     setReauthError(null);
                 }}
-                onConfirm={(password, code) => void confirmApprove(password, code)}
+                onConfirm={(password, code, assertion) => void confirmApprove(password, code, assertion)}
                 title={t('account.reauth_title')}
                 description={t('account.reauth_desc')}
                 error={reauthError}
@@ -146,6 +147,7 @@ const HrtSecurity: React.FC<HrtSecurityProps> = ({ token, onBack }) => {
                 masked
                 secondFactor
                 secondFactorOptional
+                token={token}
             />
             <div className={`${PAGE_COLUMN} mt-2 space-y-4`}>
                 {loading ? (

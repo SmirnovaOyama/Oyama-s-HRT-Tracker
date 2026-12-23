@@ -16,7 +16,12 @@ const DeleteAccount: React.FC<{ onBack: () => void }> = ({ onBack }) => {
     const [code, setCode] = useState('');
     const [backupCode, setBackupCode] = useState('');
     const [useBackup, setUseBackup] = useState(false);
+    const [useCode, setUseCode] = useState(false);
     const [twoFAEnabled, setTwoFAEnabled] = useState(false);
+    // A passkey confirms the deletion on submit, so a passkey-only account is
+    // not asked for an authenticator code it does not have.
+    const [hasPasskey, setHasPasskey] = useState(false);
+    const [hasTotp, setHasTotp] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState('');
     const id = useId();
@@ -28,11 +33,18 @@ const DeleteAccount: React.FC<{ onBack: () => void }> = ({ onBack }) => {
         if (!token) return;
         authService
             .get2FAStatus(token)
-            .then(s => setTwoFAEnabled(!!s.enabled))
+            .then(s => {
+                setTwoFAEnabled(!!s.enabled);
+                setHasTotp(!!s.totp);
+                setHasPasskey(!!s.passkey && typeof window !== 'undefined' && !!window.PublicKeyCredential);
+            })
             .catch(() => {});
     }, [token]);
 
-    const twoFAReady = !twoFAEnabled || (useBackup ? !!backupCode.trim() : code.length === 6);
+    // Passkey first when there is one; the code field only for an
+    // authenticator, and backup codes one tap away from either.
+    const passkeyMode = twoFAEnabled && hasPasskey && !useBackup && !useCode;
+    const twoFAReady = !twoFAEnabled || passkeyMode || (useBackup ? !!backupCode.trim() : code.length === 6);
 
     const handleSubmit = async (ev: React.FormEvent) => {
         ev.preventDefault();
@@ -40,11 +52,20 @@ const DeleteAccount: React.FC<{ onBack: () => void }> = ({ onBack }) => {
         setIsLoading(true);
         setError('');
         try {
-            await deleteAccount(
-                password,
-                twoFAEnabled && !useBackup ? code : undefined,
-                twoFAEnabled && useBackup ? backupCode.trim() : undefined,
-            );
+            if (passkeyMode) {
+                const assertion = await authService.passkeyStepUp(token!);
+                if (!assertion) {
+                    setIsLoading(false);
+                    return;
+                }
+                await deleteAccount(password, undefined, undefined, assertion);
+            } else {
+                await deleteAccount(
+                    password,
+                    twoFAEnabled && !useBackup ? code : undefined,
+                    twoFAEnabled && useBackup ? backupCode.trim() : undefined,
+                );
+            }
             // Account is gone and the auth context logs out; leave this view so
             // we don't linger on a delete page for a now-signed-out user, and
             // say it happened: the page simply vanishing left people unsure
@@ -132,7 +153,21 @@ const DeleteAccount: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                         />
                     </div>
 
+                    {passkeyMode && (
+                        <div>
+                            <p className={`text-xs ${muted}`}>{t('account.step_up_passkey_hint')}</p>
+                            <button
+                                type="button"
+                                onClick={() => (hasTotp ? setUseCode(true) : setUseBackup(true))}
+                                className={`mt-2 text-xs ${muted} hover:text-[var(--text)] transition-colors`}
+                            >
+                                {t(hasTotp ? 'account.step_up_use_code' : 'account.step_up_use_backup')}
+                            </button>
+                        </div>
+                    )}
+
                     {twoFAEnabled &&
+                        !passkeyMode &&
                         (useBackup ? (
                             <div>
                                 <label htmlFor={`${id}-backup`} className={labelCls}>
@@ -154,10 +189,11 @@ const DeleteAccount: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                                     onClick={() => {
                                         setUseBackup(false);
                                         setBackupCode('');
+                                        setUseCode(false);
                                     }}
                                     className={`mt-2 text-xs ${muted} hover:text-[var(--text)] transition-colors`}
                                 >
-                                    ← {t('account.2fa_code')}
+                                    ← {t(hasPasskey ? 'account.step_up_use_passkey' : 'account.2fa_code')}
                                 </button>
                             </div>
                         ) : (
@@ -189,6 +225,18 @@ const DeleteAccount: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                                 >
                                     {t('auth.use_backup_code')}
                                 </button>
+                                {hasPasskey && (
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            setUseCode(false);
+                                            setCode('');
+                                        }}
+                                        className={`mt-2 ml-4 text-xs ${muted} hover:text-[var(--text)] transition-colors`}
+                                    >
+                                        {t('account.step_up_use_passkey')}
+                                    </button>
+                                )}
                             </div>
                         ))}
 

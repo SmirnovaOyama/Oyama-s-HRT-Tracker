@@ -19,7 +19,7 @@ import {
 import { CopyTick } from '../components/Tick';
 import Tabs, { useSwitchAnimation } from '../components/Tabs';
 import { QRCodeSVG } from 'qrcode.react';
-import { authService, Passkey, serializeAttestationCredential, b64url2ab } from '../services/auth';
+import { authService, Passkey, serializeAttestationCredential, b64url2ab, type PasskeyStepUp } from '../services/auth';
 import { formatRelative } from '../utils/helpers';
 import { useTranslation } from '../contexts/LanguageContext';
 import { useDialog } from '../contexts/DialogContext';
@@ -243,7 +243,7 @@ const TwoFactorPage: React.FC<TwoFactorPageProps> = ({ token, enabled, onStatusC
         setPwPrompt({ kind: 'backup' });
     };
 
-    const submitPasswordPrompt = async (password: string, code: string) => {
+    const submitPasswordPrompt = async (password: string, code: string, assertion?: PasskeyStepUp) => {
         if (!pwPrompt) return;
         setPwLoading(true);
         setPwError(null);
@@ -255,12 +255,21 @@ const TwoFactorPage: React.FC<TwoFactorPageProps> = ({ token, enabled, onStatusC
         try {
             if (pwPrompt.kind === 'backup') {
                 setBackupLoading(true);
-                const codes = await authService.generateBackupCodes(token, password, totpCode, backupCode);
+                const codes = await authService.generateBackupCodes(token, password, totpCode, backupCode, assertion);
                 setBackupCodes(codes);
                 setBackupRemaining(codes.length);
             } else if (pwPrompt.kind === 'enable') {
                 setLoading(true);
-                const result = await authService.enable2FA(token, pwPrompt.secret, pwPrompt.code, password);
+                // TOTP is off here, so any code typed is a backup code.
+                const result = await authService.enable2FA(
+                    token,
+                    pwPrompt.secret,
+                    pwPrompt.code,
+                    password,
+                    undefined,
+                    code.trim() || undefined,
+                    assertion,
+                );
                 setBackupCodes(result.backupCodes ?? []);
                 setBackupRemaining(result.backupCodes?.length ?? 0);
                 setTotpEnabled(true);
@@ -275,6 +284,7 @@ const TwoFactorPage: React.FC<TwoFactorPageProps> = ({ token, enabled, onStatusC
                     password,
                     totpCode,
                     backupCode,
+                    assertion,
                 );
                 // Registering the first passkey mints backup codes that exist
                 // only in this response. Dropping them left a passkey-only user
@@ -289,7 +299,7 @@ const TwoFactorPage: React.FC<TwoFactorPageProps> = ({ token, enabled, onStatusC
             } else {
                 const pk = pwPrompt.passkey;
                 setDeleteLoadingId(pk.id);
-                await authService.deletePasskey(token, pk.id, password, totpCode, backupCode);
+                await authService.deletePasskey(token, pk.id, password, totpCode, backupCode, assertion);
                 const left = passkeys.filter(p => p.id !== pk.id);
                 setPasskeys(left);
                 // Dropping the last passkey can take the account back to a
@@ -904,9 +914,11 @@ const TwoFactorPage: React.FC<TwoFactorPageProps> = ({ token, enabled, onStatusC
                 loading={pwLoading}
                 masked
                 secondFactor={
-                    pwPrompt?.kind !== 'enable' &&
-                    (totpEnabled === true || passkeys.length > 0 || (backupRemaining ?? 0) > 0)
+                    pwPrompt?.kind === 'enable'
+                        ? passkeys.length > 0 || (backupRemaining ?? 0) > 0
+                        : totpEnabled === true || passkeys.length > 0 || (backupRemaining ?? 0) > 0
                 }
+                token={token}
             />
         </div>
     );

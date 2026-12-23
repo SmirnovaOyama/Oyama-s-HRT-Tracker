@@ -8,11 +8,11 @@
 <p align="center">
   <b>English</b>
   &nbsp;&nbsp;&nbsp;
-  <a href="./README.zh-CN.md">简体中文</a>
+  <a href="./docs/README.zh-CN.md">简体中文</a>
 </p>
 
 <p align="center">
-  Log your HRT doses and see the hormone levels they produce. Private, open and free.
+  Log your HRT doses and see the hormone levels they produce. Private, open source and free of charge.
 </p>
 
 <p align="center">
@@ -22,7 +22,7 @@
   &nbsp;&nbsp;&nbsp;
   <a href="#docker"><b>Self-host with Docker</b></a>
   &nbsp;&nbsp;&nbsp;
-  <a href="#support-the-project"><b>Buy us a coffee</b></a>
+  <a href="#support-the-project"><b>Support the project</b></a>
 </p>
 
 # Table of Contents
@@ -60,18 +60,18 @@
 From left to right: the overview with the current estimate, a month of estradiol levels, the what-if planner, the dose history, lab results next to the model, and logging a new dose. The screenshots use sample records; to make them again, see [design/readme](./design/readme/README.md).
 
 > [!WARNING]
-> **Not medical advice.** This app shows estimates from a pharmacokinetic model. They can differ a lot from your real hormone levels and are no substitute for blood tests or a clinician. Do not start, stop or change any medication based on this app alone.
+> **Not medical advice.** This app shows estimates from a pharmacokinetic model. They can differ substantially from your real hormone levels and are no substitute for blood tests or a clinician. Do not start, stop or change any medication based on this app alone.
 
 # Support the project
 
-The tracker is free and stays free: no subscriptions, no paid features, no ads, and donations never unlock or add anything. If you find it useful and want to help, you can buy us a coffee. Donations are **optional and never required**.
+The tracker is free and will remain free: there are no subscriptions, paid features or advertisements, and donations never unlock or add anything. If you find it useful and wish to support it, you may make a donation. Donations are **optional and never required**.
 
-Why we ask: running the public instance, the domain, and the AI calls used during development all cost real money. If funding stays short for long, development slows down.
+Why donations are needed: the public instance, the domain, and the AI calls used during development all incur real costs. If funding remains insufficient for an extended period, development will slow down.
 
 - Monero: `86fnX9pg9VqD5SjJNDjbxKemf5wEvHz7mDojKztJyov8PVKCGVeC7QKijLQrb9QT7KabaXhXFn3HoPbDvWAk6dYrUBgB9p5`
 - Bitcoin: `bc1qdgfj0rm0tguna4nk36lxmeq45h59hscusrthk2`
 
-See [DONATE.md](./DONATE.md) for how donations are split (40% project, 30% @fantuanmtf, 30% @SmirnovaOyama).
+See [DONATE.md](./docs/DONATE.md) for how donations are split (40% project, 30% @fantuanmtf, 30% @SmirnovaOyama).
 
 # Features
 
@@ -79,20 +79,21 @@ See [DONATE.md](./DONATE.md) for how donations are split (40% project, 30% @fant
 
 - **Private by default**: your records stay in your browser unless you turn on cloud backup or make a share link, and both are end-to-end encrypted.
 - **Open source**: every line is public under the MIT License, so anyone can check how the estimates are made.
-- **Free**: no subscriptions, no paid features, no ads. Donations are optional and never unlock anything; see [DONATE.md](./DONATE.md).
-- **Speaks your language**: Simplified Chinese, Traditional Chinese, Cantonese, English, Japanese, Korean, Turkish, Russian and Ukrainian.
+- **Free**: no subscriptions, no paid features, no ads. Donations are optional and never unlock anything; see [DONATE.md](./docs/DONATE.md).
+- **Available in nine languages**: Simplified Chinese, Traditional Chinese, Cantonese, English, Japanese, Korean, Turkish, Russian and Ukrainian.
 
 ## Hormone levels
 
 - See the estimated level over time: estradiol in pg/mL, cyproterone acetate in ng/mL, total testosterone in ng/dL
 - Estradiol by injection (benzoate, valerate, cypionate, enanthate, and undecylate in beta), oral, sublingual, gel and patch
 - Testosterone by injection (cypionate, enanthate, undecanoate) and gel
-- For sublingual doses, pick how long you hold the tablet (2 to 15 minutes) or enter your own time
+- For sublingual doses, select how long the tablet is held (2 to 15 minutes) or enter a custom time
 
 ## Doses and plans
 
-- Write down what you take and how often; the overview shows what is due today and logs it with one tap
-- Compare carrying on as now with a planned change in the what-if view
+- Record what you take and how often; the overview shows what is due today and logs it with one tap
+- Compare continuing the current regimen with a planned change in the what-if view
+- Look back on a year: an animated pixel winter landscape grown from your doses and estimated levels, with its totals, estimated levels and lab results, to save as an image made on the device
 - Log spironolactone, bicalutamide, medroxyprogesterone acetate, raloxifene, leuprorelin and triptorelin as well; they have no level model, so they draw no curve
 
 ## Lab results
@@ -102,20 +103,20 @@ See [DONATE.md](./DONATE.md) for how donations are split (40% project, 30% @fant
 
 ## Supplies
 
-- Keep track of how much of each medicine you have
+- Track the remaining quantity of each medicine
 - Logged doses are subtracted automatically, and the overview warns you before you run out
 
 ## Backup and sharing
 
 - Back up to the cloud with end-to-end encryption, or export a file
 - Share a read-only link to your dose history and curve; the key lives only in the link, and lab results, weight and account details are never included
-- Read the [privacy notice](./docs/PRIVACY.md) for every detail
+- Read the [privacy notice](./docs/PRIVACY.md) for full details
 
 ## Where the model comes from
 
 The estradiol pharmacokinetic model is based on `PKcore.swift` and `PKparameter.swift` by **@LaoZhong-Mihari**, from the **[HRT-Recorder-PKcomponent-Test](https://github.com/LaoZhong-Mihari/HRT-Recorder-PKcomponent-Test)** repository. Its three-compartment structure, two-part injection depot kinetics and sublingual absorption tiers come from there.
 
-This project has since adjusted and extended the model: it adds testosterone (injection esters, gel and patch) for the masculinizing mode, cyproterone acetate on its own curve, and estradiol undecylate injections; it revises the gel and sublingual handling; and it can calibrate the estradiol curve against your lab results. See [Algorithm Explanation.md](./Algorithm%20Explanation.md) for the details.
+This project has since adjusted and extended the model: it adds testosterone (injection esters, gel and patch) for the masculinizing mode, cyproterone acetate on its own curve, and estradiol undecylate injections; it revises the gel and sublingual handling; and it can calibrate the estradiol curve against your lab results. See [Algorithm Explanation.md](./docs/Algorithm%20Explanation.md) for the details.
 
 # Command-line tools
 
@@ -130,7 +131,7 @@ The CLI is experimental; the website does not depend on it and never handles Ope
 
 # Self-hosting
 
-You are **very welcome** to run this app on your own website or server, and you do not need to ask first. The simplest way is Docker; to use your own Cloudflare account instead, see [Cloudflare](#cloudflare).
+You are **very welcome** to run this app on your own website or server, and prior permission is not required. The simplest way is Docker; to use your own Cloudflare account instead, see [Cloudflare](#cloudflare).
 
 ## Docker
 
@@ -145,15 +146,15 @@ install Docker itself.
 ```bash
 git clone https://github.com/xunxunProjects/Oyama-s-HRT-Tracker.git
 cd Oyama-s-HRT-Tracker
-./Dependency-Detection.sh --docker   # read-only preflight
-./docker-install.sh                  # asks: loopback, public domain, or LAN
+./scripts/Dependency-Detection.sh --docker   # read-only preflight
+./scripts/docker-install.sh                  # asks: loopback, public domain, or LAN
 ```
 
-`Dependency-Detection.sh --docker` checks the app version and release tag,
+`scripts/Dependency-Detection.sh --docker` checks the app version and release tag,
 Docker, Compose, the daemon, `.env`, `./data`, and the port; the Docker path does
 not need Node.js on the host. An app version older than 1.5.2 fails the check,
 and a checkout that is not a release tag gets a warning.
-`docker-install.sh` creates `.env` with a generated `JWT_SECRET` (mode 600),
+`scripts/docker-install.sh` creates `.env` with a generated `JWT_SECRET` (mode 600),
 prepares `./data` for uid 1000, starts the Compose stack, and waits for
 `/api/transparency`. It never prints the secret. For a public domain it keeps
 the app on loopback and prints a Caddy, nginx, Cloudflare, or Tailscale
@@ -164,7 +165,7 @@ the plan, `--yes --mode loopback` for an unattended loopback install, or
 If you prefer the manual path:
 
 ```bash
-cp .env.docker.example .env
+cp docker/env.example .env
 # Replace JWT_SECRET in .env with the output of:
 openssl rand -base64 48
 mkdir -p ./data
@@ -175,7 +176,7 @@ docker compose up -d --build
 Then open <http://localhost:8787>. The port is published on `127.0.0.1` only,
 so the app is not reachable from the LAN by default. Keep it that way unless a
 reverse proxy sits in front, or deliberately set `HRT_BIND_HOST=0.0.0.0` in
-`.env` (or use `./docker-install.sh --mode lan`). LAN mode has no TLS; never
+`.env` (or use `./scripts/docker-install.sh --mode lan`). LAN mode has no TLS; never
 expose it directly to the internet.
 
 The first build takes a few minutes. To update later, pull the new code and
@@ -190,7 +191,7 @@ docker compose up -d --build
 
 To open the app over plain http from another device (for example
 `http://192.168.1.5:8787`), set `HRT_BIND_HOST=0.0.0.0` in `.env` or run
-`./docker-install.sh --mode lan --port 18787`, or put the container behind a
+`./scripts/docker-install.sh --mode lan --port 18787`, or put the container behind a
 reverse proxy first. Backups, exports and share links stay end-to-end encrypted
 over plain http too. Browsers do hold back a few features until the page is
 served over https (or opened as `localhost`): installing it as an app, offline
@@ -250,7 +251,7 @@ can set either forwarding header itself. Set `cf` only when Cloudflare is
 actually in front and its edge overwrites `CF-Connecting-IP`; set
 `x-forwarded-for` only when exactly one trusted reverse proxy in front appends
 the client address. With `none`, each endpoint gets one shared limit instead
-of one per address. `docker-install.sh` sets these values for its modes; if
+of one per address. `scripts/docker-install.sh` sets these values for its modes; if
 you configure a proxy by hand, make it overwrite the matching header rather
 than passing the client's value through.
 
@@ -350,13 +351,13 @@ If you deploy this app publicly, please:
 
 # Contributing
 
-Contributions are welcome, and you do not need to be a programmer to help. See [CONTRIBUTING.md](./CONTRIBUTING.md) for running the app locally, a map of the code, adding a translation and making a release, and please follow the [Code of Conduct](./.github/CODE_OF_CONDUCT.md). To report a security problem, see [SECURITY.md](./.github/SECURITY.md).
+Contributions are welcome, and you do not need to be a programmer to help. See [CONTRIBUTING.md](./.github/CONTRIBUTING.md) for running the app locally, a map of the code, adding a translation and making a release, and please follow the [Code of Conduct](./.github/CODE_OF_CONDUCT.md). To report a security problem, see [SECURITY.md](./.github/SECURITY.md).
 
 # For AI contributors
 
 If you are an AI agent working in this repository, read [docs/AI-GUIDE.md](./docs/AI-GUIDE.md) before changing code. It maps the repository structure and modules, the data and trust boundaries, the checks CI runs, and the rules for changing the model, database, API, and deployment scripts.
 
-The guide is in English so different agents and tools can share one canonical reference. This README and [CONTRIBUTING.md](./CONTRIBUTING.md) stay bilingual for people.
+The guide is in English so different agents and tools can share one canonical reference. This README and [CONTRIBUTING.md](./.github/CONTRIBUTING.md) stay bilingual for people.
 
 # Maintainers
 
@@ -381,12 +382,12 @@ The guide is in English so different agents and tools can share one canonical re
   </a>
 </p>
 
-Found a bug or have an idea? [Open an issue](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/issues/new/choose).
+To report a bug or suggest an improvement, [open an issue](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/issues/new/choose).
 
 Wishing steady progress and good health to everyone who uses this tool.
 
 # Legal
 
-**Oyama's HRT Tracker is for information only and is not medical advice. Its estimates come from a model and can be far from your real levels. Use it at your own risk, and talk to a clinician about any change to your treatment.**
+**Oyama's HRT Tracker is for information only and is not medical advice. Its estimates come from a model and can differ substantially from your real levels. Use it at your own risk, and consult a clinician about any change to your treatment.**
 
 This project is released under the MIT License; see [LICENSE](./LICENSE). How your data is handled is described in the [privacy notice](./docs/PRIVACY.md).

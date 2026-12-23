@@ -1,9 +1,11 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import PageHeader, { PAGE_COLUMN } from '../components/PageHeader';
+import PictureNotice from '../components/PictureNotice';
 import Segmented from '../components/Segmented';
 import Tick from '../components/Tick';
 import { WaitMark } from '../components/Waiting';
 import { useTranslation } from '../contexts/LanguageContext';
+import { useDrawnPicture } from '../hooks/useDrawnPicture';
 import { heldPicture, type PictureRange } from '../utils/chartPicture';
 import { DEFAULT_PICTURE, drawLevelPicture, type PictureOptions } from '../utils/levelPicture';
 
@@ -35,43 +37,13 @@ function keptOptions(): PictureOptions {
     }
 }
 
-function download(file: File) {
-    const url = URL.createObjectURL(file);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = file.name;
-    // appendChild, not append(): the Worker types shadow the DOM one here.
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    window.setTimeout(() => URL.revokeObjectURL(url), 30_000);
-}
-
-/** Shared on a phone that can, saved anywhere else. Called straight from the
- *  tap: the share is asked for before anything else is awaited. */
-async function handOver(file: File): Promise<boolean> {
-    const phone = window.matchMedia('(pointer: coarse)').matches;
-    if (phone && typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] })) {
-        try {
-            await navigator.share({ files: [file] });
-            return true;
-        } catch (e) {
-            if ((e as Error).name === 'AbortError') return false;
-        }
-    }
-    download(file);
-    return true;
-}
-
 const PicturePage: React.FC<{ onBack: () => void }> = ({ onBack }) => {
     const { t } = useTranslation();
     const [picture] = useState(heldPicture);
     const read = picture?.read ?? null;
     const [options, setOptions] = useState<PictureOptions>(() => ({ ...keptOptions(), range: read?.range ?? '7d' }));
-    const [file, setFile] = useState<{ file: File; url: string; for: PictureOptions } | null>(null);
-    const [failed, setFailed] = useState(false);
-    const [saving, setSaving] = useState(false);
-    const [done, setDone] = useState(false);
+    const draw = useMemo(() => (picture ? () => drawLevelPicture(picture, options) : null), [picture, options]);
+    const { url, current, failed, saving, done, save } = useDrawnPicture(draw, picture?.file ?? '');
 
     // Nothing held (the page reached by Forward after a reload): back to the Overview.
     useEffect(() => {
@@ -87,56 +59,6 @@ const PicturePage: React.FC<{ onBack: () => void }> = ({ onBack }) => {
             /* private mode: it just won't be remembered */
         }
     }, [options]);
-
-    // Redrawn a moment after each change, so a run of taps draws once.
-    useEffect(() => {
-        if (!picture) return;
-        let live = true;
-        const timer = window.setTimeout(() => {
-            drawLevelPicture(picture, options)
-                .then(blob => {
-                    if (!live) return;
-                    const f = new File([blob], `${picture.file}.png`, { type: 'image/png' });
-                    setFailed(false);
-                    setFile({ file: f, url: URL.createObjectURL(f), for: options });
-                })
-                .catch(() => live && setFailed(true));
-        }, 120);
-        return () => {
-            live = false;
-            window.clearTimeout(timer);
-        };
-    }, [options, picture]);
-
-    // Each preview's address let go once a newer one replaces it.
-    useEffect(
-        () => () => {
-            if (file) URL.revokeObjectURL(file.url);
-        },
-        [file],
-    );
-
-    useEffect(() => {
-        if (!done) return;
-        const timer = window.setTimeout(() => setDone(false), 1600);
-        return () => window.clearTimeout(timer);
-    }, [done]);
-
-    const current = file?.for === options ? file.file : null;
-    const save = () => {
-        if (saving || !picture) return;
-        // Straight from the tap when it's drawn, so a phone will share it.
-        if (current) {
-            void handOver(current).then(given => given && setDone(true));
-            return;
-        }
-        setSaving(true);
-        drawLevelPicture(picture, options)
-            .then(blob => handOver(new File([blob], `${picture.file}.png`, { type: 'image/png' })))
-            .then(given => given && setDone(true))
-            .catch(() => setFailed(true))
-            .finally(() => setSaving(false));
-    };
 
     const toggle = (k: Part) => setOptions(o => ({ ...o, [k]: !o[k] }));
     const parts: { key: Part; label: string; show: boolean }[] = [
@@ -166,9 +88,9 @@ const PicturePage: React.FC<{ onBack: () => void }> = ({ onBack }) => {
             <div className={`${PAGE_COLUMN} mt-3 md:grid md:max-w-5xl md:grid-cols-[minmax(0,1fr)_17rem] md:gap-10`}>
                 {/* The picture, as it will be saved. */}
                 <div className="flex h-[38dvh] items-center justify-center rounded-2xl bg-[var(--surface-muted)] p-3 md:sticky md:top-24 md:h-[min(calc(100dvh-10rem),44rem)] md:p-6">
-                    {file ? (
+                    {url ? (
                         <img
-                            src={file.url}
+                            src={url}
                             alt={t('picture.preview')}
                             className="max-h-full max-w-full rounded-xl border-(length:--hairline) border-[var(--border)]"
                             style={{ opacity: current ? 1 : 0.6, transition: 'opacity 120ms' }}
@@ -216,6 +138,8 @@ const PicturePage: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                         {done && <Tick on size={16} tone="current" />}
                         {done ? t('picture.saved') : t('picture.export')}
                     </button>
+
+                    <PictureNotice />
                 </div>
             </div>
         </div>

@@ -28,7 +28,7 @@ image yourself, that operator is the one holding the data described below.
 All records stay in your browser's `localStorage`. Nothing about your doses is
 sent anywhere.
 
-The app still talks to the server for one public, anonymous endpoint:
+The app still contacts the server for one public, anonymous endpoint:
 `/api/notice` (the site announcement banner, fetched when the app loads). This
 request carries no personal data, but like any web request it reveals your IP address to
 Cloudflare and the server.
@@ -147,10 +147,10 @@ one, your year of birth, but none of those values are sent.
 **How the link works.** The server makes a random 32-byte token and stores only
 its SHA-256 hash. The token and the key are placed after `#` in the link, so
 browsers do not send them in requests or `Referer` headers; the share page posts
-the token in a request body and keeps the key to itself. Anyone who has the link
+the token in a request body and does not transmit the key. Anyone who has the link
 can view the share. If you set a password, it is stored as a bcrypt hash and
-viewers must enter it before the server hands over the encrypted copy; wrong
-guesses are rate limited.
+viewers must enter it before the server hands over the encrypted copy; incorrect
+attempts are rate limited.
 
 **Who can see it.** Anyone with the whole link (and password, if set). The
 server operator can see that a link exists, when it was made, updated and
@@ -212,16 +212,17 @@ sign-up. No usernames are shown.
 
 ## Deleting your data
 
-**Delete account** (Account page) requires your password, plus an
-authenticator or backup code if TOTP is on. It immediately deletes your share
-links, cloud backups, sessions, passkeys, backup codes, account row and avatar.
+**Delete account** (Account page) requires your password, plus confirmation
+with a passkey, the current TOTP code, or a backup code if a second factor is
+configured. It immediately deletes your share links, cloud backups, sessions,
+passkeys, backup codes, account row and avatar.
 
 One anonymous row is then added to `deletion_log`: whether you or an admin
 deleted the account, when the account was created, and when it was deleted. It
 contains no user id or username and is kept for the Transparency statistics.
 
 Data in your browser is not touched by account deletion; clear it in your
-browser if you want it gone too.
+browser if you also wish to remove it.
 
 **Unverified: infrastructure copies.** Cloudflare D1 keeps its own point-in-time
 recovery history (Time Travel), and the hosted instance has Cloudflare Workers

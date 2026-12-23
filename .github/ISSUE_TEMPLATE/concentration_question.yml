@@ -1,15 +1,15 @@
 name: Question about a concentration estimate 浓度估算疑问
-description: The modelled level looks different from what you expected or measured. 模型估算的浓度与你的预期或化验结果不一致。
+description: The modelled level looks different from what you expected or measured. 模型估算的浓度与您的预期或化验结果不一致。
 labels: ["question"]
 body:
   - type: markdown
     attributes:
       value: |
-        The app's estimates come from a population model and can differ from any one person's blood test. Reports that compare the estimate with real lab results help us check and improve the model. This is not medical advice, and we cannot advise on your treatment; please talk to your doctor about dosing.
+        The app's estimates come from a population model and can differ from any one person's blood test. Reports that compare the estimate with real lab results help us check and improve the model. This is not medical advice, and we cannot advise on your treatment; please consult your doctor about dosing.
 
-        应用中的估算基于群体模型，与个人的实际化验结果可能存在差异。将估算值与真实化验结果进行对比的反馈，能帮助我们检验和改进模型。这里不提供医疗建议，也无法就你的治疗方案给出意见；关于剂量请咨询医生。
+        应用中的估算基于群体模型，与个人的实际化验结果可能存在差异。将估算值与真实化验结果进行对比的反馈，能帮助我们检验和改进模型。这里不提供医疗建议，也无法就您的治疗方案给出意见；关于剂量请咨询医生。
 
-        **Privacy 隐私**：issues are public. Share only what you are comfortable with, and round numbers if you prefer. issue 是公开的，请只填写你愿意公开的信息，可以使用近似值。
+        **Privacy 隐私**：issues are public. Share only what you are comfortable with, and round numbers if you prefer. issue 是公开的，请只填写您愿意公开的信息，可以使用近似值。
   - type: dropdown
     id: route
     attributes:

@@ -4,6 +4,7 @@ export const Plan = lazyWithRetry(() => import('../pages/Plan'), 'Plan');
 export const Forecast = lazyWithRetry(() => import('../pages/Forecast'), 'Forecast');
 export const PicturePage = lazyWithRetry(() => import('../pages/PicturePage'), 'PicturePage');
 export const Supplies = lazyWithRetry(() => import('../pages/Supplies'), 'Supplies');
+export const YearReview = lazyWithRetry(() => import('../pages/YearReview'), 'YearReview');
 export const History = lazyWithRetry(() => import('../pages/History'), 'History');
 export const Lab = lazyWithRetry(() => import('../pages/Lab'), 'Lab');
 export const CalibrationSettings = lazyWithRetry(() => import('../pages/CalibrationSettings'), 'CalibrationSettings');

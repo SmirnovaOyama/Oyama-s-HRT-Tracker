@@ -37,8 +37,8 @@ describe('default simulation result contract', () => {
     });
 
     it('documents constant protein binding as on by default and dynamic SHBG as opt-in', () => {
-        expect(read('Algorithm Explanation.md')).not.toContain('（可选，默认关闭，应用不调用）');
-        expect(read('Algorithm Explanation.md')).not.toContain('## 18) SHBG 与游离雌二醇（可选子模型，默认关闭）');
+        expect(read('docs/Algorithm Explanation.md')).not.toContain('（可选，默认关闭，应用不调用）');
+        expect(read('docs/Algorithm Explanation.md')).not.toContain('## 18) SHBG 与游离雌二醇（可选子模型，默认关闭）');
         expect(read('docs/AI-GUIDE.md')).toContain('constant binding');
         expect(read('docs/shbg.md')).not.toContain('default simulation output is\nunchanged');
         expect(read('src/domain/shbg.ts')).not.toContain('Nothing in the app calls it');

@@ -23,6 +23,7 @@
    each part above on or off. Left out, a part takes no room. */
 
 import { dayOf, monotonePath } from './chartGeometry';
+import { bandAround } from './chartBand';
 import { type ChartPicture, type PictureRange, type PictureSeries } from './chartPicture';
 
 export interface LevelPicture {
@@ -95,7 +96,7 @@ const SPAN: Record<PictureRange, number> = { '7d': 7 * DAY, '30d': 30 * DAY, all
 
 /** A colour as any canvas reads it: a token may be oklch(), which an older
  *  canvas doesn't know, so it is painted once and read back. */
-function colour(css: string, fallback = '#000'): string {
+export function colour(css: string, fallback = '#000'): string {
     const probe = document.createElement('canvas');
     probe.width = probe.height = 1;
     const ctx = probe.getContext('2d', { willReadFrequently: true });
@@ -108,7 +109,7 @@ function colour(css: string, fallback = '#000'): string {
 }
 
 /** The theme's tokens as the page has them now. */
-function tokens() {
+export function tokens() {
     const root = getComputedStyle(document.documentElement);
     const v = (name: string) => root.getPropertyValue(name).trim();
     return {
@@ -121,7 +122,7 @@ function tokens() {
     };
 }
 
-function loadImage(src: string): Promise<HTMLImageElement> {
+export function loadImage(src: string): Promise<HTMLImageElement> {
     return new Promise((resolve, reject) => {
         const img = new Image();
         img.onload = () => resolve(img);
@@ -144,7 +145,8 @@ export function axisTop(peak: number, target: { low: number; high: number } | nu
     return niceTop(Math.max(peak, target ? target.high * 1.1 : 0) * 1.05);
 }
 
-const fmtAxis = (v: number) => (v >= 100 || v % 1 === 0 ? String(Math.round(v)) : v < 1 ? v.toFixed(2) : v.toFixed(1));
+export const fmtAxis = (v: number) =>
+    v >= 100 || v % 1 === 0 ? String(Math.round(v)) : v < 1 ? v.toFixed(2) : v.toFixed(1);
 const fmtValue = (v: number, decimals: number) => (v >= 10 ? v.toFixed(Math.min(1, decimals)) : v.toFixed(decimals));
 
 /** Linear read-off between samples. */
@@ -172,6 +174,41 @@ export function pictureCurves(data: ChartPicture['data'], now: number, fittedSta
         history: data.slice(0, next),
         forecast: [{ t: now, p: fittedStart, s: null }, ...data.slice(next)],
     };
+}
+
+/** The saved picture's error band around one run, in the picture's coordinates. */
+export function bandOutlinePath(
+    points: ChartPicture['data'],
+    sdFn: (timeH: number) => number,
+    x: (t: number) => number,
+    y: (v: number) => number,
+): string {
+    let d = '';
+    let xs: number[] = [];
+    let his: number[] = [];
+    let los: number[] = [];
+    const flush = () => {
+        if (xs.length > 1) {
+            const back = [...xs].reverse();
+            d += `${monotonePath(xs, his)}L${monotonePath(back, [...los].reverse()).slice(1)}Z`;
+        }
+        xs = [];
+        his = [];
+        los = [];
+    };
+    for (const pt of points) {
+        const sd = sdFn(pt.t / HOUR);
+        if (pt.p == null || !Number.isFinite(pt.p) || !Number.isFinite(sd) || sd <= 0) {
+            flush();
+            continue;
+        }
+        const { lo, hi } = bandAround(pt.p, sd);
+        xs.push(x(pt.t));
+        his.push(y(hi));
+        los.push(y(lo));
+    }
+    flush();
+    return d;
 }
 
 /** The picture, as a PNG. */
@@ -233,7 +270,8 @@ export async function drawLevelPicture(p: LevelPicture, options: Partial<Picture
         const target = key === 'p' ? c.target : null;
         // Cyproterone's axis never spans less than 1 ng/mL, as on the page.
         const top = axisTop(key === 's' ? Math.max(peak, 1) : peak, target);
-        return { key, series, height, top, target, history, forecast };
+        const bandSd = key === 'p' ? (c.errorSdFn ?? null) : null;
+        return { key, series, height, top, target, bandSd, history, forecast };
     };
     const two = !!c.secondary;
     const plots = [plotOf('p', c.primary, two ? 170 : 200), ...(c.secondary ? [plotOf('s', c.secondary, 84)] : [])];
@@ -351,15 +389,24 @@ export async function drawLevelPicture(p: LevelPicture, options: Partial<Picture
             const Y = (v: number) => base - (v / pl.top) * pl.height;
 
             if (draw) {
-                // The target band: a wash, its name beside its right end.
+                // The target range: two dashed edges and its name beside them,
+                // matching the live chart (which no longer fills the band).
                 if (pl.target) {
-                    const yHi = Math.max(top, Y(pl.target.high));
-                    const yLo = Math.min(base, Y(pl.target.low));
+                    const yHi = Math.max(top, Math.min(base, Y(pl.target.high)));
+                    const yLo = Math.max(top, Math.min(base, Y(pl.target.low)));
                     if (yLo - yHi > 1) {
-                        ctx.globalAlpha = 0.1;
-                        ctx.fillStyle = pl.series.colour;
-                        ctx.fillRect(plotL * S, yHi * S, (plotR - plotL) * S, (yLo - yHi) * S);
-                        ctx.globalAlpha = 1;
+                        ctx.save();
+                        ctx.strokeStyle = pl.series.colour;
+                        ctx.globalAlpha = 0.5;
+                        ctx.lineWidth = 1 * S;
+                        ctx.setLineDash([2 * S, 4 * S]);
+                        for (const y of [yLo, yHi]) {
+                            ctx.beginPath();
+                            ctx.moveTo(plotL * S, y * S);
+                            ctx.lineTo(plotR * S, y * S);
+                            ctx.stroke();
+                        }
+                        ctx.restore();
                         const mid = (yHi + yLo) / 2;
                         const lh = AXIS + 2;
                         targetLines.forEach((l, k) =>
@@ -384,6 +431,27 @@ export async function drawLevelPicture(p: LevelPicture, options: Partial<Picture
                 ctx.globalAlpha = 1;
                 for (const v of [0, pl.top / 2, pl.top]) {
                     text(fmtAxis(v), plotL - 8, Y(v) + 4, 400, AXIS, c.colours.axis, 'right');
+                }
+
+                // The typical error around the fitted curve, as a wash under it,
+                // clipped at "now" like the dashed forecast.
+                if (pl.bandSd) {
+                    const xNow = X(nowT);
+                    const x0 = plotL - 4;
+                    const x1 = plotR + 4;
+                    const drawBand = (path: string, from: number, to: number, alpha: number) => {
+                        if (!path || to <= from) return;
+                        ctx.save();
+                        ctx.beginPath();
+                        ctx.rect(from * S, (top - 4) * S, (to - from) * S, (pl.height + 8) * S);
+                        ctx.clip();
+                        ctx.globalAlpha = 0.16 * alpha;
+                        ctx.fillStyle = pl.series.colour;
+                        ctx.fill(new Path2D(path));
+                        ctx.restore();
+                    };
+                    drawBand(bandOutlinePath(pl.history, pl.bandSd, X, Y), x0, Math.min(xNow, x1), 1);
+                    drawBand(bandOutlinePath(pl.forecast, pl.bandSd, X, Y), Math.max(xNow, x0), x1, 0.7);
                 }
 
                 // The curve, cut at the plot's edges.

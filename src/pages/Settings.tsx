@@ -61,6 +61,7 @@ interface SettingsProps {
     onNavigateToAdmin: () => void;
     onNavigateToSupplies: () => void;
     supplyCount: number;
+    onNavigateToYearReview: () => void;
     /** The account, the first row of Settings as in Oyama Journal: who is
      *  signed in and how sync stands, or what an account is for. */
     onNavigateToAccount: () => void;
@@ -200,6 +201,7 @@ const Settings: React.FC<SettingsProps> = ({
     onNavigateToAdmin,
     onNavigateToSupplies,
     supplyCount,
+    onNavigateToYearReview,
     onNavigateToAccount,
     accountHint,
 }) => {
@@ -266,7 +268,7 @@ const Settings: React.FC<SettingsProps> = ({
             id: 'data',
             label: t('settings.group.data'),
             Icon: Database,
-            hint: [t('export.title'), t('import.title')].join(t('list.sep')),
+            hint: [t('year.title'), t('export.title'), t('import.title')].join(t('list.sep')),
         },
         {
             id: 'about',
@@ -450,6 +452,11 @@ const Settings: React.FC<SettingsProps> = ({
                     </div>
                 </div>
             )}
+
+            <SectionHeading title={t('settings.section.records')} />
+            <div className={section}>
+                <NavRow label={t('year.title')} onClick={() => navTo(onNavigateToYearReview, 'data')} />
+            </div>
 
             <SectionHeading title={t('settings.section.backup')} />
             <div className={section}>

@@ -10,7 +10,7 @@ is equally important.
 > compatibility work (#357). Deployments pin `v1.6.0`; `main` may carry
 > unreleased post-1.6.0 changes, which this report also includes because it
 > lists the 40 newest merged pull requests. See pull request #359,
-> `CHANGELOG.md`, and `docs/AI-GUIDE.md` for scope.
+> `docs/CHANGELOG.md`, and `docs/AI-GUIDE.md` for scope.
 
 - **Snapshot:** 2026-12-15
 - **Window:** 2026-11-18 to 2026-12-14 (UTC)
@@ -146,7 +146,7 @@ pull request, say so in the release notes rather than inventing a row for it.
 
 - It does not claim that every change was independently reviewed or tested.
 - It does not claim that the listed security changes are the only ones that
-  matter; use the security advisory and `CHANGELOG.md` for the canonical record.
+  matter; use the security advisory and `docs/CHANGELOG.md` for the canonical record.
 - It does not rank contributors. Pull request counts are not a measure of work,
   and many changes arrive through review, testing, translation, and design.
 - It does not replace the release notes or the commit log.

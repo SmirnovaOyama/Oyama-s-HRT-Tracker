@@ -25,8 +25,8 @@ problem.** Report it privately instead:
    affects, and what an attacker could do with it. A proof of concept helps, but
    please use test accounts and never access data that is not yours.
 
-   描述问题、复现步骤、受影响的版本或部署，以及攻击者可能借此做什么。附上概念验证会很有帮助，
-   但请使用测试账号，切勿访问不属于你的数据。
+   描述问题、复现步骤、受影响的版本或部署，以及攻击者可能借此造成的影响。附上概念验证会很有帮助，
+   但请使用测试账号，切勿访问不属于您的数据。
 
 Only the maintainers can see the report. You can write in English or Chinese.
 
@@ -43,7 +43,7 @@ Only the maintainers can see the report. You can write in English or Chinese.
   advisory once users can update. We are happy to credit you there unless you
   prefer to stay anonymous.
 
-  确认的问题会在新版本中修复，并在用户可以更新后发布 GitHub 安全公告。除非你希望匿名，
+  确认的问题会在新版本中修复，并在用户可以更新后发布 GitHub 安全公告。除非您希望匿名，
   我们很乐意在公告中致谢。
 
 - Please give us a reasonable chance to fix the problem before disclosing it
@@ -57,7 +57,7 @@ Security fixes go into the latest release and the hosted site. Please update to
 the latest release before reporting, and tell us if an older version you rely
 on is affected.
 
-安全修复会进入最新版本与官方托管站点。报告前请先更新到最新版本；如果你依赖的旧版本受影响，也请告诉我们。
+安全修复会进入最新版本与官方托管站点。报告前请先更新到最新版本；如果您依赖的旧版本受影响，也请告诉我们。
 
 | Version 版本            | Supported 支持 |
 | ----------------------- | -------------- |
@@ -130,7 +130,7 @@ Authenticode。
 
 If you run your own copy:
 
-如果你自行部署：
+如果您自行部署：
 
 - Set `JWT_SECRET` to a random value of at least 32 characters, for example
   `openssl rand -base64 48`. The Worker refuses to start with a missing, short
@@ -172,6 +172,6 @@ If you run your own copy:
 
   及时跟进新版本；本仓库由 Dependabot 与 CodeQL 持续检查，修复会随新版本发布。
 
-The history of past security changes is in [CHANGELOG.md](../CHANGELOG.md).
+The history of past security changes is in [CHANGELOG.md](../docs/CHANGELOG.md).
 
-以往的安全改进记录见 [CHANGELOG.md](../CHANGELOG.md)。
+以往的安全改进记录见 [CHANGELOG.md](../docs/CHANGELOG.md)。

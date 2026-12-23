@@ -4,11 +4,13 @@ import PageHeader, { PAGE_COLUMN } from '../components/PageHeader';
 import { useTranslation } from '../contexts/LanguageContext';
 import ExportSection from '../components/ExportSection';
 import { DoseEvent, LabResult } from '../domain';
+import type { PlanItem } from '../utils/plan';
 
 interface ExportSettingsProps {
     events: DoseEvent[];
     labResults: LabResult[];
     weight: number;
+    plan: PlanItem[];
     onExport: (encrypt: boolean, password?: string) => Promise<string | null>;
     /** Resolves to false when the clipboard write failed (see ExportSection). */
     onQuickExport: () => void | boolean | Promise<void | boolean>;
@@ -21,6 +23,7 @@ const ExportSettings: React.FC<ExportSettingsProps> = ({
     events,
     labResults,
     weight,
+    plan,
     onExport,
     onQuickExport,
     onExportCompleteBackup,
@@ -37,6 +40,7 @@ const ExportSettings: React.FC<ExportSettingsProps> = ({
                     events={events}
                     labResults={labResults}
                     weight={weight}
+                    plan={plan}
                     onExport={onExport}
                     onQuickExport={onQuickExport}
                     onExportCompleteBackup={onExportCompleteBackup}

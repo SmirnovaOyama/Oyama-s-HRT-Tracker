@@ -4,6 +4,9 @@ import type { Env } from './env';
 
 const CHALLENGE_TTL_SECONDS = 5 * 60;
 
+/** `passkey-step-up` proves a signed-in owner for a security change. */
+export type WebAuthnChallengePurpose = 'passkey-auth' | 'passkey-register' | 'passkey-step-up';
+
 /**
  * Persist a WebAuthn challenge so it can be consumed exactly once. The signed
  * challenge token stops tampering; this row stops a captured assertion from
@@ -12,7 +15,7 @@ const CHALLENGE_TTL_SECONDS = 5 * 60;
 export async function storeWebAuthnChallenge(
     env: Env,
     challenge: string,
-    purpose: 'passkey-auth' | 'passkey-register',
+    purpose: WebAuthnChallengePurpose,
     userId: string | null,
 ): Promise<void> {
     const now = Math.floor(Date.now() / 1000);
@@ -27,7 +30,7 @@ export async function storeWebAuthnChallenge(
 export async function consumeWebAuthnChallenge(
     env: Env,
     challenge: string,
-    purpose: 'passkey-auth' | 'passkey-register',
+    purpose: WebAuthnChallengePurpose,
 ): Promise<boolean> {
     const now = Math.floor(Date.now() / 1000);
     const result = await env.DB.prepare(

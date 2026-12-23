@@ -56,6 +56,7 @@ export type ViewKey =
     | 'settings-simulator'
     | 'forecast'
     | 'supplies'
+    | 'year-review'
     | 'plan';
 
 /**
@@ -89,6 +90,7 @@ const VIEW_TAB: Partial<Record<ViewKey, ViewKey>> = {
     'settings-simulator': 'settings',
     'pk-params': 'settings',
     supplies: 'settings',
+    'year-review': 'settings',
     // The account is a page of Settings, its first row, as in Oyama Journal;
     // its own pages sit under it.
     account: 'settings',
@@ -126,6 +128,8 @@ const parentOf = (view: ViewKey): ViewKey | undefined => (view === 'admin' ? 'se
  */
 const ALSO_UNDER: Partial<Record<ViewKey, ViewKey>> = {
     supplies: 'home',
+    // The Overview has a way in too, in December and January.
+    'year-review': 'home',
 };
 
 const VIEW_ORDER: ViewKey[] = [
@@ -151,6 +155,7 @@ const VIEW_ORDER: ViewKey[] = [
     'edit-avatar',
     'pk-params',
     'supplies',
+    'year-review',
     'settings-hrt-mode',
     'settings-language',
     'settings-appearance',
@@ -334,7 +339,7 @@ export const useAppNavigation = (user: any) => {
     }, []);
 
     useEffect(() => {
-        const onPop = () => {
+        const onPop = (event: PopStateEvent) => {
             const entry = readNavEntry();
             // Not an entry the app wrote: left to the /share route check in App.
             if (!entry) return;
@@ -363,12 +368,19 @@ export const useAppNavigation = (user: any) => {
             }
             // Back up to the page this one was opened from, or Forward into one.
             const from = viewRef.current;
-            const how: ViewMove =
-                parentOf(from) === entry.view || ALSO_UNDER[from] === entry.view
-                    ? 'pop'
-                    : parentOf(entry.view) === from || entry.under === from
-                      ? 'push'
-                      : 'fade';
+            // A swipe from the screen's edge (Safari on iPhone and iPad) has
+            // already slid the page away with the browser's own snapshot. A
+            // move of ours on top would bring the page back for a moment and
+            // slide it out a second time, so the swiped-to page just shows.
+            const swiped =
+                (event as PopStateEvent & { hasUAVisualTransition?: boolean }).hasUAVisualTransition === true;
+            const how: ViewMove = swiped
+                ? 'none'
+                : parentOf(from) === entry.view || ALSO_UNDER[from] === entry.view
+                  ? 'pop'
+                  : parentOf(entry.view) === from || entry.under === from
+                    ? 'push'
+                    : 'fade';
             show(entry.view, directionOf(from, entry.view), true, entry.under, how);
         };
         window.addEventListener('popstate', onPop);

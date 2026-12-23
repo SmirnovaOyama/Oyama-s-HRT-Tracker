@@ -4,12 +4,12 @@ Thank you for helping with **HRT Recorder Web**. Bug reports, translations,
 documentation and code are all welcome, and you do not need to be a programmer
 to help.
 
-感谢你愿意为 **HRT Recorder Web** 出一份力。无论是报告问题、翻译、完善文档还是写代码，
+感谢您愿意为 **HRT Recorder Web** 出一份力。无论是报告问题、翻译、完善文档还是写代码，
 我们都非常欢迎；不会写代码也一样可以参与。
 
-By taking part you agree to follow our [Code of Conduct](./.github/CODE_OF_CONDUCT.md).
+By taking part you agree to follow our [Code of Conduct](./CODE_OF_CONDUCT.md).
 
-参与本项目即表示你同意遵守我们的[行为准则](./.github/CODE_OF_CONDUCT.md)。
+参与本项目即表示您同意遵守我们的[行为准则](./CODE_OF_CONDUCT.md)。
 
 ---
 
@@ -23,7 +23,7 @@ By taking part you agree to follow our [Code of Conduct](./.github/CODE_OF_CONDU
   lab result, use the _Question about a concentration estimate_ template. These
   reports help us check the model.
 
-  **询问浓度估算**：如果模型估算的浓度与你的化验结果差距很大，请使用
+  **询问浓度估算**：如果模型估算的浓度与您的化验结果差距很大，请使用
   _Question about a concentration estimate_ 模板。这类反馈能帮助我们检验模型。
 
 - **Suggest a feature**: use the _Feature request_ template.
@@ -35,14 +35,14 @@ By taking part you agree to follow our [Code of Conduct](./.github/CODE_OF_CONDU
   **翻译**：见下方[翻译](#translations-翻译)一节。
 
 - **Report a security problem**: please do **not** open a public issue. Follow
-  [SECURITY.md](./.github/SECURITY.md) instead.
+  [SECURITY.md](./SECURITY.md) instead.
 
-  **报告安全问题**：请**不要**公开提交 issue，请按照 [SECURITY.md](./.github/SECURITY.md) 私下报告。
+  **报告安全问题**：请**不要**公开提交 issue，请按照 [SECURITY.md](./SECURITY.md) 私下报告。
 
 Please never paste real personal or medical data you would not want made public
 into an issue. Round numbers or made-up values are fine.
 
-请不要在 issue 中粘贴任何你不希望公开的真实个人信息或医疗数据，用近似值或虚构数据即可。
+请不要在 issue 中粘贴任何您不希望公开的真实个人信息或医疗数据，用近似值或虚构数据即可。
 
 ---
 
@@ -50,7 +50,7 @@ into an issue. Round numbers or made-up values are fine.
 
 You need **Node.js 22** (the version CI uses) and npm.
 
-你需要 **Node.js 22**（与 CI 相同的版本）以及 npm。
+您需要 **Node.js 22**（与 CI 相同的版本）以及 npm。
 
 ### Frontend only 仅前端
 
@@ -94,14 +94,14 @@ backend together.
 ### Docker
 
 To run the complete app the way self-hosters do, follow the Docker section of
-the [README](./README.md#docker). To test your own changes in a container,
+the [README](../README.md#docker). To test your own changes in a container,
 build the image from your checkout:
 
-如果想像自托管用户那样运行完整应用，请参考 [README](./README.md#docker) 中的 Docker 一节。
-若要在容器中测试你自己的修改，请从本地代码构建镜像：
+如果想像自托管用户那样运行完整应用，请参考 [README](../README.md#docker) 中的 Docker 一节。
+若要在容器中测试您自己的修改，请从本地代码构建镜像：
 
 ```bash
-cp .env.docker.example .env      # then set JWT_SECRET 然后填写 JWT_SECRET
+cp docker/env.example .env      # then set JWT_SECRET 然后填写 JWT_SECRET
 docker build -t hrt-tracker:dev .
 docker run --rm -p 8787:8787 --env-file .env -v "$(pwd)/data:/data" hrt-tracker:dev
 ```
@@ -123,7 +123,7 @@ npm run tauri:dev
 
 ## Codebase map 代码结构
 
-> **AI agents / AI 开发者:** start with [docs/AI-GUIDE.md](./docs/AI-GUIDE.md) for a structured module map, invariants, and verification commands. 请先阅读这份英文指南，其中包含结构化模块地图、约束与验证命令。
+> **AI agents / AI 开发者:** start with [docs/AI-GUIDE.md](../docs/AI-GUIDE.md) for a structured module map, invariants, and verification commands. 请先阅读这份英文指南，其中包含结构化模块地图、约束与验证命令。
 
 | Path 路径                                    | What it is 说明                                                                                                                                                                               |
 | -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -133,7 +133,7 @@ npm run tauri:dev
 | `src/contexts/`, `src/hooks/`                | React state: auth, language, app data, cloud sync. React 状态：登录、语言、应用数据、云同步。                                                                                                 |
 | `src/services/`                              | Calls to the Worker API. 调用 Worker API 的代码。                                                                                                                                             |
 | `src/i18n/`                                  | One language pack per file under `locales/`, the `translations.ts` aggregator, and share-page copy (`share.ts`). 界面翻译（`locales/` 下每种语言一个文件）、聚合文件与分享页文案。            |
-| `src/domain/`                                | The pharmacokinetic model: dose events, parameters, simulation. See [Algorithm Explanation.md](./Algorithm%20Explanation.md). 药代动力学模型：给药事件、参数与模拟。详见算法说明。            |
+| `src/domain/`                                | The pharmacokinetic model: dose events, parameters, simulation. See [Algorithm Explanation.md](../docs/Algorithm%20Explanation.md). 药代动力学模型：给药事件、参数与模拟。详见算法说明。      |
 | `tests/`                                     | Unit tests for the domain, Worker routes, backups, and shares (Vitest). 针对领域模型、Worker 路由、备份与分享的单元测试（Vitest）。                                                           |
 | `src/server/worker.ts`, `src/server/routes/` | Cloudflare Worker entry and route handlers: API, auth, D1 database, R2 avatar storage, scheduled cleanup. Cloudflare Worker 入口与路由处理：API、认证、D1 数据库、R2 头像存储与定时清理。     |
 | `migrations/`                                | D1 schema. Add a new numbered file; never edit one that has shipped. D1 数据库结构。新增带编号的文件，不要修改已发布的迁移。                                                                  |
@@ -150,7 +150,7 @@ npm run tauri:dev
 1. **Open an issue first** for anything larger than a small fix, so we can agree
    on the approach before you spend time on it.
 
-   **先开 issue 讨论**：除了很小的修复，请先开 issue，确认方向后再动手，避免白费功夫。
+   **先提交 issue 讨论**：除细微修复外，请先提交 issue，确认方向后再开始修改，以免无效投入。
 
 2. **Fork and branch.** Create a branch from `main` with a short descriptive
    name, for example `fix/patch-removal-time`.
@@ -228,14 +228,14 @@ A few things need extra care:
 
 ## Translations 翻译
 
-All interface text lives in [`src/i18n/locales/`](./src/i18n/locales), one file
+All interface text lives in [`src/i18n/locales/`](../src/i18n/locales), one file
 per language. Each file is an object of `"key": "text"` pairs, and components
-read them with `t('key')`. [`src/i18n/translations.ts`](./src/i18n/translations.ts)
+read them with `t('key')`. [`src/i18n/translations.ts`](../src/i18n/translations.ts)
 composes the packs and exports `Lang` and `TRANSLATIONS`.
 
-所有界面文字都在 [`src/i18n/locales/`](./src/i18n/locales) 中，每种语言一个文件。每个文件是一组
+所有界面文字都在 [`src/i18n/locales/`](../src/i18n/locales) 中，每种语言一个文件。每个文件是一组
 `"key": "text"` 键值对，组件通过 `t('key')` 读取。
-[`src/i18n/translations.ts`](./src/i18n/translations.ts) 负责组合这些语言包，并导出 `Lang` 与
+[`src/i18n/translations.ts`](../src/i18n/translations.ts) 负责组合这些语言包，并导出 `Lang` 与
 `TRANSLATIONS`。
 
 ### Improving an existing language 改进已有语言
@@ -264,7 +264,7 @@ Add the other languages too if you can; if not, say so in the pull request and
 the fallback covers them until someone translates it.
 
 请同时在 `src/i18n/locales/zh.ts` 和 `src/i18n/locales/en.ts` 中添加该键，这两个语言包合起来覆盖所有键，
-所以界面上永远不会出现裸键名。能翻译其他语言最好；如果不能，请在 PR 中说明，回退机制会先顶上，直到有人补全。
+所以界面上永远不会出现裸键名。如能同时提供其他语言的翻译则更佳；如不能，请在 PR 中说明，补全之前将显示回退语言的文字。
 
 ### Adding a new language 新增语言
 
@@ -273,7 +273,7 @@ the fallback covers them until someone translates it.
    Start by translating the keys you can; the rest fall back.
 
    新建 `src/i18n/locales/<code>.ts` 导出语言包，在 `translations.ts` 的 `Lang` 类型中加入语言代码，
-   并在该文件的 `TRANSLATIONS` 中导入它。先翻译你能翻译的键，其余会自动回退。
+   并在该文件的 `TRANSLATIONS` 中导入它。先翻译您能翻译的键，其余会自动回退。
 
 2. Add it to `LANG_LOCALE` and `FALLBACK` in `src/contexts/LanguageContext.tsx`
    (and to `RTL_LANGS` if it is written right to left).
@@ -296,7 +296,7 @@ the fallback covers them until someone translates it.
 The typechecker points out any `Record<Lang, …>` you missed, so run
 `npx tsc --noEmit` when you are done.
 
-如果遗漏了某个 `Record<Lang, …>`，类型检查会指出来，完成后请运行 `npx tsc --noEmit`。
+如果遗漏了某个 `Record<Lang, …>`，类型检查会指出，完成后请运行 `npx tsc --noEmit`。
 
 ---
 
@@ -349,4 +349,4 @@ Secrets 后，发布版本会自动签名并公证；未添加时应用仅做临
 If anything here is unclear or out of date, open an issue or ask in your pull
 request. Improving this guide is a contribution too.
 
-如果本指南有不清楚或过时的地方，欢迎开 issue 或在 PR 中提问。完善这份指南本身也是一种贡献。
+如果本指南有不清楚或过时的地方，欢迎提交 issue 或在 PR 中提问。完善这份指南本身也是一种贡献。

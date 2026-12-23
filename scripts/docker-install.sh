@@ -10,8 +10,10 @@ umask 077
 
 PROJECT_NAME=oyama-hrt
 CONTAINER_NAME=hrt-tracker
-SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
-cd "$SCRIPT_DIR"
+# The script lives in scripts/; everything it reads and writes is relative to
+# the repository root.
+REPO_ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+cd "$REPO_ROOT"
 
 MODE=
 DOMAIN=
@@ -29,7 +31,7 @@ TRUSTED_IP_SOURCE=none
 
 usage() {
     cat <<'EOF'
-Usage: ./docker-install.sh [options]
+Usage: ./scripts/docker-install.sh [options]
 
 Deploy Oyama's HRT Tracker with Docker Compose. Docker Engine and the Compose
 v2 plugin must already be installed; this script does not install Docker.
@@ -51,10 +53,10 @@ Options:
   -h, --help          Show this help
 
 Examples:
-  ./docker-install.sh --yes
-  ./docker-install.sh --mode proxy --domain hrt.example.com --proxy caddy --yes
-  ./docker-install.sh --mode proxy --domain hrt.example.com --public-port 8443 --proxy nginx --yes
-  ./docker-install.sh --mode lan --port 18787 --yes
+  ./scripts/docker-install.sh --yes
+  ./scripts/docker-install.sh --mode proxy --domain hrt.example.com --proxy caddy --yes
+  ./scripts/docker-install.sh --mode proxy --domain hrt.example.com --public-port 8443 --proxy nginx --yes
+  ./scripts/docker-install.sh --mode lan --port 18787 --yes
 
 After a proxy-mode deploy, finish the printed reverse-proxy configuration. The
 script does not edit Caddy or nginx configuration for you.
@@ -161,7 +163,7 @@ generate_secret() {
 
 create_env_from_example() {
     secret=$1
-    [ -f .env.docker.example ] || die '.env.docker.example is missing; run this script from the repository root'
+    [ -f docker/env.example ] || die 'docker/env.example is missing from this checkout'
 
     tmp=$(mktemp "${TMPDIR:-/tmp}/hrt-env.XXXXXX")
     replaced=0
@@ -175,7 +177,7 @@ create_env_from_example() {
                 printf '%s\n' "$line"
                 ;;
         esac
-    done < .env.docker.example > "$tmp"
+    done < docker/env.example > "$tmp"
     [ "$replaced" -eq 1 ] || printf 'JWT_SECRET=%s\n' "$secret" >> "$tmp"
     chmod 600 "$tmp"
     mv "$tmp" .env
@@ -206,7 +208,7 @@ fill_env_secret() {
 ensure_env() {
     if [ ! -f .env ]; then
         if [ "$DRY_RUN" -eq 1 ]; then
-            note 'Would create .env from .env.docker.example and generate JWT_SECRET.'
+            note 'Would create .env from docker/env.example and generate JWT_SECRET.'
             return
         fi
         generate_secret
@@ -588,11 +590,11 @@ fi
 validate_port "$PUBLIC_PORT" 'public port'
 validate_port "$APP_PORT" 'app port'
 
-if [ ! -f ./Dependency-Detection.sh ]; then
-    die './Dependency-Detection.sh is missing; run this script from the repository root'
+if [ ! -f ./scripts/Dependency-Detection.sh ]; then
+    die 'scripts/Dependency-Detection.sh is missing from this checkout'
 fi
 
-check_output=$(sh ./Dependency-Detection.sh --docker --port "$APP_PORT" 2>&1) || {
+check_output=$(sh ./scripts/Dependency-Detection.sh --docker --port "$APP_PORT" 2>&1) || {
     printf '%s\n' "$check_output" >&2
     die 'Dependency check failed; fix the required items above and rerun.'
 }
@@ -657,5 +659,5 @@ case $MODE in
         ;;
 esac
 
-note "Data: $SCRIPT_DIR/data"
+note "Data: $REPO_ROOT/data"
 note "Stop: docker compose -p $PROJECT_NAME down"

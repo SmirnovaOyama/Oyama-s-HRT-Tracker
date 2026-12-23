@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import tailwindcss from '@tailwindcss/postcss';
 import { VitePWA } from 'vite-plugin-pwa';
 import { resolveApiOrigin } from './e2e/apiOrigin';
 
@@ -15,6 +16,9 @@ export default defineConfig(() => {
                     secure: false,
                 },
             },
+        },
+        css: {
+            postcss: { plugins: [tailwindcss()] },
         },
         build: {
             rollupOptions: {

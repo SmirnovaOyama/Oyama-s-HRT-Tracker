@@ -24,7 +24,7 @@ describe('RC version policy', () => {
         expect(read('src-tauri/tauri.conf.json')).toContain('"version": "1.6.0"');
         expect(read('src-tauri/Cargo.toml')).toContain('version = "1.6.0"');
         expect(read('src-tauri/Cargo.lock')).toContain('version = "1.6.0"');
-        expect(read('CHANGELOG.md')).toMatch(/^## 1\.6\.0\b/m);
+        expect(read('docs/CHANGELOG.md')).toMatch(/^## 1\.6\.0\b/m);
         for (const path of ['docs/AI-GUIDE.md', 'wiki/AI-Contributors.md']) {
             const doc = read(path);
             expect(doc).toMatch(/latest published stable (?:release|tag)/i);

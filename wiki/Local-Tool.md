@@ -22,7 +22,7 @@ git clone --branch v1.6.0 --depth 1 \
   https://github.com/xunxunProjects/Oyama-s-HRT-Tracker.git
 cd Oyama-s-HRT-Tracker
 
-cp .env.docker.example .env
+cp docker/env.example .env
 printf 'JWT_SECRET=%s\n' "$(openssl rand -base64 48)" >> .env
 printf 'BIND_HOST=127.0.0.1\n' >> .env
 

@@ -1,13 +1,13 @@
 # Who are you?
 
-This wiki is organized by what you need to do. Pick the row that sounds like
+This wiki is organized by what you need to do. Select the row that describes
 you, then follow the page. Every page says which version it describes.
 
 | You are...                                                          | Start here                                   | Version to use                                      |
 | ------------------------------------------------------------------- | -------------------------------------------- | --------------------------------------------------- |
 | **I use the tracker** — logging doses, labs, weight, or supplies    | [Usage](Usage)                               | Latest release, `v1.6.0`                            |
 | **I deploy it** — a server, a container, or Cloudflare              | [Deployment](Deployment)                     | **Latest release, `v1.6.0`. Do not deploy `main`.** |
-| **I develop it** — frontend, Worker, API, desktop, or raw transport | [Developers](Developers)                     | `main`, following `CONTRIBUTING.md`                 |
+| **I develop it** — frontend, Worker, API, desktop, or raw transport | [Developers](Developers)                     | `main`, following `.github/CONTRIBUTING.md`         |
 | **I test its security** — pentest, code review, or a local lab      | [Security-Researchers](Security-Researchers) | **Latest commit on `main`**                         |
 | **I run it locally as a tool** — loopback only, no public port      | [Local-Tool](Local-Tool)                     | Release build + Docker on `127.0.0.1`               |
 | **I am an AI or a contributor** — committing code or wiki pages     | [AI-Contributors](AI-Contributors)           | Branch + pull request                               |
@@ -50,9 +50,9 @@ do not create yourself.
 - **Security research starts from the latest commit on `main`**. Check
   `git log -1` for the current commit and read the log before testing so you
   know what changed. Follow changes merged after the latest tag in
-  `CHANGELOG.md` and [Security-Researchers](Security-Researchers); they are not
+  `docs/CHANGELOG.md` and [Security-Researchers](Security-Researchers); they are not
   in a release until the next tag.
-- **Developers work on `main`** and follow `CONTRIBUTING.md`.
+- **Developers work on `main`** and follow `.github/CONTRIBUTING.md`.
 - **The Tools wiki** covers the command-line clients and has its own
   [version policy](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker-Tools/wiki).
 

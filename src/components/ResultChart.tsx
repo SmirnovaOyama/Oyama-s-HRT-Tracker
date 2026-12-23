@@ -24,6 +24,7 @@ import { useHRTMode } from '../contexts/HRTModeContext';
 import { useElementSize } from '../hooks/useElementSize';
 import Segmented from './Segmented';
 import { dayOf, monotonePath } from '../utils/chartGeometry';
+import { bandAround, formatBandPct, pctFromLogSd } from '../utils/chartBand';
 import { keepChartPicture } from '../utils/chartPicture';
 
 const HOUR = 3600000;
@@ -234,6 +235,7 @@ const ResultChart = ({
     events,
     labResults = [],
     calibrationFn = (_t: number) => 1,
+    errorSdFn = null,
     onPointClick,
     isDarkMode = false,
     isMono = false,
@@ -258,6 +260,12 @@ const ResultChart = ({
     events: DoseEvent[];
     labResults?: LabResult[];
     calibrationFn?: (timeH: number) => number;
+    /**
+     * The typical error around the fitted estradiol curve, as a half-width in
+     * log space at a moment (utils/chartBand.ts). Null draws no band, which is
+     * the state before there are labs enough to estimate one.
+     */
+    errorSdFn?: ((timeH: number) => number) | null;
     onPointClick?: (e: DoseEvent) => void;
     isDarkMode?: boolean;
     isMono?: boolean;
@@ -331,6 +339,11 @@ const ResultChart = ({
     const hasE2 = !isTransmasc && events.some(e => isEstradiolEster(e.ester));
     const hasCPA = !isTransmasc && events.some(e => e.ester === 'CPA');
     const primaryIsCPA = hasCPA && !hasE2;
+    // The band belongs to the fitted estradiol curve. Testosterone has no
+    // calibration, and cyproterone is not what the labs fit, so neither gets one.
+    const bandSd = !isTransmasc && !primaryIsCPA ? errorSdFn : null;
+    // A wash lifts further off a dark page than off a white one.
+    const bandFill = isDarkMode ? 0.13 : 0.16;
     const hasSecondary = hasE2 && hasCPA;
 
     const primaryMeta = isTransmasc
@@ -694,6 +707,52 @@ const ResultChart = ({
         return d;
     };
 
+    /**
+     * The error band's outline: the curve's own run logic, walked once for the
+     * top edge and back for the bottom, so the band follows the same smoothing
+     * and stops wherever the curve stops. Closed per run, so a break in the
+     * curve is a break in the band rather than a shape joining the two sides.
+     */
+    const bandPath = (after: boolean) => {
+        if (!bandSd) return '';
+        let d = '';
+        let xs: number[] = [];
+        let his: number[] = [];
+        let los: number[] = [];
+        const flush = () => {
+            if (xs.length > 1) {
+                const back = [...xs].reverse();
+                // monotonePath opens with "M"; the return leg continues the outline instead.
+                d += `${monotonePath(xs, his)}L${monotonePath(back, [...los].reverse()).slice(1)}Z`;
+            }
+            xs = [];
+            his = [];
+            los = [];
+        };
+        const edge = (time: number, value: number) => {
+            const { lo, hi } = bandAround(value, bandSd(time / HOUR));
+            xs.push(X(time));
+            his.push(YP(hi));
+            los.push(YP(lo));
+        };
+        for (let i = 0; i < slice.length; i++) {
+            const pt = slice[i];
+            const lastBefore = !pt.f && !!slice[i + 1]?.f;
+            if (after && lastBefore && fittedE2AtNow !== null) {
+                edge(now, fittedE2AtNow);
+                continue;
+            }
+            const inRun = after ? pt.f || lastBefore : !pt.f;
+            if (!inRun || pt.p == null || !Number.isFinite(pt.p)) {
+                flush();
+                continue;
+            }
+            edge(pt.t, pt.p);
+        }
+        flush();
+        return d;
+    };
+
     // Ticks on the start of a day, a whole number of days apart, so equal
     // gaps on the axis are equal stretches of time. Evenly spaced moments
     // labelled with whatever day they fell in skipped a day here and there
@@ -933,6 +992,7 @@ const ResultChart = ({
                   }
                 : null,
             target: primaryTarget,
+            errorSdFn: bandSd,
             doses: allMarkers.map(m => ({ t: m.t, axis: m.axis })),
             labs: allLabPoints.map(l => ({ t: l.t, v: l.v })),
             colours: { grid: c.grid, axis: c.axis, dot: c.dot, lab: c.lab },
@@ -952,11 +1012,15 @@ const ResultChart = ({
     // drawn the way the line is.
     const colX = plotEl ? Math.max(0, -parseFloat(getComputedStyle(plotEl).marginLeft) || 0) : 0;
     const textW = (str: string) => [...str].reduce((w, ch) => w + (ch.charCodeAt(0) > 0x2e80 ? 1 : 0.6), 0) * axisFont;
+    // The band's width where it is read off: at "now", the moment the
+    // Overview's own reading is taken.
+    const bandErrPct = bandSd ? pctFromLogSd(bandSd(nowH)) : null;
+    const bandErrLabel = bandErrPct === null ? '' : formatBandPct(bandErrPct);
     const seriesLabels = [
         {
             key: 'p',
             y: mT - 14 * ui,
-            text: `${primaryMeta.label} ${primaryMeta.unit}`,
+            text: `${primaryMeta.label} ${primaryMeta.unit}${bandErrLabel ? ` ${bandErrLabel}` : ''}`,
             color: c.primary,
             weight: 2,
             dash: isMono && primaryIsCPA ? '2 5' : undefined,
@@ -1038,27 +1102,21 @@ const ResultChart = ({
                             </clipPath>
                         </defs>
 
-                        {/* Target reference band — quiet wash marking the typical range */}
+                        {/* Target reference range — two dashed edges and its name. It had a
+                            wash between them until the error band took that over: two blocks
+                            of the one accent, one inside the other, read as a single muddle. */}
                         {band && (
                             <g className="chart-appear" style={{ animationDelay: '120ms' }}>
-                                <rect
-                                    x={mL}
-                                    y={band.yHi}
-                                    width={plotW}
-                                    height={band.yLo - band.yHi}
-                                    fill={c.primary}
-                                    opacity={0.06}
-                                />
                                 {band.lowEdge && (
                                     <line
                                         x1={mL}
                                         y1={band.yLo}
                                         x2={mL + plotW}
                                         y2={band.yLo}
-                                        stroke={c.faint}
+                                        stroke={c.primary}
                                         strokeWidth={1}
                                         strokeDasharray="2 4"
-                                        opacity={0.6}
+                                        opacity={0.5}
                                     />
                                 )}
                                 {band.highEdge && (
@@ -1067,10 +1125,10 @@ const ResultChart = ({
                                         y1={band.yHi}
                                         x2={mL + plotW}
                                         y2={band.yHi}
-                                        stroke={c.faint}
+                                        stroke={c.primary}
                                         strokeWidth={1}
                                         strokeDasharray="2 4"
-                                        opacity={0.6}
+                                        opacity={0.5}
                                     />
                                 )}
                             </g>
@@ -1247,6 +1305,25 @@ const ResultChart = ({
                         <g clipPath={`url(#clip-${clipId})`}>
                             <g clipPath={`url(#sweep-${clipId})`}>
                                 <g clipPath={`url(#clip-p-${clipId})`}>
+                                    {/* The typical error around the curve (utils/chartBand.ts),
+                                        drawn under it in its own colour so it reads as this
+                                        curve's uncertainty and not as a second range. */}
+                                    {bandSd && (
+                                        <g className="chart-appear" style={{ animationDelay: '120ms' }}>
+                                            <path
+                                                d={bandPath(false)}
+                                                fill={c.primary}
+                                                opacity={bandFill}
+                                                stroke="none"
+                                            />
+                                            <path
+                                                d={bandPath(true)}
+                                                fill={c.primary}
+                                                opacity={bandFill * AHEAD_OPACITY}
+                                                stroke="none"
+                                            />
+                                        </g>
+                                    )}
                                     {/* Primary curve — dotted in mono when it's the CPA series */}
                                     <path
                                         d={linePath('p', false)}
