@@ -1,7 +1,9 @@
 import React from 'react';
 import { useTranslation } from '../../contexts/LanguageContext';
 import { Route, Ester, hasNoE2Equivalent } from '../../domain';
-import { refusedFieldProps } from './refusedField';
+import DoseFigure from './DoseFigure';
+import { fill } from '../../utils/regimenText';
+import { shortMg } from './DoseFigure';
 
 interface OralFieldsProps {
     ester: Ester;
@@ -28,61 +30,39 @@ const OralFields: React.FC<OralFieldsProps> = ({
     const { t } = useTranslation();
     // Cyproterone, bicalutamide and the unmodelled drugs have no estradiol equivalent: their own dose is all there is.
     const rawOnly = hasNoE2Equivalent(ester);
-    const rawId = React.useId();
-    const e2Id = React.useId();
+
+    const evOnly = ester === Ester.EV && route === Route.oral;
+    const single = evOnly || rawOnly;
+    const equivalent = e2Dose ? fill(t('dose.equivalent_e2'), { mg: shortMg(e2Dose) }) : '';
 
     return (
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
             {ester !== Ester.E2 && (
-                <div
-                    className={`space-y-1.5 ${(ester === Ester.EV && route === Route.oral) || rawOnly ? 'col-span-2' : ''}`}
-                >
-                    <label htmlFor={rawId} className="field-label">
-                        {t('field.dose_raw')}
-                    </label>
-                    <input
-                        id={rawId}
-                        {...refusedFieldProps(rawDose, invalid, errorId)}
-                        type="number"
-                        inputMode="decimal"
-                        min="0"
-                        step="0.001"
+                <div className={single ? 'sm:col-span-2' : ''}>
+                    <DoseFigure
+                        label={t('field.dose_raw')}
                         value={rawDose}
-                        onChange={e => onRawChange(e.target.value)}
-                        className="input-base w-full text-[var(--text)] font-medium [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
-                        placeholder="0.0"
-                        style={{ fontSize: '16px' }}
+                        onChange={onRawChange}
+                        unit="mg"
+                        compact={!single}
+                        note={evOnly ? equivalent : undefined}
+                        invalid={invalid}
+                        errorId={errorId}
                     />
                 </div>
             )}
 
-            {!(ester === Ester.EV && route === Route.oral) && !rawOnly && (
-                <div className={`space-y-1.5 ${ester === Ester.E2 ? 'col-span-2' : ''}`}>
-                    <label htmlFor={e2Id} className="field-label">
-                        {t('field.dose_e2')}
-                    </label>
-                    <input
-                        id={e2Id}
-                        {...refusedFieldProps(e2Dose, invalid, errorId)}
-                        type="number"
-                        inputMode="decimal"
-                        min="0"
-                        step="0.001"
+            {!single && (
+                <div className={ester === Ester.E2 ? 'sm:col-span-2' : ''}>
+                    <DoseFigure
+                        label={t('field.dose_e2')}
                         value={e2Dose}
-                        onChange={e => onE2Change(e.target.value)}
-                        className="input-base w-full font-medium text-[var(--text)] [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
-                        placeholder="0.0"
-                        style={{ fontSize: '16px' }}
+                        onChange={onE2Change}
+                        unit="mg"
+                        compact={ester !== Ester.E2}
+                        invalid={invalid}
+                        errorId={errorId}
                     />
-                </div>
-            )}
-
-            {ester === Ester.EV && route === Route.oral && (
-                <div className="col-span-2">
-                    {/* No unit after the number: the label already ends in (mg). */}
-                    <p className="text-xs text-[var(--text-muted)] mt-1">
-                        {t('field.dose_e2')}: {e2Dose || '--'}
-                    </p>
                 </div>
             )}
         </div>

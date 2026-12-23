@@ -32,7 +32,7 @@ import { Regimen, Supply, supplyStatus } from '../utils/regimen';
 import { PlanItem, planStatus, matchesItem } from '../utils/plan';
 import { planItemLabel, supplyLabel, dueLabel, fill, fillNodes } from '../utils/regimenText';
 import PixelSnowwoman from '../components/PixelSnowwoman';
-import PageHeader, { PAGE_COLUMN, headerAction, headerActionAccent } from '../components/PageHeader';
+import PageHeader, { PAGE_COLUMN, headerAction, headerActionAccent, headerButton } from '../components/PageHeader';
 import SavePicture from '../components/SavePicture';
 import { LOCALE_MAP } from '../utils/helpers';
 import type { LevelPicture } from '../utils/levelPicture';
@@ -347,7 +347,7 @@ const Home: React.FC<HomeProps> = ({
                 }
                 onNavigateToShare();
             }}
-            className={`${headerAction} ${muted} tap-target`}
+            className={headerButton}
             title={shareCopy.modalDescription}
         >
             <Share size={16} strokeWidth={1.75} />
@@ -838,7 +838,7 @@ const Home: React.FC<HomeProps> = ({
             {/* On a desktop the dose heatmap sits on the chart's right, a third
                 of the row up to its own width, and the chart takes the rest;
                 narrower than that it drops underneath. */}
-            <main
+            <div
                 className={`w-full mx-auto max-w-2xl px-6 pt-5 md:pb-32 md:px-8 ${overviewColumn} ${chartFirst ? 'touch-short:order-1 touch-short:max-w-none touch-short:pt-4 touch-short:pb-6' : ''}`}
             >
                 {events.length === 0 ? (
@@ -914,7 +914,7 @@ const Home: React.FC<HomeProps> = ({
                     </div>
                 )}
                 <CommunityVotePrompt onVote={onNavigateToCommunityVote} onSignIn={onCommunityVoteSignIn} />
-            </main>
+            </div>
         </div>
     );
 };

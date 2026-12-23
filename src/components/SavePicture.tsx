@@ -1,6 +1,6 @@
 import React from 'react';
 import { ImagePlus } from './icons';
-import { headerAction } from './PageHeader';
+import { headerButton, headerButtonRound } from './PageHeader';
 import { useTranslation } from '../contexts/LanguageContext';
 import { useDialog } from '../contexts/DialogContext';
 import { holdPicture } from '../utils/chartPicture';
@@ -16,7 +16,7 @@ const SavePicture: React.FC<{ make: () => LevelPicture | null; onOpen: () => voi
     return (
         <button
             type="button"
-            className={`${headerAction} text-[var(--text-muted)] tap-target max-sm:w-9 max-sm:justify-center max-sm:px-0`}
+            className={`${headerButton} ${headerButtonRound}`}
             aria-label={t('picture.save')}
             title={t('picture.save')}
             onClick={() => {

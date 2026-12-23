@@ -30,7 +30,10 @@ drawn with the same pen as the doodles. Nothing performs; things settle.
 - **Hairline rows, not cards.** Lists are rows divided by hairlines under a
   short heading. One primary action per view.
 - **Buttons are capsules.** 36px tall (30px for `btn-sm` inside a line of
-  text), fully round at the ends, whatever their colour.
+  text), fully round at the ends, whatever their colour. The buttons beside
+  a page's title are solid too (`headerButton`, `headerButtonAccent` in
+  PageHeader): grey, or the accent's wash for the one that does the page's
+  job, and on a phone one that keeps only its icon is a circle.
 
 ## Icons
 
@@ -69,6 +72,32 @@ errors are `.field-hint` / `.field-hint.is-error` under it. A text area keeps
 a box (several lines don't sit on one rule) whose hairline darkens to the text
 colour on focus. Keyboard focus on everything else is one ring of ink.
 
+An amount that is the point of a form is a figure, not a field
+(`DoseFigure`, `.dose-figure`): the number in the Overview's light display
+numerals, the unit written right after it as "4 mg" is, one rule under both,
+and what it comes to as estradiol in a line under that ("3.06 mg as
+estradiol", two places at most). The input is as wide as what's typed, so the
+unit follows the number; pressing anywhere on the line puts the caret in it.
+Two figures side by side (an ester and its estradiol) are the compact size.
+
+## The dose form
+
+- **Route by drawing.** The routes are tiles (`.route-tile`), each the
+  route's doodle over its short name, all in sight; the chosen one takes the
+  accent's wash and a ring in its ink. A route with no drawing of its own
+  keeps the doodle's room empty, so the names line up.
+- **The last dose on top.** A new dose opens with the last one taken as a
+  row: its drawing, "4 mg of estradiol valerate (EV)", "Last dose 4 days
+  ago", and "Use the same dose", which fills the form with it. Once the form holds
+  that dose the button gives way to a tick in the same place, and the drawing
+  sleeps, so nothing under it moves. Editing a dose has no such row.
+- **Quick doses** are the shared pills, the current one in the accent, and
+  the way to keep one says so in words ("Save current dose as quick option")
+  instead of a bare plus.
+- **Usage and dosage** opens on its warning as a line with the alert mark,
+  not a paragraph in the warning colour; the doses for each compound are
+  rows, one schedule a line.
+
 ## Without pop-ups
 
 - **Prompts.** `showDialog('alert' | 'confirm', …)` keeps its API, but the
@@ -87,6 +116,42 @@ colour on focus. Keyboard focus on everything else is one ring of ink.
   in ink as it's picked, and the time typed as two digits under it.
 - **Pages.** Signing in, the disclaimer and adding to the plan are pages, not
   layers over the app, so the sidebar and the way back stay where they are.
+
+## Adapts to the reader
+
+The calm look is the default, never a ceiling. When the reader has already
+asked their device for something, the app answers it (`src/styles/adaptive.css`)
+and changes nothing for anyone who hasn't.
+
+- **AA at rest.** Every text colour meets 4.5:1 on every surface it sits on,
+  tints and hover fills included. That's why `--accent-ink` is a step darker
+  than `--accent` in light: the fill colour measured 4.3 to 4.5 as a selected
+  chip's label. Secondary text is `--text-muted`, never faded further with
+  opacity (that fell to 3:1).
+- **More contrast** (`prefers-contrast: more`). The same palette with its
+  quiet ends brought in: muted text near the body ink, hairlines a whole
+  pixel at 3:1, the accent and the field rule a step deeper, the glass solid.
+  No new colours.
+- **Less transparency** (`prefers-reduced-transparency: reduce`). Glass
+  becomes solid page; nothing in the chrome sits over moving text.
+- **Forced colours** (Windows contrast themes). Whatever was said only with a
+  tint or a shadow is said again in system colours: chips and capsule buttons
+  get an edge in `ButtonText` (the primary and danger a heavier one), the
+  chosen chip, the current tab and a switch that's on are `Highlight`, the
+  level scale keeps its ticks (band in `Highlight`), and a field is a border
+  that thickens into `Highlight` on focus. Charts and drawings are SVG and
+  keep their own colours.
+- **Native parts follow the theme.** `color-scheme` is set from the app's
+  theme, so a scrollbar, an autofilled field or a native picker is dark on a
+  dark page.
+- **Landmarks and headings.** The page area is the one `<main>`. Every page
+  has an `h1`: a page with a way back wraps its title button in one, so a
+  screen reader that jumps by headings still finds it.
+
+When a new control says something only with a fill, a tint or a shadow, add
+its forced-colours line to `adaptive.css` in the same change, and check it
+with `page.emulateMedia({ forcedColors: 'active' })` and `{ contrast: 'more' }`
+in light and dark.
 
 ## Motion
 

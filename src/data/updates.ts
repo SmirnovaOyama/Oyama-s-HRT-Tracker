@@ -23,6 +23,16 @@ export interface UpdateDay {
 
 export const UPDATES: UpdateDay[] = [
     {
+        date: '2026-12-23',
+        lines: [
+            {
+                en: 'The dose form has a new layout. Routes are chosen by their drawing, and the amount is a large figure with its equivalent in estradiol or testosterone below it. A new dose opens with the last one recorded, and one tap enters the same dose again. The app also follows more of your device\u2019s display settings: increased contrast, reduced transparency and Windows contrast themes.',
+                zh: '用药记录表单采用新版式。给药途径以图示选择，剂量以大号数字显示，下方列出折合的雌二醇或睾酮用量。新增记录时，表单顶部显示最近一次用药，轻触即可填入相同剂量。应用现同时遵循设备的更多显示设置，包括提高对比度、降低透明度与 Windows 对比度主题。',
+                'zh-TW': '用藥記錄表單採用新版式。給藥途徑以圖示選擇，劑量以大號數字顯示，下方列出折合的雌二醇或睪固酮用量。新增記錄時，表單頂部顯示最近一次用藥，輕觸即可填入相同劑量。應用程式現同時遵循裝置的更多顯示設定，包括提高對比度、降低透明度與 Windows 對比主題。',
+            },
+        ],
+    },
+    {
         date: '2026-12-22',
         lines: [
             {

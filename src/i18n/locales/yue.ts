@@ -839,5 +839,4 @@ export const YUE = {
     'pw.strength_fair': '強度一般，適當加長可提高安全性',
     'pw.strength_strong': '密碼強度足夠',
     'pw.too_long': '密碼過長，最多為 72 個英文字元或 24 個中文字',
-    'patch.rate_placeholder': '例如 50、100',
 } as const;

@@ -240,8 +240,10 @@ const AppViews = ({ shell }: { shell: AppShell }) => {
                 {/* The page area, captured on its own for page moves
                     (motion.css), so the sidebar and the bottom bar stay put,
                     and on the page colour, so no move goes see-through.
-                    Without view transitions the arriving page settles alone. */}
-                <div
+                    Without view transitions the arriving page settles alone.
+                    It is the page's one <main> landmark, so a screen reader
+                    can jump past the sidebar straight to it. */}
+                <main
                     ref={mainScrollRef}
                     key={currentView}
                     className={`main-view flex-1 flex flex-col overflow-y-auto scrollbar-hide scroll-pb-nav bg-[var(--bg)] ${supportsViewTransitions || (move !== 'push' && move !== 'pop') ? '' : `view-in-${move}`}`}
@@ -655,7 +657,7 @@ const AppViews = ({ shell }: { shell: AppShell }) => {
                             <Admin onBack={() => handleViewChange('settings')} />
                         )}
                     </Suspense>
-                </div>
+                </main>
 
                 {/* The bottom bar on a phone (components/BottomNav.tsx). Mobile
                     reaches admin from Settings, so there the settings tab is

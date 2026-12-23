@@ -21,7 +21,10 @@
     --accent: oklch(55.5% 0.118 38);
     --accent-hover: oklch(49% 0.105 37);
     --on-accent: oklch(100% 0 0);
-    --accent-ink: oklch(55.5% 0.118 38);
+    /* Accent as text and line. A step darker than the fill, so a selected
+       chip's label on its wash, or an accent label on a hover fill, still
+       reads at 4.5:1 (it measured 4.3 to 4.5 when it was the fill colour). */
+    --accent-ink: oklch(53.5% 0.115 38);
     --accent-subtle: oklch(97.5% 0.012 45);
     --accent-subtle-hover: oklch(94.5% 0.028 44);
     --on-accent-subtle: oklch(49% 0.105 37);

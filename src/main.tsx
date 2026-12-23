@@ -1,6 +1,9 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import './index.css';
+// After index.css: it answers the reader's own display settings (more
+// contrast, less transparency, forced colours) over the rules it adjusts.
+import './styles/adaptive.css';
 import App from './App';
 import { watchForAppUpdates } from './utils/swUpdate';
 import { preventPinchZoom } from './utils/preventPinchZoom';

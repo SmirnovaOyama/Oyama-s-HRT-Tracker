@@ -20,6 +20,20 @@ export const headerAction =
 export const headerActionAccent =
     'inline-flex h-8 items-center gap-1 px-2.5 text-sm font-medium rounded-full text-[var(--accent-ink)] hover:bg-[var(--accent-subtle)]';
 
+/** A button in a page's header, beside its title (Select, Save as image,
+ *  Cancel): a solid capsule on the muted surface, so it reads as a button
+ *  standing on the title's line and not as a word next to it. */
+export const headerButton = 'btn-secondary btn-sm tap-target';
+
+/** The header button that does the page's job (Add dose, Add result): the
+ *  accent's wash. While what it opened is open it says Cancel, in
+ *  `headerButton`'s grey. */
+export const headerButtonAccent = 'btn-tonal btn-sm tap-target';
+
+/** On a phone, a header button that keeps only its icon is a circle its own
+ *  height; the words come back once there is room. */
+export const headerButtonRound = 'max-sm:w-[1.875rem] max-sm:px-0';
+
 const on = 'text-[var(--text)]';
 const muted = 'text-[var(--text-muted)]';
 
@@ -138,20 +152,25 @@ const PageHeader: React.FC<{
                     <div className="flex items-center justify-between gap-4">
                         <div className={`min-w-0 flex-1 ${decoration ? 'flex items-end gap-2' : ''}`}>
                             {onBack ? (
-                                <button
-                                    onClick={onBack}
-                                    className="flex min-w-0 max-w-full items-center gap-3 -ml-2 -my-1.5 px-2 py-1.5 rounded-lg hover:bg-[var(--surface-hover)]"
-                                >
-                                    <ArrowLeft size={22} aria-hidden="true" className={`${muted} shrink-0`} />
-                                    <FitTitle as="span">{title}</FitTitle>
-                                    <span className="sr-only">, {t('nav.back')}</span>
-                                </button>
+                                // Still the page's heading: a screen reader that lists or
+                                // jumps by headings finds this page by its title, then
+                                // hears that the title is the way back.
+                                <h1 className="flex min-w-0">
+                                    <button
+                                        onClick={onBack}
+                                        className="flex min-w-0 max-w-full items-center gap-3 -ml-2 -my-1.5 px-2 py-1.5 rounded-lg hover:bg-[var(--surface-hover)]"
+                                    >
+                                        <ArrowLeft size={22} aria-hidden="true" className={`${muted} shrink-0`} />
+                                        <FitTitle as="span">{title}</FitTitle>
+                                        <span className="sr-only">, {t('nav.back')}</span>
+                                    </button>
+                                </h1>
                             ) : (
                                 <FitTitle as="h1">{title}</FitTitle>
                             )}
                             {decoration}
                         </div>
-                        {actions && <div className="flex items-center gap-1 -mr-2 shrink-0">{actions}</div>}
+                        {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
                     </div>
                     {/* History pins its day labels at exactly this header's
                         height (top-[5rem]): 16 + 32 + 2 + 18 + 12 at the base

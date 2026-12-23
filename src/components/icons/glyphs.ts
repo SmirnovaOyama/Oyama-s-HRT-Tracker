@@ -176,13 +176,11 @@ export const GLYPHS = {
     // Templates: a ribbon marker.
     bookmark: [bookmark],
     'bookmark-plus': [bookmark, 'M12.05 7.6c.05 1.4.05 2.75 0 4.1', 'M10 9.65c1.4-.05 2.7-.05 4.1 0'],
-    // Choosing several: two ticked lines and one still open.
+    // Choosing several: a ticked box. (Two ticked lines and an open one, as a
+    // list, shrank at 16px to squiggles beside dashes.)
     select: [
-        'M4.1 7.3c.55.5 1.1 1.05 1.6 1.6 1-1.25 2-2.45 3.1-3.6',
-        'M12.2 7.2c2.5-.1 5-.08 7.5.05',
-        'M4.1 13.3c.55.5 1.1 1.05 1.6 1.6 1-1.25 2-2.45 3.1-3.6',
-        'M12.2 13.2c2.5-.1 5-.08 7.5.05',
-        'M12.2 18.5c2.5-.1 5-.08 7.5.05',
+        'M7.4 4.6c3.1-.2 6.1-.2 9.2 0 1.6.1 2.7 1.2 2.8 2.8.2 3.1.2 6.1 0 9.2-.1 1.6-1.2 2.7-2.8 2.8-3.1.2-6.1.2-9.2 0-1.6-.1-2.7-1.2-2.8-2.8-.2-3.1-.2-6.1 0-9.2.1-1.6 1.2-2.7 3.2-2.85',
+        'M8.4 12.2c1.05.95 2.05 1.95 3 3 1.55-2 3.15-3.85 4.85-5.6',
     ],
     // Two roads becoming one.
     merge: [
