@@ -1,7 +1,6 @@
 import { Ester, ExtraKey, Route } from './types';
 import type { DoseEvent, PKParams } from './types';
-import { getBioavailabilityMultiplier } from './dispatch';
-import { resolveParams } from './dispatch';
+import { getBioavailabilityMultiplier, resolveParams } from './dispatch';
 import { PrecomputedEventModel } from './shared/eventModel';
 import { sublingualThetaFromHold } from './transfem/e2-sublingual';
 import { isTestosteroneEster } from './constants';
@@ -66,14 +65,6 @@ function vdMlFor(ester: Ester, bodyWeightKG: number): number {
     if (ester === Ester.BICA) return 2.295 * bodyWeightKG * 1000;
     if (isTestosteroneEster(ester)) return 1.0 * bodyWeightKG * 1000;
     return 2.0 * bodyWeightKG * 1000;
-}
-
-function amountToPgMl(amountMG: number, ester: Ester, bodyWeightKG: number): number {
-    // All results are reported in pg/mL. T is converted from ng/dL (×10).
-    if (ester === Ester.CPA) return (amountMG * 1e9) / (14.0 * bodyWeightKG * 1000);
-    if (ester === Ester.BICA) return (amountMG * 1e9) / (2.295 * bodyWeightKG * 1000);
-    if (isTestosteroneEster(ester)) return (amountMG * 1e9) / (1.0 * bodyWeightKG * 1000);
-    return (amountMG * 1e9) / (2.0 * bodyWeightKG * 1000);
 }
 
 function defaultDose(route: Route, ester: Ester): number {
@@ -220,7 +211,8 @@ export function computePkSandbox(id: string, partial: Partial<PkSandboxInputs> =
     for (let i = 0; i < n; i++) {
         const tau = i * STEP_H;
         timeH.push(tau);
-        concentration.push(amountToPgMl(pm.amount(tau), model.ester, inputs.bodyWeightKG));
+        // Every curve here is reported in pg/mL, testosterone included (ng/dL × 10).
+        concentration.push((pm.amount(tau) * 1e9) / vdMl);
     }
 
     // Peak
