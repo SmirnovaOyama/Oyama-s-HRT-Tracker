@@ -1,5 +1,5 @@
 import { ExtraKey, Route } from '../types';
-import type { DoseEvent } from '../types';
+import type { DoseEvent, PKParams } from '../types';
 import { isEstradiolEster, isTestosteroneEster } from '../constants';
 
 const PATCH_MIN_WEAR_H = 1;
@@ -144,4 +144,35 @@ export function resolvePatchWearH(event: DoseEvent, allEvents: DoseEvent[]): num
     const planned = event.extras?.[ExtraKey.patchWearH];
     if (typeof planned === 'number' && Number.isFinite(planned) && planned > 0) return planned;
     return Number.MAX_VALUE;
+}
+
+/**
+ * What a patch delivers with, for either hormone. A labelled release rate in
+ * µg/day makes it a zero-order input at that rate (no absorption step); a patch
+ * logged by its reservoir dose alone has no labelled rate, and falls back to
+ * first-order absorption at `fallbackK1`. The rate is carried in the hormone
+ * the curve counts, so it is scaled by `F` like the dose is.
+ */
+export function wearPKParams(
+    extras: Partial<Record<ExtraKey, number>>,
+    k3: number,
+    F: number,
+    fallbackK1: number,
+): PKParams {
+    const releaseRateUGPerDay = extras[ExtraKey.releaseRateUGPerDay];
+    const rateMGh =
+        typeof releaseRateUGPerDay === 'number' && Number.isFinite(releaseRateUGPerDay) && releaseRateUGPerDay > 0
+            ? (releaseRateUGPerDay / 24 / 1000) * F
+            : 0;
+    return {
+        Frac_fast: 1.0,
+        k1_fast: rateMGh > 0 ? 0 : fallbackK1,
+        k1_slow: 0,
+        k2: 0,
+        k3,
+        F,
+        rateMGh,
+        F_fast: F,
+        F_slow: F,
+    };
 }
