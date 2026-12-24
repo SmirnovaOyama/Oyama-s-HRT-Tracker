@@ -1,5 +1,6 @@
 // VTE / coagulation risk flag.
 import type { SimulationResult } from '../types';
+import { trailingMeans } from '../shared/math';
 
 // --- VTE / coagulation risk flag (A8) ---
 export interface VTEParams {
@@ -29,20 +30,10 @@ export function vteRiskCurve(
     _scalePgMl: number = 200,
     covariates: number = 0,
 ): number[] {
-    const n = sim.timeH.length;
-    const out: number[] = new Array(n);
-    const prefix: number[] = new Array(n + 1);
-    prefix[0] = 0;
-    for (let i = 0; i < n; i++) prefix[i + 1] = prefix[i] + sim.concPGmL_E2[i];
-    let left = 0;
-    for (let i = 0; i < n; i++) {
-        const t = sim.timeH[i];
-        const cutoff = t - windowH;
-        while (left < i && sim.timeH[left] < cutoff) left++;
-        const cnt = i - left + 1;
-        const sum = prefix[i + 1] - prefix[left];
-        const avg = cnt > 0 ? sum / cnt : 0;
-        const x = params.beta0 + params.beta1 * avg + params.beta2 * covariates;
+    const out: number[] = new Array(sim.timeH.length);
+    const avg = trailingMeans(sim.timeH, sim.concPGmL_E2, windowH);
+    for (let i = 0; i < out.length; i++) {
+        const x = params.beta0 + params.beta1 * avg[i] + params.beta2 * covariates;
         out[i] = logistic(x);
     }
     return out;

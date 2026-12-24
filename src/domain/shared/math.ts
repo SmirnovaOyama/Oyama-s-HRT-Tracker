@@ -67,6 +67,30 @@ export function oneCompAmount(tau: number, doseMG: number, p: PKParams): number 
 }
 
 /**
+ * Trailing mean of `values` at each point of a non-decreasing time grid, over
+ * the samples drawn no more than `windowH` hours before it, that point
+ * included. Prefix sums keep it O(n). The samples are counted, not weighted by
+ * their spacing, which is what the slow-variable models (body composition,
+ * lipids, VTE risk) have always done with the estradiol curve.
+ */
+export function trailingMeans(timeH: number[], values: number[], windowH: number): number[] {
+    const n = timeH.length;
+    const means: number[] = new Array(n);
+    // Prefix sums for O(1) windowed averages.
+    const prefix: number[] = new Array(n + 1);
+    prefix[0] = 0;
+    for (let i = 0; i < n; i++) prefix[i + 1] = prefix[i] + values[i];
+
+    let left = 0;
+    for (let i = 0; i < n; i++) {
+        const cutoff = timeH[i] - windowH;
+        while (left < i && timeH[left] < cutoff) left++;
+        means[i] = (prefix[i + 1] - prefix[left]) / (i - left + 1);
+    }
+    return means;
+}
+
+/**
  * Pair each patch application with its own removal.
  *
  * Nothing on a patchRemove event says which application it ends, so the pairing
