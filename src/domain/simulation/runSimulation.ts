@@ -303,11 +303,6 @@ export function runSimulation(
             // shbgCurve throws when swallowed share is missing; leave unset.
         }
     }
-    if (!options.swallowedE2 && !dynamicShbgRequested) {
-        // Keep the previous contract: swallowed share is only returned when asked.
-        delete result.concPGmL_E2_swallowed;
-    }
-
     // HPG axis (A3): opt-in dynamic R_HPG from the estradiol curve. Endogenous
     // testosterone is reported only when a baseline was supplied.
     const hpgRequested = (() => {
