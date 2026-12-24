@@ -18,6 +18,11 @@ import { integrateTransmascState } from './transmascIntegration';
 import { endogenousBackground } from '../features/gonadectomy';
 import { dhtFromTestosterone } from '../features/fiveAlpha';
 
+/**
+ * Run a simulation with an explicit parameter set, restoring the previously
+ * active parameters afterwards. Used by the adaptive calibration to evaluate
+ * candidate personal-PK fits without disturbing the live simulation's params.
+ */
 export function runSimulationWithParams(
     events: DoseEvent[],
     bodyWeightKG: number,
@@ -33,7 +38,6 @@ export function runSimulationWithParams(
     }
 }
 
-// Internal helpers
 export function runSimulation(
     events: DoseEvent[],
     bodyWeightKG: number,

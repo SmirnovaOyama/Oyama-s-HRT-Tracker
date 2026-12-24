@@ -11,6 +11,11 @@ export function isTestosteroneEster(e: Ester): boolean {
     return T_ESTERS.has(e);
 }
 
+/**
+ * Drugs the plan and the log carry with no level model behind them. Their
+ * doses are tracked as taken or not and nothing more: the simulation leaves
+ * them out, so they draw no curve and add nothing to any estimate.
+ */
 export const UNMODELLED_DRUGS: ReadonlySet<Ester> = new Set<Ester>([
     Ester.SPIRO,
     Ester.MPA,
@@ -63,8 +68,6 @@ export function hasNoE2Equivalent(e: Ester): boolean {
 export function isEstradiolEster(e: Ester): boolean {
     return !T_ESTERS.has(e) && e !== Ester.CPA && e !== Ester.BICA && !isUnmodelledDrug(e);
 }
-
-// HRT mode used by the UI/storage layer. Not persisted inside DoseEvent.
 
 export const LAB_ASSAYS: readonly LabAssay[] = ['immuno', 'lcms', 'chemi'];
 export const isLabAssay = (v: unknown): v is LabAssay => v === 'lcms' || v === 'immuno' || v === 'chemi';

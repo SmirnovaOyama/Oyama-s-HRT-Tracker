@@ -416,38 +416,3 @@ export function getHormoneLevelAdvisory(results: LabResult[]): HormoneLevelAdvis
     if (e2 > e2HighPgMl && t > tHighNgDl) return { kind: 'both_high' };
     return null;
 }
-
-/**
- * Personal E2 calibration estimators. The three learning methods below mirror
- * the calibration models offered by hrt.transmtf.com; they are reimplemented
- * here over the two parameters this PK engine can actually identify from labs:
- * a personal amplitude (Vd/bioavailability) and a personal clearance (half-life).
- *
- *  - 'off'       : no calibration; raw model.
- *  - 'ekf'       : Extended Kalman Filter. Processes labs in time order, keeping
- *                  a running estimate of (log-amplitude, log-clearance) with a
- *                  covariance. Permanent memory (no forgetting). The curve
- *                  follows the posterior median, so labs that match the model
- *                  leave it on them. Amplitude and clearance update through
- *                  independent innovation channels.
- *  - 'ou_kalman' : Ornstein-Uhlenbeck Kalman smoother. Models the log-correction
- *                  as a mean-reverting process; a forward filter + RTS smoother
- *                  yield a time-varying factor that decays toward the model
- *                  between labs (information is nearly gone after ~3 weeks).
- *  - 'mipd'      : Hybrid model-informed precision dosing. MAP fit of amplitude
- *                  and clearance under a population prior with a Student-t
- *                  (robust) likelihood once there are enough labs to tell an
- *                  outlier apart; shrinks to population when data is sparse.
- *  - 'bayes'     : Full Bayes. Original to this app, not one of the transmtf
- *                  models. A Bayesian model average over drift hypotheses that
- *                  contains MIPD (no drift) and OU-Kalman-like memory (drift)
- *                  as special cases, with per-lab noise from the assay, the
- *                  level and the curve's slope at the draw time, and a Laplace
- *                  posterior that gives the forecast a real uncertainty band.
- *                  See `bayesCalibrate`.
- *  - 'mcmc'      : Personal PK. Also original to this app. A level per route
- *                  (hierarchical around one personal level), a personal
- *                  clearance and a personal absorption rate, sampled with
- *                  adaptive Metropolis MCMC; the curve is the posterior mean.
- *                  No drift. See `mcmcCalibrate`.
- */
