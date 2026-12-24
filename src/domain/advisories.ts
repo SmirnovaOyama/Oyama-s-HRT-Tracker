@@ -51,6 +51,11 @@ const DOSE_CEILING = {
 
 // Injections closer together than this are one dose split across sites.
 const SPLIT_INJECTION_H = 12;
+// The routes that put a depot under the skin or in muscle, so they read at the
+// weekly injected ceiling. The transmasc menu offers a subcutaneous shot as its
+// own route (DoseForm's TESTOSTERONE_ONLY_ROUTES); the estradiol menu has only
+// Route.injection, which already covers one.
+const INJECTED_ROUTES: readonly Route[] = [Route.injection, Route.sc];
 // How long a patch with neither a removal nor a planned wear time is assumed
 // to be on. Short on purpose: a forgotten removal must not read as patches
 // piling up.
@@ -214,7 +219,7 @@ function _maxDailyDose(events: DoseEvent[], nowH: number, days: number, pred: (e
 /** Injections in the trailing window, with doses split across sites merged into one. */
 function _mergedInjections(events: DoseEvent[], nowH: number, days: number, pred: (e: DoseEvent) => boolean) {
     const injections = events
-        .filter(e => e.route === Route.injection && pred(e) && nowH - e.timeH >= 0 && nowH - e.timeH <= days * 24)
+        .filter(e => INJECTED_ROUTES.includes(e.route) && pred(e) && nowH - e.timeH >= 0 && nowH - e.timeH <= days * 24)
         .sort((a, b) => a.timeH - b.timeH);
     const merged: { ester: Ester; timeH: number; doseMG: number }[] = [];
     const latest = new Map<Ester, { ester: Ester; timeH: number; doseMG: number }>();
