@@ -6,7 +6,7 @@ import { _activePKParams } from '../shared/activeParams';
 import { e2Clearance } from '../shared/params';
 import { buildSublingualAmount } from '../shared/amounts';
 
-export function _getSLTheta(tierKey: string): number {
+function _getSLTheta(tierKey: string): number {
     const p = _activePKParams;
     if (tierKey === 'quick') return p.e2_sl_quick;
     if (tierKey === 'casual') return p.e2_sl_casual;

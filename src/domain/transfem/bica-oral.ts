@@ -28,7 +28,7 @@ export const BICALUTAMIDE_ORAL = (() => {
     const ka = (lo + hi) / 2;
     return { F: 1, ka, ke, beta: ke, tHalfH, clfLh, vdPerKG, tmaxH: targetTmax };
 })();
-export const BICALUTAMIDE_ORAL_F = BICALUTAMIDE_ORAL.F;
+const BICALUTAMIDE_ORAL_F = BICALUTAMIDE_ORAL.F;
 
 export const bicaOralModule: PkRouteModule = {
     routes: [Route.oral],

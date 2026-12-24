@@ -9,8 +9,8 @@ import type { DoseEvent } from '../types';
  * rate from explanted pellets. That is 0.65% of the implanted dose per day, so
  * one pellet lasts about 154 days regardless of its individual strength.
  */
-export const PELLET_DISSOLUTION_FRACTION_PER_DAY = 0.0065;
-export const PELLET_RELEASE_HOURS = (1 / PELLET_DISSOLUTION_FRACTION_PER_DAY) * 24;
+const PELLET_DISSOLUTION_FRACTION_PER_DAY = 0.0065;
+const PELLET_RELEASE_HOURS = (1 / PELLET_DISSOLUTION_FRACTION_PER_DAY) * 24;
 
 /** Rate in µg/day for a total implanted dose in mg. */
 export function pelletReleaseRateUGPerDay(doseMG: number): number {

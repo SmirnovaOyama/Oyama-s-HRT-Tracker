@@ -145,7 +145,6 @@ export {
     interpolateConcentration_CPA,
     interpolateConcentration_T_free,
     interpolateConcentration_BICA,
-    interpolateConcentration_Bicalutamide,
     interpolateConcentration_T,
 } from './simulation/interpolate';
 

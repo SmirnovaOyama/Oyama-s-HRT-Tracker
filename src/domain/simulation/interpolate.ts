@@ -80,8 +80,6 @@ export function interpolateConcentration_BICA(sim: SimulationResult, hour: numbe
     return readCurve(sim, sim.concPGmL_BICA, hour);
 }
 
-export const interpolateConcentration_Bicalutamide = interpolateConcentration_BICA;
-
 // Testosterone (ng/dL) interpolation
 export function interpolateConcentration_T(sim: SimulationResult, hour: number): number | null {
     return readCurve(sim, sim.concNGdL_T, hour);
