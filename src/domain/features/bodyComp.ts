@@ -1,5 +1,6 @@
 // Body-composition slow variables.
 import type { SimulationResult } from '../types';
+import { trailingMeans } from '../shared/math';
 
 // --- Body composition slow variables (Phase 7.1) ---
 //
@@ -44,25 +45,14 @@ export function bodyCompCurve(
     const n = sim.timeH.length;
     const mArr: number[] = new Array(n);
     const fArr: number[] = new Array(n);
-    // Prefix sums for O(1) windowed averages.
-    const prefix: number[] = new Array(n + 1);
-    prefix[0] = 0;
-    for (let i = 0; i < n; i++) prefix[i + 1] = prefix[i] + sim.concPGmL_E2[i];
+    const avg = trailingMeans(sim.timeH, sim.concPGmL_E2, windowH);
 
     let m = 0;
     let f = 0;
-    let left = 0;
     for (let i = 0; i < n; i++) {
-        const t = sim.timeH[i];
-        const cutoff = t - windowH;
-        while (left > 0 && sim.timeH[left - 1] >= cutoff) left--; // not needed, kept for safety
-        while (left < i && sim.timeH[left] < cutoff) left++;
-        const cnt = i - left + 1;
-        const sum = prefix[i + 1] - prefix[left];
-        const avg = cnt > 0 ? sum / cnt : 0;
-        const exposure = Math.max(0, Math.min(1, avg / scalePgMl));
-        const dtDays = i > 0 ? (sim.timeH[i] - sim.timeH[i - 1]) / 24 : 0;
         if (i > 0) {
+            const exposure = Math.max(0, Math.min(1, avg[i] / scalePgMl));
+            const dtDays = (sim.timeH[i] - sim.timeH[i - 1]) / 24;
             const bc = bodyCompStep(m, f, exposure, dtDays, params);
             m = bc.m;
             f = bc.fVisc;

@@ -94,9 +94,3 @@ export function getActivePKParams(): PKCustomParams {
 export function setActivePKParams(params: PKCustomParams): void {
     _activePKParams = params;
 }
-
-/**
- * Run a simulation with an explicit parameter set, restoring the previously
- * active parameters afterwards. Used by the adaptive calibration to evaluate
- * candidate personal-PK fits without disturbing the live simulation's params.
- */

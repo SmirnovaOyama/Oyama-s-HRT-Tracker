@@ -24,9 +24,3 @@ export function gnrhSuppression(tDays: number, params: GnRHDepotParams = DEFAULT
     const k = Math.log(2) / desensHalfLifeDays;
     return maxSuppression * (1 - Math.exp(-k * (tDays - lagDays)));
 }
-
-/**
- * Drugs the plan and the log carry with no level model behind them. Their
- * doses are tracked as taken or not and nothing more: the simulation leaves
- * them out, so they draw no curve and add nothing to any estimate.
- */

@@ -47,7 +47,5 @@ export function hpgAxisCurve(e2PgMl: number[], timeH: number[], params: HPGParam
         const prev = r[r.length - 1];
         r.push(steady + (prev - steady) * Math.exp(-a * dt));
     }
-    // Pad if needed
-    while (r.length < n) r.push(r[r.length - 1] ?? params.r0);
     return r;
 }

@@ -6,7 +6,7 @@ import { _activePKParams } from '../shared/activeParams';
 import { e2Clearance } from '../shared/params';
 import { buildSublingualAmount } from '../shared/amounts';
 
-export function _getSLTheta(tierKey: string): number {
+function _getSLTheta(tierKey: string): number {
     const p = _activePKParams;
     if (tierKey === 'quick') return p.e2_sl_quick;
     if (tierKey === 'casual') return p.e2_sl_casual;
@@ -104,6 +104,32 @@ function _slThetaPastTiers(holdMin: number, last: { hold: number; theta: number 
     return Math.min(1, (last.theta * _slThetaModel(holdMin)) / _slThetaModel(last.hold));
 }
 
+/**
+ * The mucosal share θ a dose was logged with. An explicit θ wins, clamped into
+ * [0, 1]; otherwise the tier code, rounded and clamped to the tier list;
+ * otherwise, and for anything that is not a usable number (a tier of null, as
+ * JSON writes a non-finite one, or of NaN), the standard tier.
+ *
+ * Read here once so the bioavailability multiplier and the simulated curve
+ * cannot disagree: the multiplier used to skip the number check and read
+ * `tier: null` as Math.round(null) = 0, the quick tier, where the curve fell
+ * back to standard.
+ */
+function _thetaFromExtras(extras: Partial<Record<ExtraKey, number>>): number {
+    const customTheta = extras[ExtraKey.sublingualTheta];
+    if (customTheta !== undefined) {
+        return typeof customTheta === 'number' && Number.isFinite(customTheta)
+            ? Math.min(1, Math.max(0, customTheta))
+            : _activePKParams.e2_sl_standard;
+    }
+    const tierRaw = extras[ExtraKey.sublingualTier];
+    if (typeof tierRaw === 'number' && Number.isFinite(tierRaw)) {
+        const tierIdx = Math.min(SL_TIER_ORDER.length - 1, Math.max(0, Math.round(tierRaw)));
+        return _getSLTheta(SL_TIER_ORDER[tierIdx] || 'standard');
+    }
+    return _activePKParams.e2_sl_standard;
+}
+
 function _slHoldPoints(): { hold: number; theta: number }[] {
     return SL_TIER_ORDER.map(k => ({ hold: SublingualTierParams[k].hold, theta: _getSLTheta(k) })).sort(
         (a, b) => a.hold - b.hold,
@@ -114,38 +140,11 @@ export const e2SublingualModule: PkRouteModule = {
     routes: [Route.sublingual],
     esters: [Ester.E2, Ester.EB, Ester.EV, Ester.EC, Ester.EN, Ester.EU],
     bioavailability(_route, ester, extras) {
-        let theta = _activePKParams.e2_sl_standard;
-        if (extras[ExtraKey.sublingualTheta] !== undefined) {
-            const customTheta = extras[ExtraKey.sublingualTheta];
-            if (typeof customTheta === 'number' && Number.isFinite(customTheta)) {
-                theta = Math.min(1, Math.max(0, customTheta));
-            }
-        } else if (extras[ExtraKey.sublingualTier] !== undefined) {
-            const tierIdx = Math.min(
-                SL_TIER_ORDER.length - 1,
-                Math.max(0, Math.round(extras[ExtraKey.sublingualTier]!)),
-            );
-            const tierKey = SL_TIER_ORDER[tierIdx] || 'standard';
-            theta = _getSLTheta(tierKey);
-        }
+        const theta = _thetaFromExtras(extras);
         return (theta + (1 - theta) * _activePKParams.e2_oral_bio) * getToE2Factor(ester);
     },
     resolveParams(event, birthYear, bodyWeightKG) {
-        const extras = event.extras ?? {};
-        let theta = _activePKParams.e2_sl_standard;
-        if (extras[ExtraKey.sublingualTheta] !== undefined) {
-            const customTheta = extras[ExtraKey.sublingualTheta];
-            if (typeof customTheta === 'number' && Number.isFinite(customTheta)) {
-                theta = Math.min(1, Math.max(0, customTheta));
-            }
-        } else if (extras[ExtraKey.sublingualTier] !== undefined) {
-            const tierRaw = extras[ExtraKey.sublingualTier];
-            if (typeof tierRaw === 'number' && Number.isFinite(tierRaw)) {
-                const tierIdx = Math.min(SL_TIER_ORDER.length - 1, Math.max(0, Math.round(tierRaw)));
-                const tierKey = SL_TIER_ORDER[tierIdx] || 'standard';
-                theta = _getSLTheta(tierKey);
-            }
-        }
+        const theta = _thetaFromExtras(event.extras ?? {});
         const toE2 = getToE2Factor(event.ester);
         const k1_fast = OralPK.kAbsSL;
         const k1_slow = event.ester === Ester.EV ? OralPK.kAbsEV : OralPK.kAbsE2;

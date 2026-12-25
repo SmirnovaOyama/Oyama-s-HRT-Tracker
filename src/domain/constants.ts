@@ -11,6 +11,11 @@ export function isTestosteroneEster(e: Ester): boolean {
     return T_ESTERS.has(e);
 }
 
+/**
+ * Drugs the plan and the log carry with no level model behind them. Their
+ * doses are tracked as taken or not and nothing more: the simulation leaves
+ * them out, so they draw no curve and add nothing to any estimate.
+ */
 export const UNMODELLED_DRUGS: ReadonlySet<Ester> = new Set<Ester>([
     Ester.SPIRO,
     Ester.MPA,
@@ -63,8 +68,6 @@ export function hasNoE2Equivalent(e: Ester): boolean {
 export function isEstradiolEster(e: Ester): boolean {
     return !T_ESTERS.has(e) && e !== Ester.CPA && e !== Ester.BICA && !isUnmodelledDrug(e);
 }
-
-// HRT mode used by the UI/storage layer. Not persisted inside DoseEvent.
 
 export const LAB_ASSAYS: readonly LabAssay[] = ['immuno', 'lcms', 'chemi'];
 export const isLabAssay = (v: unknown): v is LabAssay => v === 'lcms' || v === 'immuno' || v === 'chemi';
@@ -158,7 +161,11 @@ export const T_CorePK = {
 // for whatever delays the rise in the label data and was fitted to it, not
 // measured on its own. The older parameters peaked at about 3 days and fell to
 // a trough of 0.17 of the peak.
-export const T_DepotPK = {
+export const T_DepotPK: {
+    Frac_fast: EsterRateTable;
+    k1_fast: EsterRateTable;
+    k1_slow: EsterRateTable;
+} = {
     Frac_fast: { [Ester.TC]: 0.35, [Ester.TE]: 0.4, [Ester.TU]: 0 },
     // Fast library k1 (h⁻¹) — controls Tmax/Cmax
     k1_fast: { [Ester.TC]: 0.025, [Ester.TE]: 0.035, [Ester.TU]: Math.LN2 / (50 * 24) },
@@ -169,7 +176,7 @@ export const T_DepotPK = {
 // Hydrolysis rate (k2) for T esters in the 3-compartment analytical path.
 // Kept much larger than the slow‑library k1 so terminal kinetics are flip‑flop.
 // Undecanoate: see T_DepotPK.
-export const T_EsterPK = {
+export const T_EsterPK: { k2: EsterRateTable } = {
     k2: { [Ester.TC]: 0.2, [Ester.TE]: 0.2, [Ester.TU]: 0.036 },
 };
 

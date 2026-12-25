@@ -18,6 +18,11 @@ import { integrateTransmascState } from './transmascIntegration';
 import { endogenousBackground } from '../features/gonadectomy';
 import { dhtFromTestosterone } from '../features/fiveAlpha';
 
+/**
+ * Run a simulation with an explicit parameter set, restoring the previously
+ * active parameters afterwards. Used by the adaptive calibration to evaluate
+ * candidate personal-PK fits without disturbing the live simulation's params.
+ */
 export function runSimulationWithParams(
     events: DoseEvent[],
     bodyWeightKG: number,
@@ -33,7 +38,6 @@ export function runSimulationWithParams(
     }
 }
 
-// Internal helpers
 export function runSimulation(
     events: DoseEvent[],
     bodyWeightKG: number,
@@ -303,11 +307,6 @@ export function runSimulation(
             // shbgCurve throws when swallowed share is missing; leave unset.
         }
     }
-    if (!options.swallowedE2 && !dynamicShbgRequested) {
-        // Keep the previous contract: swallowed share is only returned when asked.
-        delete result.concPGmL_E2_swallowed;
-    }
-
     // HPG axis (A3): opt-in dynamic R_HPG from the estradiol curve. Endogenous
     // testosterone is reported only when a baseline was supplied.
     const hpgRequested = (() => {

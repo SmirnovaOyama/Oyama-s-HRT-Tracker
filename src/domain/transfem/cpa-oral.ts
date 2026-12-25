@@ -9,7 +9,7 @@ export const CPA_ORAL = (() => {
     const exposureH = 14 / (0.0035 * 60);
     return { F: 0.88, ka: 0.5, alpha, beta, wFast, wSlow: (exposureH - wFast / alpha) * beta };
 })();
-export const CPA_ORAL_F = CPA_ORAL.F;
+const CPA_ORAL_F = CPA_ORAL.F;
 
 // Oral cyproterone acetate, from the Androcur 50 mg SmPC, section 5.2
 // (https://www.medicines.org.uk/emc/product/15996/smpc/print): bioavailability

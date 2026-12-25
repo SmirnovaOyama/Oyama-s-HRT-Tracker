@@ -110,7 +110,6 @@ export function ageAtH(birthYear: number, timeH: number): number {
     return 1970 + timeH / HOURS_PER_YEAR - (birthYear + 0.5);
 }
 
-/** Multiplier on the clearance of free estradiol or testosterone at `timeH`; 1 with no year of birth. */
 export interface PopPKCovariateParams {
     clExponent: number;
     vExponent: number;
@@ -143,6 +142,7 @@ export function weightK3Factor(
     return clFactor / vFactor;
 }
 
+/** Multiplier on the clearance of free estradiol or testosterone at `timeH`; 1 with no year of birth. */
 export function ageClearanceMultiplier(hormone: 'e2' | 't', birthYear: number | null, timeH: number): number {
     if (birthYear === null) return 1;
     const age = ageAtH(birthYear, timeH);

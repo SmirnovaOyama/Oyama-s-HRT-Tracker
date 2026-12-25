@@ -1,5 +1,5 @@
 import { ExtraKey, Route } from '../types';
-import type { DoseEvent } from '../types';
+import type { DoseEvent, PKParams } from '../types';
 import { isEstradiolEster, isTestosteroneEster } from '../constants';
 
 const PATCH_MIN_WEAR_H = 1;
@@ -22,6 +22,47 @@ export function _plannedWearH(e: DoseEvent): number | null {
     return typeof planned === 'number' && Number.isFinite(planned) && planned > 0 ? planned : null;
 }
 
+/**
+ * Pair each patch application with its own removal.
+ *
+ * Nothing on a patchRemove event says which application it ends, so the pairing
+ * is inferred: walk the removals in time order and give each one the oldest
+ * patch that is plausibly still on the skin at that moment. Picking the first
+ * removal *after* each application instead (what a per-event `find` does) hands
+ * the same early removal to every overlapping patch, so on a staggered
+ * two-patch regimen the second patch would stop delivering when the first
+ * comes off.
+ *
+ * A patch counts as "on" for a removal when it is of the same hormone (the form
+ * writes estradiol or testosterone on a removal by mode), was applied at least
+ * PATCH_MIN_WEAR_H earlier, and, if it has a planned wear time, that wear ended
+ * no more than PATCH_REMOVAL_GRACE_H before the removal. So:
+ *   - a patch that already came off by its planned wear does not soak up a
+ *     later removal of a newer patch;
+ *   - a removal logged a little late still ends the old patch, not the new one
+ *     put on just before it;
+ *   - a removal logged at the same moment as, or minutes after, a new
+ *     application (the old patch was on before the log started, or the change
+ *     was entered in the other order) does not end the new patch;
+ *   - a removal that fits no patch by its plan ends the newest patch of that
+ *     hormone if that one is still unpaired and the removal comes no more
+ *     than PATCH_MAX_OVERWEAR_H after its planned end, so the newest patch,
+ *     left on past its plan and taken off later, is worn until the removal.
+ *     An older patch left on while a newer one went on is not: a removal
+ *     that fits the newer one by its plan ends the newer one;
+ *   - any other removal that fits no patch is ignored instead of consuming
+ *     the next application and shifting every later pairing by one. That
+ *     includes a removal logged weeks later to close out a patch after a
+ *     pause or a change of route, which must not keep it delivering through
+ *     the gap.
+ * Ties between patches applied at the same time are broken by their own
+ * contents, the same way on both paths, and removals at the same moment by
+ * hormone, so the result never depends on the order of the input array.
+ *
+ * Keyed on event identity rather than `id` because imported files can carry
+ * duplicate ids. Memoised per event array: the caller builds one array per
+ * simulation and asks once per patch event.
+ */
 export function patchRemovalTimes(allEvents: DoseEvent[]): Map<DoseEvent, number> {
     const cached = patchRemovalCache.get(allEvents);
     if (cached) return cached;
@@ -105,4 +146,33 @@ export function resolvePatchWearH(event: DoseEvent, allEvents: DoseEvent[]): num
     return Number.MAX_VALUE;
 }
 
-// Model Solver
+/**
+ * What a patch delivers with, for either hormone. A labelled release rate in
+ * µg/day makes it a zero-order input at that rate (no absorption step); a patch
+ * logged by its reservoir dose alone has no labelled rate, and falls back to
+ * first-order absorption at `fallbackK1`. The rate is carried in the hormone
+ * the curve counts, so it is scaled by `F` like the dose is.
+ */
+export function wearPKParams(
+    extras: Partial<Record<ExtraKey, number>>,
+    k3: number,
+    F: number,
+    fallbackK1: number,
+): PKParams {
+    const releaseRateUGPerDay = extras[ExtraKey.releaseRateUGPerDay];
+    const rateMGh =
+        typeof releaseRateUGPerDay === 'number' && Number.isFinite(releaseRateUGPerDay) && releaseRateUGPerDay > 0
+            ? (releaseRateUGPerDay / 24 / 1000) * F
+            : 0;
+    return {
+        Frac_fast: 1.0,
+        k1_fast: rateMGh > 0 ? 0 : fallbackK1,
+        k1_slow: 0,
+        k2: 0,
+        k3,
+        F,
+        rateMGh,
+        F_fast: F,
+        F_slow: F,
+    };
+}

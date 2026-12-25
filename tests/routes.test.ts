@@ -220,6 +220,21 @@ describe('sublingual', () => {
         const std = runSimulation([dose(Route.sublingual, Ester.E2, 1, t0, tierExtras(2))], BW)!;
         expect(E2(nan, t0 + 1)).toBeCloseTo(E2(std, t0 + 1)!, 9);
     });
+
+    it('the bioavailability multiplier falls back to standard on the same tiers the curve does', () => {
+        // JSON writes a non-finite number as null, so a tier can come back from
+        // an import or a sync as null rather than as a number. The multiplier
+        // read that as Math.round(null) = 0, the quick tier, while the curve
+        // used standard: the dose form's equivalent disagreed with the chart.
+        const F = (extras: object) => getBioavailabilityMultiplier(Route.sublingual, Ester.E2, extras);
+        const standard = F({});
+        for (const tier of [null, undefined, NaN, Infinity, -Infinity, '2']) {
+            expect(F(tierExtras(tier as unknown as number))).toBe(standard);
+        }
+        for (const theta of [null, NaN, Infinity, '0.5']) {
+            expect(F({ [ExtraKey.sublingualTheta]: theta as unknown as number })).toBe(standard);
+        }
+    });
 });
 
 describe('gel', () => {

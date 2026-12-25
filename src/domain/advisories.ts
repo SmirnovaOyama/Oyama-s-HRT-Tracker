@@ -51,6 +51,11 @@ const DOSE_CEILING = {
 
 // Injections closer together than this are one dose split across sites.
 const SPLIT_INJECTION_H = 12;
+// The routes that put a depot under the skin or in muscle, so they read at the
+// weekly injected ceiling. The transmasc menu offers a subcutaneous shot as its
+// own route (DoseForm's TESTOSTERONE_ONLY_ROUTES); the estradiol menu has only
+// Route.injection, which already covers one.
+const INJECTED_ROUTES: readonly Route[] = [Route.injection, Route.sc];
 // How long a patch with neither a removal nor a planned wear time is assumed
 // to be on. Short on purpose: a forgotten removal must not read as patches
 // piling up.
@@ -214,7 +219,7 @@ function _maxDailyDose(events: DoseEvent[], nowH: number, days: number, pred: (e
 /** Injections in the trailing window, with doses split across sites merged into one. */
 function _mergedInjections(events: DoseEvent[], nowH: number, days: number, pred: (e: DoseEvent) => boolean) {
     const injections = events
-        .filter(e => e.route === Route.injection && pred(e) && nowH - e.timeH >= 0 && nowH - e.timeH <= days * 24)
+        .filter(e => INJECTED_ROUTES.includes(e.route) && pred(e) && nowH - e.timeH >= 0 && nowH - e.timeH <= days * 24)
         .sort((a, b) => a.timeH - b.timeH);
     const merged: { ester: Ester; timeH: number; doseMG: number }[] = [];
     const latest = new Map<Ester, { ester: Ester; timeH: number; doseMG: number }>();
@@ -411,38 +416,3 @@ export function getHormoneLevelAdvisory(results: LabResult[]): HormoneLevelAdvis
     if (e2 > e2HighPgMl && t > tHighNgDl) return { kind: 'both_high' };
     return null;
 }
-
-/**
- * Personal E2 calibration estimators. The three learning methods below mirror
- * the calibration models offered by hrt.transmtf.com; they are reimplemented
- * here over the two parameters this PK engine can actually identify from labs:
- * a personal amplitude (Vd/bioavailability) and a personal clearance (half-life).
- *
- *  - 'off'       : no calibration; raw model.
- *  - 'ekf'       : Extended Kalman Filter. Processes labs in time order, keeping
- *                  a running estimate of (log-amplitude, log-clearance) with a
- *                  covariance. Permanent memory (no forgetting). The curve
- *                  follows the posterior median, so labs that match the model
- *                  leave it on them. Amplitude and clearance update through
- *                  independent innovation channels.
- *  - 'ou_kalman' : Ornstein-Uhlenbeck Kalman smoother. Models the log-correction
- *                  as a mean-reverting process; a forward filter + RTS smoother
- *                  yield a time-varying factor that decays toward the model
- *                  between labs (information is nearly gone after ~3 weeks).
- *  - 'mipd'      : Hybrid model-informed precision dosing. MAP fit of amplitude
- *                  and clearance under a population prior with a Student-t
- *                  (robust) likelihood once there are enough labs to tell an
- *                  outlier apart; shrinks to population when data is sparse.
- *  - 'bayes'     : Full Bayes. Original to this app, not one of the transmtf
- *                  models. A Bayesian model average over drift hypotheses that
- *                  contains MIPD (no drift) and OU-Kalman-like memory (drift)
- *                  as special cases, with per-lab noise from the assay, the
- *                  level and the curve's slope at the draw time, and a Laplace
- *                  posterior that gives the forecast a real uncertainty band.
- *                  See `bayesCalibrate`.
- *  - 'mcmc'      : Personal PK. Also original to this app. A level per route
- *                  (hierarchical around one personal level), a personal
- *                  clearance and a personal absorption rate, sampled with
- *                  adaptive Metropolis MCMC; the curve is the posterior mean.
- *                  No drift. See `mcmcCalibrate`.
- */

@@ -6,7 +6,7 @@ import { gelSiteFromExtras } from '../shared/gel';
 import { tClearance } from '../shared/params';
 import { buildOneCompAmount } from '../shared/amounts';
 
-export function _getTGelBio(siteKey: string): number {
+function _getTGelBio(siteKey: string): number {
     const p = _activePKParams;
     if (siteKey === 'arm') return p.t_gel_arm;
     if (siteKey === 'thigh') return p.t_gel_thigh;

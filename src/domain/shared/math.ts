@@ -67,43 +67,25 @@ export function oneCompAmount(tau: number, doseMG: number, p: PKParams): number 
 }
 
 /**
- * Pair each patch application with its own removal.
- *
- * Nothing on a patchRemove event says which application it ends, so the pairing
- * is inferred: walk the removals in time order and give each one the oldest
- * patch that is plausibly still on the skin at that moment. Picking the first
- * removal *after* each application instead (what a per-event `find` does) hands
- * the same early removal to every overlapping patch, so on a staggered
- * two-patch regimen the second patch would stop delivering when the first
- * comes off.
- *
- * A patch counts as "on" for a removal when it is of the same hormone (the form
- * writes estradiol or testosterone on a removal by mode), was applied at least
- * PATCH_MIN_WEAR_H earlier, and, if it has a planned wear time, that wear ended
- * no more than PATCH_REMOVAL_GRACE_H before the removal. So:
- *   - a patch that already came off by its planned wear does not soak up a
- *     later removal of a newer patch;
- *   - a removal logged a little late still ends the old patch, not the new one
- *     put on just before it;
- *   - a removal logged at the same moment as, or minutes after, a new
- *     application (the old patch was on before the log started, or the change
- *     was entered in the other order) does not end the new patch;
- *   - a removal that fits no patch by its plan ends the newest patch of that
- *     hormone if that one is still unpaired and the removal comes no more
- *     than PATCH_MAX_OVERWEAR_H after its planned end, so the newest patch,
- *     left on past its plan and taken off later, is worn until the removal.
- *     An older patch left on while a newer one went on is not: a removal
- *     that fits the newer one by its plan ends the newer one;
- *   - any other removal that fits no patch is ignored instead of consuming
- *     the next application and shifting every later pairing by one. That
- *     includes a removal logged weeks later to close out a patch after a
- *     pause or a change of route, which must not keep it delivering through
- *     the gap.
- * Ties between patches applied at the same time are broken by their own
- * contents, the same way on both paths, and removals at the same moment by
- * hormone, so the result never depends on the order of the input array.
- *
- * Keyed on event identity rather than `id` because imported files can carry
- * duplicate ids. Memoised per event array: the caller builds one array per
- * simulation and asks once per patch event.
+ * Trailing mean of `values` at each point of a non-decreasing time grid, over
+ * the samples drawn no more than `windowH` hours before it, that point
+ * included. Prefix sums keep it O(n). The samples are counted, not weighted by
+ * their spacing, which is what the slow-variable models (body composition,
+ * lipids, VTE risk) have always done with the estradiol curve.
  */
+export function trailingMeans(timeH: number[], values: number[], windowH: number): number[] {
+    const n = timeH.length;
+    const means: number[] = new Array(n);
+    // Prefix sums for O(1) windowed averages.
+    const prefix: number[] = new Array(n + 1);
+    prefix[0] = 0;
+    for (let i = 0; i < n; i++) prefix[i + 1] = prefix[i] + values[i];
+
+    let left = 0;
+    for (let i = 0; i < n; i++) {
+        const cutoff = timeH[i] - windowH;
+        while (left < i && timeH[left] < cutoff) left++;
+        means[i] = (prefix[i + 1] - prefix[left]) / (i - left + 1);
+    }
+    return means;
+}

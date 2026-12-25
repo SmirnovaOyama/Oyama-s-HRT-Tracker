@@ -59,6 +59,24 @@ describe('getDoseAdvisory', () => {
         expect(getDoseAdvisory([dose(Route.gel, Ester.T, 200, NOON)], NOW_H)).toEqual({ kind: 't' });
     });
 
+    it('reads a subcutaneous injection at the same weekly ceiling as an intramuscular one', () => {
+        // Route.sc is the transmasc menu's own subcutaneous shot (DoseForm's
+        // TESTOSTERONE_ONLY_ROUTES); it is injected testosterone like Route.injection.
+        expect(getDoseAdvisory(regimen(Route.sc, Ester.TE, 250, 168, 3, NOON), NOW_H)).toEqual({ kind: 't' });
+        expect(getDoseAdvisory(regimen(Route.sc, Ester.TC, 100, 168, 6, NOON), NOW_H)).toBeNull();
+        // One dose split between an intramuscular and a subcutaneous site on the
+        // same day is one dose, not two regimens.
+        expect(
+            getDoseAdvisory(
+                [
+                    ...regimen(Route.injection, Ester.TC, 50, 168, 4, NOON),
+                    ...regimen(Route.sc, Ester.TC, 50, 168, 4, NOON + 1),
+                ],
+                NOW_H,
+            ),
+        ).toBeNull();
+    });
+
     it('flags cyproterone above 12.5 mg/day', () => {
         expect(getDoseAdvisory([dose(Route.oral, Ester.CPA, 25, NOON)], NOW_H)).toEqual({ kind: 'cpa' });
     });

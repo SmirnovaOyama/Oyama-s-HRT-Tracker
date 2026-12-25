@@ -181,25 +181,15 @@ export function shbgRise(
 }
 
 /**
- * SHBG (nmol/L) at each point of a simulation:
- * dS/dt = k·(baseline·(1 + rise(t)) − S), k = ln 2 / half-life, starting at
- * the baseline 24 h before the first dose, as the level model starts from no
- * estradiol. Each step is integrated exactly with the target taken as linear
- * between grid points. The simulation must carry the swallowed share of its
- * estradiol: runSimulation(events, weight, birthYear, { swallowedE2: true }).
+ * dS/dt = k·(target(t) − S) over a simulation's time grid, starting at
+ * `baselineNM`. Each step is integrated exactly with the target taken as linear
+ * between grid points. Both SHBG curves below are this integration over a
+ * different synthesis target.
  */
-export function shbgCurve(sim: SimulationResult, model: ShbgModel = DEFAULT_SHBG_MODEL): number[] {
-    const swallowed = sim.concPGmL_E2_swallowed;
-    if (!swallowed) throw new Error('shbgCurve needs runSimulation(..., { swallowedE2: true })');
-    const k = Math.LN2 / model.halfLifeH;
-    const target = sim.concPGmL_E2.map(
-        (total, i) =>
-            model.baselineNM *
-            (1 + shbgRise(Math.max(0, swallowed[i]), Math.max(0, total - swallowed[i]), model.induction)),
-    );
-    const shbg = [model.baselineNM];
+function integrateTurnover(timeH: number[], target: number[], k: number, baselineNM: number): number[] {
+    const shbg = [baselineNM];
     for (let i = 1; i < target.length; i++) {
-        const kdt = k * (sim.timeH[i] - sim.timeH[i - 1]);
+        const kdt = k * (timeH[i] - timeH[i - 1]);
         const prev = shbg[i - 1];
         if (!(kdt > 0)) {
             shbg.push(prev);
@@ -210,6 +200,25 @@ export function shbgCurve(sim: SimulationResult, model: ShbgModel = DEFAULT_SHBG
         shbg.push(target[i] + (prev - target[i - 1]) * decay - (target[i] - target[i - 1]) * lag);
     }
     return shbg;
+}
+
+/**
+ * SHBG (nmol/L) at each point of a simulation:
+ * dS/dt = k·(baseline·(1 + rise(t)) − S), k = ln 2 / half-life, starting at
+ * the baseline 24 h before the first dose, as the level model starts from no
+ * estradiol. Each step is integrated exactly with the target taken as linear
+ * between grid points. The simulation must carry the swallowed share of its
+ * estradiol: runSimulation(events, weight, birthYear, { swallowedE2: true }).
+ */
+export function shbgCurve(sim: SimulationResult, model: ShbgModel = DEFAULT_SHBG_MODEL): number[] {
+    const swallowed = sim.concPGmL_E2_swallowed;
+    if (!swallowed) throw new Error('shbgCurve needs runSimulation(..., { swallowedE2: true })');
+    const target = sim.concPGmL_E2.map(
+        (total, i) =>
+            model.baselineNM *
+            (1 + shbgRise(Math.max(0, swallowed[i]), Math.max(0, total - swallowed[i]), model.induction)),
+    );
+    return integrateTurnover(sim.timeH, target, Math.LN2 / model.halfLifeH, model.baselineNM);
 }
 
 export interface FreeEstradiolOptions {
@@ -289,25 +298,12 @@ export function shbgCurveCombined(
 ): number[] {
     const swallowed = sim.concPGmL_E2_swallowed;
     if (!swallowed) throw new Error('shbgCurveCombined needs runSimulation(..., { swallowedE2: true })');
-    const k = Math.LN2 / e2Model.halfLifeH;
     const target = sim.concPGmL_E2.map((total, i) => {
         const e2Rise = shbgRise(Math.max(0, swallowed[i]), Math.max(0, total - swallowed[i]), e2Model.induction);
         const tFactor = shbgSuppressionFactor(sim.concNGdL_T[i] ?? 0, tParams);
         return e2Model.baselineNM * (1 + e2Rise) * tFactor;
     });
-    const shbg = [e2Model.baselineNM];
-    for (let i = 1; i < target.length; i++) {
-        const kdt = k * (sim.timeH[i] - sim.timeH[i - 1]);
-        const prev = shbg[i - 1];
-        if (!(kdt > 0)) {
-            shbg.push(prev);
-            continue;
-        }
-        const decay = Math.exp(-kdt);
-        const lag = -Math.expm1(-kdt) / kdt;
-        shbg.push(target[i] + (prev - target[i - 1]) * decay - (target[i] - target[i - 1]) * lag);
-    }
-    return shbg;
+    return integrateTurnover(sim.timeH, target, Math.LN2 / e2Model.halfLifeH, e2Model.baselineNM);
 }
 
 /** AUC (trapezoids), peak and trough of a curve over [fromH, toH], reading both ends by linear interpolation. */
