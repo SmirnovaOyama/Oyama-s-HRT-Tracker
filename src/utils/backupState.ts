@@ -179,8 +179,10 @@ export const keepStamp = (raw: any): number | undefined => {
 // Signed-out keys keep their original, un-prefixed names, so records written
 // before this change — and by anyone who never signs in — are still found
 // exactly where they were.
+/** The owner of what is kept while signed out. */
+export const LOCAL_OWNER = 'local';
 export const nsFor = (owner: string, suffix: string): string =>
-    owner === 'local' ? `hrt-${suffix}` : `hrt-u${owner}-${suffix}`;
+    owner === LOCAL_OWNER ? `hrt-${suffix}` : `hrt-u${owner}-${suffix}`;
 
 export const modeKeyFor = (owner: string, mode: ModeKey, suffix: string): string =>
     nsFor(owner, mode === 'transmasc' ? `masc-${suffix}` : suffix);
@@ -216,7 +218,7 @@ export const SHARED_SUFFIXES = [
  * (`local`) records are deliberately left alone.
  */
 export function clearAccountHealthData(storage: StorageLike, owner: string): void {
-    if (owner === 'local') return;
+    if (owner === LOCAL_OWNER) return;
     for (const mode of MODE_KEYS) {
         for (const suffix of MODE_SUFFIXES) storage.removeItem(modeKeyFor(owner, mode, suffix));
     }
@@ -243,7 +245,7 @@ export const readTombstonesFromStorage = (storage: StorageLike, owner: string, m
  * any backup.
  */
 export function accountRecordsOnDevice(storage: StorageLike, owner: string): { count: number; changedAt: number } {
-    if (owner === 'local') return { count: 0, changedAt: 0 };
+    if (owner === LOCAL_OWNER) return { count: 0, changedAt: 0 };
     let count = 0;
     let changedAt = 0;
     for (const mode of MODE_KEYS) {

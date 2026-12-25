@@ -16,6 +16,9 @@ export interface Env {
     ENFORCE_ENCRYPTED_BACKUPS?: string;
     TRUSTED_IP_SOURCE?: string;
     TROCADOR_WEBHOOK_KEY?: string;
+    VAPID_PUBLIC_KEY?: string;
+    VAPID_PRIVATE_KEY?: string;
+    VAPID_SUBJECT?: string;
     RL_PER_MINUTE_10?: RateLimit;
     RL_PER_MINUTE_20?: RateLimit;
     RL_PER_MINUTE_30?: RateLimit;

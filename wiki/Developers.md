@@ -61,7 +61,7 @@ with `baseURL` pointed at your port and no `webServer`, as described in
 | `src/server/toolApi.ts` | Tool-scoped snapshot, version, and login endpoints                     |
 | `hrt-server/`           | Optional raw `hrt/1` TLS adapter (Node 22)                             |
 | `src-tauri/`            | Tauri 2.x desktop wrapper                                              |
-| `migrations/`           | D1 schema, `0000`–`0020`                                               |
+| `migrations/`           | D1 schema, `0000`–`0021`                                               |
 | `tests/`                | Vitest and Worker unit tests                                           |
 | `e2e/`                  | Playwright specs and the local Worker launcher                         |
 | `docker/`               | Entrypoint, reconcile script, container image support                  |

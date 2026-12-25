@@ -41,11 +41,11 @@ Copy the `database_id` it prints into the `[[d1_databases]]` block of
 `wrangler.toml`, replacing the maintainer's ID. **Keep the name
 `hrt-tracker-prod`**: the npm migration scripts pass that name explicitly.
 
-The repository ships 21 migrations (`migrations/0000` through `0020`). They
+The repository ships 22 migrations (`migrations/0000` through `0021`). They
 create and extend the account, session, backup, share, invitation, rate-limit,
 pairing, F2F, community-vote, storage-budget, memorial-account, donation,
-Trocador, WebAuthn-challenge, and HRT post-quantum device tables. Do not create
-tables by hand.
+Trocador, WebAuthn-challenge, HRT post-quantum device, and dose-reminder tables.
+Do not create tables by hand.
 
 ## 3. Create the avatar bucket
 
@@ -106,6 +106,22 @@ The Worker rejects a missing, short, or low-diversity `JWT_SECRET` with a 503,
 so a misconfigured deployment fails closed instead of signing tokens with a
 guessable key. Changing the secret signs every session out.
 
+Dose reminders are offered once the Worker has a Web Push key pair. Make it once
+and keep it; a new pair stops every device's reminders until the app is next
+opened there. The first command prints both keys. Run it only once: every run
+makes another pair, and with two halves of different pairs the Worker logs an
+error and offers no reminders.
+
+```bash
+npm run reminders:keys
+npx wrangler secret put VAPID_PUBLIC_KEY
+npx wrangler secret put VAPID_PRIVATE_KEY
+```
+
+`VAPID_SUBJECT` is optional: a `mailto:` or `https:` address at which push
+services can reach you. Every push carries it. When it is not set, a placeholder
+that names no one is sent instead.
+
 Secrets are not the same as variables:
 
 | Kind     | Set with                                     | Examples                                                |
@@ -134,7 +150,15 @@ checks out a clean tree.
 
 `wrangler.toml` declares the cron `17 */6 * * *`. The Worker's `scheduled()`
 handler removes dead sessions and expired share payloads. It runs in
-Cloudflare's runtime after deploy; there is nothing to install.
+Cloudflare's runtime after deploy; there is nothing to install. A second cron,
+`*/5 * * * *`, sends the dose reminders that are due. Without the key pair above
+it sends nothing and only removes the rows of devices whose last reminder time
+has passed, such as those left after you withdraw the keys.
+
+On the Workers Free plan one run may send only 50 requests to push services; the
+Paid plan allows 10,000. When more devices are due at the same time, the rest
+follow in the next runs. A reminder more than an hour late is not sent, and the
+Worker logs how many there were.
 
 The five rate-limit bindings (`RL_PER_MINUTE_10` through `300`) are also
 declared in `wrangler.toml` and deploy with the Worker. Keys are prefixed per

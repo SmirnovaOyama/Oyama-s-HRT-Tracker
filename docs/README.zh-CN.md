@@ -161,6 +161,12 @@ git pull
 docker compose up -d --build
 ```
 
+### 用药提醒
+
+在 `.env` 中设置 `REMINDERS_ENABLED=1` 后，用药方案页面会提供提醒功能。容器会在 `./data` 中生成自己的推送
+密钥，并联系每个已开启提醒的浏览器所用的推送服务（Google、Mozilla、Apple 或 Microsoft）。除 `localhost`
+外，浏览器要求使用 https。存储内容见[隐私说明](./PRIVACY.zh-CN.md#用药提醒)。
+
 ### 关于 http 与 https
 
 在其他设备上通过 http 访问（例如 `http://192.168.1.5:8787`）时，需要先把端口发布到
@@ -289,6 +295,16 @@ Cloudflare 生产数据库或存储桶。
    # 可选的内置管理员账号，两项须同时设置或同时留空
    npx wrangler secret put ADMIN_USERNAME
    npx wrangler secret put ADMIN_PASSWORD
+   ```
+
+   为 Worker 设置 Web Push 密钥对后，应用才会提供用药提醒。密钥对只需生成一次，请妥善保留；更换后，各设备的
+   提醒会停止，直到在该设备上再次打开应用。第一条命令会同时输出两个密钥，请只运行一次：每次运行都会生成新的
+   一对，来自不同密钥对的两个密钥无法配合使用。
+
+   ```bash
+   npm run reminders:keys
+   npx wrangler secret put VAPID_PUBLIC_KEY
+   npx wrangler secret put VAPID_PRIVATE_KEY
    ```
 
 如果希望每次推送都自动部署，先把上面对 `wrangler.toml` 的修改提交到您的分叉仓库，再在 Worker

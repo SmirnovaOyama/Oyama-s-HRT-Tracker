@@ -22,6 +22,21 @@ export const EN_BASE = {
     'plan.hold_custom_desc': 'Enter the number of minutes you hold it under the tongue',
     'plan.hold_range': 'Minutes held, from {min} to {max}',
     'plan.freq_range_daily': 'A whole number, from 2 to {max}',
+    'reminder.title': 'Dose reminders',
+    'reminder.desc': 'A notification at the times you set, following your plan and log',
+    'reminder.time': 'reminder time',
+    'reminder.also': 'Also at {times}',
+    'reminder.note':
+        "The notification does not name any medicine, though your system may show the name of the app. The server receives only the reminder times and this browser's push address, without your account or your records. Reminders stop if the app is not opened for 60 days; a medicine next due later than that is still announced once.",
+    'reminder.install':
+        'To receive reminders on iPhone or iPad, add this app to the Home Screen and open it from there',
+    'reminder.blocked': 'Notifications are blocked. Allow them for this site in your browser or system settings',
+    'reminder.failed': 'Reminders could not be switched on. Please try again',
+    'reminder.unsent': 'The latest times have not reached the server yet. The app will try again',
+    'reminder.push_title': 'Reminder',
+    'reminder.push_body': 'You have something scheduled in your plan',
+    'reminder.push_end':
+        'You have something scheduled in your plan. Please open the app to continue receiving reminders',
     'plan.calendar_title': 'Remind me in my calendar',
     'plan.calendar_desc':
         'Saves your plan as a calendar file so your calendar app reminds you, and nothing is sent anywhere',

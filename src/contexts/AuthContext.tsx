@@ -11,6 +11,7 @@ import { cacheCloudKey, deriveAndCacheCloudKey, getCloudKey } from '../utils/clo
 import { rotateCloudBackupKey, type CloudKeyRotationResult } from '../utils/cloudKeyRotation';
 import { clearSessionStorage } from '../utils/sessionCleanup';
 import { clearAccountHealthData } from '../utils/backupState';
+import { endOthersReminders, turnRemindersOff } from '../services/reminders';
 import { rewrapLiveShareKeys } from '../services/sharing';
 import { UNAUTHORIZED_EVENT } from '../services/apiClient';
 import { useDialog } from './DialogContext';
@@ -100,6 +101,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         const data = await authService.login(username, password, totpCode, backupCode);
         setToken(data.token);
         setUser(data.user);
+        void endOthersReminders(data.user.id);
         localStorage.setItem('auth_token', data.token);
         localStorage.setItem('auth_user', JSON.stringify(data.user));
         rememberDevicePass(username, data.devicePass);
@@ -117,6 +119,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const loginWithToken = async (data: AuthResponse, verifiedPassword?: string) => {
         setToken(data.token);
         setUser(data.user);
+        void endOthersReminders(data.user.id);
         localStorage.setItem('auth_token', data.token);
         localStorage.setItem('auth_user', JSON.stringify(data.user));
         rememberDevicePass(data.user.username, data.devicePass);
@@ -134,6 +137,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         const data = await authService.register(username, password);
         setToken(data.token);
         setUser(data.user);
+        void endOthersReminders(data.user.id);
         localStorage.setItem('auth_token', data.token);
         localStorage.setItem('auth_user', JSON.stringify(data.user));
         rememberDevicePass(username, data.devicePass);
@@ -174,6 +178,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             }
         }
         clearLocalSession(!opts?.keepRecords);
+        // The next person to use this browser should not be reminded of this plan.
+        await turnRemindersOff();
     };
 
     // When the server reports the session is no longer valid, drop the stale
@@ -257,6 +263,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         await authService.deleteAccount(token, password, code, backupCode, passkeyAssertion);
         // The account delete already dropped every sessions row for this user.
         clearLocalSession(true);
+        await turnRemindersOff();
     };
 
     return (

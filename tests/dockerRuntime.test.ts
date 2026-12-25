@@ -3,6 +3,7 @@ import { existsSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import { REMINDER_CRON } from '../src/server/reminders';
 
 // The runtime Docker image copies a whitelist of folders and modules rather
 // than the whole build context. A new local import in the Worker from outside
@@ -66,6 +67,13 @@ describe('Docker runtime image', () => {
     it('defaults a self-hosted container to no trusted client-IP header', () => {
         const entrypoint = readFileSync(resolve(root, 'docker/entrypoint.sh'), 'utf8');
         expect(entrypoint).toContain('dotenv_line TRUSTED_IP_SOURCE "${TRUSTED_IP_SOURCE:-none}"');
+    });
+
+    it('fires the reminder trigger the Worker listens for, and only when switched on', () => {
+        const entrypoint = readFileSync(resolve(root, 'docker/entrypoint.sh'), 'utf8');
+        expect(entrypoint).toContain(`encodeURIComponent("${REMINDER_CRON}")`);
+        expect(entrypoint.match(/REMINDERS_ENABLED:-0}" = "1"/g)).toHaveLength(3);
+        expect(dockerfile).toContain('COPY scripts/reminder-keys.mjs ./scripts/reminder-keys.mjs');
     });
 
     it('keeps the committed Cloudflare configuration on the CF header', () => {

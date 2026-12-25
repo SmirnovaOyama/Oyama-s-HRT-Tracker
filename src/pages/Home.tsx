@@ -28,9 +28,11 @@ import { usePixelCats } from '../contexts/PixelCatContext';
 import { useDialog } from '../contexts/DialogContext';
 import { AppTheme } from '../constants';
 import { useTranslation } from '../contexts/LanguageContext';
+import { useReminderState } from '../hooks/useReminders';
 import { getShareCopy } from '../i18n/share';
 import { Regimen, Supply, supplyStatus } from '../utils/regimen';
 import { PlanItem, planStatus, matchesItem } from '../utils/plan';
+import { dayTurnH } from '../utils/reminderTimes';
 import { planItemLabel, supplyLabel, dueLabel, fill, fillNodes } from '../utils/regimenText';
 import PixelSnowwoman from '../components/PixelSnowwoman';
 import PageHeader, { PAGE_COLUMN, headerAction, headerActionAccent } from '../components/PageHeader';
@@ -175,10 +177,19 @@ const Home: React.FC<HomeProps> = ({
     const hasReading = events.length > 0;
     const hasAdvisory = !!doseAdvisory || !!hormoneAdvisory;
 
-    /** The latest dose of a plan item logged today (the device's calendar day), up to `atH`. */
-    const latestToday = (item: PlanItem, atH: number): DoseEvent | null => {
-        const d = new Date(atH * 3600000);
-        const dayStartH = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() / 3600000;
+    // An item reminded close to midnight has its day turn away from it, here as
+    // in its reminders, so a dose due at 23:00 and taken at 00:20 is that
+    // evening's in both.
+    const reminders = useReminderState();
+    const dayTurnOf = (item: PlanItem): number => {
+        const clock = reminders.on ? reminders.clocks[item.id] : undefined;
+        return clock === undefined ? 0 : dayTurnH(item, clock);
+    };
+
+    /** The latest dose of a plan item logged today, up to `atH`; its day begins `turnH` hours from midnight. */
+    const latestToday = (item: PlanItem, atH: number, turnH: number): DoseEvent | null => {
+        const d = new Date((atH - turnH) * 3600000);
+        const dayStartH = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() / 3600000 + turnH;
         let latest: DoseEvent | null = null;
         for (const e of events) {
             if (!matchesItem(item, e) || e.timeH < dayStartH || e.timeH > atH) continue;
@@ -623,8 +634,9 @@ const Home: React.FC<HomeProps> = ({
                         )}
 
                         {/* Where today stands for each item of the plan, and any medicine
-                    about to run out. By calendar day: no clock times, and a dose
-                    that is late is simply still due. Each item is a list row:
+                    about to run out. By calendar day (see dayTurnOf for one
+                    reminded near midnight): no clock times, and a dose that is
+                    late is simply still due. Each item is a list row:
                     the drug, where today stands under it, its button beside
                     both. Written as one sentence ("Today's Estradiol Valerate:
                     1 of 2 done") every row wrapped to two ragged lines on a
@@ -637,7 +649,8 @@ const Home: React.FC<HomeProps> = ({
                                 {plan.map(item => {
                                     // The real moment, not the minute clock: a dose tapped just now must count at once.
                                     const exactH = Date.now() / 3600000;
-                                    const st = planStatus(item, events, exactH);
+                                    const turnH = dayTurnOf(item);
+                                    const st = planStatus(item, events, exactH, turnH);
                                     const sentence =
                                         st.kind === 'taken'
                                             ? 'plan.taken'
@@ -660,7 +673,9 @@ const Home: React.FC<HomeProps> = ({
                                     // what the row opens changes; where today stands is still
                                     // worked out by calendar day, as above.
                                     const loggedToday =
-                                        taken || (st.kind === 'due' && st.done > 0) ? latestToday(item, exactH) : null;
+                                        taken || (st.kind === 'due' && st.done > 0)
+                                            ? latestToday(item, exactH, turnH)
+                                            : null;
                                     // A rest day's button stays, since an injection day does
                                     // move, but it asks first: one stray tap there wrote a full
                                     // dose days early, and it shifts every estimate after it.
@@ -673,7 +688,7 @@ const Home: React.FC<HomeProps> = ({
                                             'confirm',
                                             fill(t('plan.early_confirm'), {
                                                 verb: t(`plan.verb.${item.route}`),
-                                                day: dueLabel(st.nextH, lang, false, nowH),
+                                                day: dueLabel(st.nextH, lang, false, nowH - turnH),
                                             }),
                                             () => onLogPlanItem(item),
                                             { title: label, confirmLabel: t('home.empty_cta') },
@@ -707,7 +722,7 @@ const Home: React.FC<HomeProps> = ({
                                                         day:
                                                             st.kind === 'rest' ? (
                                                                 <span className="whitespace-nowrap">
-                                                                    {dueLabel(st.nextH, lang, false, nowH)}
+                                                                    {dueLabel(st.nextH, lang, false, nowH - turnH)}
                                                                 </span>
                                                             ) : null,
                                                     })}

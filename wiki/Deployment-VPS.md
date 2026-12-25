@@ -91,7 +91,7 @@ sudo -u hrt ./node_modules/.bin/wrangler d1 migrations apply \
 ```
 
 `reconcile.mjs` is only needed for a data directory created by an older image;
-it is idempotent. The migration command applies the missing `0000`–`0020`
+it is idempotent. The migration command applies the missing `0000`–`0021`
 migrations.
 
 ## Run under systemd
@@ -199,16 +199,17 @@ fails, stop and restore the backup; do not delete the data directory.
 
 ## Pitfalls
 
-| Pitfall                            | What to do                                                                                                       |
-| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| Running `main` in production       | Check out the release tag; `main` is unreleased                                                                  |
-| Binding `0.0.0.0`                  | Use `--ip 127.0.0.1` and a reverse proxy                                                                         |
-| Exposing 8787 in the firewall      | Keep it closed; only the proxy talks to it                                                                       |
-| Secrets in the environment         | Wrangler reads `.dev.vars`, not arbitrary shell variables                                                        |
-| Data owned by root                 | Run the service as `hrt`; keep `/var/lib/hrt-tracker` writable by that user                                      |
-| Expecting scheduled cleanup        | `wrangler dev` does not run the Cloudflare cron; expired shares are cleaned lazily and tombstones may accumulate |
-| Expecting a supported upgrade path | This path is manual; Docker is the supported one                                                                 |
-| Forgetting the proxy header        | Set `TRUSTED_IP_SOURCE` and make the proxy overwrite `X-Forwarded-For`                                           |
+| Pitfall                            | What to do                                                                                                                                                              |
+| ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Running `main` in production       | Check out the release tag; `main` is unreleased                                                                                                                         |
+| Binding `0.0.0.0`                  | Use `--ip 127.0.0.1` and a reverse proxy                                                                                                                                |
+| Exposing 8787 in the firewall      | Keep it closed; only the proxy talks to it                                                                                                                              |
+| Secrets in the environment         | Wrangler reads `.dev.vars`, not arbitrary shell variables                                                                                                               |
+| Data owned by root                 | Run the service as `hrt`; keep `/var/lib/hrt-tracker` writable by that user                                                                                             |
+| Expecting scheduled cleanup        | `wrangler dev` does not run the Cloudflare cron; expired shares are cleaned lazily and tombstones may accumulate                                                        |
+| Expecting dose reminders           | They need the VAPID keys in `.dev.vars` and a timer that requests `http://127.0.0.1:8787/cdn-cgi/local/scheduled?cron=*/5+*+*+*+*` every 5 minutes; Docker sets both up |
+| Expecting a supported upgrade path | This path is manual; Docker is the supported one                                                                                                                        |
+| Forgetting the proxy header        | Set `TRUSTED_IP_SOURCE` and make the proxy overwrite `X-Forwarded-For`                                                                                                  |
 
 ## Related pages
 

@@ -7,12 +7,17 @@ import { exchangeF2fCliCode } from '../f2f';
 import { handleCommunityVotePublic } from '../communityVoteServer';
 import { getClientIP, readSmallJsonBody } from '../requestInput';
 import { checkRateLimit } from '../rateLimit';
+import { handleReminders } from '../reminders';
 import { NOTICE_COLUMNS, type SiteNoticeRow, serializeNotice } from '../notice';
 import { handleDonationPublic, readDonationPayout, upsertDonationTrade, validateMoneroAddress } from '../donation';
 import { createAnonPayInvoice, parseInvoiceRequest, parseTrocadorTrade, webhookKeyMatches } from '../trocador';
 
 export async function handlePublicRoutes(ctx: RequestContext): Promise<Response | null> {
     const { request, env, url, corsHeaders, jsonError, withSecurityHeaders } = ctx;
+
+    // /api/reminders
+    const reminders = await handleReminders(ctx);
+    if (reminders) return reminders;
 
     // /api/hrt/capability
     if (url.pathname === '/api/hrt/capability' && request.method === 'GET') {

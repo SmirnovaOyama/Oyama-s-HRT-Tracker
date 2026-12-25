@@ -187,6 +187,14 @@ git pull
 docker compose up -d --build
 ```
 
+### Dose reminders
+
+Set `REMINDERS_ENABLED=1` in `.env` to offer reminders on the Plan page. The
+container makes its own push keys in `./data` and then contacts the push service
+of each browser that switches reminders on (Google, Mozilla, Apple or
+Microsoft). Browsers need https for this, except on `localhost`. What is stored
+is described under [Privacy](docs/PRIVACY.md#dose-reminders).
+
 ### Plain http and https
 
 To open the app over plain http from another device (for example
@@ -334,6 +342,17 @@ repository.
    # Optional built-in admin account, set both or neither
    npx wrangler secret put ADMIN_USERNAME
    npx wrangler secret put ADMIN_PASSWORD
+   ```
+
+   Dose reminders are offered once the Worker has a key pair for Web Push. Make
+   it once and keep it; a new pair stops every device's reminders until the app
+   is next opened there. The first command prints both keys. Run it only once:
+   every run makes another pair, and two halves of different pairs do not work.
+
+   ```bash
+   npm run reminders:keys
+   npx wrangler secret put VAPID_PUBLIC_KEY
+   npx wrangler secret put VAPID_PRIVATE_KEY
    ```
 
 To deploy on every push instead, connect your fork in the Worker's Settings,

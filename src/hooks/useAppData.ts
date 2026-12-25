@@ -25,6 +25,7 @@ import {
     AppliedSyncedState,
     DoseTemplate,
     LEGACY_AGE_BETA_KEY,
+    LOCAL_OWNER,
     ModelSettings,
     QuickDose,
     applySyncedStateToStorage,
@@ -52,9 +53,6 @@ import { readJSONSafely } from '../utils/storageRecovery';
 import { readMergeAndWriteRecords } from '../utils/recordMerge';
 import { DEFAULT_TARGET_RANGES, targetStatus } from '../utils/targetRange';
 import type { TargetRanges } from '../utils/targetRange';
-
-/** Namespace used while signed out. Its keys are the original, un-prefixed ones. */
-const LOCAL_OWNER = 'local';
 
 export type { DoseTemplate, QuickDose } from '../utils/backupState';
 

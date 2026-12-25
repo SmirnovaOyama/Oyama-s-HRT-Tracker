@@ -1,5 +1,6 @@
 import {
     AppliedSyncedState,
+    LOCAL_OWNER,
     QuickDose,
     StorageLike,
     applySyncedStateToStorage,
@@ -19,7 +20,6 @@ import { emptySyncState, emptyTombstones, MODE_KEYS, type ModeKey, type SyncStat
 import { mergeSyncStates } from './sync/merge';
 import { isPlausibleBirthYear, isPlausibleBodyWeightKG, sanitizePKParams } from '../domain';
 
-const LOCAL_OWNER = 'local';
 const DEFAULT_WEIGHT_KG = 70;
 
 /** What a signed-out browser profile holds, in the terms the account page shows. */
