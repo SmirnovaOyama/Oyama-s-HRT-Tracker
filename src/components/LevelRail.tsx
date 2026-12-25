@@ -1,19 +1,17 @@
 import React from 'react';
 import { useElementSize } from '../hooks/useElementSize';
+import { bandLabels } from '../utils/railLabels';
 
 interface LevelRailProps {
     value: number;
-    /** The reference band, in the reading's own unit. Same band the chart shades. */
-    band: { low: number; high: number };
+    /** The target band, in the reading's own unit. Same band the chart draws; null for none. */
+    band: { low: number; high: number } | null;
     /** Ends of the scale. Spaced logarithmically, so both must be above zero. */
     domain: [number, number];
     /** Status text flown from the top of the current tick. */
     label?: string;
     /** Text colour class for the current tick and its label, from currentStatus. */
     tone?: string;
-    /** What to write under the band's two ends, when not the band's own values
-     *  (the intro draws each substance's scale on one shared rail). */
-    marks?: [React.ReactNode, React.ReactNode];
 }
 
 // Roughly one tick per this many pixels, so the scale keeps the same grain on
@@ -37,7 +35,7 @@ const WAVE_MS = 7;
 // every time the Overview is come back to.
 let entrancePlayed = false;
 
-const LevelRail: React.FC<LevelRailProps> = ({ value, band, domain, label, tone = '', marks }) => {
+const LevelRail: React.FC<LevelRailProps> = ({ value, band, domain, label, tone = '' }) => {
     const [still] = React.useState(() => entrancePlayed);
     React.useEffect(() => {
         entrancePlayed = true;
@@ -53,8 +51,24 @@ const LevelRail: React.FC<LevelRailProps> = ({ value, band, domain, label, tone 
     // its label glide with the value rather than hopping tick to tick.
     const pos = at(value) * last;
     const cur = Math.round(pos);
-    const bandL = Math.ceil(at(band.low) * last);
-    const bandR = Math.floor(at(band.high) * last);
+    // No band: an empty run of ticks, which no tick falls in.
+    let bandL = band ? Math.ceil(at(band.low) * last) : 1;
+    let bandR = band ? Math.floor(at(band.high) * last) : 0;
+    // A band so narrow that it lies between two ticks still gets the nearer one.
+    if (band && bandL > bandR) bandL = bandR = Math.round(((at(band.low) + at(band.high)) / 2) * last);
+
+    // The labels are in rem, so the room they need grows with the root font size.
+    const ui = React.useMemo(() => {
+        const px = parseFloat(getComputedStyle(document.documentElement).fontSize);
+        return Number.isFinite(px) && px > 0 ? px / 16 : 1;
+    }, [width]);
+    const labels = band
+        ? bandLabels(
+              { text: String(Math.round(band.low)), at: at(band.low) },
+              { text: String(Math.round(band.high)), at: at(band.high) },
+              width / ui,
+          )
+        : [];
 
     // Centre of tick i. Each tick sits in a 2px slot spread edge to edge.
     const x = (i: number) => `calc(1px + ${(i / last).toFixed(4)} * (100% - 2px))`;
@@ -109,18 +123,14 @@ const LevelRail: React.FC<LevelRailProps> = ({ value, band, domain, label, tone 
                 style={{ left: x(pos), animationDelay: `${cur * WAVE_MS}ms` }}
             />
 
-            {(
-                [
-                    [bandL, marks ? marks[0] : band.low],
-                    [bandR, marks ? marks[1] : band.high],
-                ] as const
-            ).map(([i, v], n) => (
+            {/* The band's limits where they lie, not at the tick nearest to them. */}
+            {labels.map(({ text, at: place }, n) => (
                 <span
                     key={n}
-                    className="rail-label absolute bottom-0 -translate-x-1/2 text-xs font-medium leading-none tabular-nums text-[var(--text-muted)]"
-                    style={{ left: x(i), animationDelay: `${i * WAVE_MS + 120}ms` }}
+                    className="rail-label absolute bottom-0 -translate-x-1/2 whitespace-nowrap text-xs font-medium leading-none tabular-nums text-[var(--text-muted)]"
+                    style={{ left: x(place * last), animationDelay: `${Math.round(place * last) * WAVE_MS + 120}ms` }}
                 >
-                    {v}
+                    {text}
                 </span>
             ))}
         </div>

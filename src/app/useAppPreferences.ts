@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import type { AppTheme } from '../constants';
 import type { Lang } from '../i18n/translations';
 import type { PortablePreferences } from '../utils/backupBundle';
+import { DEFAULT_TARGET_RANGES, TARGET_STORAGE_KEY, readTargetRanges } from '../utils/targetRange';
+import type { TargetRanges } from '../utils/targetRange';
 
 /**
  * Display and sync preferences owned by the app shell. They are all local
@@ -26,6 +28,16 @@ export const useAppPreferences = (setLang: (lang: Lang) => void) => {
     const setSupplyLeadDays = (days: number) => {
         setSupplyLeadDaysState(days);
         localStorage.setItem('hrt-supply-lead-days', String(days));
+    };
+
+    // The target range drawn for each hormone. A preference, so it stays on the
+    // device, and is written only once someone has set one.
+    const [targetRanges, setTargetRangesState] = useState<TargetRanges>(
+        () => readTargetRanges(localStorage) ?? DEFAULT_TARGET_RANGES,
+    );
+    const setTargetRanges = (ranges: TargetRanges) => {
+        setTargetRangesState(ranges);
+        localStorage.setItem(TARGET_STORAGE_KEY, JSON.stringify(ranges));
     };
 
     // --- Auto-sync preference ---
@@ -97,6 +109,7 @@ export const useAppPreferences = (setLang: (lang: Lang) => void) => {
         if (prefs['app-show-prediction'] !== undefined) setShowPrediction(prefs['app-show-prediction']);
         if (prefs['app-hide-site-label'] !== undefined) setHideSiteLabel(prefs['app-hide-site-label']);
         if (prefs['hrt-supply-lead-days'] !== undefined) setSupplyLeadDays(prefs['hrt-supply-lead-days']);
+        if (prefs['hrt-target-ranges'] !== undefined) setTargetRanges(prefs['hrt-target-ranges']);
     };
 
     // Same reading as the Overview's: an explicit dark theme, or the system's under "system".
@@ -123,6 +136,8 @@ export const useAppPreferences = (setLang: (lang: Lang) => void) => {
         setShowPrediction,
         supplyLeadDays,
         setSupplyLeadDays,
+        targetRanges,
+        setTargetRanges,
         autoSync,
         setAutoSync,
         devMode,

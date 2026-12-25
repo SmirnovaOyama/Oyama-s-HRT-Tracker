@@ -130,6 +130,26 @@ export const TR = {
     'updates.title': 'Güncelleme günlüğü',
     'settings.pixel_cats': 'Piksel kediler',
     'settings.pixel_cats_desc': 'Genel bakışta ve boş sayfalarda piksel kedileri gösterir',
+    'target.title': 'Hedef aralık',
+    'target.show': 'Hedef aralığı göster',
+    'target.show_desc': 'Genel bakışta, grafiğinde ve tahminde',
+    'target.low': 'Alt sınır',
+    'target.high': 'Üst sınır',
+    'target.unit': 'Birim',
+    'target.presets': 'Hazır aralıklar',
+    'target.preset.default': 'Uygulama varsayılanı',
+    'target.preset.au': 'Avustralya kılavuzu',
+    'target.sources_e2':
+        'Avustralya değerlerinin kaynakları: 250–600 pmol/L için Medical Journal of Australia görüş bildirisi (2019), bir sonraki dozdan hemen önceki dip düzey olarak; 1000 pmol/L üst sınırı için Australian Journal of General Practice (Ekim 2026).',
+    'target.sources_t':
+        'Avustralya değerinin kaynağı: Australian Journal of General Practice (Ekim 2026), testosteron jeli veya kremi için. Testosteron undekanoat enjeksiyonları için 10–15 nmol/L dip düzey verilir.',
+    'target.note':
+        'Bu aralık yalnızca yol göstericidir, tıbbi tavsiye değildir. Kılavuzlar farklılık gösterir ve doktorunuz sizin için başka bir hedef belirleyebilir. Doz ile kan testi arasındaki süre de sonucu etkiler.',
+    'target.error': 'Alt sınır üst sınırdan küçük olmalı ve ikisi de {range} içinde olmalıdır',
+    'target.off': 'Kapalı',
+    'status.level.target_in': 'Hedef aralığınızda',
+    'status.level.target_above': 'Hedef aralığınızın üstünde',
+    'status.level.target_below': 'Hedef aralığınızın altında',
     'settings.prediction': 'Tahmin eğrisi',
     'settings.prediction_desc':
         'Genel bakış grafiğini, ilaç planına göre şu andan sonrası için kesikli çizgiyle sürdürür',

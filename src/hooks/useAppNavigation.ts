@@ -40,6 +40,7 @@ export type ViewKey =
     | 'settings-language'
     | 'settings-appearance'
     | 'settings-weight'
+    | 'settings-target'
     | 'settings-age'
     | 'settings-export'
     | 'settings-import'
@@ -74,6 +75,7 @@ const VIEW_TAB: Partial<Record<ViewKey, ViewKey>> = {
     'settings-language': 'settings',
     'settings-appearance': 'settings',
     'settings-weight': 'settings',
+    'settings-target': 'settings',
     'settings-age': 'settings',
     'settings-export': 'settings',
     'settings-import': 'settings',
@@ -160,6 +162,7 @@ const VIEW_ORDER: ViewKey[] = [
     'settings-language',
     'settings-appearance',
     'settings-weight',
+    'settings-target',
     'settings-age',
     'settings-export',
     'settings-import',

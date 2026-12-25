@@ -17,6 +17,7 @@ import DoseHeatmap from '../components/DoseHeatmap';
 import DoseAdvisoryNotice from '../components/DoseAdvisory';
 import RollingNumber from '../components/RollingNumber';
 import LevelRail from '../components/LevelRail';
+import type { TargetBand } from '../utils/targetRange';
 import PixelCat from '../components/PixelCat';
 import DoseDoodle from '../components/DoseDoodle';
 import CommunityVotePrompt from '../components/CommunityVotePrompt';
@@ -72,6 +73,8 @@ interface HomeProps {
     onNavigateToPicture: () => void;
     onNavigateToYearReview: () => void;
     supplyLeadDays: number;
+    /** The target range for the current mode's hormone, in the model's unit; null when switched off. */
+    target: TargetBand;
     /** The medication plan; each item gets a line saying where today stands, and a button that logs its dose. */
     plan: PlanItem[];
     onLogPlanItem: (item: PlanItem) => void;
@@ -115,6 +118,7 @@ const Home: React.FC<HomeProps> = ({
     onNavigateToPicture,
     onNavigateToYearReview,
     supplyLeadDays,
+    target,
     plan,
     onLogPlanItem,
     undoableIds,
@@ -230,7 +234,7 @@ const Home: React.FC<HomeProps> = ({
               value: currentT,
               decimals: 0,
               unit: 'ng/dL',
-              band: { low: 300, high: 1000 },
+              band: target,
               domain: [30, 3000] as [number, number],
           }
         : {
@@ -238,7 +242,7 @@ const Home: React.FC<HomeProps> = ({
               value: currentLevel,
               decimals: 1,
               unit: 'pg/mL',
-              band: { low: 100, high: 200 },
+              band: target,
               domain: [10, 1000] as [number, number],
           };
 
@@ -882,6 +886,7 @@ const Home: React.FC<HomeProps> = ({
                                 isDarkMode={isDarkMode}
                                 isMono={isMono}
                                 fillShort={chartFirst}
+                                target={target}
                             />
                         </div>
                         <DoseHeatmap

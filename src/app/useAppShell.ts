@@ -32,7 +32,10 @@ export const useAppShell = () => {
     const [twoFAEnabled, setTwoFAEnabled] = useState(false);
 
     const preferences = useAppPreferences(setLang);
-    const data = useAppData(showDialog, { withPrediction: preferences.showPrediction });
+    const data = useAppData(showDialog, {
+        withPrediction: preferences.showPrediction,
+        targetRanges: preferences.targetRanges,
+    });
     const nowH = data.currentTime.getTime() / 3600000;
 
     useLiveShareSync({

@@ -1,4 +1,4 @@
-import { Suspense } from 'react';
+import { Suspense, useMemo } from 'react';
 import BottomNav from '../components/BottomNav';
 import JsDependencyNotice from '../components/JsDependencyNotice';
 import PageLoading from '../components/PageLoading';
@@ -49,10 +49,12 @@ import {
     Simulator,
     StorageDiagnostics,
     Supplies,
+    TargetSettings,
     TwoFactorPage,
     WeightSettings,
     YearReview,
 } from '../routes/lazyPages';
+import { bandOf } from '../utils/targetRange';
 import type { AppShell } from './useAppShell';
 
 const AppViews = ({ shell }: { shell: AppShell }) => {
@@ -80,6 +82,8 @@ const AppViews = ({ shell }: { shell: AppShell }) => {
         setHideSiteLabel,
         supplyLeadDays,
         setSupplyLeadDays,
+        targetRanges,
+        setTargetRanges,
         languageOptions,
         events,
         weight,
@@ -172,6 +176,8 @@ const AppViews = ({ shell }: { shell: AppShell }) => {
         handleEditEvent,
         syncState,
     } = shell;
+
+    const target = useMemo(() => bandOf(targetRanges[mode === 'transmasc' ? 'T' : 'E2']), [targetRanges, mode]);
 
     // Takes over the whole screen rather than sitting in the view stack: the
     // intro is where language and HRT mode get chosen, and leaving the nav up
@@ -289,6 +295,7 @@ const AppViews = ({ shell }: { shell: AppShell }) => {
                                 onNavigateToPicture={() => handleViewChange('picture')}
                                 onNavigateToYearReview={() => handleViewChange('year-review')}
                                 supplyLeadDays={supplyLeadDays}
+                                target={target}
                                 onNavigateToCommunityVote={() => openCommunityVote('home')}
                                 onCommunityVoteSignIn={() => signInForCommunityVote('home')}
                             />
@@ -318,6 +325,7 @@ const AppViews = ({ shell }: { shell: AppShell }) => {
                                 nowH={nowH}
                                 isDarkMode={isDarkMode}
                                 onSaveTemplate={addTemplate}
+                                target={target}
                             />
                         )}
 
@@ -424,6 +432,8 @@ const AppViews = ({ shell }: { shell: AppShell }) => {
                                 onNavigateToLanguage={() => handleViewChange('settings-language')}
                                 onNavigateToAppearance={() => handleViewChange('settings-appearance')}
                                 onNavigateToWeight={() => handleViewChange('settings-weight')}
+                                targetRanges={targetRanges}
+                                onNavigateToTarget={() => handleViewChange('settings-target')}
                                 onNavigateToAge={() => handleViewChange('settings-age')}
                                 onNavigateToExport={() => handleViewChange('settings-export')}
                                 onNavigateToImport={() => handleViewChange('settings-import')}
@@ -478,6 +488,14 @@ const AppViews = ({ shell }: { shell: AppShell }) => {
                             <WeightSettings
                                 weight={weight}
                                 onSave={setWeight}
+                                onBack={() => handleViewChange('settings')}
+                            />
+                        )}
+
+                        {currentView === 'settings-target' && (
+                            <TargetSettings
+                                ranges={targetRanges}
+                                onSave={setTargetRanges}
                                 onBack={() => handleViewChange('settings')}
                             />
                         )}

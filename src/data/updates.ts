@@ -23,6 +23,16 @@ export interface UpdateDay {
 
 export const UPDATES: UpdateDay[] = [
     {
+        date: '2026-12-23',
+        lines: [
+            {
+                en: 'The target range can now be set, in Settings, General. Enter a minimum and maximum for estradiol or testosterone in either unit, start from the app default or the Australian guidance, or switch the range off. The Overview, its chart and the forecast all follow it, on this device. A page shared with someone else still shows the default range.',
+                zh: '目标范围现可在设置的常规设置中自行设定。可用任一单位输入雌二醇或睾酮的上下限，也可采用应用默认值或澳大利亚指引作为起点，或关闭目标范围。概览、概览图表与预测均依此显示，该设置仅保存于本设备。分享给他人的页面仍显示默认范围。',
+                'zh-TW': '目標範圍現可在設定的一般設定中自行設定。可用任一單位輸入雌二醇或睪固酮的上下限，也可採用應用程式預設值或澳洲指引作為起點，或關閉目標範圍。總覽、總覽圖表與預測均依此顯示，該設定僅儲存於本裝置。分享給他人的頁面仍顯示預設範圍。',
+            },
+        ],
+    },
+    {
         date: '2026-12-22',
         lines: [
             {

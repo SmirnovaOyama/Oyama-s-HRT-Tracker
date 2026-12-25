@@ -490,6 +490,8 @@ changed area touches, then the full set before opening a pull request.
   saved chart drawing.
 - `tests/routes.test.ts`, `tests/toolInterface.test.ts`, `tests/f2f.test.ts`,
   `tests/hrtPairing.test.ts`, `tests/hrtServer.test.ts`: API contracts.
+- `tests/targetRange.test.ts`, `tests/railLabels.test.ts`: the target range and
+  its labels on the level scale.
 - `tests/deploymentScripts.test.ts`, `tests/dockerRuntime.test.ts`,
   `tests/runtimeVersions.test.ts`, `tests/rustDependencies.test.ts`: deployment
   and dependency floors.

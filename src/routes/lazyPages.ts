@@ -24,6 +24,7 @@ export const PKParamsPage = lazyWithRetry(() => import('../pages/PKParams'), 'PK
 export const HRTModeSettings = lazyWithRetry(() => import('../pages/HRTModeSettings'), 'HRTModeSettings');
 export const LanguageSettings = lazyWithRetry(() => import('../pages/LanguageSettings'), 'LanguageSettings');
 export const AppearanceSettings = lazyWithRetry(() => import('../pages/AppearanceSettings'), 'AppearanceSettings');
+export const TargetSettings = lazyWithRetry(() => import('../pages/TargetSettings'), 'TargetSettings');
 export const WeightSettings = lazyWithRetry(() => import('../pages/WeightSettings'), 'WeightSettings');
 export const AgeSettings = lazyWithRetry(() => import('../pages/AgeSettings'), 'AgeSettings');
 export const ExportSettings = lazyWithRetry(() => import('../pages/ExportSettings'), 'ExportSettings');
