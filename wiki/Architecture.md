@@ -83,6 +83,13 @@ Tor and slow links; the trade-off is that an unvisited page is unavailable
 offline. `npm run size` enforces the entry (550 KiB gzip) and precache (3 MiB
 raw) budgets.
 
+The generated `sw.js` carries the Workbox runtime inside it
+(`inlineWorkboxRuntime`) and loads one more file, `public/reminders-sw.js`, for
+the reminder notifications. With the runtime in a file of its own, a download
+that failed during an update went unnoticed and left an empty worker installed;
+now such an update is refused and the version in use stays. `npm run size`
+checks this as well.
+
 ## Trust boundaries
 
 | Boundary                     | What crosses it                                        | What the other side learns                      |
@@ -105,7 +112,7 @@ operational consequences.
 - **API:** `src/server/worker.ts` dispatch and `src/server/routes/` route groups: public,
   auth, user, admin, shares, content, sessions, 2FA, passkeys; plus tool, F2F,
   and voting modules.
-- **Storage:** D1 migrations `migrations/0000`–`0020`; R2 avatar/content objects.
+- **Storage:** D1 migrations `migrations/0000`–`0021`; R2 avatar/content objects.
   `src/server/storageBudget.ts` enforces a 9 GiB default ceiling over the
   `storage_usage` counter from migration 0014, tunable with
   `MAX_STORED_CONTENT_BYTES`.

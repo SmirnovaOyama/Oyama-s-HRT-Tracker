@@ -23,6 +23,21 @@ export const JA = {
     'plan.hold_custom_desc': '舌下に保持する分数を入力します',
     'plan.hold_range': '{min}〜{max} 分で入力してください',
     'plan.freq_range_daily': '2〜{max} の整数で入力してください',
+    'reminder.title': '投薬リマインダー',
+    'reminder.desc': '設定した時刻に通知します。プランと記録の変更に合わせて更新されます',
+    'reminder.time': '通知時刻',
+    'reminder.also': 'ほかに {times}',
+    'reminder.note':
+        '通知に薬剤名は表示されませんが、システムがアプリ名を表示する場合があります。サーバーが受け取るのは通知時刻とこのブラウザーのプッシュ通知用アドレスのみで、アカウントや記録は含まれません。60日間アプリを開かないと通知は停止します。次回の投与がそれより先の薬剤については、1回だけ通知します。',
+    'reminder.install':
+        'iPhone または iPad で通知を受け取るには、このアプリをホーム画面に追加し、そこから開いてください',
+    'reminder.blocked':
+        '通知がブロックされています。ブラウザーまたはシステムの設定でこのサイトの通知を許可してください',
+    'reminder.failed': 'リマインダーを有効にできませんでした。もう一度お試しください',
+    'reminder.unsent': '最新の通知時刻はまだサーバーに届いていません。自動的に再試行します',
+    'reminder.push_title': 'リマインダー',
+    'reminder.push_body': 'プランに予定があります',
+    'reminder.push_end': 'プランに予定があります。引き続き通知を受け取るには、アプリを開いてください',
     'plan.calendar_title': 'カレンダーで知らせる',
     'plan.calendar_desc':
         'カレンダーのファイルとして保存すると、カレンダーアプリが通知を行います。データは外部に送信されません',
@@ -126,6 +141,26 @@ export const JA = {
     'updates.title': '更新履歴',
     'settings.pixel_cats': 'ドット絵の猫',
     'settings.pixel_cats_desc': '概要と空のページにドット絵の猫を表示します',
+    'target.title': '目標範囲',
+    'target.show': '目標範囲を表示',
+    'target.show_desc': '概要、概要のグラフ、予測に適用されます',
+    'target.low': '下限',
+    'target.high': '上限',
+    'target.unit': '単位',
+    'target.presets': 'プリセット',
+    'target.preset.default': 'アプリの既定値',
+    'target.preset.au': 'オーストラリアの指針',
+    'target.sources_e2':
+        'オーストラリアの数値の出典：250–600 pmol/L は Medical Journal of Australia の声明（2019年）で、次回投与直前のトラフ値に対する値です。上限 1000 pmol/L は Australian Journal of General Practice（2026年10月）。',
+    'target.sources_t':
+        'オーストラリアの数値の出典：Australian Journal of General Practice（2026年10月）。テストステロンのゲルまたはクリームに対する値です。ウンデカン酸テストステロン注射については、トラフ値 10–15 nmol/L が示されています。',
+    'target.note':
+        'この範囲は目安であり、医学的助言ではありません。指針によって数値は異なり、医師が別の目標を設定する場合もあります。投与から採血までの時間も検査結果に影響します。',
+    'target.error': '下限は上限より小さく、いずれも {range} の範囲で入力してください',
+    'target.off': 'オフ',
+    'status.level.target_in': '設定した目標範囲内',
+    'status.level.target_above': '設定した目標範囲より高い',
+    'status.level.target_below': '設定した目標範囲より低い',
     'settings.prediction': '予測曲線',
     'settings.prediction_desc': '概要のグラフで、現在以降の推定濃度を服薬プランに沿って破線で表示します',
     'nav.home': '概要',

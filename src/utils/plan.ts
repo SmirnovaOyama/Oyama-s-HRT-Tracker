@@ -321,14 +321,15 @@ export function nextDoseDayH(everyDays: number, times: number[]): number {
 /**
  * Today's answer for one item, by calendar day in the device's timezone.
  * There is no clock time and no "overdue": a dose that is late is simply
- * still due.
+ * still due. Where a reminder gives the item a time of day close to midnight,
+ * `turnH` is when its day begins instead, in hours from midnight (dayTurnH).
  */
-export function planStatus(item: PlanItem, events: DoseEvent[], nowH: number): PlanStatus {
+export function planStatus(item: PlanItem, events: DoseEvent[], nowH: number, turnH = 0): PlanStatus {
     const times = events
         .filter(e => matchesItem(item, e) && e.timeH <= nowH)
-        .map(e => e.timeH)
+        .map(e => e.timeH - turnH)
         .sort((a, b) => a - b);
-    const todayH = dayStartH(nowH);
+    const todayH = dayStartH(nowH - turnH);
     if (item.everyDays <= 1) {
         const done = times.filter(t => t >= todayH).length;
         return done >= item.timesPerDay ? { kind: 'taken' } : { kind: 'due', done, total: item.timesPerDay };

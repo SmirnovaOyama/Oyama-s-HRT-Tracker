@@ -26,6 +26,8 @@ import Segmented from './Segmented';
 import { dayOf, monotonePath } from '../utils/chartGeometry';
 import { bandAround, formatBandPct, pctFromLogSd } from '../utils/chartBand';
 import { keepChartPicture } from '../utils/chartPicture';
+import { DEFAULT_TARGET_RANGES, bandOf } from '../utils/targetRange';
+import type { TargetBand } from '../utils/targetRange';
 
 const HOUR = 3600000;
 const DAY = 24 * HOUR;
@@ -243,6 +245,7 @@ const ResultChart = ({
     title,
     timeZone,
     fillShort = false,
+    target,
 }: {
     sim: SimulationResult | null;
     /** Past "now", draw `ahead` dashed. Off, the chart is as it always was: `sim` throughout, solid. */
@@ -277,6 +280,11 @@ const ResultChart = ({
      * the screen's height. Everywhere else the chart is as it always was.
      */
     fillShort?: boolean;
+    /**
+     * The target range in the chart's unit, null to draw none. Left out (a
+     * shared page, which does not know its owner's), it is the default one.
+     */
+    target?: TargetBand;
 }) => {
     const { t, lang } = useTranslation();
     const { isTransmasc: contextIsTransmasc } = useHRTMode();
@@ -352,15 +360,12 @@ const ResultChart = ({
           ? { label: t('label.cpa_chart'), unit: 'ng/mL', decimals: 2 }
           : { label: t('label.e2'), unit: 'pg/mL', decimals: 1 };
 
-    // Typical target band, matching the reference ranges the app uses for its
-    // status labels (see useAppData currentStatus): transmasc total-T sits in
-    // the ~300–1000 ng/dL male range; transfem E2 in the ~100–200 pg/mL band.
-    // Cyproterone has no target range, so it gets none.
-    const primaryTarget = useMemo<{ low: number; high: number } | null>(() => {
-        if (isTransmasc) return { low: 300, high: 1000 };
-        if (primaryIsCPA) return null;
-        return { low: 100, high: 200 };
-    }, [isTransmasc, primaryIsCPA]);
+    // The target band, the same one the status labels are held against (see
+    // useAppData currentStatus). Cyproterone has no target range, so it gets none.
+    const primaryTarget = useMemo<TargetBand>(() => {
+        if (primaryIsCPA && !isTransmasc) return null;
+        return target === undefined ? bandOf(DEFAULT_TARGET_RANGES[isTransmasc ? 'T' : 'E2']) : target;
+    }, [isTransmasc, primaryIsCPA, target]);
 
     // A clock that ticks, not one that is read on every render. `now` anchors the
     // visible window, the "now" marker and the calibration read-off; taking it

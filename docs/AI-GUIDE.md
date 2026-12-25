@@ -119,7 +119,7 @@ Important product constraints:
 
 | Path                                                        | Responsibility                                                                                                        |
 | ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `migrations/`                                               | D1 schema history. `0000`–`0020` exist at this snapshot. Add the next number; never edit a shipped migration.         |
+| `migrations/`                                               | D1 schema history. `0000`–`0021` exist at this snapshot. Add the next number; never edit a shipped migration.         |
 | `wrangler.toml`                                             | Worker entry, assets binding, D1/R2 bindings, rate-limit bindings, and cron trigger.                                  |
 | `src-tauri/`                                                | Tauri 2.x desktop shell (Rust). It wraps the same web build; it is not a second frontend.                             |
 | `hrt-server/`                                               | Optional Node 22 raw TLS adapter for the `hrt/1` protocol. Disabled unless `HRT_RAW_ENABLED=1`.                       |
@@ -171,6 +171,10 @@ Important product constraints:
   `PRECACHE_BUDGET_KIB` can override them for a one-off check.
 - This is a deliberate low-bandwidth/Tor trade-off. Do not "fix" an unvisited
   offline page by precaching every route chunk again.
+- Keep `inlineWorkboxRuntime` on. `sw.js` loads `public/reminders-sw.js`, and
+  with the Workbox runtime in a file of its own a failed download of either file
+  installs an empty worker instead of refusing the update. `npm run size` checks
+  this.
 
 ### Pages
 
@@ -263,6 +267,7 @@ handlers live in `src/server/routes/` and the root server modules listed below.
 | F2F            | `/api/f2f/*`                                                                                               | `src/server/f2f.ts`                 |
 | HRT pairing    | `/api/hrt/*`                                                                                               | `src/server/hrtPairing.ts`          |
 | Scheduled      | `scheduled()` every 6 hours: expired sessions, shares, WebAuthn challenges, F2F sweep                      | `src/server/worker.ts`              |
+| Dose reminders | `/api/reminders` and a 5-minute trigger; payload-free Web Push, no account link                            | `src/server/reminders.ts`           |
 
 ### Shared server helpers
 
@@ -490,9 +495,16 @@ changed area touches, then the full set before opening a pull request.
   saved chart drawing.
 - `tests/routes.test.ts`, `tests/toolInterface.test.ts`, `tests/f2f.test.ts`,
   `tests/hrtPairing.test.ts`, `tests/hrtServer.test.ts`: API contracts.
+- `tests/targetRange.test.ts`, `tests/railLabels.test.ts`: the target range and
+  its labels on the level scale.
+- `tests/reminderTimes.test.ts`, `tests/reminderService.test.ts`,
+  `tests/reminderSync.test.ts`, `tests/reminders.test.ts`,
+  `tests/reminderNotification.test.ts`: dose reminders, from the times and the
+  browser's side (the hook runs with a stand-in document) to the sender and the
+  notification.
 - `tests/deploymentScripts.test.ts`, `tests/dockerRuntime.test.ts`,
-  `tests/runtimeVersions.test.ts`, `tests/rustDependencies.test.ts`: deployment
-  and dependency floors.
+  `tests/dockerEntrypoint.test.ts`, `tests/runtimeVersions.test.ts`,
+  `tests/rustDependencies.test.ts`: deployment and dependency floors.
 - `tests/translations.test.ts`, `tests/developers.test.ts`: UI data and
   translation parity.
 

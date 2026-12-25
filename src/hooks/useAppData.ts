@@ -25,6 +25,7 @@ import {
     AppliedSyncedState,
     DoseTemplate,
     LEGACY_AGE_BETA_KEY,
+    LOCAL_OWNER,
     ModelSettings,
     QuickDose,
     applySyncedStateToStorage,
@@ -50,9 +51,8 @@ import { useAuth } from '../contexts/AuthContext';
 import { RecordKind, SyncState, TombstoneKind, TombstoneMap, Tombstones } from '../utils/syncMerge';
 import { readJSONSafely } from '../utils/storageRecovery';
 import { readMergeAndWriteRecords } from '../utils/recordMerge';
-
-/** Namespace used while signed out. Its keys are the original, un-prefixed ones. */
-const LOCAL_OWNER = 'local';
+import { DEFAULT_TARGET_RANGES, targetStatus } from '../utils/targetRange';
+import type { TargetRanges } from '../utils/targetRange';
 
 export type { DoseTemplate, QuickDose } from '../utils/backupState';
 
@@ -67,8 +67,15 @@ export interface DoseDayGroup {
 
 /**
  * `withPrediction`: run the look-ahead simulation the Overview chart draws past "now". Off by default in Settings.
+ * `targetRanges`: the ranges the current level's status is held against.
  */
-export const useAppData = (showDialog: ShowDialog, { withPrediction = false }: { withPrediction?: boolean } = {}) => {
+export const useAppData = (
+    showDialog: ShowDialog,
+    {
+        withPrediction = false,
+        targetRanges = DEFAULT_TARGET_RANGES,
+    }: { withPrediction?: boolean; targetRanges?: TargetRanges } = {},
+) => {
     const { t, lang } = useTranslation();
     const { mode, isTransmasc } = useHRTMode();
     const { user } = useAuth();
@@ -547,6 +554,23 @@ export const useAppData = (showDialog: ShowDialog, { withPrediction = false }: {
     }, [events, lang]);
 
     const currentStatus = useMemo(() => {
+        const hormone = isTransmasc ? 'T' : 'E2';
+        const level = isTransmasc ? currentT : currentLevel;
+        const held = targetStatus(hormone, level, targetRanges[hormone]);
+        if (held === 'off') return null;
+        if (held !== 'reference') {
+            if (!(level > 0)) return null;
+            return {
+                label: `status.level.target_${held}`,
+                color: {
+                    below: 'text-[var(--status-violet)]',
+                    in: 'text-[var(--status-positive)]',
+                    above: 'text-[var(--warning)]',
+                }[held],
+                bg: 'bg-[var(--surface-muted)]',
+                border: 'border-[var(--border)]',
+            };
+        }
         if (isTransmasc) {
             // Transmasc: total T status bands (ng/dL). Reference: male range 300–1000 ng/dL.
             if (currentT > 0) {
@@ -633,7 +657,7 @@ export const useAppData = (showDialog: ShowDialog, { withPrediction = false }: {
             };
         }
         return null;
-    }, [currentLevel, currentT, isTransmasc]);
+    }, [currentLevel, currentT, isTransmasc, targetRanges]);
 
     // --- Actions ---
     // Every write goes through here, which makes this the one place that has to

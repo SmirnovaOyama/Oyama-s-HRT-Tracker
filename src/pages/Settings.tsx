@@ -12,6 +12,8 @@ import { settingsSection, rowBleed } from '../components/SettingsListItem';
 import PageHeader, { PAGE_COLUMN } from '../components/PageHeader';
 import Tabs, { useSwitchAnimation } from '../components/Tabs';
 import { fill } from '../utils/regimenText';
+import { formatRange } from '../utils/targetRange';
+import type { TargetRanges } from '../utils/targetRange';
 import { voteStatusAt } from '../shared/communityVote';
 import { navDepth, pushNavEntry, readNavEntry, replaceNavEntry, stepBack, TAB_RESELECT } from '../hooks/navHistory';
 
@@ -42,6 +44,8 @@ interface SettingsProps {
     onNavigateToLanguage: () => void;
     onNavigateToAppearance: () => void;
     onNavigateToWeight: () => void;
+    targetRanges: TargetRanges;
+    onNavigateToTarget: () => void;
     onNavigateToAge: () => void;
     onNavigateToExport: () => void;
     onNavigateToImport: () => void;
@@ -182,6 +186,8 @@ const Settings: React.FC<SettingsProps> = ({
     onNavigateToLanguage,
     onNavigateToAppearance,
     onNavigateToWeight,
+    targetRanges,
+    onNavigateToTarget,
     onNavigateToAge,
     onNavigateToExport,
     onNavigateToImport,
@@ -206,6 +212,7 @@ const Settings: React.FC<SettingsProps> = ({
     accountHint,
 }) => {
     const { mode } = useHRTMode();
+    const target = targetRanges[mode === 'transmasc' ? 'T' : 'E2'];
     const { showCats, setShowCats, catStyle, setCatStyle } = usePixelCats();
     const christmas = useChristmas();
     const [cat, setCat] = useState<SettingsCat>(_savedCat);
@@ -377,6 +384,11 @@ const Settings: React.FC<SettingsProps> = ({
                     label={t('settings.theme')}
                     value={t(`theme.${theme}`)}
                     onClick={() => navTo(onNavigateToAppearance, 'general')}
+                />
+                <NavRow
+                    label={t('target.title')}
+                    value={target.on ? formatRange(target) : t('target.off')}
+                    onClick={() => navTo(onNavigateToTarget, 'general')}
                 />
                 <SwitchRow
                     label={t('settings.prediction')}

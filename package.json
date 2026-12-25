@@ -20,6 +20,7 @@
     "wrangler:migrate:local": "wrangler d1 migrations apply hrt-tracker-prod --local",
     "wrangler:migrate:remote": "wrangler d1 migrations apply hrt-tracker-prod --remote",
     "wrangler:migrate:reconcile": "node docker/reconcile.mjs hrt-tracker-prod --remote",
+    "reminders:keys": "node scripts/reminder-keys.mjs",
     "tauri:dev": "tauri dev",
     "tauri:build": "tauri build",
     "tauri": "tauri",

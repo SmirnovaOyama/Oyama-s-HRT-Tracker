@@ -98,6 +98,14 @@ previous-secret fallback.
 | `HRT_F2F_ESCROW`                        | off                     | `1` reserves one escrow key for each new F2F cohort from the operator's pool.                                                                                               |
 | `HRT_ESCROW_KEY`, `HRT_ESCROW_KEY_FILE` | generated               | Base64 of 32 bytes; wraps stored escrow private keys. Back it up. Docker creates `/data/hrt/escrow-key` once if neither is supplied.                                        |
 
+### Optional: dose reminders
+
+| Setting                                 | Default     | Meaning                                                                                                                                                                                                                                                                                                                                  |
+| --------------------------------------- | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `REMINDERS_ENABLED`                     | off         | `1` offers dose reminders on the Plan page and runs the sender every 5 minutes. The container contacts the push service of each browser that switches them on.                                                                                                                                                                           |
+| `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | generated   | The server's Web Push key pair. Docker creates `/data/reminders/vapid-keys` once if neither is supplied. Set both, from the same run of `npm run reminders:keys`, or neither: the container does not start with one alone or with two that are not a pair. A new pair stops every device's reminders until the app is next opened there. |
+| `VAPID_SUBJECT`                         | placeholder | A `mailto:` or `https:` address push services can reach the operator at. Every push carries it; the placeholder names no one.                                                                                                                                                                                                            |
+
 ### Container-only
 
 | Setting            | Default            | Meaning                                                                                                                                                              |
@@ -271,10 +279,15 @@ list.
 ## Known limits
 
 - **Scheduled cleanup does not run in the container.** The entrypoint starts
-  `wrangler dev` without `--test-scheduled`, and nothing calls the scheduled
-  handler. Session and share expiry are also checked when the records are used,
-  so this is a cleanup gap, not an access bypass. Trigger the handler yourself
-  if you need the sweep.
+  `wrangler dev`, which does not fire cron triggers, and nothing calls the
+  housekeeping handler. Session and share expiry are also checked when the
+  records are used, so this is a cleanup gap, not an access bypass. Trigger the
+  handler yourself if you need the sweep.
+- **Reminder rows need the sender to be removed.** The entrypoint runs the
+  reminder sender only while `REMINDERS_ENABLED=1`. After you switch it off
+  again, the rows already in the table `reminder_devices` stay until reminders
+  are switched off in the app on that device, or until you delete the rows
+  yourself.
 - **Rate limiting fail-open.** If a rate-limit binding is missing or throws,
   the Worker logs it and lets the request through. Whether Wrangler's local
   runtime enforces the `[[ratelimits]]` bindings was not verified here.

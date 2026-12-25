@@ -30,6 +30,7 @@ COPY --from=build /app/hrt-server ./hrt-server
 COPY docker/mark-applied-migrations.sql ./docker/mark-applied-migrations.sql
 COPY docker/reconcile.mjs ./docker/reconcile.mjs
 COPY docker/entrypoint.sh ./docker/entrypoint.sh
+COPY scripts/reminder-keys.mjs ./scripts/reminder-keys.mjs
 
 # workerd loads its trust store from the system; the slim base image ships
 # without one, so `wrangler dev` aborts with "No CA certificates were loaded".

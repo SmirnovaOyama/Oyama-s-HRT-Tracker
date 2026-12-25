@@ -23,6 +23,21 @@ export interface UpdateDay {
 
 export const UPDATES: UpdateDay[] = [
     {
+        date: '2026-12-23',
+        lines: [
+            {
+                en: 'The target range can now be set, in Settings, General. Enter a minimum and maximum for estradiol or testosterone in either unit, start from the app default or the Australian guidance, or switch the range off. The Overview, its chart and the forecast all follow it, on this device. A page shared with someone else still shows the default range.',
+                zh: '目标范围现可在设置的常规设置中自行设定。可用任一单位输入雌二醇或睾酮的上下限，也可采用应用默认值或澳大利亚指引作为起点，或关闭目标范围。概览、概览图表与预测均依此显示，该设置仅保存于本设备。分享给他人的页面仍显示默认范围。',
+                'zh-TW': '目標範圍現可在設定的一般設定中自行設定。可用任一單位輸入雌二醇或睪固酮的上下限，也可採用應用程式預設值或澳洲指引作為起點，或關閉目標範圍。總覽、總覽圖表與預測均依此顯示，該設定僅儲存於本裝置。分享給他人的頁面仍顯示預設範圍。',
+            },
+            {
+                en: 'Dose reminders, on the Plan page. Your browser shows a notification at the time you set for each medicine, and the times follow the plan and the log, so a dose logged early is not announced again. The notification names no medicine. The server receives only the times and the browser\u2019s push address, without your account or records. On iPhone and iPad the app has to be on the Home Screen. The calendar file remains available.',
+                zh: '新增用药提醒，位于用药方案页面。浏览器会在您为每种药物设定的时间显示通知，提醒时间随用药方案与记录更新，提前记录的用药不会再次提醒。通知不提及任何药物。服务器仅收到提醒时间与浏览器的推送地址，不含您的账户与记录。在 iPhone 与 iPad 上，需先将应用添加到主屏幕。日历文件仍可使用。',
+                'zh-TW': '新增用藥提醒，位於用藥方案頁面。瀏覽器會在您為每種藥物設定的時間顯示通知，提醒時間隨用藥方案與記錄更新，提前記錄的用藥不會再次提醒。通知不提及任何藥物。伺服器僅收到提醒時間與瀏覽器的推播位址，不含您的帳戶與記錄。在 iPhone 與 iPad 上，需先將應用程式加入主畫面。行事曆檔案仍可使用。',
+            },
+        ],
+    },
+    {
         date: '2026-12-22',
         lines: [
             {

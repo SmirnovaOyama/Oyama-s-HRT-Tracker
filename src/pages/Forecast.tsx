@@ -35,6 +35,7 @@ import {
     adherenceOf,
 } from '../utils/regimen';
 import { regimenLabel, intervalLabel, dueLabel, fill } from '../utils/regimenText';
+import type { TargetBand } from '../utils/targetRange';
 
 const on = 'text-[var(--text)]';
 const muted = 'text-[var(--text-muted)]';
@@ -99,6 +100,8 @@ interface ForecastProps {
     nowH: number;
     isDarkMode: boolean;
     onSaveTemplate: (template: DoseTemplate) => void;
+    /** The target range in the forecast's unit; null when switched off. */
+    target: TargetBand;
 }
 
 const Forecast: React.FC<ForecastProps> = ({
@@ -114,11 +117,11 @@ const Forecast: React.FC<ForecastProps> = ({
     nowH,
     isDarkMode,
     onSaveTemplate,
+    target,
 }) => {
     const { t, lang } = useTranslation();
     const { mode, isTransmasc } = useHRTMode();
     const { showDialog } = useDialog();
-    const target = isTransmasc ? { low: 300, high: 1000 } : { low: 100, high: 200 };
     const unit = isTransmasc ? 'ng/dL' : 'pg/mL';
     const hourNow = Math.floor(nowH);
 
@@ -225,6 +228,7 @@ const Forecast: React.FC<ForecastProps> = ({
             isTransmasc,
             hourNow,
             horizonH,
+            target,
             calibration.fitErrPct,
         ],
     );
@@ -233,7 +237,7 @@ const Forecast: React.FC<ForecastProps> = ({
     // typing, and remember every spec already run so switching plans or
     // horizons back is free.
     const cache = useRef(new Map<string, Scenario | null>());
-    const inputKey = `${events.length}|${weight}|${birthYear}|${labResults.length}|${calibrationMethod}|${calibrationHistoryMode}|${isTransmasc}|${hourNow}|${horizonH}`;
+    const inputKey = `${events.length}|${weight}|${birthYear}|${labResults.length}|${calibrationMethod}|${calibrationHistoryMode}|${isTransmasc}|${hourNow}|${horizonH}|${target ? `${target.low}-${target.high}` : ''}`;
     const [current, setCurrent] = useState<Scenario | null>(null);
     const [results, setResults] = useState<Record<string, Scenario | null>>({});
     const [busy, setBusy] = useState(true);
@@ -579,9 +583,9 @@ const Forecast: React.FC<ForecastProps> = ({
                             statRow(planName(i), steadyText(results[p.id] ?? null), results[p.id] ?? null, true),
                         )}
                     </div>
-                    {plans.some(p => (results[p.id]?.stats.trough ?? Infinity) < target.low) && (
+                    {target && plans.some(p => (results[p.id]?.stats.trough ?? Infinity) < target.low) && (
                         <p className="mt-3 text-sm text-[var(--warning)]">
-                            {fill(t('forecast.below'), { low: `${target.low} ${unit}` })}
+                            {fill(t('forecast.below'), { low: `${Math.round(target.low)} ${unit}` })}
                         </p>
                     )}
                     <p className={`mt-4 text-xs leading-relaxed ${muted}`}>{methodText}</p>

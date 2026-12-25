@@ -1,4 +1,4 @@
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import { join } from 'node:path';
 
@@ -27,10 +27,21 @@ if (gzipKiB > budget) {
     fail(`entry is ${gzipKiB.toFixed(1)} KiB gzip, over the ${budget} KiB budget`);
 }
 
+// The Workbox runtime is part of sw.js (vite.config.ts), so none of its names
+// are left to look for: only the texts and patterns that minifying keeps.
 const sw = readFileSync(join(dist, 'sw.js'), 'utf8');
-const precacheMatch = sw.match(/precacheAndRoute\(\[(.*?)\],\s*\{/s);
+const runtimeFiles = readdirSync(dist).filter(file => /^workbox-.+\.js$/.test(file));
+if (runtimeFiles.length > 0 || sw.includes('define(')) {
+    fail('dist/sw.js loads its runtime from another file; a dropped download would install an empty worker');
+}
+for (const [, file] of sw.matchAll(/importScripts\("([^"]+)"\)/g)) {
+    if (!existsSync(join(dist, file))) fail(`dist/sw.js loads ${file}, which is missing from dist`);
+}
+if (!sw.includes('importScripts("reminders-sw.js")')) fail('dist/sw.js does not load reminders-sw.js');
+
+const precacheMatch = sw.match(/\[(?:\{url:"[^"]+",revision:(?:null|"[^"]*")\},?)+\]/);
 if (!precacheMatch) fail('could not find the precache manifest in dist/sw.js');
-const precacheUrls = [...precacheMatch[1].matchAll(/url:"([^"]+)"/g)].map(match => match[1].replace(/^\/+/, ''));
+const precacheUrls = [...precacheMatch[0].matchAll(/url:"([^"]+)"/g)].map(match => match[1].replace(/^\/+/, ''));
 if (precacheUrls.length === 0) fail('no precache entries found in dist/sw.js');
 const duplicateUrls = [...new Set(precacheUrls.filter((url, index) => precacheUrls.indexOf(url) !== index))];
 if (duplicateUrls.length > 0) {
@@ -83,11 +94,13 @@ if (leaked.length > 0) {
 if (!sw.includes('route-chunks-v1')) fail('route-chunks-v1 runtime cache is missing from dist/sw.js');
 if (!sw.includes('route-styles-v1')) fail('route-styles-v1 runtime cache is missing from dist/sw.js');
 if (!sw.includes('static-assets-v1')) fail('static-assets-v1 runtime cache is missing from dist/sw.js');
-if (!sw.includes('NetworkOnly')) fail('API NetworkOnly route is missing from dist/sw.js');
 
-const apiRoute = sw.indexOf('NetworkOnly');
-const chunkRoute = sw.indexOf('route-chunks-v1');
-if (apiRoute < 0 || chunkRoute < 0 || apiRoute > chunkRoute) {
+// The API route by its pattern, and its handler by the one message that only
+// NetworkOnly has. The handler is written out where the route is registered.
+const apiRoute = sw.indexOf('/^\\/api(?:\\/|$)/.test(');
+const networkOnly = sw.indexOf('Timed out the network response after');
+if (apiRoute < 0 || networkOnly < 0) fail('API NetworkOnly route is missing from dist/sw.js');
+if (!(apiRoute < networkOnly && networkOnly < sw.indexOf('route-chunks-v1'))) {
     fail('API NetworkOnly route must be registered before the asset runtime caches');
 }
 

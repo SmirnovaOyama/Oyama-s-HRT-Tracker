@@ -31,6 +31,11 @@ TRUSTED_IP_SOURCE = "cf"
 #   JWT_SECRET      — random string ≥ 32 chars, used to sign auth tokens
 #   ADMIN_USERNAME  — (optional) username for the built-in admin account
 #   ADMIN_PASSWORD  — (optional) password for the built-in admin account
+#   VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY — (optional) switch dose reminders on;
+#                     both from the same run of `npm run reminders:keys`
+#   VAPID_SUBJECT   — (optional) mailto: or https: address push services can
+#                     reach the operator at; every push carries it, or a
+#                     placeholder when it is not set
 
 [[d1_databases]]
 binding = "DB"
@@ -41,9 +46,11 @@ database_id = "916011c6-3b95-4116-a10e-76af94496170"
 binding = "AVATAR_BUCKET"
 bucket_name = "mahiro-contents"
 
-# Housekeeping (dead sessions, expired share payloads) — see `scheduled()` in src/server/worker.ts.
+# Housekeeping (dead sessions, expired share payloads), and every 5 minutes the
+# dose reminders that are due — see `scheduled()` in src/server/worker.ts. The
+# second must read as REMINDER_CRON does in src/server/reminders.ts.
 [triggers]
-crons = ["17 */6 * * *"]
+crons = ["17 */6 * * *", "*/5 * * * *"]
 
 # Rate limiting, one binding per requests-per-minute class. Keys are prefixed
 # per endpoint inside the worker, so two endpoints on the same class never

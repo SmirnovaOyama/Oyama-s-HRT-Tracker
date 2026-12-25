@@ -491,6 +491,16 @@ describe('complete backup bundle data layer', () => {
         );
         expect(sanitized.invalid).toEqual([]);
         expect(sanitizePortablePreferences({ 'hrt-supply-lead-days': 0 }).invalid).toEqual(['hrt-supply-lead-days']);
+        const targets = {
+            E2: { on: true, low: 68, high: 163, unit: 'pmol/l' },
+            T: { on: false, low: 300, high: 1000, unit: 'ng/dl' },
+        };
+        expect(sanitizePortablePreferences({ 'hrt-target-ranges': targets }).values).toEqual({
+            'hrt-target-ranges': targets,
+        });
+        expect(sanitizePortablePreferences({ 'hrt-target-ranges': { E2: targets.E2 } }).invalid).toEqual([
+            'hrt-target-ranges',
+        ]);
 
         const storage = new MemoryStorage();
         storage.setItem('app-theme', 'mono');

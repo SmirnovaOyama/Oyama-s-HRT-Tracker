@@ -45,6 +45,7 @@ import type { Lang } from '../i18n/translations';
 import { legacyCpaItem, normalizePlanItem, type PlanItem } from './plan';
 import { normalizeSupply, type Pack, type Supply } from './regimen';
 import { cleanDoseMG } from './cleanDose';
+import { parseTargetRanges, readTargetRanges, type TargetRanges } from './targetRange';
 import {
     MAX_IMPORT_ENTRIES,
     loadJSONFromStorage,
@@ -99,6 +100,7 @@ export interface PortablePreferences {
     'app-show-prediction'?: boolean;
     'app-hide-site-label'?: boolean;
     'hrt-supply-lead-days'?: number;
+    'hrt-target-ranges'?: TargetRanges;
 }
 
 export interface CompleteBackupMode {
@@ -815,6 +817,12 @@ export function sanitizePortablePreferences(raw: unknown): {
                 if (isFiniteNumber(value) && value > 0 && value <= 3650) values['hrt-supply-lead-days'] = value;
                 else invalid.push(key);
                 break;
+            case 'hrt-target-ranges': {
+                const ranges = parseTargetRanges(value);
+                if (ranges) values['hrt-target-ranges'] = ranges;
+                else invalid.push(key);
+                break;
+            }
             default:
                 // Unconfirmed, device-local, behavioural, and credential keys are
                 // reported but never applied.
@@ -840,6 +848,8 @@ export function readPortablePreferences(storage: StorageLike): PortablePreferenc
         const n = Number(leadDays);
         if (isFiniteNumber(n) && n > 0 && n <= 3650) values['hrt-supply-lead-days'] = n;
     }
+    const targets = readTargetRanges(storage);
+    if (targets) values['hrt-target-ranges'] = targets;
     return values;
 }
 

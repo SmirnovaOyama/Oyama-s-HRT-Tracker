@@ -132,6 +132,34 @@ if [ "${HRT_F2F_ESCROW:-0}" = "1" ]; then
     fi
 fi
 
+# Optional dose reminders by Web Push. Browsers are subscribed to the public
+# key, so unless the operator supplies a pair, one is made once and kept on the
+# volume. The worker leaves reminders out of the app when the two do not work
+# together, so that is found out here, where the operator is looking.
+vapid_public_key=""
+vapid_private_key=""
+if [ "${REMINDERS_ENABLED:-0}" = "1" ]; then
+    vapid_public_key=$(printf '%s' "${VAPID_PUBLIC_KEY:-}" | tr -d '\n\r')
+    vapid_private_key=$(printf '%s' "${VAPID_PRIVATE_KEY:-}" | tr -d '\n\r')
+    vapid_problem="VAPID_PUBLIC_KEY and VAPID_PRIVATE_KEY are not a pair. Set both from the same run of 'npm run reminders:keys', without quotation marks, or neither."
+    if [ -z "$vapid_public_key$vapid_private_key" ]; then
+        vapid_key_file="$persist_dir/reminders/vapid-keys"
+        vapid_problem="The push keys in $vapid_key_file are damaged. Restore the file, or delete it to have a new pair made."
+        # An empty file is what a full disk leaves behind.
+        if [ ! -s "$vapid_key_file" ]; then
+            mkdir -p "$(dirname "$vapid_key_file")"
+            node ./scripts/reminder-keys.mjs "$vapid_key_file"
+        fi
+        vapid_public_key=$(sed -n 's/^VAPID_PUBLIC_KEY=//p' "$vapid_key_file")
+        vapid_private_key=$(sed -n 's/^VAPID_PRIVATE_KEY=//p' "$vapid_key_file")
+    fi
+    if ! VAPID_PUBLIC_KEY="$vapid_public_key" VAPID_PRIVATE_KEY="$vapid_private_key" \
+        node ./scripts/reminder-keys.mjs --check; then
+        echo "$vapid_problem" >&2
+        exit 1
+    fi
+fi
+
 vars_file="./.dev.vars"
 umask 077
 {
@@ -162,6 +190,13 @@ umask 077
         dotenv_line HRT_F2F_ESCROW "1"
         dotenv_line HRT_ESCROW_KEY "$hrt_escrow_key"
     fi
+    if [ "${REMINDERS_ENABLED:-0}" = "1" ]; then
+        dotenv_line VAPID_PUBLIC_KEY "$vapid_public_key"
+        dotenv_line VAPID_PRIVATE_KEY "$vapid_private_key"
+        if [ -n "${VAPID_SUBJECT:-}" ]; then
+            dotenv_line VAPID_SUBJECT "$VAPID_SUBJECT"
+        fi
+    fi
     if [ -n "$hrt_service_token" ]; then
         dotenv_line HRT_SERVICE_TOKEN "$hrt_service_token"
     fi
@@ -189,6 +224,21 @@ set -- ./node_modules/.bin/wrangler dev \
     --ip "$bind_host" \
     --port "$port" \
     --persist-to "$persist_dir"
+
+# `wrangler dev` does not run the cron triggers in wrangler.toml by itself, so
+# the one that sends reminders is fired from here, every 5 minutes on the clock.
+# A run may take 4 minutes (RUN_MS in src/server/reminders.ts). One that is
+# killed or cannot start must not be the last, as it would be under `set -e`.
+if [ "${REMINDERS_ENABLED:-0}" = "1" ]; then
+    (
+        set +e
+        while :; do
+            sleep $((300 - $(date +%s) % 300))
+            node -e 'fetch(`http://127.0.0.1:${process.argv[1]}/cdn-cgi/local/scheduled?cron=${encodeURIComponent("*/5 * * * *")}`, { signal: AbortSignal.timeout(290000) }).then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); }).catch(e => { console.error("Reminder run failed:", e.message); })' "$port" ||
+                echo "Reminder run failed: node was stopped" >&2
+        done
+    ) &
+fi
 
 # Optional hrt/1 raw transport. It is a separate process and is off by
 # default; the web app keeps owning accounts, pairing data, and holds.

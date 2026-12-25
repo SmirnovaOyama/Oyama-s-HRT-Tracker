@@ -66,6 +66,14 @@ export default defineConfig(() => {
                     ],
                 },
                 workbox: {
+                    // Push and notification taps for dose reminders (public/).
+                    importScripts: ['reminders-sw.js'],
+                    // One plain script. With the runtime in a file of its own,
+                    // everything is loaded inside a promise, where a download
+                    // that fails goes unnoticed and a worker that does nothing
+                    // is installed. This way the browser drops the update and
+                    // keeps the worker it has.
+                    inlineWorkboxRuntime: true,
                     // Tor and other low-bandwidth clients should not download
                     // every route chunk during installation. Precache only the
                     // shell; lazy chunks and their CSS are cached after the

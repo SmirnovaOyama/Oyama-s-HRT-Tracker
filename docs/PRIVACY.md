@@ -21,17 +21,20 @@ image yourself, that operator is the one holding the data described below.
 | Share links                                                               | D1 `dosage_shares` table               | No. Encrypted on your device; the key is only in the link                                            |
 | Account (username, password hash, 2FA)                                    | D1 `users`, `passkeys`, `backup_codes` | Username yes; password no (bcrypt hash only)                                                         |
 | Signed-in devices                                                         | D1 `sessions`                          | Yes: IP address and browser user agent                                                               |
+| Dose reminders (only if switched on)                                      | D1 `reminder_devices` table            | The reminder times and your browser's push address, with no account or record attached               |
 | Avatar                                                                    | R2 bucket                              | Yes, and public to anyone who knows your username, until you delete it                               |
 
 ## Without an account
 
 All records stay in your browser's `localStorage`. Nothing about your doses is
-sent anywhere.
+sent anywhere, unless you switch on [dose reminders](#dose-reminders): they send
+the server the times to remind you at.
 
-The app still contacts the server for one public, anonymous endpoint:
-`/api/notice` (the site announcement banner, fetched when the app loads). This
-request carries no personal data, but like any web request it reveals your IP address to
-Cloudflare and the server.
+The app still contacts the server for two public, anonymous endpoints:
+`/api/notice` (the site announcement banner, fetched when the app loads) and
+`/api/reminders` (whether this server offers reminders, fetched when you open
+the Plan page). These requests carry no personal data, but like any web request
+they reveal your IP address to Cloudflare and the server.
 
 The page loads no third-party scripts, fonts, analytics or trackers. The
 Content Security Policy set in `src/server/worker.ts` only allows scripts from the app's
@@ -180,6 +183,56 @@ cloud sync with your password first. Changing your password from the app
 re-encrypts these keys with the new password's key. After an administrator
 resets your password, live links stop updating; they still open with what they
 last showed.
+
+## Dose reminders
+
+Reminders are off until you switch them on on the Plan page, and work without
+an account. Switched on while signed out, they follow the plan of the account
+you sign in to afterwards. Switching them on stores one row in D1
+`reminder_devices`:
+
+- the push address your browser made for this site;
+- the times to remind you at, rounded to 5 minutes: those of the next 60 days,
+  and the next one of each medicine even when it is later than that;
+- the SHA-256 hash of a random key that stays in your browser and is needed to
+  change or remove the row.
+
+The row holds no user id, username, IP address, drug, dose or route. The times
+are worked out on your device from your plan and log, and a new list replaces
+the old one when either changes. They still say something: whoever reads the
+database sees at what times some browser is to be reminded.
+
+The operator could try to link a row to an account by comparing request logs,
+because your device sends both from the same IP address. The design keeps the
+link out of the database; it does not make it impossible to infer.
+
+**The push service.** Notifications are delivered by your browser's maker:
+Google, Apple, Mozilla or Microsoft. It learns when this server sends your
+browser something, and it can tell which site that server belongs to:
+
+- On Cloudflare, every push carries the site's domain in a header (`CF-Worker`)
+  that Cloudflare adds and the app cannot remove.
+- Chrome gives Google the site's address when you switch reminders on, according
+  to its published source code. **Unverified** for other browsers.
+- Every push names a contact for the sender. It is a placeholder that says
+  nothing about this app or the site, unless the operator has set an address of
+  their own.
+
+The message itself is empty. The words shown come from text saved in your
+browser and name no medicine. Your system may show the name of the app next to
+them.
+
+**When it is deleted.** When you switch reminders off, sign out or delete your
+account in that browser, or when another account signs in there. If the browser
+is offline at that moment, it cancels its push address at once and the row is
+removed the next time the app is open and online. A sign-in that merely expires
+does not end reminders.
+
+The server also deletes the row when the last time on the list has passed, and
+when the push service reports that the subscription no longer exists. After
+clearing the site's data the app can no longer ask for removal, and the row goes
+in one of these two ways. The first still works when the operator has withdrawn
+the push keys, but not when the server's scheduled job no longer runs.
 
 ## Avatar
 

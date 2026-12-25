@@ -39,6 +39,7 @@ import { handleUserProfileRoute } from './routes/userProfile';
 import { handleContentRoute } from './routes/content';
 import { handleSharesRoute } from './routes/shares';
 import { handleAuthRoute } from './routes/auth';
+import { REMINDER_CRON, sendDueReminders } from './reminders';
 import { handleSharesAccessRoute } from './routes/sharesAccess';
 
 import type { Env } from './env';
@@ -952,7 +953,12 @@ export default {
      * — which meant it ran only when traffic happened to land on that handler,
      * and did a write on somebody's read.
      */
-    async scheduled(_controller: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
+    async scheduled(controller: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
+        // Dose reminders have a trigger of their own, far more often than this.
+        if (controller.cron === REMINDER_CRON) {
+            ctx.waitUntil(sendDueReminders(env).catch(e => console.error('Failed to send reminders:', e)));
+            return;
+        }
         ctx.waitUntil(
             (async () => {
                 const now = Math.floor(Date.now() / 1000);
