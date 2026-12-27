@@ -37,7 +37,7 @@ library that can decrypt a backup.
 | Package                                                                             | Version                                                | Used for                                |
 | ----------------------------------------------------------------------------------- | ------------------------------------------------------ | --------------------------------------- |
 | `typescript`                                                                        | `~5.8.2`                                               | Type checking                           |
-| `vite`                                                                              | `^6.4.5`                                               | Development server and production build |
+| `vite`                                                                              | `^6.4.6`                                               | Development server and production build |
 | `@vitejs/plugin-react`                                                              | `^5.2.0`                                               | React support in Vite                   |
 | `vite-plugin-pwa`                                                                   | `^1.3.0`                                               | Manifest and service worker             |
 | `tailwindcss`, `@tailwindcss/postcss`, `postcss`                                    | `^4.3.3`, `^4.3.3`, `^8.5.32`                          | Styling                                 |
@@ -60,10 +60,11 @@ reviewed dependency changes, not automatic major bumps.
 
 ## Security baseline
 
-- **Node.js 22.23.4+.** The Dockerfile and every GitHub Actions setup-node step
-  pin this release, the 2026-10-21 security update for CVE-2026-111497 (Brotli
-  decoder RCE), CVE-2026-105482 (`dns.resolve` NUL truncation) and
-  CVE-2026-106069 (TLS hostname bypass). Do not float on the `22` tag.
+- **Node.js 22.23.4+.** The Dockerfile pins 22.23.4, the 2026-10-21 security
+  update for CVE-2026-111497 (Brotli decoder RCE), CVE-2026-105482
+  (`dns.resolve` NUL truncation) and CVE-2026-106069 (TLS hostname bypass).
+  GitHub Actions uses `node-version: 22`, which resolves to the latest 22.x
+  release. Do not use an older Node 22 patch locally or in deployment.
 - **nginx is not bundled.** If an operator puts nginx in front, use 1.30.6+ or
   1.31.7+ for the October 2026 advisories; see
   [Deployment-VPS](Deployment-VPS#tls-reverse-proxy).
@@ -101,6 +102,9 @@ estimates run in the browser.
 - The Worker, the desktop app, and the Docker image share the version in
   `package.json` / `src-tauri/Cargo.toml`; `scripts/set_version.py` keeps them
   in step.
+- PK validation helpers live in `scripts/`: `npm run validate:pk`,
+  `npm run stress:pk`, and `npm run crossval:pk`. Web Push keys for dose
+  reminders are generated once with `npm run reminders:keys`.
 
 ## Attribution and licence
 

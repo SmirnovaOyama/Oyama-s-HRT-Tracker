@@ -116,19 +116,19 @@ session metadata, so protect the database and the host.
 
 ## Common pitfalls
 
-| Pitfall                                  | What to do                                                                                                                                              |
-| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Building from `main`                     | Check out the release tag (`v1.6.0`); never deploy an untagged commit                                                                                   |
-| Copying the maintainer's `wrangler.toml` | Replace the D1 `database_id` and the R2 `bucket_name` with your own; delete the `[[previews.*]]` blocks                                                 |
-| Missing migrations                       | The container applies them on start; Cloudflare uses `npm run wrangler:migrate:remote`; VPS-native uses the local migration command with `--persist-to` |
-| Exposing `8787`                          | Keep `HRT_BIND_HOST=127.0.0.1`; terminate TLS in a proxy. `--mode lan` is trusted-network only                                                          |
-| Port already in use                      | Use `--port 18787` (or set `HRT_PORT`); the container still listens on 8787 internally                                                                  |
-| Wrong client IP                          | Set `TRUSTED_IP_SOURCE` and make the proxy overwrite the header                                                                                         |
-| Data owned by root                       | `mkdir -p data && sudo chown 1000:1000 data`; `scripts/docker-install.sh` also tries a targeted fix; the container runs as uid 1000                     |
-| Expecting cron in Docker                 | The six-hour cleanup runs on Cloudflare; Docker and VPS-native do not run it                                                                            |
-| Expecting `hrt://` on Cloudflare         | Not possible; use the HTTPS API or a Docker/VPS deployment                                                                                              |
-| Changing `JWT_SECRET`                    | Every existing session is signed out; plan the rotation                                                                                                 |
-| Backing up only the database             | Back up the whole data directory, or D1 + R2, with the service stopped                                                                                  |
+| Pitfall                                  | What to do                                                                                                                                                                                                |
+| ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Building from `main`                     | Check out the release tag (`v1.6.0`); never deploy an untagged commit                                                                                                                                     |
+| Copying the maintainer's `wrangler.toml` | Replace the D1 `database_id` and the R2 `bucket_name` with your own; delete the `[[previews.*]]` blocks                                                                                                   |
+| Missing migrations                       | The container applies them on start; Cloudflare uses `npm run wrangler:migrate:remote`; VPS-native uses the local migration command with `--persist-to`                                                   |
+| Exposing `8787`                          | Keep `HRT_BIND_HOST=127.0.0.1`; terminate TLS in a proxy. `--mode lan` is trusted-network only                                                                                                            |
+| Port already in use                      | Use `--port 18787` (or set `HRT_PORT`); the container still listens on 8787 internally                                                                                                                    |
+| Wrong client IP                          | Set `TRUSTED_IP_SOURCE` and make the proxy overwrite the header                                                                                                                                           |
+| Data owned by root                       | `mkdir -p data && sudo chown 1000:1000 data`; `scripts/docker-install.sh` also tries a targeted fix; the container runs as uid 1000                                                                       |
+| Expecting cron in Docker                 | The six-hour cleanup runs on Cloudflare; Docker and VPS-native do not run it. Docker runs the 5-minute reminder sender only with `REMINDERS_ENABLED=1`; VPS-native needs its own timer (see VPS pitfalls) |
+| Expecting `hrt://` on Cloudflare         | Not possible; use the HTTPS API or a Docker/VPS deployment                                                                                                                                                |
+| Changing `JWT_SECRET`                    | Every existing session is signed out; plan the rotation                                                                                                                                                   |
+| Backing up only the database             | Back up the whole data directory, or D1 + R2, with the service stopped                                                                                                                                    |
 
 ## Hardening checklist
 

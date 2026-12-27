@@ -12,10 +12,10 @@ is equally important.
 > lists the 40 newest merged pull requests. See pull request #359,
 > `docs/CHANGELOG.md`, and `docs/AI-GUIDE.md` for scope.
 
-- **Snapshot:** 2026-12-15
-- **Window:** 2026-11-18 to 2026-12-14 (UTC)
-- **Pull requests:** #324 to #376, 40 merged
-- **Source:** GitHub pull request list, `state=merged`, sorted by merge time
+- **Snapshot:** 2026-12-27
+- **Window:** 2026-12-03 to 2026-12-25 (UTC)
+- **Pull requests:** #351 to #404, 40 merged
+- **Source:** GitHub pull request list, merged pull requests, sorted by merge time
 - **Excluded:** pull requests closed without merging, drafts, and direct commits
   that never had a pull request
 
@@ -24,19 +24,18 @@ evidence of a change to the app, so it is out of scope for this report.
 
 ## At a glance
 
-| Measure         | Value                                             |
-| --------------- | ------------------------------------------------- |
-| Merged PRs      | 40                                                |
-| Authors         | @SmirnovaOyama 21, @fantuanmtf 16, @SweetSophia 3 |
-| Feature work    | 10                                                |
-| Fixes           | 14                                                |
-| Documentation   | 3                                                 |
-| Security-tagged | 2                                                 |
-| Release         | 3                                                 |
-| Chores          | 3                                                 |
-| Refactors       | 3                                                 |
-| Performance     | 2                                                 |
-| Date range      | 2026-11-18 to 2026-12-14                          |
+| Measure         | Value                                            |
+| --------------- | ------------------------------------------------ |
+| Merged PRs      | 40                                               |
+| Authors         | @SmirnovaOyama 26, @fantuanmtf 9, @SweetSophia 5 |
+| Feature work    | 11                                               |
+| Fixes           | 16                                               |
+| Documentation   | 3                                                |
+| Security-tagged | 4                                                |
+| Refactors       | 2                                                |
+| Chores          | 3                                                |
+| Release         | 1                                                |
+| Date range      | 2026-12-03 to 2026-12-25                         |
 
 The type column is a light classification from the pull request title and scope.
 It is not a review verdict. A fix can be security-relevant without carrying a
@@ -46,44 +45,57 @@ It is not a review verdict. A fix can be security-relevant without carrying a
 
 The following merged changes are worth reading together with
 [Security-Researchers](Security-Researchers). The list is based on titles and
-touched areas, not on a fresh audit.
+touched areas, not on a fresh audit. Items after the `v1.6.0` tag are
+unreleased on `main` as of the snapshot.
 
-- **Post-quantum transition and Tor/I2P compatibility (#357):** adds versioned
-  encryption envelope v2 for cloud backups and export files, optional hybrid
-  ML-DSA-65 authentication on top of the existing P-256 `hrt/1` device identity
-  (with no silent downgrade and migration `0020_hrt_device_pq.sql`), and
-  compatibility fallbacks for browsers without `CompressionStream` or
-  `DecompressionStream`. It also fixes the scope-handshake race when switching
-  accounts. Health payloads remain AES-256-GCM; the change does not replace
-  AES/PBKDF2, passkeys, OpenPGP, or the TLS PKI, and Tor/I2P transport is not
-  post-quantum.
-- **Dependency advisories and desktop stack (#340, #341):** #340 overrides
-  `minimatch` to close GHSA-g3hv-75wg-m249. #341 upgrades the Tauri desktop
-  stack to 2.x and removes `rand`; the `glib` advisory is only partially
-  addressed, so do not treat that dependency line as fully fixed by this PR.
-- **Import and account data safety (#342, #353):** #353 keeps replacement
-  imports from wiping the active HRT mode. #342 makes sign-out ask whether to
-  keep the account's local records on the device or remove them after showing
-  the record count and backup state.
-- **Offline and bundle surface (#325, #332, #334):** #332 limits the install
-  precache to the app shell and keeps `/api` out of Cache Storage; #334 keeps a
-  lazy `index` chunk from being mistaken for the entry; #325 splits page bundles
-  by route so unvisited pages are not fetched at startup.
-- **Type safety and model/backup fixes (#324, #355, #363, #371, #373):** #324
-  enables TypeScript strict mode across the app and Worker. #355 fixes
-  bicalutamide dose and What-if bugs and adds plan hold time, half-day rhythms,
-  and a forecast toggle. #363 applies fitted estradiol clearance to Overview
-  forecasts; #373 preserves newer calibration settings and their original
-  modification time when merging complete backups; #371 preserves a custom
-  sublingual absorption fraction when editing a plan.
-- **In-app HRT guide (#344, #345, #346):** adds the in-app HRT guide (English,
-  Russian, and Simplified Chinese, with the medical disclaimer and cited
-  sources) and merges the missing safety sections.
+- **Remaining security review gaps (#361, unreleased):** closes remaining
+  security review gaps identified after the 1.6 work.
+- **Dependency patches (#377, unreleased):** patches vulnerable npm and Rust
+  lockfile packages.
+- **Passkey confirmation for security changes (#396, unreleased):** lets a
+  passkey confirm password changes, adding or removing a passkey, new backup
+  codes, enabling an authenticator, account deletion, and approving a new
+  device. Backup codes remain available on the same screens.
+- **Passkey flow hardening (#402, unreleased):** hardens passkey flows and
+  refreshes vulnerable development dependencies.
+- **Dose reminders (#403, unreleased):** adds anonymous reminder subscriptions
+  in `reminder_devices` (push endpoint, key hash, and times; no account link or
+  health data) and payload-free Web Push notifications. See
+  [Security](Security) and [PRIVACY.md](../docs/PRIVACY.md#dose-reminders).
+- **Backup, sync, and simulation safety (#379, #385, #378, #393, #404):**
+  preserves plan timestamps when a merge adds no plan items, requires a fresh
+  preview before merging changed backup results, keeps newer records past sync
+  tombstones and prunes expired ones, stops `runSimulation` options set to
+  `false` or `null` from switching a model on, and fixes two dosing-route bugs
+  while merging duplicated curve readers.
 
 ## Merged pull requests
 
 | Date (UTC) | Pull request                                                           | Author         | Type     | Change                                                                                             |
 | ---------- | ---------------------------------------------------------------------- | -------------- | -------- | -------------------------------------------------------------------------------------------------- |
+| 2026-12-25 | [#404](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/pull/404) | @SmirnovaOyama | fix      | Fix two dosing-route bugs and merge the duplicated curve readers                                   |
+| 2026-12-25 | [#403](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/pull/403) | @SmirnovaOyama | feat     | Add dose reminders and a custom target range                                                       |
+| 2026-12-22 | [#402](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/pull/402) | @fantuanmtf    | security | Harden passkey flows and refresh vulnerable dev dependencies                                       |
+| 2026-12-22 | [#401](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/pull/401) | @SmirnovaOyama | feat     | Add a year in review                                                                               |
+| 2026-12-21 | [#399](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/pull/399) | @SmirnovaOyama | feat     | Show how far the level curve typically sits from your labs                                         |
+| 2026-12-20 | [#398](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/pull/398) | @SmirnovaOyama | feat     | feat(export): set the PDF report in the app's design                                               |
+| 2026-12-20 | [#397](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/pull/397) | @SmirnovaOyama | chore    | Use a formal register in every language                                                            |
+| 2026-12-20 | [#396](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/pull/396) | @SmirnovaOyama | security | Let a passkey confirm password changes and other security changes                                  |
+| 2026-12-20 | [#395](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/pull/395) | @SmirnovaOyama | fix      | Stop the double slide after an edge swipe back on iPhone                                           |
+| 2026-12-19 | [#394](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/pull/394) | @SmirnovaOyama | feat     | Add a note about Douyin to the Save as image page                                                  |
+| 2026-12-17 | [#393](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/pull/393) | @SmirnovaOyama | fix      | fix(domain): runSimulation options set to false or null no longer switch a model on                |
+| 2026-12-17 | [#388](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/pull/388) | @SmirnovaOyama | refactor | refactor: shorten the repository root further                                                      |
+| 2026-12-16 | [#390](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/pull/390) | @SmirnovaOyama | docs     | docs: no AI co-author or "Generated with" lines in commits and PRs                                 |
+| 2026-12-16 | [#387](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/pull/387) | @SmirnovaOyama | refactor | refactor: tidy the repository root                                                                 |
+| 2026-12-16 | [#382](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/pull/382) | @fantuanmtf    | docs     | docs: refresh wiki and guides for v1.6.0                                                           |
+| 2026-12-16 | [#361](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/pull/361) | @fantuanmtf    | security | Close remaining security review gaps                                                               |
+| 2026-12-16 | [#378](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/pull/378) | @fantuanmtf    | fix      | fix(sync): keep newer records past tombstones and prune expired ones                               |
+| 2026-12-16 | [#385](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/pull/385) | @SweetSophia   | fix      | 修复完整备份合并时可能跳过校准确认的问题                                                           |
+| 2026-12-16 | [#381](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/pull/381) | @SweetSophia   | fix      | 修复前向校准在化验生效时的概览预测起点                                                             |
+| 2026-12-16 | [#377](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/pull/377) | @fantuanmtf    | security | fix(deps): patch vulnerable npm and Rust lockfile packages                                         |
+| 2026-12-16 | [#379](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/pull/379) | @fantuanmtf    | fix      | fix(backup): keep plan timestamp when merge adds no plan items                                     |
+| 2026-12-15 | [#386](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/pull/386) | @fantuanmtf    | feat     | feat(pk): add deterministic 200k-run stress suite and accuracy plots                               |
+| 2026-12-15 | [#384](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/pull/384) | @fantuanmtf    | feat     | feat(pk): add PubMed literature validation baseline                                                |
 | 2026-12-14 | [#376](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/pull/376) | @SmirnovaOyama | fix      | Draw the Overview snowwoman a size smaller                                                         |
 | 2026-12-14 | [#375](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/pull/375) | @SmirnovaOyama | feat     | Compact the Overview's estimate label and add a pixel snowwoman                                    |
 | 2026-12-14 | [#368](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/pull/368) | @SmirnovaOyama | fix      | Stop pages bouncing past their edges on phones                                                     |
@@ -97,33 +109,10 @@ touched areas, not on a fresh audit.
 | 2026-12-12 | [#365](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/pull/365) | @SmirnovaOyama | fix      | Keep the Christmas lights still when the page changes                                              |
 | 2026-12-07 | [#360](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/pull/360) | @SmirnovaOyama | chore    | Tidy up after 1.6.0: Traditional Chinese, wording, update log                                      |
 | 2026-12-07 | [#359](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/pull/359) | @fantuanmtf    | release  | release: 1.6.0 — final release                                                                     |
-| 2026-12-06 | [#357](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/pull/357) | @fantuanmtf    | security | feat(security): rc9 post-quantum migration and Tor/I2P compatibility                               |
 | 2026-12-06 | [#356](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/pull/356) | @SmirnovaOyama | fix      | Move the Forecast chip under the chart so the title shows in full                                  |
 | 2026-12-06 | [#355](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/pull/355) | @SmirnovaOyama | fix      | Fix bicalutamide dose and What-if bugs, add plan hold time, half-day rhythms and a forecast toggle |
 | 2026-12-04 | [#354](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/pull/354) | @SmirnovaOyama | feat     | Draw the saved Overview picture for a still image                                                  |
-| 2026-12-03 | [#353](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/pull/353) | @fantuanmtf    | fix      | fix(import): prevent replacement imports from wiping the active mode                               |
-| 2026-12-03 | [#352](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/pull/352) | @fantuanmtf    | release  | Release 1.6 RC8.5: rc checkpoint                                                                   |
-| 2026-12-03 | [#350](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/pull/350) | @fantuanmtf    | release  | Release 1.6 RC8: donation card redesign + HRT guide sync                                           |
 | 2026-12-03 | [#351](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/pull/351) | @SmirnovaOyama | feat     | Keep UI text from being selected, like a native app                                                |
-| 2026-12-03 | [#349](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/pull/349) | @SmirnovaOyama | feat     | Add an update log under Settings, About                                                            |
-| 2026-12-03 | [#348](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/pull/348) | @SmirnovaOyama | feat     | Christmas: pixel cats wear Santa hats, with pixel lights and a little snow in each title bar       |
-| 2026-12-02 | [#346](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/pull/346) | @SmirnovaOyama | feat     | feat(guide): add the in-app HRT guide                                                              |
-| 2026-12-02 | [#345](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/pull/345) | @fantuanmtf    | docs     | content: merge missing HRT safety sections                                                         |
-| 2026-12-02 | [#344](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/pull/344) | @SmirnovaOyama | feat     | feat(guide): add an in-app HRT guide (1.6.0-rc.6)                                                  |
-| 2026-12-02 | [#343](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/pull/343) | @SmirnovaOyama | feat     | feat: operate HRT Tracker as Oyama Journal is operated                                             |
-| 2026-12-01 | [#342](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/pull/342) | @SmirnovaOyama | fix      | fix(ux): one-tap list picker, a sign-out that asks first, no warning sign                          |
-| 2026-11-30 | [#341](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/pull/341) | @fantuanmtf    | fix      | fix(deps): upgrade Tauri desktop stack to 2.x (rand removed, glib partial)                         |
-| 2026-11-30 | [#340](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/pull/340) | @fantuanmtf    | security | fix(deps): override minimatch to close GHSA-g3hv-75wg-m249                                         |
-| 2026-11-25 | [#335](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/pull/335) | @fantuanmtf    | docs     | docs: refresh architecture, wiki, and contributor guides                                           |
-| 2026-11-25 | [#334](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/pull/334) | @fantuanmtf    | fix      | fix(pwa): keep lazy index chunks out of the precache                                               |
-| 2026-11-25 | [#333](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/pull/333) | @fantuanmtf    | refactor | refactor(admin): split admin page into focused panels                                              |
-| 2026-11-25 | [#332](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/pull/332) | @fantuanmtf    | perf     | perf(pwa): precache only the app shell                                                             |
-| 2026-11-25 | [#331](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/pull/331) | @fantuanmtf    | refactor | refactor(app): split app shell into focused modules                                                |
-| 2026-11-25 | [#330](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/pull/330) | @fantuanmtf    | refactor | refactor(i18n): split translations into locale modules                                             |
-| 2026-11-19 | [#328](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/pull/328) | @SmirnovaOyama | feat     | Animate changing home readings with soft vertical motion                                           |
-| 2026-11-19 | [#326](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/pull/326) | @SmirnovaOyama | fix      | Fix transparency center layout and registration times                                              |
-| 2026-11-18 | [#325](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/pull/325) | @fantuanmtf    | perf     | perf(web): split page bundles by route                                                             |
-| 2026-11-18 | [#324](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/pull/324) | @fantuanmtf    | chore    | chore(types): enable TypeScript strict mode                                                        |
 
 ## How to refresh this page
 
@@ -131,7 +120,7 @@ The table is generated from GitHub, not maintained by hand. From a checkout with
 `gh` authenticated:
 
 ```bash
-gh pr list --repo SmirnovaOyama/Oyama-s-HRT-Tracker \
+gh pr list --repo xunxunProjects/Oyama-s-HRT-Tracker \
   --state merged --limit 100 \
   --json number,title,mergedAt,author,url \
   --jq 'sort_by(.mergedAt) | reverse | .[0:40]'

@@ -35,6 +35,7 @@ Checks:
 npx tsc --noEmit
 npm run lint
 npm run format:check
+node scripts/checkTestPrerequisites.mjs
 npm test              # vitest
 npm run build
 npm run size          # entry and precache budgets
@@ -48,24 +49,26 @@ with `baseURL` pointed at your port and no `webServer`, as described in
 
 ## Repository layout
 
-| Path                    | Contents                                                               |
-| ----------------------- | ---------------------------------------------------------------------- |
-| `src/`                  | React app, pages, app shell, hooks, services, i18n, model              |
-| `src/app/`              | App shell: providers, data/navigation wiring, view switch, guards      |
-| `src/domain/`           | Pharmacokinetic model, calibration, simulation                         |
-| `src/pages/admin/`      | Admin page split into focused panels                                   |
-| `src/i18n/locales/`     | One module per language (nine locales)                                 |
-| `src/routes/`           | Lazy page imports and retry wrapper                                    |
-| `src/server/worker.ts`  | Worker entry: assets, middleware, auth gate, rate limits, dispatch     |
-| `src/server/routes/`    | Route handlers for public, auth, user, shares, content, and admin APIs |
-| `src/server/toolApi.ts` | Tool-scoped snapshot, version, and login endpoints                     |
-| `hrt-server/`           | Optional raw `hrt/1` TLS adapter (Node 22)                             |
-| `src-tauri/`            | Tauri 2.x desktop wrapper                                              |
-| `migrations/`           | D1 schema, `0000`–`0021`                                               |
-| `tests/`                | Vitest and Worker unit tests                                           |
-| `e2e/`                  | Playwright specs and the local Worker launcher                         |
-| `docker/`               | Entrypoint, reconcile script, container image support                  |
-| `wiki/`                 | Source for this wiki; published by `scripts/publish-wiki.sh`           |
+| Path                      | Contents                                                                                     |
+| ------------------------- | -------------------------------------------------------------------------------------------- |
+| `src/`                    | React app, pages, app shell, hooks, services, i18n, model                                    |
+| `src/app/`                | App shell: providers, data/navigation wiring, view switch, guards                            |
+| `src/domain/`             | Pharmacokinetic model, calibration, simulation                                               |
+| `src/pages/admin/`        | Admin page split into focused panels                                                         |
+| `src/i18n/locales/`       | One module per language (nine locales)                                                       |
+| `src/routes/`             | Lazy page imports and retry wrapper                                                          |
+| `src/server/worker.ts`    | Worker entry: assets, middleware, auth gate, rate limits, dispatch                           |
+| `src/server/routes/`      | Route handlers for public, auth, user, shares, content, and admin APIs                       |
+| `src/server/reminders.ts` | Anonymous reminder subscriptions and scheduled Web Push sender                               |
+| `src/server/toolApi.ts`   | Tool-scoped snapshot, version, and login endpoints                                           |
+| `hrt-server/`             | Optional raw `hrt/1` TLS adapter (Node 22)                                                   |
+| `src-tauri/`              | Tauri 2.x desktop wrapper                                                                    |
+| `migrations/`             | D1 schema, `0000`–`0021`                                                                     |
+| `tests/`                  | Vitest and Worker unit tests                                                                 |
+| `e2e/`                    | Playwright specs and the local Worker launcher                                               |
+| `docker/`                 | Entrypoint, reconcile script, container image support, `reminders-sw.js`                     |
+| `scripts/`                | Version sync, deployment preflight/install, reminder keys, PK validation, size, wiki publish |
+| `wiki/`                   | Source for this wiki; published by `scripts/publish-wiki.sh`                                 |
 
 See [Architecture](Architecture) for the component and request-flow view.
 
@@ -77,9 +80,10 @@ See [Architecture](Architecture) for the component and request-flow view.
   status: `400` invalid input, `401` missing/invalid session, `403` forbidden,
   `404` not found, `409` conflict, `410` expired share, `413` too large,
   `429` rate limited (with `Retry-After`), `500` internal, `503` misconfigured.
-- Sensitive state-changing requests are rate-limited. Rate-limit bindings fail
-  open by design on a misconfigured self-hosted instance; do not rely on them
-  as the only control.
+- Sensitive state-changing requests are rate-limited. If a rate-limit binding
+  is missing, the Worker logs once and uses a per-isolate in-memory limiter; if
+  `binding.limit()` throws, the request is denied. These counters are not a
+  replacement for proxy connection limits or authorization checks.
 - A sensitive account change returns `403 STEP_UP_REQUIRED` when the account
   has a second factor and the request did not include it, and
   `401 TWO_FACTOR_INVALID` when the code is wrong. Admin writes return
@@ -90,16 +94,17 @@ See [Architecture](Architecture) for the component and request-flow view.
 
 Route groups:
 
-| Group   | Examples                                                                                                  | Auth                                                             |
-| ------- | --------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| Public  | `/api/notice`, `/api/transparency`, `/api/hrt/capability`, `/api/tool/v1/version`, `/api/shares/access`   | None                                                             |
-| Account | `/api/register`, `/api/login`, `/api/tool/v1/login`                                                       | None, rate-limited                                               |
-| User    | `/api/user/profile`, `/api/user/password`, `/api/user/sessions`, `/api/user/2fa/*`, `/api/user/passkeys*` | Bearer session; sensitive changes need the current second factor |
-| Shares  | `/api/shares`, `/api/shares/live`, `/api/shares/keys`                                                     | Owner session; `/api/shares/access` is public                    |
-| Content | `/api/content`                                                                                            | Owner session                                                    |
-| Admin   | `/api/admin/users`, `/api/admin/storage`, `/api/admin/users/:id/*`                                        | Admin role; non-GET also needs `X-Admin-Reauth`                  |
-| Vote    | `GET /api/vote` (public), `GET /api/vote/me`, `POST /api/vote`                                            | None for the tally; Bearer session to vote                       |
-| Tool    | `/api/tool/v1/hrt/*`, `/api/tool/v1/f2f/*`                                                                | Tool session or F2F-scoped token                                 |
+| Group     | Examples                                                                                                  | Auth                                                             |
+| --------- | --------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| Public    | `/api/notice`, `/api/transparency`, `/api/hrt/capability`, `/api/tool/v1/version`, `/api/shares/access`   | None                                                             |
+| Account   | `/api/register`, `/api/login`, `/api/tool/v1/login`                                                       | None, rate-limited                                               |
+| User      | `/api/user/profile`, `/api/user/password`, `/api/user/sessions`, `/api/user/2fa/*`, `/api/user/passkeys*` | Bearer session; sensitive changes need the current second factor |
+| Shares    | `/api/shares`, `/api/shares/live`, `/api/shares/keys`                                                     | Owner session; `/api/shares/access` is public                    |
+| Content   | `/api/content`                                                                                            | Owner session                                                    |
+| Admin     | `/api/admin/users`, `/api/admin/storage`, `/api/admin/users/:id/*`                                        | Admin role; non-GET also needs `X-Admin-Reauth`                  |
+| Vote      | `GET /api/vote` (public), `GET /api/vote/me`, `POST /api/vote`                                            | None for the tally; Bearer session to vote                       |
+| Reminders | `GET`/`PUT`/`DELETE /api/reminders`                                                                       | None; anonymous push subscription and times, rate-limited        |
+| Tool      | `/api/tool/v1/hrt/*`, `/api/tool/v1/f2f/*`                                                                | Tool session or F2F-scoped token                                 |
 
 The full route inventory is in `src/server/worker.ts` dispatch plus `src/server/routes/`;
 the tool subset is in `src/server/toolApi.ts`.
@@ -150,8 +155,10 @@ The CLI's side of the protocol is documented in the Tools wiki:
 - `npm test` runs Vitest, including the Worker unit tests.
 - `npm run test:e2e` runs Playwright; the default config starts a Worker on
   port 8787 and Vite on port 3000.
-- CI also runs TypeScript, ESLint, Prettier, the production build, CodeQL,
-  Docker, and a Workers build. All checks must be green before merge.
+- CI runs version checks, ESLint, Prettier, TypeScript, the security test
+  prerequisites, Vitest, the production build, `npm run size`, and Playwright
+  E2E. Separate workflows cover CodeQL, dependency audit, desktop builds,
+  Docker publishing, and releases. All checks must be green before merge.
 - For a security-sensitive change (auth, crypto, tokens, raw transport), ask a
   maintainer before pushing a design; see [Security](Security).
 

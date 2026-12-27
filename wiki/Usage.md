@@ -45,6 +45,12 @@ in the sidebar.
   Editing a dose changes the curve immediately.
 - **Plan** describes what you take and how often. The overview shows what is
   due today and can log it in one tap.
+- **Dose reminders** are on the Plan page. The browser shows a notification at
+  the time you set for each medicine, with no medicine name in the notification.
+  The times follow the plan and log, so a dose logged early is not announced
+  again. The server receives only the reminder times and the browser's push
+  address, without your account or records. On iPhone and iPad the app must be
+  added to the Home Screen. The calendar file remains available.
 - **Forecast** compares continuing the current plan with a planned change,
   including adherence assumptions. It is a simulation; it does not modify your
   records.
@@ -63,6 +69,16 @@ model and draw no curve.
   EKF, MIPD, and Full Bayes, clearance as well; OU-Kalman adjusts the amplitude
   only. You can also edit the model parameters by hand under Settings.
   Calibration is optional; the uncalibrated curve remains available.
+- The hormone level timeline draws a band around the estimated curve showing
+  how far the estimate typically falls from your own blood tests. It appears
+  only once enough results are logged for the calibration to measure that error;
+  the curve's name shows the figure. The target range keeps two dashed lines and
+  a label without a filled tint.
+- You can set a custom **target range** under Settings, General: enter a minimum
+  and maximum for estradiol or testosterone in either unit, start from the app
+  default or the Australian guidance, or switch it off. The Overview, its chart,
+  and the forecast follow it on this device. A page shared with someone else
+  still shows the default range.
 - Lab results are personal data. They are not included in share links, and
   backups are encrypted before they leave the browser.
 
@@ -88,6 +104,9 @@ count when you refill or correct a mistake.
   Account sync row shows it as locked and offers **Unlock**, which asks for your
   account password. Signing out clears the cached cloud key from the device.
 - **Export** writes a regular JSON file (optionally encrypted), CSV, or PDF.
+  The PDF report opens with a summary of current medicines and the latest lab
+  results, groups doses by month with year and time, writes medicines and routes
+  in full, and shows a patch's release rate rather than `0 mg`.
   **Complete backup** writes both therapy modes' records, calibration and model
   settings, plan items, quick doses, supplies, weight, drug parameters, and
   display preferences into one JSON file. Complete backups are not encrypted,
@@ -138,7 +157,11 @@ An account adds:
 - **Password change** and **two-factor authentication**, including recovery
   codes. Once a second factor exists, changing the password, MFA, passkeys, or
   recovery codes also requires confirmation with a passkey, the current code, or
-  a backup code; a stolen session and password are not enough.
+  a backup code; a stolen session and password are not enough. On an account
+  with a passkey, security changes (changing the password, adding or removing a
+  passkey, new backup codes, enabling an authenticator, deleting the account,
+  or approving a new device) can be confirmed with the passkey itself; backup
+  codes still work there too.
 - **Sessions**: review and revoke signed-in devices.
 - **Passkey sign-in**, where the deployment supports it. Passkeys require a
   secure context (https or localhost).
@@ -169,18 +192,29 @@ signs every session out; the app has no previous-secret fallback.
 
 ## Settings
 
-Settings cover the therapy mode, age, weight, calibration, appearance,
-language, export/import, sharing, transparency, and the optional hrt:// pairing
-controls. Language changes apply immediately and are stored with your local
-settings. Nine languages are available: 简体中文, 正體中文, 廣東話, English,
-日本語, 한국어, Türkçe, Русский, and Українська.
+Settings cover the therapy mode, age, weight, calibration, target range,
+appearance, language, export/import, sharing, reminders, year in review, and the
+optional hrt:// pairing controls. Language changes apply immediately and are
+stored with your local settings. Nine languages are available: 简体中文,
+正體中文, 廣東話, English, 日本語, 한국어, Türkçe, Русский, and Українська.
 
 Appearance settings include the theme and the prediction-curve preference. The
 app respects the system preference where the browser exposes it. General holds
-the therapy mode, weight, age controls, and the community-funding entry. Data
-settings hold backup, export/import, and local-data controls. About holds the
-model explanation, transparency, credits, the disclaimer, OpSec notes, and the
-intro, plus developer-mode tools such as the simulator.
+the therapy mode, weight, age controls, target range, and the community-funding
+entry. Data settings hold backup, export/import, local-data controls, and
+**Year in Review**; in December and January it also opens from the Overview.
+The review shows an animated pixel winter landscape grown from your records,
+with totals, estimated levels, doses, and lab results, and saves as an image
+made on the device with medicine names and lab results hidden unless you turn
+them on. About holds the model explanation, HRT guide, credits, disclaimer,
+OpSec notes, update log, and intro, plus developer-mode tools such as the
+simulator. The Transparency page has been removed; `/api/transparency` remains a
+public statistics endpoint and health check.
+
+**Save as image** on the Overview opens a preview where you choose the range
+and what the image shows (current levels, target range, lab results, doses, or
+forecast) before saving. The save page notes that such images can have their
+reach restricted or be removed on Douyin.
 
 ## Administrators
 
@@ -219,9 +253,9 @@ with the [Tools wiki Quick Start](https://github.com/xunxunProjects/Oyama-s-HRT-
   for those browser features.
 - **A page is blank offline.** Only pages opened before going offline are
   cached. Reconnect once to fetch the chunk.
-- **A credential change asks for a code.** The account has a second factor;
-  enter the current TOTP code or a backup code, or confirm with your passkey
-  when the page offers it. This is the step-up check, not an error.
+- **A credential change asks for confirmation.** On an account with a passkey
+  the page may ask you to confirm with the passkey; the current TOTP code or a
+  backup code also works where offered. This is the step-up check, not an error.
 - **Admin actions return `ADMIN_REAUTH_REQUIRED`.** Re-enter the admin password
   when prompted; the step-up token expires after five minutes.
 - **A self-hosted instance answers 503 on every route.** The Worker rejected

@@ -258,10 +258,10 @@ encryption. Encrypted share links and cloud backups stay unreadable to them.
 
 ## Public statistics
 
-The Transparency page shows aggregate counts: total users and backups, sign-ups
-in the last day and week, and account deletions by reason. It also lists the 10
-most recent sign-ups as a 4-character fragment of the user id and the hour of
-sign-up. No usernames are shown.
+The public statistics endpoint (`/api/transparency`) returns aggregate counts:
+total users and backups, sign-ups in the last day and week, and account
+deletions by reason. It also lists the 10 most recent sign-ups as a 4-character
+fragment of the user id and the hour of sign-up. No usernames are shown.
 
 ## Deleting your data
 
@@ -272,7 +272,7 @@ passkeys, backup codes, account row and avatar.
 
 One anonymous row is then added to `deletion_log`: whether you or an admin
 deleted the account, when the account was created, and when it was deleted. It
-contains no user id or username and is kept for the Transparency statistics.
+contains no user id or username and is kept for the public statistics.
 
 Data in your browser is not touched by account deletion; clear it in your
 browser if you also wish to remove it.

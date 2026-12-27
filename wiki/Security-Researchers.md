@@ -28,20 +28,25 @@ published stable tag.
 
 Recent security-relevant changes:
 
-| Date       | Change           | Why it matters                                                                                                               |
-| ---------- | ---------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| 2026-12-07 | `v1.6.0`         | Latest release; carries the November security fixes and the rc9 post-quantum/Tor/I2P work                                    |
-| 2026-12-06 | #357             | Versioned envelope v2, optional hybrid ML-DSA-65 device auth, Tor/I2P compatibility, scoped-state persistence fix            |
-| 2026-11-18 | `766e3cb` (#322) | Remaining audit fixes: one-time WebAuthn challenge storage (migration 0019), local health-data cleanup and related hardening |
-| 2026-11-17 | #321             | Plaintext share path removed, deletion needs step-up, admin sessions revocable and destructive writes re-authenticated       |
-| 2026-11-08 | #292             | MFA/passkey/recovery/password step-up, device revocation deletes the paired session, global storage budget                   |
-| 2026-10-31 | `v1.5.3`         | Previous release; `TRUSTED_IP_SOURCE` defaults to `none`, Docker writes `none`, unknown values fail closed                   |
-| 2026-10-30 | `v1.5.2`         | Share-link decompression cap, Docker Local Explorer disabled, dependency refresh                                             |
-| 2026-10-28 | `v1.5.1`         | Earlier release; contains the two Low-severity fixes from 2026-10-22                                                         |
-| 2026-10-22 | `40233a3` (#152) | `alg:none` JWTs now return 401 instead of 500; private session/2FA/passkey responses now send `Cache-Control: no-store`      |
-| 2026-10-22 | `2f5fd93` (#151) | Wiki and deployment documentation                                                                                            |
-| 2026-10-21 | Tools #3         | Tools wiki and 0.1.1 release engineering                                                                                     |
-| 2026-10-14 | `v1.5.0`         | Earlier release; predates the two Low-severity fixes above                                                                   |
+| Date       | Change            | Why it matters                                                                                                                                                                      |
+| ---------- | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-25 | #403 (unreleased) | Dose reminders: anonymous `reminder_devices` stores push endpoint, key hash and times, with no account link or health data; payload-free Web Push (`migrations/0021_reminders.sql`) |
+| 2026-12-22 | #402 (unreleased) | Hardens passkey flows and refreshes vulnerable development dependencies                                                                                                             |
+| 2026-12-20 | #396 (unreleased) | A passkey can confirm password changes, passkey changes, new backup codes, authenticator enrolment, account deletion, and new-device approval; backup codes still work              |
+| 2026-12-16 | #361 (unreleased) | Closes remaining security review gaps                                                                                                                                               |
+| 2026-12-16 | #377 (unreleased) | Patches vulnerable npm and Rust lockfile packages                                                                                                                                   |
+| 2026-12-07 | `v1.6.0`          | Latest release; carries the November security fixes and the rc9 post-quantum/Tor/I2P work                                                                                           |
+| 2026-12-06 | #357              | Versioned envelope v2, optional hybrid ML-DSA-65 device auth, Tor/I2P compatibility, scoped-state persistence fix                                                                   |
+| 2026-11-18 | `766e3cb` (#322)  | Remaining audit fixes: one-time WebAuthn challenge storage (migration 0019), local health-data cleanup and related hardening                                                        |
+| 2026-11-17 | #321              | Plaintext share path removed, deletion needs step-up, admin sessions revocable and destructive writes re-authenticated                                                              |
+| 2026-11-08 | #292              | MFA/passkey/recovery/password step-up, device revocation deletes the paired session, global storage budget                                                                          |
+| 2026-10-31 | `v1.5.3`          | Previous release; `TRUSTED_IP_SOURCE` defaults to `none`, Docker writes `none`, unknown values fail closed                                                                          |
+| 2026-10-30 | `v1.5.2`          | Share-link decompression cap, Docker Local Explorer disabled, dependency refresh                                                                                                    |
+| 2026-10-28 | `v1.5.1`          | Earlier release; contains the two Low-severity fixes from 2026-10-22                                                                                                                |
+| 2026-10-22 | `40233a3` (#152)  | `alg:none` JWTs now return 401 instead of 500; private session/2FA/passkey responses now send `Cache-Control: no-store`                                                             |
+| 2026-10-22 | `2f5fd93` (#151)  | Wiki and deployment documentation                                                                                                                                                   |
+| 2026-10-21 | Tools #3          | Tools wiki and 0.1.1 release engineering                                                                                                                                            |
+| 2026-10-14 | `v1.5.0`          | Earlier release; predates the two Low-severity fixes above                                                                                                                          |
 
 The latest release, `v1.6.0`, includes the security fixes previously described
 as unreleased on `main` and builds on the `v1.5.3` IP-source default and the
@@ -54,8 +59,9 @@ In scope:
 
 - the web app and PWA (`src/`), the Worker and its API (`src/server/worker.ts`,
   `src/server/routes/`, `src/server/toolApi.ts`, `src/server/contentStore.ts`, `src/server/f2f.ts`,
-  `src/server/storageBudget.ts`), D1/R2 access, auth, sessions, shares, content,
-  avatars, 2FA, passkeys, and admin routes;
+  `src/server/reminders.ts`, `src/server/storageBudget.ts`), D1/R2 access,
+  auth, sessions, shares, content, avatars, 2FA, passkeys, dose-reminder
+  subscriptions, and admin routes;
 - the Docker deployment and `hrt-server/` raw transport when enabled;
 - the desktop wrapper (`src-tauri/`) where it handles URLs or files.
 
@@ -132,9 +138,9 @@ issues. All three, and the follow-up items below, shipped in `v1.6.0`
 - **M-3, password-only deletion.** A passkey-only account could be deleted with
   only the account password. Deletion now uses the same step-up check as other
   credential changes: a second factor is required, and an account with no second
-  factor still deletes with the password. A passkey-only account initially had
-  to use a backup code; since #396 its passkey can confirm too. Regression
-  tests: `tests/stepUp.test.ts`.
+  factor still deletes with the password. In `v1.6.0` a passkey-only account
+  had to use a backup code; unreleased #396 lets its passkey confirm deletion
+  as well. Regression tests: `tests/stepUp.test.ts`.
 - **M-4, non-revocable admin session.** Admin login now creates a revocable
   session, and destructive admin writes require a short-lived, session-bound
   `X-Admin-Reauth` token obtained by re-entering the admin password. Regression
