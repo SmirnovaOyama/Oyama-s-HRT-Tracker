@@ -35,18 +35,18 @@ a particular deployment.
 
 ## Components
 
-| Component      | Location                                                                                                                                             | Responsibility                                                                                          |
-| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| Web app        | `src/` (React 18, Vite 6, TypeScript)                                                                                                                | Dose/lab/weight UI, local storage, client-side encryption                                               |
-| App shell      | `src/app/`                                                                                                                                           | Providers, data/navigation wiring, view switch, guards, backup actions                                  |
-| Domain model   | `src/domain/`                                                                                                                                        | Dose/lab types, PK modules, calibration, simulation, advisory rules                                     |
-| Worker         | `src/server/worker.ts`, `src/server/routes/`, `src/server/toolApi.ts`, `src/server/contentStore.ts`, `src/server/hrtPairing.ts`, `src/server/f2f.ts` | Static assets, `/api/*`, auth, rate limits, D1/R2 access                                                |
-| PWA shell      | `src/routes/lazyPages.ts`, `vite.config.ts`                                                                                                          | Lazy route chunks; install precache is the app shell only                                               |
-| Database       | D1 (`hrt-tracker-prod`)                                                                                                                              | Accounts, sessions, login backoff, encrypted backups, share rows, passkeys, 2FA, storage usage, notices |
-| Object storage | R2 (`AVATAR_BUCKET`)                                                                                                                                 | Avatars and retained content objects                                                                    |
-| Raw transport  | `hrt-server/` (Node 22)                                                                                                                              | Optional TLS 1.3 adapter for `hrt/1`; disabled by default                                               |
-| Desktop        | `src-tauri/` (Tauri 2.x)                                                                                                                             | Wraps the web app; points at a server with `VITE_API_ORIGIN`                                            |
-| CLI            | `tools/hrt-tool`, `tools/hrt-cold`, `tools/hrt-f2f`                                                                                                  | Terminal client, offline cold backup, F2F keyrings                                                      |
+| Component      | Location                                                                                                                                                                        | Responsibility                                                                                                                            |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| Web app        | `src/` (React 18, Vite 6, TypeScript)                                                                                                                                           | Dose/lab/weight UI, local storage, client-side encryption                                                                                 |
+| App shell      | `src/app/`                                                                                                                                                                      | Providers, data/navigation wiring, view switch, guards, backup actions                                                                    |
+| Domain model   | `src/domain/`                                                                                                                                                                   | Dose/lab types, PK modules, calibration, simulation, advisory rules                                                                       |
+| Worker         | `src/server/worker.ts`, `src/server/routes/`, `src/server/toolApi.ts`, `src/server/contentStore.ts`, `src/server/hrtPairing.ts`, `src/server/f2f.ts`, `src/server/reminders.ts` | Static assets, `/api/*`, auth, rate limits, D1/R2 access, scheduled cleanup and reminder sending                                          |
+| PWA shell      | `src/routes/lazyPages.ts`, `vite.config.ts`, `public/reminders-sw.js`                                                                                                           | Lazy route chunks; install precache is the app shell only; reminder notification display                                                  |
+| Database       | D1 (`hrt-tracker-prod`)                                                                                                                                                         | Accounts, sessions, login backoff, encrypted backups, share rows, passkeys, 2FA, storage usage, notices, anonymous reminder subscriptions |
+| Object storage | R2 (`AVATAR_BUCKET`)                                                                                                                                                            | Avatars and retained content objects                                                                                                      |
+| Raw transport  | `hrt-server/` (Node 22)                                                                                                                                                         | Optional TLS 1.3 adapter for `hrt/1`; disabled by default                                                                                 |
+| Desktop        | `src-tauri/` (Tauri 2.x)                                                                                                                                                        | Wraps the web app; points at a server with `VITE_API_ORIGIN`                                                                              |
+| CLI            | `tools/hrt-tool`, `tools/hrt-cold`, `tools/hrt-f2f`                                                                                                                             | Terminal client, offline cold backup, F2F keyrings                                                                                        |
 
 ## Request flow
 
@@ -64,12 +64,18 @@ a particular deployment.
    also needs the short-lived `X-Admin-Reauth` token, bound to the admin session,
    that `/api/admin/reauth` issues after the admin password is checked again.
 5. Sensitive account changes — password, MFA, passkeys, recovery codes — require
-   a current second factor when the account has one. Accounts without a second
-   factor keep the older flow.
-6. If `HRT_RAW_ENABLED=1`, the `hrt-server` process accepts the raw `hrt/1`
+   a current second factor when the account has one; a passkey account can
+   confirm security changes (including account deletion and new-device approval)
+   with the passkey itself, while backup codes remain accepted. Accounts without
+   a second factor keep the older flow.
+6. Dose reminders use `/api/reminders` anonymously: the browser stores a push
+   subscription and chosen times, and the server keeps no account link or dose
+   records. The `*/5 * * * *` cron sends payload-free Web Push notifications for
+   due times; the separate six-hour cron runs housekeeping.
+7. If `HRT_RAW_ENABLED=1`, the `hrt-server` process accepts the raw `hrt/1`
    protocol, verifies device signatures, and forwards allowlisted
    `/api/tool/v1/*` calls to the Worker over loopback.
-7. Offline, the app shell and pages already opened in this browser work. A page
+8. Offline, the app shell and pages already opened in this browser work. A page
    that has never been visited cannot load its chunk. `/api` is never cached.
 
 ## Offline and low-bandwidth behavior
@@ -92,13 +98,14 @@ checks this as well.
 
 ## Trust boundaries
 
-| Boundary                     | What crosses it                                        | What the other side learns                      |
-| ---------------------------- | ------------------------------------------------------ | ----------------------------------------------- |
-| Browser → Worker             | Encrypted backups/shares, account and session metadata | Ciphertext, sizes, timestamps, account identity |
-| Browser → Worker (plaintext) | Login, registration, profile, admin actions            | Credentials in transit (HTTPS), profile fields  |
-| CLI → Worker                 | Bearer token, encrypted snapshots, F2F material        | Token identity, request metadata                |
-| CLI → `hrt-server`           | `hrt/1` frames signed by a device key                  | Device identity, request metadata               |
-| Operator → host              | `.dev.vars`, D1/R2 data, volume backups                | Everything the server stores                    |
+| Boundary                     | What crosses it                                                   | What the other side learns                      |
+| ---------------------------- | ----------------------------------------------------------------- | ----------------------------------------------- |
+| Browser → Worker             | Encrypted backups/shares, account and session metadata            | Ciphertext, sizes, timestamps, account identity |
+| Browser → Worker (plaintext) | Login, registration, profile, admin actions                       | Credentials in transit (HTTPS), profile fields  |
+| Browser → Worker (reminders) | Push endpoint, key hash, reminder times (no account or dose data) | Browser push address and reminder schedule      |
+| CLI → Worker                 | Bearer token, encrypted snapshots, F2F material                   | Token identity, request metadata                |
+| CLI → `hrt-server`           | `hrt/1` frames signed by a device key                             | Device identity, request metadata               |
+| Operator → host              | `.dev.vars`, D1/R2 data, volume backups                           | Everything the server stores                    |
 
 The browser and the CLI hold the keys. The server does not receive the
 passphrase or the plaintext snapshot. See [Security](Security) for the
@@ -111,11 +118,16 @@ operational consequences.
   `src/domain/`.
 - **API:** `src/server/worker.ts` dispatch and `src/server/routes/` route groups: public,
   auth, user, admin, shares, content, sessions, 2FA, passkeys; plus tool, F2F,
-  and voting modules.
+  voting, and anonymous reminders modules.
 - **Storage:** D1 migrations `migrations/0000`–`0021`; R2 avatar/content objects.
+  Migration `0021_reminders.sql` adds `reminder_devices`; it stores push
+  endpoint, key hash, and reminder times with no account link or health data.
   `src/server/storageBudget.ts` enforces a 9 GiB default ceiling over the
   `storage_usage` counter from migration 0014, tunable with
   `MAX_STORED_CONTENT_BYTES`.
+- **Scheduled work:** Cloudflare cron `17 */6 * * *` cleans expired sessions,
+  shares, WebAuthn challenges, and F2F records; `*/5 * * * *` calls
+  `sendDueReminders()` in `src/server/reminders.ts`.
 - **Offline:** app-shell precache plus per-route runtime caches in
   `vite.config.ts`; see the section above.
 - **Raw transport:** `hrt-server/`, ALPN `hrt/1`, four-byte big-endian length

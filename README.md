@@ -88,18 +88,23 @@ See [DONATE.md](./docs/DONATE.md) for how donations are split (40% project, 30% 
 - Estradiol by injection (benzoate, valerate, cypionate, enanthate, and undecylate in beta), oral, sublingual, gel and patch
 - Testosterone by injection (cypionate, enanthate, undecanoate) and gel
 - For sublingual doses, select how long the tablet is held (2 to 15 minutes) or enter a custom time
+- Once enough lab results are logged, the timeline draws a typical-error band around the estimate
 
 ## Doses and plans
 
 - Record what you take and how often; the overview shows what is due today and logs it with one tap
+- Set your own target range in Settings, General, or turn it off; the overview, chart and forecast follow it on this device
+- Turn on dose reminders on the Plan page: the browser notifies you at your chosen times, and the calendar file remains available
 - Compare continuing the current regimen with a planned change in the what-if view
 - Look back on a year: an animated pixel winter landscape grown from your doses and estimated levels, with its totals, estimated levels and lab results, to save as an image made on the device
+- Save the overview or year in review as an image, choosing what it shows in a live preview before saving
 - Log spironolactone, bicalutamide, medroxyprogesterone acetate, raloxifene, leuprorelin and triptorelin as well; they have no level model, so they draw no curve
 
 ## Lab results
 
 - Log blood test results and see them on the curve next to the estimate
 - Calibrate the estradiol model to you with EKF, OU-Kalman, MIPD, Full Bayes or Personal PK (a level per route, clearance and absorption speed, sampled with MCMC), or edit its parameters by hand
+- Export a report as a PDF laid out in the app's design, with a current-medicines and latest-labs summary and doses grouped by month
 
 ## Supplies
 

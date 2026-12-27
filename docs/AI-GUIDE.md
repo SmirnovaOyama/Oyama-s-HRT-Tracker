@@ -102,6 +102,8 @@ Important product constraints:
 | `src/domain/shbg.ts`                | constant binding used by the default simulation (free/bioavailable E2) plus an opt-in dynamic SHBG turnover model; pure, not wired into the UI. |
 | `src/server/worker.ts`              | Worker entry: static assets, middleware, auth gate, rate limits, `/api/*` dispatch, D1/R2 access, and `scheduled()`.                            |
 | `src/server/routes/`                | Route handlers for public, auth, user profile, sessions, 2FA, passkeys, shares, content, and admin APIs.                                        |
+| `src/server/reminders.ts`           | Anonymous dose-reminder subscriptions (`/api/reminders`) and the payload-free Web Push sender used by the 5-minute cron.                        |
+| `src/server/rateLimit.ts`           | Per-account/per-address buckets; falls back to an in-memory limiter when a binding is missing and denies if a binding throws.                   |
 | `src/server/toolApi.ts`             | `/api/tool/v1/*` contract: version, login fields, snapshot routes.                                                                              |
 | `src/server/contentStore.ts`        | Content-row SQL shared by the website and tool APIs, including retention pruning.                                                               |
 | `src/shared/backupPolicy.ts`        | Cloud-backup size cap, revision count, and retention horizons. Shared by client and Worker.                                                     |
@@ -117,22 +119,22 @@ Important product constraints:
 
 ### Supporting directories
 
-| Path                                                        | Responsibility                                                                                                        |
-| ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `migrations/`                                               | D1 schema history. `0000`–`0021` exist at this snapshot. Add the next number; never edit a shipped migration.         |
-| `wrangler.toml`                                             | Worker entry, assets binding, D1/R2 bindings, rate-limit bindings, and cron trigger.                                  |
-| `src-tauri/`                                                | Tauri 2.x desktop shell (Rust). It wraps the same web build; it is not a second frontend.                             |
-| `hrt-server/`                                               | Optional Node 22 raw TLS adapter for the `hrt/1` protocol. Disabled unless `HRT_RAW_ENABLED=1`.                       |
-| `docker/`, `Dockerfile`, `compose.yaml`                     | Self-hosted image and startup/migration reconciliation.                                                               |
-| `tests/`                                                    | Vitest tests (`tests/**/*.test.ts`, Node environment).                                                                |
-| `e2e/`                                                      | Playwright browser tests.                                                                                             |
-| `scripts/`                                                  | `set_version.py` (version synchronization) and `publish-wiki.sh` (GitHub wiki publisher).                             |
-| `.github/workflows/`                                        | CI, CodeQL, desktop builds, Docker publishing, and releases.                                                          |
-| `docs/`                                                     | Protocol, tool API, backup vectors, and this guide.                                                                   |
-| `wiki/`                                                     | Source for the GitHub wiki. Edit here, then publish with `scripts/publish-wiki.sh`; do not edit the wiki UI directly. |
-| `design/`                                                   | Screenshot/OG generators and the design-system document.                                                              |
-| `dist/`                                                     | Build output. Generated; never edit.                                                                                  |
-| `node_modules/`, `src-tauri/target/`, `.wrangler/`, `data/` | Generated or local runtime state. Never commit.                                                                       |
+| Path                                                        | Responsibility                                                                                                                                                                                                                                                                                                                           |
+| ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `migrations/`                                               | D1 schema history. `0000`–`0021` exist at this snapshot. Add the next number; never edit a shipped migration.                                                                                                                                                                                                                            |
+| `wrangler.toml`                                             | Worker entry, assets binding, D1/R2 bindings, rate-limit bindings, and cron trigger.                                                                                                                                                                                                                                                     |
+| `src-tauri/`                                                | Tauri 2.x desktop shell (Rust). It wraps the same web build; it is not a second frontend.                                                                                                                                                                                                                                                |
+| `hrt-server/`                                               | Optional Node 22 raw TLS adapter for the `hrt/1` protocol. Disabled unless `HRT_RAW_ENABLED=1`.                                                                                                                                                                                                                                          |
+| `docker/`, `Dockerfile`, `compose.yaml`                     | Self-hosted image and startup/migration reconciliation.                                                                                                                                                                                                                                                                                  |
+| `tests/`                                                    | Vitest tests (`tests/**/*.test.ts`, Node environment).                                                                                                                                                                                                                                                                                   |
+| `e2e/`                                                      | Playwright browser tests.                                                                                                                                                                                                                                                                                                                |
+| `scripts/`                                                  | Version sync (`set_version.py`), deployment preflight/install (`Dependency-Detection.sh`, `docker-install.sh`), Web Push keys (`reminder-keys.mjs`), PK validation/stress/cross-validation (`run_pk_validation.mjs`, `run_pk_stress.mjs`, `pk_crossval.py`), bundle size (`bundle-size.mjs`), test prerequisites, and `publish-wiki.sh`. |
+| `.github/workflows/`                                        | CI, CodeQL, desktop builds, Docker publishing, and releases.                                                                                                                                                                                                                                                                             |
+| `docs/`                                                     | Protocol, tool API, backup vectors, and this guide.                                                                                                                                                                                                                                                                                      |
+| `wiki/`                                                     | Source for the GitHub wiki. Edit here, then publish with `scripts/publish-wiki.sh`; do not edit the wiki UI directly.                                                                                                                                                                                                                    |
+| `design/`                                                   | Screenshot/OG generators and the design-system document.                                                                                                                                                                                                                                                                                 |
+| `dist/`                                                     | Build output. Generated; never edit.                                                                                                                                                                                                                                                                                                     |
+| `node_modules/`, `src-tauri/target/`, `.wrangler/`, `data/` | Generated or local runtime state. Never commit.                                                                                                                                                                                                                                                                                          |
 
 ## 3. Frontend
 
@@ -178,13 +180,13 @@ Important product constraints:
 
 ### Pages
 
-| Group                 | Files                                                                                                                                                                                                                      |
-| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Core tracking         | `Home`, `History`, `Lab`, `Plan`, `Forecast`, `Supplies`, `YearReview`                                                                                                                                                     |
-| Settings              | `Settings`, `AppearanceSettings`, `LanguageSettings`, `HRTModeSettings`, `WeightSettings`, `AgeSettings`, `PKParams`, `ExportSettings`, `ImportSettings`, `TransparencySettings`, `Credits`, `CommunityVote`, `Disclaimer` |
-| Account and security  | `Account`, `ChangePassword`, `DeleteAccount`, `EditProfile`, `EditAvatar`, `Sessions`, `TwoFactor`, `HrtSecurity`, `F2f`, `Admin` (`src/pages/admin/`)                                                                     |
-| Public and onboarding | `PublicShare`, `Onboarding`                                                                                                                                                                                                |
-| Developer/easter egg  | `CatStates`, `MilkTeaEasterEgg` (dev mode only)                                                                                                                                                                            |
+| Group                 | Files                                                                                                                                                                                                                                                                                                                          |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Core tracking         | `Home`, `History`, `Lab`, `Plan`, `Forecast`, `Supplies`, `PicturePage`, `YearReview`                                                                                                                                                                                                                                          |
+| Settings              | `Settings`, `AppearanceSettings`, `LanguageSettings`, `HRTModeSettings`, `WeightSettings`, `AgeSettings`, `PKParams`, `CalibrationSettings`, `TargetSettings`, `ExportSettings`, `ImportSettings`, `ShareSettings`, `Credits`, `CommunityVote`, `Disclaimer`, `Updates`, `HrtGuide`, `ModelGuide`, `OpSec`, `CalibrationGuide` |
+| Account and security  | `Account`, `ChangePassword`, `DeleteAccount`, `EditProfile`, `EditAvatar`, `Sessions`, `TwoFactor`, `HrtSecurity`, `F2f`, `Admin` (`src/pages/admin/`), `StorageDiagnostics`                                                                                                                                                   |
+| Public and onboarding | `PublicShare`, `Onboarding`                                                                                                                                                                                                                                                                                                    |
+| Developer/easter egg  | `CatStates`, `MilkTeaEasterEgg`, `PKCalculationSandbox`, `PKDemos`, `PKVisualization`, `Simulator` (dev mode only)                                                                                                                                                                                                             |
 
 ### State and data flow
 
@@ -209,19 +211,21 @@ Important product constraints:
 
 `src/services/` is the boundary between UI and the network:
 
-| File                | Responsibility                                                 |
-| ------------------- | -------------------------------------------------------------- |
-| `apiClient.ts`      | `apiFetch`, `ApiError`, error-code extraction, API origin.     |
-| `auth.ts`           | Login, registration, sessions, 2FA, passkeys, device passes.   |
-| `cloud.ts`          | Encrypted cloud-backup CRUD.                                   |
-| `sharing.ts`        | Share creation, access, live-share updates, key rotation.      |
-| `shareCrypto.ts`    | Share-link key derivation and AES-GCM encryption/decryption.   |
-| `shareSnapshot.ts`  | Snapshot construction and validation around the shared schema. |
-| `export.ts`         | User-facing export data.                                       |
-| `hrt.ts`            | `hrt://` pairing and capability calls.                         |
-| `src/server/f2f.ts` | F2F cohort, key, and CLI-code calls.                           |
-| `notice.ts`         | Site notice.                                                   |
-| `admin.ts`          | Admin API calls.                                               |
+| File                | Responsibility                                                              |
+| ------------------- | --------------------------------------------------------------------------- |
+| `apiClient.ts`      | `apiFetch`, `ApiError`, error-code extraction, API origin.                  |
+| `auth.ts`           | Login, registration, sessions, 2FA, passkeys, device passes.                |
+| `cloud.ts`          | Encrypted cloud-backup CRUD.                                                |
+| `sharing.ts`        | Share creation, access, live-share updates, key rotation.                   |
+| `shareCrypto.ts`    | Share-link key derivation and AES-GCM encryption/decryption.                |
+| `shareSnapshot.ts`  | Snapshot construction and validation around the shared schema.              |
+| `export.ts`         | User-facing export data.                                                    |
+| `pdfReport.ts`      | PDF report layout and generation on the device.                             |
+| `reminders.ts`      | Browser reminder permission, push subscription, and `/api/reminders` calls. |
+| `hrt.ts`            | `hrt://` pairing and capability calls.                                      |
+| `src/server/f2f.ts` | F2F cohort, key, and CLI-code calls.                                        |
+| `notice.ts`         | Site notice.                                                                |
+| `admin.ts`          | Admin API calls.                                                            |
 
 The share key must never be sent to the server. It belongs in the URL fragment
 (`/share#<token>.<key>`), which browsers do not send in the HTTP request.
@@ -285,8 +289,8 @@ handlers live in `src/server/routes/` and the root server modules listed below.
 - `src/server/rateLimit.ts`: `checkRateLimit()` for per-account or per-address
   buckets and `passwordCheckAllowed()` for password guesses. Passkey challenge
   option endpoints share the per-user `passkey-user-options:<id>` bucket
-  (10/min), and the memory fallback keeps isolates safe when a rate-limit
-  binding is absent.
+  (10/min). A missing binding logs and falls back to a per-isolate in-memory
+  limiter; a binding whose `limit()` throws denies the request.
 
 ### Worker pitfalls
 
@@ -378,6 +382,9 @@ acceptance vectors are in
 - Docker: `docker/reconcile.mjs` reconciles an existing volume, then the
   entrypoint applies pending migrations.
 - Test both a fresh database and an upgrade from the previous schema.
+- Migration `0021_reminders.sql` adds `reminder_devices` for anonymous dose
+  reminder subscriptions (key hash, push endpoint, future times; no account or
+  dose records).
 - The community funding vote uses migration `0013`. Its constants and privacy
   rules are documented in [`community-vote.md`](./community-vote.md).
 
@@ -419,6 +426,15 @@ Treat these as hard constraints, not suggestions:
 12. **Medical safety:** estimates are not medical advice. Do not add claims,
     defaults, or UI copy that imply the model is a substitute for blood tests
     or a clinician.
+13. **Reminder metadata stays anonymous.** `reminder_devices` holds push
+    endpoint, key hash, and reminder times only: no account link, dose records,
+    or notification payload. Keep Web Push payload-free.
+14. **Passkey step-up can confirm.** Accounts with a passkey can confirm
+    sensitive changes (password, passkeys, backup codes, authenticator
+    enrolment, account deletion, new-device approval) with it; backup codes
+    remain accepted. Do not weaken single-use challenge or step-up checks.
+15. **The lab error band is display-only.** It does not change the model,
+    backup schema, or share snapshot.
 
 ## 7. Change recipes
 
@@ -431,7 +447,7 @@ Treat these as hard constraints, not suggestions:
 | Change the database             | New file in `migrations/`, `src/server/worker.ts` or route-module queries, tests                                                                                                   | fresh local D1 + upgrade path; `tests/workerHardening.test.ts`                                              |
 | Change backup format            | `src/utils/backupState.ts`, `backupBundle.ts`, `backupImport.ts`, `src/utils/sync/`, `backupWarnings.ts`, `src/shared/backupPolicy.ts`, `docs/backup-schema-audit/`                | `backupBundle`, `backupImport`, `backupState`, `backupWarnings` tests                                       |
 | Change share format or crypto   | `src/services/shareCrypto.ts`, `shareSnapshot.ts`, `sharing.ts`, `src/shared/shareSnapshotSchema.ts`, `src/shared/shareExpiry.ts`                                                  | `shareCrypto`, `shareExpiry`, `sharePasswordLockout`, `f2f`/share tests                                     |
-| Change the PK model             | `src/domain/`, `Algorithm Explanation.md`, `tests/literature.test.ts`, `tests/simulation.test.ts`, `tests/hrtEndToEnd.test.ts`                                                     | targeted simulation/literature tests, then full `npm test`                                                  |
+| Change the PK model             | `src/domain/`, `docs/Algorithm Explanation.md`, `tests/literature.test.ts`, `tests/simulation.test.ts`, `tests/hrtEndToEnd.test.ts`                                                | targeted simulation/literature tests, then full `npm test`                                                  |
 | Change auth, sessions, or 2FA   | `src/server/routes/auth.ts`, `sessions.ts`, `twoFactor.ts`, `passkeys.ts`, `src/server/worker.ts` auth gate, `src/services/auth.ts`, `src/contexts/AuthContext.tsx`, `SECURITY.md` | `loginLockout`, `securityHardening`, `securityReviewFollowups`, `stepUp`, `workerHardening`, `routes` tests |
 | Change deployment or versions   | `scripts/Dependency-Detection.sh`, `scripts/docker-install.sh`, `Dockerfile`, `compose.yaml`, `scripts/set_version.py`, `README.md`, `wiki/Deployment*`                            | `deploymentScripts`, `dockerRuntime`, `set_version.py --check`                                              |
 | Change docs or wiki             | `docs/`, `wiki/` (source), `README.md`, `docs/README.zh-CN.md`                                                                                                                     | `npx prettier --check` on tracked files; publish wiki if needed                                             |
@@ -469,10 +485,10 @@ python3 scripts/set_version.py --check
 
 The `CI` workflow (`.github/workflows/ci.yml`) runs two jobs:
 
-| Job                 | Gates                                                                                                 |
-| ------------------- | ----------------------------------------------------------------------------------------------------- |
-| Typecheck and build | version agreement, lint, Prettier check, `tsc --noEmit`, unit tests, production build, `npm run size` |
-| Browser E2E         | build, then Playwright against Vite + `wrangler dev --local` with throwaway D1/R2 under `/tmp`        |
+| Job                 | Gates                                                                                                                              |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Typecheck and build | version agreement, lint, Prettier check, `tsc --noEmit`, security test prerequisites, unit tests, production build, `npm run size` |
+| Browser E2E         | build, then Playwright against Vite + `wrangler dev --local` with throwaway D1/R2 under `/tmp`                                     |
 
 Separate workflows cover CodeQL, desktop builds, Docker publishing, and
 releases. A change is not done because one test passed: run the gates that the

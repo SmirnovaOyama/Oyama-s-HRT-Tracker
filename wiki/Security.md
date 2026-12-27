@@ -41,6 +41,11 @@ security model is documented in the Tools wiki.
   older client or the tool API, returns a `PLAINTEXT_BACKUP` warning, and stores
   it. Set `ENFORCE_ENCRYPTED_BACKUPS=1` to reject those writes.
 - **Avatars.** Stored in R2 and served as content.
+- **Optional dose reminders.** When enabled, `reminder_devices` stores each
+  browser's push endpoint, a hash of its key, and the reminder times. It is not
+  linked to an account and holds no dose records, medicine names, or
+  notification payload; notifications are payload-free. See
+  [PRIVACY.md](../docs/PRIVACY.md#dose-reminders).
 - **Optional F2F material.** Cohort and escrow records exist only when the
   operator enables F2F; escrow private keys are encrypted with an operator key.
 - **Metadata.** The server still learns who has an account, when they sign in,
@@ -61,7 +66,9 @@ user exports a backup, the file is their responsibility.
   changing the password, enrolling or deleting a passkey, or regenerating
   recovery codes requires the password plus a passkey confirmation, the current
   TOTP code, or a backup code. Accounts without a second factor keep the
-  password-only flow.
+  password-only flow. On an account with a passkey, security changes (including
+  enabling an authenticator, account deletion, and approving a new device) can
+  be confirmed by the passkey itself; backup codes remain accepted.
 - **Step-up for account deletion.** A passkey-only account can confirm with its
   passkey or a backup code; a TOTP account can use its passkey, a current TOTP
   code, or a backup code. Deletion is not a password-only action once a second
@@ -104,10 +111,16 @@ The deployment pages carry the exact commands; this is the checklist.
 - [ ] Set a unique admin password. Non-GET admin writes then require a fresh
       password confirmation and a short-lived, session-bound step-up token.
 - [ ] Apply every migration, including `0014_storage_budget` (the `storage_usage`
-      counter), `0018_purge_plaintext_shares`, and `0020_hrt_device_pq`. Until
-      0014 is applied, the Worker logs a warning and writes without the budget
-      check; until 0018 is applied, old plaintext share rows may remain; until
-      0020 is applied, hybrid device pairing is unavailable.
+      counter), `0018_purge_plaintext_shares`, `0020_hrt_device_pq`, and
+      `0021_reminders` (dose-reminder subscriptions). Until 0014 is applied, the
+      Worker logs a warning and writes without the budget check; until 0018 is
+      applied, old plaintext share rows may remain; until 0020 is applied, hybrid
+      device pairing is unavailable; until 0021 is applied, reminder endpoints
+      cannot store subscriptions.
+- [ ] If dose reminders are enabled (`REMINDERS_ENABLED=1`), keep the VAPID
+      private key secret, use the same generated pair consistently (a new pair
+      stops existing reminders), and set `VAPID_SUBJECT` to a real `mailto:` or
+      `https:` contact if you do not want the placeholder.
 - [ ] If `hrt://` is enabled, keep the certificate, key, and service token at
       mode `600`, publish the raw port only where clients need it, and use a
       long random token.
@@ -129,10 +142,12 @@ add a nonce/hash. Do not weaken the policy with `'unsafe-inline'`.
 ## Rate limiting and abuse
 
 The Worker declares per-minute rate-limit classes and applies them per endpoint
-and, where possible, per account and client address. In the Docker deployment
-the binding depends on the local runtime; treat local enforcement as
-best-effort and put connection limits at the proxy as well. Rate limits reduce
-brute force and bulk abuse; they are not an authorization boundary.
+and, where possible, per account and client address. If a rate-limit binding is
+missing, the Worker logs once and falls back to a per-isolate in-memory limiter;
+if the binding's `limit()` throws, the request is denied. In Docker and native
+deployments the binding depends on the local runtime, so enforcement can be
+weaker than on Cloudflare; put connection limits at the proxy as well. Rate
+limits reduce brute force and bulk abuse; they are not an authorization boundary.
 
 ## If something goes wrong
 

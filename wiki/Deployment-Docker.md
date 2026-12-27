@@ -288,9 +288,11 @@ list.
   again, the rows already in the table `reminder_devices` stay until reminders
   are switched off in the app on that device, or until you delete the rows
   yourself.
-- **Rate limiting fail-open.** If a rate-limit binding is missing or throws,
-  the Worker logs it and lets the request through. Whether Wrangler's local
-  runtime enforces the `[[ratelimits]]` bindings was not verified here.
+- **Rate limiting.** If a rate-limit binding is missing, the Worker logs once
+  and uses a per-isolate in-memory limiter; if `binding.limit()` throws, the
+  request is denied. Whether Wrangler's local runtime enforces the
+  `[[ratelimits]]` bindings was not verified here, so add connection limits at
+  your proxy as well.
 - **Two different `JWT_SECRET` checks.** The entrypoint checks length and
   distinct characters; the Worker also rejects the listed words. A long value
   containing one of those words passes the entrypoint and then gets 503s.

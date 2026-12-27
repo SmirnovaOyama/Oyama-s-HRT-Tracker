@@ -8,6 +8,50 @@ Notable changes to this project. Full release notes for each version are on the
 
 ---
 
+## Unreleased after 1.6.0 (main, as of 2026-12-27)
+
+- Features: custom target range in Settings → General (applied on this device
+  to the Overview, chart, and forecast; shared pages keep the default range);
+  dose reminders on the Plan page (anonymous push subscription and times,
+  payload-free notifications, calendar file unchanged); Year in Review with a
+  saved image that hides medicine names and lab results by default; live
+  preview for Save as image; a typical-error band around the lab-calibrated
+  curve; a redesigned PDF report; formal wording across languages.
+  功能：设置 → 常规中的自定义目标范围（在本设备的概览、图表与预测中生效，
+  分享页仍使用默认范围）；用药方案页的用药提醒（匿名推送订阅与时间、无内容
+  通知，日历文件保留）；年度回顾与默认隐藏药名和化验的保存图片；“保存为图片”
+  实时预览；化验校准曲线周围的典型误差带；新版 PDF 报告；各语言改用正式语体。
+- Fixes: sync tombstones no longer hide newer records; complete-backup merges
+  keep newer calibration settings, preserve plan timestamps, and require a
+  fresh preview; sublingual plan edits keep custom absorption; forward
+  calibration and fitted clearance behave correctly in Overview forecasts;
+  `runSimulation` no longer enables models for `false` or `null` options;
+  dosing-route fixes and merged curve readers; dynamic SHBG follows swallowed
+  E2 and SC is treated as a depot route; mobile scroll bounce and iPhone back
+  swipe fixes.
+  修复：同步墓碑不再遮蔽较新的记录；完整备份合并保留较新的校准设置与原计划
+  时间戳，并要求重新预览；编辑舌下计划保留自定义吸收比例；前向校准与拟合清除率
+  在概览预测中正确生效；`runSimulation` 不再因 `false`/`null` 选项启用模型；
+  两处给药途径修复与曲线读取器合并；动态 SHBG 使用吞服 E2，SC 视为库房途径；
+  手机滚动回弹与 iPhone 返回滑动修复。
+- Security: passkey confirmation for sensitive account changes (password,
+  passkeys, backup codes, authenticator, account deletion, new-device
+  approval); passkey flow hardening and vulnerable dependency updates; remaining
+  security review gaps closed; dose reminders store no account link or health
+  data in `reminder_devices` (migration `0021_reminders.sql`).
+  安全：通行密钥可确认敏感账户变更（密码、通行密钥、备用码、验证器、删除账户、
+  批准新设备）；加固通行密钥流程并更新有漏洞的依赖；关闭剩余安全审查缺口；
+  用药提醒在 `reminder_devices` 中不保存账户关联或健康数据（迁移 `0021_reminders.sql`）。
+- Tooling and docs: deterministic 200k-run PK stress suite and PubMed
+  literature validation baseline; repository root tidy-up (#387, #388); no AI
+  co-author or generated-by lines in commits and PRs; Transparency page
+  removed while `/api/transparency` remains a public statistics endpoint.
+  工具与文档：确定性的 20 万次 PK 压力测试套件与 PubMed 文献验证基线；仓库根目录
+  整理（#387、#388）；提交与 PR 不添加 AI 共作者或生成标识；透明度页面下线，
+  `/api/transparency` 仍作为公开统计接口保留。
+
+---
+
 ## 1.6.0 — final release (2026-12-07)
 
 - Merges `main` into the rc line: update log under Settings → About, one-tap

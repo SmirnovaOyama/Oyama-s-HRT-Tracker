@@ -88,18 +88,23 @@
 - 雌二醇支持注射（苯甲酸酯、戊酸酯、环戊丙酸酯、庚酸酯，以及 Beta 阶段的十一酸酯）、口服、舌下、凝胶与贴片
 - 睾酮支持注射（环戊丙酸酯、庚酸酯、十一酸酯）与凝胶
 - 舌下给药时，可以选择含服时间（2 到 15 分钟）或自行填写
+- 记录足够的检查结果后，曲线会在估算值周围显示典型误差带
 
 ## 用药与方案
 
 - 登记您使用的药物与频率，概览页会显示今天待用的剂量，一键即可记录
+- 可在“设置”的“常规设置”中自定义目标范围或将其关闭；概览、图表与预测会在本设备上依此显示
+- 在用药方案页面开启用药提醒：浏览器会在您设定的时间通知，日历文件仍可使用
 - 在方案试算中对比维持现状与计划中的调整
 - 年度回顾：由用药与估算浓度长成的像素雪景动画，附总计、估算浓度与化验结果，可保存为在本设备上生成的图片
+- 可将概览或年度回顾保存为图片，并在保存前通过实时预览选择图片显示的内容
 - 也可以记录螺内酯、比卡鲁胺、醋酸甲羟孕酮、雷洛昔芬、亮丙瑞林与曲普瑞林；它们没有浓度模型，因此不会绘制曲线
 
 ## 检查结果
 
 - 记录抽血检查结果，并在曲线上与估算值对照
 - 用 EKF、OU-Kalman、MIPD、全贝叶斯或个人药代（每种给药途径各自的水平、清除和吸收速度，用 MCMC 采样）按您的情况校准雌二醇模型，也可以手动编辑参数
+- 可按应用的设计版式导出 PDF 报告，开头汇总当前用药与最近检查结果，用药记录按月分组
 
 ## 药量库存
 
@@ -139,9 +144,27 @@ Docker 镜像会在本地运行完整应用，包括 Worker API、D1 数据库�
 数据直接保存在项目目录的 `./data` 中，容器重启不会丢失。镜像会在您的机器上从源码构建，
 需要先安装 Git 和带 Compose 的 Docker。
 
+最快的路径是使用仓库中的两个辅助脚本；它们不会安装 Docker 本身。
+
 ```bash
 git clone https://github.com/xunxunProjects/Oyama-s-HRT-Tracker.git
 cd Oyama-s-HRT-Tracker
+./scripts/Dependency-Detection.sh --docker   # 只读预检
+./scripts/docker-install.sh                  # 询问：本机回环、公网域名或局域网
+```
+
+`scripts/Dependency-Detection.sh --docker` 会检查应用版本与发布标签、Docker、Compose、
+守护进程、`.env`、`./data` 与端口；Docker 路径不需要在宿主机上安装 Node.js。应用版本
+低于 1.5.2 时检查失败，不是发布标签的检出会收到警告。`scripts/docker-install.sh` 会创建
+包含随机生成 `JWT_SECRET` 的 `.env`（权限 600）、为 uid 1000 准备 `./data`、启动 Compose
+并等待 `/api/transparency`。它从不打印密钥。对于公网域名，它会将应用保留在回环地址，并
+打印 Caddy、nginx、Cloudflare 或 Tailscale 配置供您完成设置；它不会修改您的反向代理。
+使用 `--dry-run` 查看计划，`--yes --mode loopback` 可无人值守完成回环安装，或使用
+`--mode lan --port 18787` 在可信局域网中不使用 TLS 运行。
+
+如果更喜欢手动操作：
+
+```bash
 cp docker/env.example .env
 # 将 .env 中的 JWT_SECRET 替换为下列命令的输出：
 openssl rand -base64 48
@@ -151,8 +174,9 @@ docker compose up -d --build
 ```
 
 然后访问 <http://localhost:8787>。端口只发布在 `127.0.0.1` 上，默认局域网内无法
-访问；除非前端已有反向代理，或您确有需要，否则请勿改为 `compose.yaml` 里的
-`"8787:8787"`。
+访问。除非前端已有反向代理，或您确实需要，否则请保持这样，或在 `.env` 中刻意设置
+`HRT_BIND_HOST=0.0.0.0`（或使用 `./scripts/docker-install.sh --mode lan`）。局域网
+模式没有 TLS，绝不要直接暴露到公网。
 
 第一次构建需要几分钟。以后更新时，拉取新代码并重新构建即可，`./data` 中的数据会保留：
 
@@ -169,10 +193,11 @@ docker compose up -d --build
 
 ### 关于 http 与 https
 
-在其他设备上通过 http 访问（例如 `http://192.168.1.5:8787`）时，需要先把端口发布到
-局域网接口——把 compose 里的映射改成 `"8787:8787"`——或在前端配置反向代理。
-通过普通 http 访问时，备份、导出和分享链接依然是端到端加密的。不过浏览器只在
-https（或 `localhost`）下开放少数功能：安装为应用、离线打开应用外壳与已经访问过的页面、通行密钥登录。需要这些功能时，可以在容器前面加一个 https 反向代理，例如
+在其他设备上通过普通 http 访问（例如 `http://192.168.1.5:8787`）时，请在 `.env`
+中设置 `HRT_BIND_HOST=0.0.0.0`，或运行 `./scripts/docker-install.sh --mode lan --port 18787`，
+或在前端配置反向代理。通过普通 http 访问时，备份、导出和分享链接依然是端到端加密的。
+不过浏览器只在 https（或 `localhost`）下开放少数功能：安装为应用、离线打开应用外壳与
+已经访问过的页面、通行密钥登录。需要这些功能时，可以在容器前面加一个 https 反向代理，例如
 [Caddy](https://caddyserver.com/docs/quick-starts/reverse-proxy)
 （`caddy reverse-proxy --from 您的域名 --to localhost:8787`）或
 [Tailscale Serve](https://tailscale.com/kb/1312/serve)。

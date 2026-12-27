@@ -103,16 +103,16 @@ build the image from your checkout:
 ```bash
 cp docker/env.example .env      # then set JWT_SECRET 然后填写 JWT_SECRET
 docker build -t hrt-tracker:dev .
-docker run --rm -p 8787:8787 --env-file .env -v "$(pwd)/data:/data" hrt-tracker:dev
+docker run --rm -p 127.0.0.1:8787:8787 --env-file .env -v "$(pwd)/data:/data" hrt-tracker:dev
 ```
 
 ### Desktop app 桌面应用
 
-The desktop app is a [Tauri 1](https://tauri.app/v1/guides/) shell around the
+The desktop app is a [Tauri 2](https://tauri.app/start/) shell around the
 same web build. It needs a Rust toolchain and the Tauri system dependencies for
 your platform. Then:
 
-桌面应用是基于同一份网页构建的 [Tauri 1](https://tauri.app/v1/guides/) 外壳，需要安装
+桌面应用是基于同一份网页构建的 [Tauri 2](https://tauri.app/start/) 外壳，需要安装
 Rust 工具链以及对应平台的 Tauri 系统依赖，然后运行：
 
 ```bash
@@ -125,23 +125,23 @@ npm run tauri:dev
 
 > **AI agents / AI 开发者:** start with [docs/AI-GUIDE.md](../docs/AI-GUIDE.md) for a structured module map, invariants, and verification commands. 请先阅读这份英文指南，其中包含结构化模块地图、约束与验证命令。
 
-| Path 路径                                    | What it is 说明                                                                                                                                                                               |
-| -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/main.tsx`, `src/App.tsx`, `src/app/`    | Browser entry and provider composition; the app shell (navigation, data wiring, view switch) lives in `src/app/`. 入口与 Provider 组合；应用外壳（导航、数据接线、视图切换）位于 `src/app/`。 |
-| `src/pages/`                                 | One file or subfolder per screen; admin panels live in `src/pages/admin/`. 每个页面一个文件或子目录；管理面板位于 `src/pages/admin/`。                                                        |
-| `src/components/`                            | Shared UI pieces, charts and forms. 共享的界面组件、图表与表单。                                                                                                                              |
-| `src/contexts/`, `src/hooks/`                | React state: auth, language, app data, cloud sync. React 状态：登录、语言、应用数据、云同步。                                                                                                 |
-| `src/services/`                              | Calls to the Worker API. 调用 Worker API 的代码。                                                                                                                                             |
-| `src/i18n/`                                  | One language pack per file under `locales/`, the `translations.ts` aggregator, and share-page copy (`share.ts`). 界面翻译（`locales/` 下每种语言一个文件）、聚合文件与分享页文案。            |
-| `src/domain/`                                | The pharmacokinetic model: dose events, parameters, simulation. See [Algorithm Explanation.md](../docs/Algorithm%20Explanation.md). 药代动力学模型：给药事件、参数与模拟。详见算法说明。      |
-| `tests/`                                     | Unit tests for the domain, Worker routes, backups, and shares (Vitest). 针对领域模型、Worker 路由、备份与分享的单元测试（Vitest）。                                                           |
-| `src/server/worker.ts`, `src/server/routes/` | Cloudflare Worker entry and route handlers: API, auth, D1 database, R2 avatar storage, scheduled cleanup. Cloudflare Worker 入口与路由处理：API、认证、D1 数据库、R2 头像存储与定时清理。     |
-| `migrations/`                                | D1 schema. Add a new numbered file; never edit one that has shipped. D1 数据库结构。新增带编号的文件，不要修改已发布的迁移。                                                                  |
-| `wrangler.toml`                              | Worker configuration and bindings. Worker 配置与绑定。                                                                                                                                        |
-| `src-tauri/`                                 | Tauri desktop app (Rust). Tauri 桌面应用（Rust）。                                                                                                                                            |
-| `Dockerfile`, `docker/`, `compose.yaml`      | Self-hosted image. 自托管镜像。                                                                                                                                                               |
-| `scripts/set_version.py`                     | Keeps every version field in step. 保持各文件版本号一致。                                                                                                                                     |
-| `.github/workflows/`                         | CI, CodeQL, Docker publishing and releases. CI、CodeQL、Docker 发布与版本发布。                                                                                                               |
+| Path 路径                                    | What it is 说明                                                                                                                                                                                                                                      |
+| -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/main.tsx`, `src/App.tsx`, `src/app/`    | Browser entry and provider composition; the app shell (navigation, data wiring, view switch) lives in `src/app/`. 入口与 Provider 组合；应用外壳（导航、数据接线、视图切换）位于 `src/app/`。                                                        |
+| `src/pages/`                                 | One file or subfolder per screen; admin panels live in `src/pages/admin/`. 每个页面一个文件或子目录；管理面板位于 `src/pages/admin/`。                                                                                                               |
+| `src/components/`                            | Shared UI pieces, charts and forms. 共享的界面组件、图表与表单。                                                                                                                                                                                     |
+| `src/contexts/`, `src/hooks/`                | React state: auth, language, app data, cloud sync. React 状态：登录、语言、应用数据、云同步。                                                                                                                                                        |
+| `src/services/`                              | Calls to the Worker API. 调用 Worker API 的代码。                                                                                                                                                                                                    |
+| `src/i18n/`                                  | One language pack per file under `locales/`, the `translations.ts` aggregator, and share-page copy (`share.ts`). 界面翻译（`locales/` 下每种语言一个文件）、聚合文件与分享页文案。                                                                   |
+| `src/domain/`                                | The pharmacokinetic model: dose events, parameters, simulation. See [Algorithm Explanation.md](../docs/Algorithm%20Explanation.md). 药代动力学模型：给药事件、参数与模拟。详见算法说明。                                                             |
+| `tests/`                                     | Unit tests for the domain, Worker routes, backups, and shares (Vitest). 针对领域模型、Worker 路由、备份与分享的单元测试（Vitest）。                                                                                                                  |
+| `src/server/worker.ts`, `src/server/routes/` | Cloudflare Worker entry and route handlers: API, auth, D1 database, R2 avatar storage, scheduled cleanup. Cloudflare Worker 入口与路由处理：API、认证、D1 数据库、R2 头像存储与定时清理。                                                            |
+| `migrations/`                                | D1 schema. Add a new numbered file; never edit one that has shipped. D1 数据库结构。新增带编号的文件，不要修改已发布的迁移。                                                                                                                         |
+| `wrangler.toml`                              | Worker configuration and bindings. Worker 配置与绑定。                                                                                                                                                                                               |
+| `src-tauri/`                                 | Tauri desktop app (Rust). Tauri 桌面应用（Rust）。                                                                                                                                                                                                   |
+| `Dockerfile`, `docker/`, `compose.yaml`      | Self-hosted image. 自托管镜像。                                                                                                                                                                                                                      |
+| `scripts/`                                   | Version synchronization, deployment preflight/install, Web Push keys, PK validation/stress/cross-validation, bundle-size checks, and the wiki publisher. 版本同步、部署预检/安装、Web Push 密钥、PK 验证/压力/交叉验证、包体积检查与 Wiki 发布脚本。 |
+| `.github/workflows/`                         | CI, CodeQL, Docker publishing and releases. CI、CodeQL、Docker 发布与版本发布。                                                                                                                                                                      |
 
 ---
 
@@ -172,6 +172,7 @@ npm run tauri:dev
    npx tsc --noEmit                    # typecheck the app and the Worker 类型检查
    npm run lint                        # ESLint: errors fail CI, please add no new warnings 代码检查：错误会让 CI 失败，请不要新增警告
    npm run format:check                # Prettier; `npm run format` fixes it 格式检查，可用 `npm run format` 修正
+   node scripts/checkTestPrerequisites.mjs # security test prerequisites 安全检查所需环境
    npm test                            # unit tests for the domain, Worker routes and backups 单元测试
    npm run build                       # production build 生产构建
    npm run size                        # entry + precache budgets 入口与预缓存预算
@@ -302,22 +303,24 @@ The typechecker points out any `Record<Lang, …>` you missed, so run
 
 ## Releases 发布版本
 
-Every pull request and push to `main` runs CI: a typecheck, a production build
-and a check that every file carries the same version. Dependabot opens weekly
-update pull requests for npm, Cargo, GitHub Actions and the Docker base image.
+Every pull request and push to `main` runs CI: version agreement, lint,
+formatting, typecheck, the security test prerequisite check, unit tests, a
+production build, bundle-size checks and Playwright E2E. Dependabot opens
+weekly update pull requests for npm, Cargo, GitHub Actions and the Docker base
+image.
 
-每个 PR 与推送到 `main` 的提交都会运行 CI：类型检查、生产构建，以及检查各文件中的
-版本号是否一致。Dependabot 每周为 npm、Cargo、GitHub Actions 与 Docker 基础镜像
-提交更新 PR。
+每个 PR 与推送到 `main` 的提交都会运行 CI：版本一致性、代码检查、格式检查、类型检查、
+安全检查所需环境、单元测试、生产构建、包体积预算与 Playwright 端到端测试。
+Dependabot 每周为 npm、Cargo、GitHub Actions 与 Docker 基础镜像提交更新 PR。
 
 To release, set the version, commit it on `main`, and push a matching tag:
 / 发布新版本时，先设置版本号并提交到 `main`，再推送对应的标签：
 
 ```bash
-python3 scripts/set_version.py 1.5.4   # replace with the next version
-git commit -am "Release 1.5.4"
-git tag v1.5.4
-git push origin main v1.5.4
+python3 scripts/set_version.py 1.6.1   # replace with the next version
+git commit -am "Release 1.6.1"
+git tag v1.6.1
+git push origin main v1.6.1
 ```
 
 The tag starts `.github/workflows/release.yml`, which checks that the tag is on
