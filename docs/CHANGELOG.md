@@ -15,9 +15,6 @@ Notable changes to this project. Full release notes for each version are on the
   reads. Self-hosted copies and the desktop app are not affected.
   托管站点已停止服务（`src/shared/siteClosed.ts`）：仅保留下载全部数据的页面，
   API 仅响应登录与读取备份。自托管实例与桌面应用不受影响。
-- The page of the closed site and the READMEs ask everyone to fork the repository
-  and deploy it to their own Cloudflare account.
-  停用页面与 README 鼓励每一个人 fork 本仓库，并部署到自己的 Cloudflare 账户。
 - The maintainer on the Credits page and in the READMEs is now "everyone on this
   planet", with a picture there.
   致谢页面与 README 中的维护者改为 “everyone on this planet”，并在该处加入图片。

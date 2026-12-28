@@ -16,19 +16,15 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/SmirnovaOyama/Oyama-s-HRT-Tracker/fork"><b>Fork</b></a>
-  &nbsp;&nbsp;&nbsp;
-  <a href="#cloudflare"><b>部署到您的 Cloudflare</b></a>
+  <a href="https://hrt.mahiro.uk"><b>下载您的数据</b></a>
   &nbsp;&nbsp;&nbsp;
   <a href="https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/releases/latest"><b>macOS 与 Windows 桌面版</b></a>
-  &nbsp;&nbsp;&nbsp;
-  <a href="#docker"><b>用 Docker 自行部署</b></a>
   &nbsp;&nbsp;&nbsp;
   <a href="#支持项目"><b>支持本项目</b></a>
 </p>
 
 > [!IMPORTANT]
-> **请每一个人都 fork 本仓库，部署自己的版本。** 托管网站 hrt.mahiro.uk 已停止服务，仅提供数据下载。请 [fork 本仓库](https://github.com/SmirnovaOyama/Oyama-s-HRT-Tracker/fork)，[部署到您自己的 Cloudflare 账户](#cloudflare)，再导入下载的文件，无需事先征求同意。
+> 托管网站 [hrt.mahiro.uk](https://hrt.mahiro.uk) 已停止服务，仅提供数据下载。
 
 # 目录
 
@@ -141,7 +137,7 @@
 
 # 自行部署
 
-我们**非常欢迎**您将本应用部署到自己的网站或服务器，无需事先征求同意。如需部署到自己的 Cloudflare 账号，请 fork 本仓库并参阅 [Cloudflare](#cloudflare)；如需在自己的机器上运行，请使用 Docker。
+本节记录 Docker 与 [Cloudflare](#cloudflare) 两种部署方式。
 
 ## Docker
 
