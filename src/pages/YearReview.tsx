@@ -247,7 +247,7 @@ const YearReview: React.FC<YearReviewProps> = ({ events, labResults, simulation,
                 options,
             );
     }, [review, words, options, t, christmas]);
-    const { url, current, failed, saving, done, save } = useDrawnPicture(draw, `oyama-tracker-${year}`);
+    const { url, current, failed, saving, done, save } = useDrawnPicture(draw, `transgender-hrt-tracker-${year}`);
 
     if (!review || !words)
         return (

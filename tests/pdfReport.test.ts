@@ -48,10 +48,17 @@ const toRgb = (L: number, C: number, hDeg: number) => {
 
 describe('PDF report', () => {
     it.each(Object.entries(REPORT_INK))('draws --%s as the light theme has it', (name, rgb) => {
-        const css = readFileSync(new URL('../src/styles/oyama-tokens.css', import.meta.url), 'utf8');
+        const css = readFileSync(new URL('../src/styles/transgender-hrt-tokens.css', import.meta.url), 'utf8');
         const token = css.match(new RegExp(`--${name}: oklch\\(([\\d.]+)% ([\\d.]+) ([\\d.]+)\\)`));
         expect(token).not.toBeNull();
         expect(toRgb(Number(token![1]) / 100, Number(token![2]), Number(token![3]))).toEqual([...rgb]);
+    });
+
+    it('signs every page with the project name', () => {
+        const [page] = pagesOf([dose(at(2026, 3, 2))]);
+        const text = page.join(' ');
+        expect(text).toContain('Transgender');
+        expect(text).toContain('HRT Tracker');
     });
 
     it('gives every record its year and time', () => {

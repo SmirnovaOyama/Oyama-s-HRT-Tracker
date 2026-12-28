@@ -1,7 +1,7 @@
-/* ── Oyama motion system (1.5.2) ──────────────────────────────────────────
+/* ── Transgender HRT Tracker motion system (1.5.2) ────────────────────────
 
    Every animation in the app lives in this file, built from the tokens in
-   oyama-tokens.css. The rules it keeps:
+   transgender-hrt-tokens.css. The rules it keeps:
 
    1. Motion says what changed. A page arrives from the side you went toward,
       a panel unfolds from the row that opened it, a field is inked when it

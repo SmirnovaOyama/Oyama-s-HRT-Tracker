@@ -21,7 +21,7 @@ import { asTitle, drugLabel, frequencyLabel, intervalLabel } from '../utils/regi
  */
 
 /** The light theme's tokens in sRGB, since a PDF can't read oklch().
- *  tests/pdfReport.test.ts holds them to src/styles/oyama-tokens.css. */
+ *  tests/pdfReport.test.ts holds them to src/styles/transgender-hrt-tokens.css. */
 export const REPORT_INK = {
     text: [24, 23, 20],
     'text-muted': [107, 104, 96],
@@ -256,13 +256,13 @@ export const buildPDFDocument = ({ events, labResults, plan = [] }: ReportData, 
     const pages = doc.getNumberOfPages();
     for (let page = 1; page <= pages; page++) {
         doc.setPage(page);
-        write('Oyama', MARGIN, height - FOOT, TYPE.caption, ink('accent'));
-        const name = doc.getTextWidth('Oyama ');
-        write('Tracker', MARGIN + name, height - FOOT, TYPE.caption, ink('text-muted'));
+        write('Transgender', MARGIN, height - FOOT, TYPE.caption, ink('accent'));
+        const name = doc.getTextWidth('Transgender ');
+        write('HRT Tracker', MARGIN + name, height - FOOT, TYPE.caption, ink('text-muted'));
         write(`Page ${page} of ${pages}`, width - MARGIN, height - FOOT, TYPE.caption, ink('text-muted'), 'right');
     }
 
-    doc.setProperties({ title: en('export.pdf.title'), creator: 'Oyama Tracker' });
+    doc.setProperties({ title: en('export.pdf.title'), creator: 'Transgender HRT Tracker' });
     return doc;
 };
 

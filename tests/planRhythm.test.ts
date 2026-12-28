@@ -120,7 +120,9 @@ describe('plan as a calendar file', () => {
         const ics = planToCalendar([item()], [lastAt(1, 20, 57)], words, now);
         expect(ics).toContain('DTSTART:20261031T205700');
         expect(ics).toContain('RRULE:FREQ=DAILY;INTERVAL=4');
-        expect(ics).toContain('UID:plan-p1-0@oyama-tracker');
+        expect(ics).toContain('PRODID:-//Transgender HRT Tracker//Plan//EN');
+        expect(ics).not.toContain('@oyama-tracker');
+        expect(ics).toContain('UID:plan-p1-0@transgender-hrt-tracker');
         expect(ics).toContain('SUMMARY:EV 4 mg\\, injection');
         expect(ics).toContain('DESCRIPTION:From your plan\\; log it.');
     });
@@ -182,7 +184,9 @@ describe('plan as a calendar file', () => {
     it('encodes a plan id before it reaches the calendar UID', () => {
         const ics = planToCalendar([item({ id: 'p1\r\nBEGIN:VEVENT\r\nSUMMARY:Injected' })], [], words, now);
         expect(ics).not.toContain('\r\nSUMMARY:Injected');
-        expect(ics).toContain('UID:plan-p1%0D%0ABEGIN%3AVEVENT%0D%0ASUMMARY%3AInjected-0@oyama-tracker');
+        expect(ics.replace(/\r\n[ \t]/g, '')).toContain(
+            'UID:plan-p1%0D%0ABEGIN%3AVEVENT%0D%0ASUMMARY%3AInjected-0@transgender-hrt-tracker',
+        );
     });
 
     it('folds long lines at 75 bytes with CRLF and a leading space', () => {
