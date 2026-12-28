@@ -20,8 +20,6 @@ import { summarizeLocalData } from '../utils/localDataMigration';
 import { buildClosedSiteBackup, countRecords, openCloudCopy, readCloudCopy } from '../utils/closedSiteBackup';
 import type { SyncState } from '../utils/syncMerge';
 
-const REPO = 'https://github.com/SmirnovaOyama/Oyama-s-HRT-Tracker';
-
 const Frame: React.FC<{ children: React.ReactNode }> = ({ children }) => (
     <div className="h-[100dvh] w-full overflow-y-auto bg-[var(--bg)] pt-[env(safe-area-inset-top,0px)] font-sans text-[var(--text)]">
         {children}
@@ -297,24 +295,6 @@ const SiteClosed: React.FC = () => {
                         </Suspense>
                     )}
                 </div>
-
-                <section>
-                    <h2 className="text-sm font-medium">{t('closed.fork_title')}</h2>
-                    <p className="mt-1 text-sm leading-relaxed text-[var(--text-muted)]">{t('closed.fork_desc')}</p>
-                    <div className="mt-4 flex flex-wrap gap-3">
-                        <a href={`${REPO}/fork`} target="_blank" rel="noopener noreferrer" className="btn-secondary">
-                            {t('closed.fork')}
-                        </a>
-                        <a
-                            href={`${REPO}/blob/main/${lang === 'zh' ? 'docs/README.zh-CN.md' : 'README.md'}#cloudflare`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="btn-secondary"
-                        >
-                            {t('closed.fork_guide')}
-                        </a>
-                    </div>
-                </section>
 
                 <CustomSelect
                     inline
