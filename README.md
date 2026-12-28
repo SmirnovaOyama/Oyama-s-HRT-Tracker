@@ -16,7 +16,9 @@
 </p>
 
 <p align="center">
-  <a href="https://hrt.mahiro.uk"><b>Open in your browser</b></a>
+  <a href="https://github.com/SmirnovaOyama/Oyama-s-HRT-Tracker/fork"><b>Fork</b></a>
+  &nbsp;&nbsp;&nbsp;
+  <a href="#cloudflare"><b>Deploy to your Cloudflare</b></a>
   &nbsp;&nbsp;&nbsp;
   <a href="https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/releases/latest"><b>macOS and Windows</b></a>
   &nbsp;&nbsp;&nbsp;
@@ -24,6 +26,9 @@
   &nbsp;&nbsp;&nbsp;
   <a href="#support-the-project"><b>Support the project</b></a>
 </p>
+
+> [!IMPORTANT]
+> **Everyone: fork this repository and run your own copy.** The hosted site, hrt.mahiro.uk, is no longer available and only offers a download of your data. [Fork the repository](https://github.com/SmirnovaOyama/Oyama-s-HRT-Tracker/fork), [deploy it to your own Cloudflare account](#cloudflare), and import the file you downloaded. No permission is needed.
 
 # Table of Contents
 
@@ -137,7 +142,7 @@ The CLI is experimental; the website does not depend on it and never handles Ope
 
 # Self-hosting
 
-You are **very welcome** to run this app on your own website or server, and prior permission is not required. The simplest way is Docker; to use your own Cloudflare account instead, see [Cloudflare](#cloudflare).
+You are **very welcome** to run this app on your own website or server, and prior permission is not required. To use your own Cloudflare account, fork the repository and follow [Cloudflare](#cloudflare); to run it on your own machine, use Docker.
 
 ## Docker
 
@@ -389,9 +394,12 @@ The guide is in English so different agents and tools can share one canonical re
 <p align="center">
   <b>Maintainers</b>
   <br />
-  <a href="https://github.com/SmirnovaOyama">@SmirnovaOyama</a>
+  everyone on this planet
   <br />
-  <a href="https://github.com/fantuanmtf">@fantuanmtf</a>
+  <br />
+  <img src="./src/assets/everyone.webp" alt="An anime girl with twin tails smiling and holding out her hand" width="480" />
+  <br />
+  The one cannot be defeated
   <br />
   <br />
   <b>Original model</b>

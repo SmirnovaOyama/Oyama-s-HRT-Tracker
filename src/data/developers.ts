@@ -1,11 +1,8 @@
-import fantuanmtfAvatar from '../assets/fantuanmtf-avatar.webp';
+import everyoneAvatar from '../assets/everyone-avatar.webp';
 import laozhongAvatar from '../assets/laozhong-avatar.webp';
-import maintainerAvatar from '../assets/maintainer-avatar.webp';
 
-export interface Developer {
-    /** GitHub login; also the GitHub portal at the bottom of the card. */
-    login: string;
-    /** Shown instead of the login when set. */
+interface DeveloperDetails {
+    /** Shown instead of the login when set; required without a login. */
     name?: string;
     /** Bundled with the app, like the other Credits pictures. */
     avatar: string;
@@ -19,6 +16,9 @@ export interface Developer {
     website?: { label: string; href: string };
 }
 
+/** `login` is the GitHub login, and the GitHub link at the bottom of the card. */
+export type Developer = DeveloperDetails & ({ login: string } | { login?: undefined; name: string });
+
 /**
  * The developer list on the Credits page. To add someone, append one object;
  * the row, the expandable card and the GitHub link are generated from it.
@@ -29,25 +29,10 @@ export interface Developer {
  */
 export const DEVELOPERS: Developer[] = [
     {
-        login: 'SmirnovaOyama',
-        avatar: maintainerAvatar,
+        name: 'everyone on this planet',
+        avatar: everyoneAvatar,
         role: 'Maintainer',
-        bio: "Maintainer of Oyama's HRT Tracker. Works on the interface, the design system, and the words the app uses.",
-        focus: ['Frontend', 'Design', 'i18n'],
-        languages: ['TypeScript', 'Swift', 'Java'],
-        website: { label: 'mahiro.uk', href: 'https://mahiro.uk' },
-    },
-    {
-        login: 'fantuanmtf',
-        avatar: fantuanmtfAvatar,
-        role: 'Maintainer',
-        bio: "Maintainer of Oyama's HRT Tracker. Works on the backend, security and deployment: extracted the Worker routes into src/server/routes, split syncMerge into src/utils/sync, and added the PK calculation sandbox and the ExplainMath pharmacokinetic visualization. Runs Gentoo, codes with AI assistance, and experiments in Rust, C++ and anonymity networks (fantuan-kernel, fantuan-network, Salted-Fish-Coins).",
-        focus: ['Backend', 'Security', 'Deployment', 'Refactoring'],
-        languages: ['Rust', 'C++', 'TypeScript', 'JavaScript', 'Python'],
-        website: {
-            label: 'Onion site (Tor only)',
-            href: 'http://lgbtqiadfu5epuzzc52vsmw657srrg4ud3b3fm6wtigono5ii3ldw3qd.onion/',
-        },
+        bio: 'The one cannot be defeated',
     },
     {
         login: 'LaoZhong-Mihari',

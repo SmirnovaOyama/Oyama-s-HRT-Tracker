@@ -1527,6 +1527,11 @@ export const ZH = {
     'closed.contents_none': '此浏览器与可读取的备份中，均没有该账户的用药记录或化验结果。',
     'closed.contents_none_here': '此浏览器中没有未登录时保存的用药记录或化验结果。',
     'closed.saved': '文件已生成。离开本页前，请确认文件已出现在您的下载内容中。',
+    'closed.fork_title': '部署您自己的版本',
+    'closed.fork_desc':
+        'HRT Tracker 是开源项目，欢迎每一个人自行部署。请 fork 本仓库，部署到您自己的 Cloudflare 账户，再导入在此下载的文件。',
+    'closed.fork': '在 GitHub 上 fork',
+    'closed.fork_guide': '部署指南',
     'closed.cloud': '云端备份',
     'closed.cloud_loading': '正在检查云端备份',
     'closed.cloud_sign_in': '如果您使用账户，请登录，以便将账户中的记录与云端备份一并包含在文件中。',

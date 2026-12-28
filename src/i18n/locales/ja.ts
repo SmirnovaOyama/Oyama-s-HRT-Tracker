@@ -1297,6 +1297,11 @@ export const JA = {
     'closed.contents_none_here': 'このブラウザには、サインアウト中に保存された投与記録や検査結果はありません。',
     'closed.saved':
         'ファイルを作成しました。このページを離れる前に、ダウンロードに保存されていることをご確認ください。',
+    'closed.fork_title': 'ご自身の環境で運用する',
+    'closed.fork_desc':
+        'HRT Tracker はオープンソースで、どなたでもご自身で運用していただけます。リポジトリをフォークし、ご自身の Cloudflare アカウントにデプロイしたうえで、ここでダウンロードしたファイルをインポートしてください。',
+    'closed.fork': 'GitHub でフォーク',
+    'closed.fork_guide': 'デプロイガイド',
     'closed.cloud': 'クラウドバックアップ',
     'closed.cloud_loading': 'クラウドバックアップを確認しています',
     'closed.cloud_sign_in':

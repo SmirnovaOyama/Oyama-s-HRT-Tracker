@@ -1599,6 +1599,11 @@ export const EN_BASE = {
         'This account has no dose records or lab results in this browser or in a backup that can be read.',
     'closed.contents_none_here': 'This browser holds no dose records or lab results saved while signed out.',
     'closed.saved': 'The file has been created. Please check that it is in your downloads before leaving this page.',
+    'closed.fork_title': 'Run your own copy',
+    'closed.fork_desc':
+        'HRT Tracker is open source, and everyone is welcome to run it. Fork the repository, deploy it to your own Cloudflare account, and import the file you downloaded here.',
+    'closed.fork': 'Fork on GitHub',
+    'closed.fork_guide': 'Deployment guide',
     'closed.cloud': 'Cloud backup',
     'closed.cloud_loading': 'Checking for a cloud backup',
     'closed.cloud_sign_in': 'If you use an account, sign in to include its records and cloud backup in the file.',

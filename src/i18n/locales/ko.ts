@@ -1273,6 +1273,11 @@ export const KO = {
     'closed.contents_none': '이 브라우저와 읽을 수 있는 백업에 이 계정의 투여 기록이나 검사 결과가 없습니다.',
     'closed.contents_none_here': '이 브라우저에는 로그아웃 상태에서 저장된 투여 기록이나 검사 결과가 없습니다.',
     'closed.saved': '파일이 생성되었습니다. 이 페이지를 떠나기 전에 다운로드 항목에 파일이 있는지 확인해 주십시오.',
+    'closed.fork_title': '직접 운영하기',
+    'closed.fork_desc':
+        'HRT Tracker는 오픈 소스이며 누구나 직접 운영하실 수 있습니다. 저장소를 포크하여 본인의 Cloudflare 계정에 배포한 다음, 여기에서 다운로드한 파일을 가져오십시오.',
+    'closed.fork': 'GitHub에서 포크',
+    'closed.fork_guide': '배포 안내',
     'closed.cloud': '클라우드 백업',
     'closed.cloud_loading': '클라우드 백업을 확인하는 중입니다',
     'closed.cloud_sign_in': '계정을 사용하시는 경우 로그인하시면 계정의 기록과 클라우드 백업이 파일에 포함됩니다.',
