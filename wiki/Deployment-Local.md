@@ -1,7 +1,7 @@
 # Local development
 
 > This is not a production deployment. For production, pin the `v1.6.0`
-> release tag. For a loopback-only personal instance, see [Local-Tool](Local-Tool).
+> release tag.
 
 The app has two servers in development:
 
@@ -126,7 +126,7 @@ docker compose up -d --build
 The image runs the built app and the Worker together on
 `http://127.0.0.1:8787` with `./data` as its persistent volume. It is a
 production-shaped run, not a hot-reload environment; use the Vite setup above
-for interface work. See [Docker](Deployment-Docker) for settings.
+for interface work.
 
 ## Exposing the development server
 
