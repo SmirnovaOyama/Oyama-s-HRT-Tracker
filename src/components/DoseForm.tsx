@@ -777,7 +777,7 @@ const DoseForm: React.FC<DoseFormProps> = ({
                 return url;
             }
         })();
-        const confirmText = t('drawer.model_confirm').replace('mahiro.uk', host);
+        const confirmText = t('drawer.model_confirm').replace('{host}', host);
         showDialog('confirm', confirmText, () => {
             window.open(url, '_blank', 'noopener,noreferrer');
         });

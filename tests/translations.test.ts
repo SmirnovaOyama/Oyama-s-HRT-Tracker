@@ -49,6 +49,20 @@ describe('loading copy', () => {
     }
 });
 
+describe('canonical project name copy', () => {
+    const locales = ['en', 'zh', 'zh-TW', 'yue', 'ja', 'ko', 'tr', 'ru', 'uk'] as const;
+
+    for (const lang of locales) {
+        it(`${lang} uses the new brand and a generic host placeholder`, () => {
+            const pack = TRANSLATIONS[lang] as Record<string, string>;
+            expect(pack['drawer.model_confirm']).toContain('{host}');
+            expect(pack['drawer.model_confirm']).not.toContain('mahiro.uk');
+            expect(pack['plan.calendar_note']).toContain('Transgender HRT Tracker');
+            expect(pack['disclaimer.text.intro']).toContain('Transgender HRT Tracker');
+        });
+    }
+});
+
 describe('age model copy', () => {
     const locales = ['en', 'zh', 'zh-TW', 'yue', 'ja', 'ko', 'tr', 'ru', 'uk'] as const;
 

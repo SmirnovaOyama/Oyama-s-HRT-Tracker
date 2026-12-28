@@ -38,7 +38,7 @@ export const KO = {
     'reminder.push_end': '계획에 예정된 항목이 있습니다. 알림을 계속 받으려면 앱을 여십시오',
     'plan.calendar_title': '캘린더로 알림 받기',
     'plan.calendar_desc': '캘린더 파일로 저장하면 캘린더 앱에서 알림을 제공하며, 데이터는 외부로 전송되지 않습니다',
-    'plan.calendar_note': 'Oyama Tracker 플랜의 알림입니다. 투여 후 앱에 기록해 주십시오.',
+    'plan.calendar_note': 'Transgender HRT Tracker 플랜의 알림입니다. 투여 후 앱에 기록해 주십시오.',
     'plan.calendar_done': '저장한 파일을 열면 캘린더에 추가됩니다. 플랜을 변경한 경우 다시 저장하십시오',
     'dose.line_what': '{drug} {dose}',
     'dose.line_when': '{when}에 {route}',
@@ -310,7 +310,7 @@ export const KO = {
     'drawer.import_success': '투약 기록을 가져왔습니다.',
     'drawer.lang': '언어',
     'drawer.model_title': '모델 설명',
-    'drawer.model_confirm': '외부 웹사이트(mahiro.uk)를 방문하려고 합니다. 계속하시겠습니까?',
+    'drawer.model_confirm': '외부 웹사이트({host})를 방문하려고 합니다. 계속하시겠습니까?',
     'drawer.github_confirm': '외부 웹사이트(github.com)를 방문하려고 합니다. 계속하시겠습니까?',
     'drawer.disclaimer': '면책 조항',
     'hrt_guide.title': 'HRT 가이드',
@@ -626,7 +626,7 @@ export const KO = {
 
     'disclaimer.title': '면책 조항',
     'disclaimer.text.intro':
-        "Oyama's HRT Tracker는 의학적 조언을 제공하지 않습니다. 의학 관련 내용이 일부 포함되어 있지만 정확성이나 최신성을 보장하지 않으며, 사용자의 상황에 완전히 맞지 않을 수 있습니다. 다음 사항에 유의하십시오:",
+        'Transgender HRT Tracker는 의학적 조언을 제공하지 않습니다. 의학 관련 내용이 일부 포함되어 있지만 정확성이나 최신성을 보장하지 않으며, 사용자의 상황에 완전히 맞지 않을 수 있습니다. 다음 사항에 유의하십시오:',
     'disclaimer.text.point1':
         '의학 정보는 참고용이며 자격을 갖춘 의료 전문가의 진단이나 치료 조언을 대체할 수 없습니다.',
     'disclaimer.text.point2': '내용이 정확하더라도 사용자의 건강 상태에는 맞지 않을 수 있습니다.',

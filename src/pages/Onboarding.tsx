@@ -278,7 +278,7 @@ const Onboarding: React.FC<OnboardingProps> = ({
         },
         {
             key: 'welcome',
-            kicker: 'Oyama Tracker',
+            kicker: 'Transgender HRT Tracker',
             title: t('onboarding.welcome_title'),
             body: t('onboarding.welcome_subtitle'),
             // The cat is the welcome: whatever it happens to be doing at this

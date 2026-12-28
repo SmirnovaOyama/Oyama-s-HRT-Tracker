@@ -77,7 +77,7 @@ export const YUE = {
     'reminder.push_end': '您嘅計劃有一項安排。請開啟應用程式以繼續接收提醒',
     'plan.calendar_title': '喺日曆度提我',
     'plan.calendar_desc': '存做日曆檔案，日曆 App 會準時提您，個檔案唔會傳去任何地方',
-    'plan.calendar_note': '來自 Oyama Tracker 嘅用藥方案。用藥後請喺應用程式中記錄。',
+    'plan.calendar_note': '來自 Transgender HRT Tracker 嘅用藥方案。用藥後請喺應用程式中記錄。',
     'plan.calendar_done': '開啟已儲存嘅檔案即可加入日曆；方案變更後，請重新儲存',
     'dose.line_what': '{drug} {dose}',
     'dose.line_when': '{when}，{route}',
@@ -536,12 +536,12 @@ export const YUE = {
 
     'drawer.lang': '語言設定',
     'drawer.model_title': '底層模型詳解',
-    'drawer.model_confirm': '要打開第三方網站 (mahiro.uk) 嗎？',
+    'drawer.model_confirm': '要打開第三方網站 ({host}) 嗎？',
     'drawer.github_confirm': '要打開第三方網站 (github.com) 嗎？',
 
     'disclaimer.title': '免責聲明',
     'disclaimer.text.intro':
-        "Oyama's HRT Tracker 不提供醫學建議。本軟件包含部分醫學相關內容，但唔保證其準確性或時效性，亦未必完全適用於您嘅具體情況。請注意以下事項：",
+        'Transgender HRT Tracker 不提供醫學建議。本軟件包含部分醫學相關內容，但唔保證其準確性或時效性，亦未必完全適用於您嘅具體情況。請注意以下事項：',
     'disclaimer.text.point1': '醫學資訊淨係供參考，唔可以代替合資格醫護人員嘅診斷或治療建議。',
     'disclaimer.text.point2': '即使內容準確，亦未必適用於您嘅健康狀況。',
     'disclaimer.text.point3': '如果有任何健康疑慮，請諮詢合資格嘅醫護人員。',
