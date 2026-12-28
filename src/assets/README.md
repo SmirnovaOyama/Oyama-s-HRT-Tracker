@@ -4,7 +4,7 @@
 developer list on the Credits page. They are not original artwork of this
 project and are not covered by the project's MIT license.
 
-`everyone.webp` is the picture on the page of the closed site and in the READMEs,
+`everyone.webp` is the picture in the READMEs,
 and `everyone-avatar.webp` is cut from it. It is not covered by the MIT license
 either.
 

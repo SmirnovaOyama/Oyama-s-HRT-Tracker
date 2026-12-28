@@ -19,8 +19,8 @@ Notable changes to this project. Full release notes for each version are on the
   and deploy it to their own Cloudflare account.
   停用页面与 README 鼓励每一个人 fork 本仓库，并部署到自己的 Cloudflare 账户。
 - The maintainer on the Credits page and in the READMEs is now "everyone on this
-  planet", with a picture there and on the page of the closed site.
-  致谢页面与 README 中的维护者改为 “everyone on this planet”，并在该处与停用页面加入图片。
+  planet", with a picture there.
+  致谢页面与 README 中的维护者改为 “everyone on this planet”，并在该处加入图片。
 - Features: custom target range in Settings → General (applied on this device
   to the Overview, chart, and forecast; shared pages keep the default range);
   dose reminders on the Plan page (anonymous push subscription and times,
