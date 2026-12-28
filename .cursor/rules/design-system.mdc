@@ -1,16 +1,16 @@
 ---
-description: Oyama Tracker 设计系统 v2，写或改任何界面、样式、组件时都要遵守
+description: Transgender HRT Tracker 设计系统 v2，写或改任何界面、样式、组件时都要遵守
 globs: src/**/*.{tsx,ts,css}
 alwaysApply: true
 ---
 
-# Oyama Tracker 设计系统
+# Transgender HRT Tracker 设计系统
 
 整体感觉是一件安静、精确的仪器：白色页面，暖调中性色，唯一的强调色是陶土橘，读数用大号细字，几何形状柔和，浮在上面的界面用毛玻璃，内容本身保持平面
 
 ## Token 在哪里
 
-所有颜色、间距、圆角、阴影、字号都定义在 `src/styles/oyama-tokens.css`，用 CSS 变量引用，比如 `var(--accent)`、`var(--space-4)`、`var(--radius-md)`
+所有颜色、间距、圆角、阴影、字号都定义在 `src/styles/transgender-hrt-tokens.css`，用 CSS 变量引用，比如 `var(--accent)`、`var(--space-4)`、`var(--radius-md)`
 深色主题的值写在 `.dark` 下面，组件里不要为深色单独写颜色
 
 ## 硬性规则

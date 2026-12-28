@@ -1,9 +1,9 @@
-# Oyama design system, v3 (1.5.2)
+# Transgender HRT Tracker design system, v3 (1.5.2)
 
 v2's colours, type scale, spacing, shapes and the desktop sidebar carry over
 unchanged. v3 overturns the parts that made the app feel generic: a borrowed
 icon library, fields that light up, dialogs that cover the page, and motion
-with no system behind it. The tokens are in `src/styles/oyama-tokens.css`,
+with no system behind it. The tokens are in `src/styles/transgender-hrt-tokens.css`,
 every animation in `src/styles/motion.css`, and the components below in
 `src/components`.
 
