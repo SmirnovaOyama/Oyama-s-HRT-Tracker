@@ -84,7 +84,7 @@ function dosesByMonth(events: DoseEvent[]): { month: string; rows: string[][] }[
         months[months.length - 1].rows.push([
             valid ? `${weekdayFormat.format(date)} ${date.getDate()}` : '',
             valid ? timeFormat.format(date) : '',
-            drugLabel(e.ester, en),
+            drugLabel(e.ester, en, e.customName),
             en(`route.${e.route}`),
             doseText(e),
         ]);
@@ -112,8 +112,8 @@ function summaryRows(events: DoseEvent[], labs: LabResult[], nowH: number): stri
 
 /** What is being taken now, by the rule the Overview follows: the plan if there is one, else the doses that recur. */
 function currentMedicines(events: DoseEvent[], plan: PlanItem[], nowH: number): string[][] {
-    const row = (d: Pick<DoseEvent, 'route' | 'ester' | 'doseMG' | 'extras'>, often: string) => [
-        drugLabel(d.ester, en),
+    const row = (d: Pick<DoseEvent, 'route' | 'ester' | 'doseMG' | 'extras' | 'customName'>, often: string) => [
+        drugLabel(d.ester, en, d.customName),
         d.route === Route.patchApply ? en('regimen.route.patchApply') : en(`route.${d.route}`),
         asTitle(often),
         doseText(d),

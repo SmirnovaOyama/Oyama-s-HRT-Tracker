@@ -1,6 +1,14 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { v4 as uuidv4 } from 'uuid';
-import { Ester, GEL_SITE_ORDER, GNRH_AGONISTS, Route, SL_TIER_ORDER, SublingualTierParams } from '../domain';
+import {
+    Ester,
+    GEL_SITE_ORDER,
+    GNRH_AGONISTS,
+    Route,
+    SL_TIER_ORDER,
+    SublingualTierParams,
+    CUSTOM_NAME_MAX,
+} from '../domain';
 import Tick from './Tick';
 import Doodle from './Doodle';
 import StepFoot from './StepFoot';
@@ -22,7 +30,15 @@ import {
     freshDraft,
     parseFrequency,
 } from '../utils/plan';
-import { asTitle, frequencyLabel, gelSiteName, productNames, regimenLabel, supplyLabel } from '../utils/regimenText';
+import {
+    asTitle,
+    drugLabel,
+    frequencyLabel,
+    gelSiteName,
+    productNames,
+    regimenLabel,
+    supplyLabel,
+} from '../utils/regimenText';
 import { scrollParent } from '../utils/scrollParent';
 
 const divider = 'border-b-(length:--hairline) border-[var(--border)]';
@@ -98,7 +114,9 @@ const PlanWizard: React.FC<PlanWizardProps> = ({ plan, onAdd, onCancel, aboveNav
 
     const routes = Object.keys(PLAN_DRUGS[mode]) as Route[];
     // A drug by a route is in the plan once; what is already there can't be picked again.
-    const free = (r: Route) => (PLAN_DRUGS[mode][r] ?? []).filter(e => !plan.some(i => i.route === r && i.ester === e));
+    // Custom medications are the exception: several differently named ones can share a route.
+    const free = (r: Route) =>
+        (PLAN_DRUGS[mode][r] ?? []).filter(e => e === Ester.CUSTOM || !plan.some(i => i.route === r && i.ester === e));
 
     const [draft, setDraft] = useState<PlanDraft | null>(null);
     const [at, setAt] = useState(0);
@@ -138,7 +156,7 @@ const PlanWizard: React.FC<PlanWizardProps> = ({ plan, onAdd, onCancel, aboveNav
         step === 'route'
             ? !!draft
             : step === 'dose'
-              ? !!draft && draftDoseOk(draft)
+              ? !!draft && draftDoseOk(draft) && (draft.ester !== Ester.CUSTOM || !!draft.customName?.trim())
               : step === 'freq'
                 ? !!draft && !!parseFrequency(draft.freq)
                 : step === 'hold'
@@ -249,7 +267,7 @@ const PlanWizard: React.FC<PlanWizardProps> = ({ plan, onAdd, onCancel, aboveNav
                                     key={e}
                                     on={draft.ester === e}
                                     onClick={() => pickDrug(e)}
-                                    title={t(`ester.${e}`)}
+                                    title={drugLabel(e, t)}
                                     desc={productNames(draft.route, e, t) || undefined}
                                     note={free(draft.route).includes(e) ? undefined : t('plan.in_plan')}
                                 />
@@ -259,6 +277,22 @@ const PlanWizard: React.FC<PlanWizardProps> = ({ plan, onAdd, onCancel, aboveNav
 
                     {step === 'dose' && draft && (
                         <div className="mt-8">
+                            {draft.ester === Ester.CUSTOM && (
+                                <label className="block mb-5">
+                                    <span className="mb-1.5 block text-xs font-medium text-muted">
+                                        {t('field.custom_name')}
+                                    </span>
+                                    <input
+                                        type="text"
+                                        maxLength={CUSTOM_NAME_MAX}
+                                        value={draft.customName ?? ''}
+                                        onChange={e => patch({ customName: e.target.value })}
+                                        placeholder={t('field.custom_name_placeholder')}
+                                        className="input-base w-full text-[var(--text)]"
+                                        style={{ fontSize: '16px' }}
+                                    />
+                                </label>
+                            )}
                             <label className={`flex items-baseline gap-3 pb-2 ${divider}`}>
                                 <input
                                     type="number"

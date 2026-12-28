@@ -12,23 +12,69 @@ export function isTestosteroneEster(e: Ester): boolean {
 }
 
 /**
+ * Drugs offered only in transmasc mode: testosterone forms plus the aromatase
+ * inhibitors. Used to route legacy flat (v1) imports into the right mode.
+ */
+export const TRANSMASC_ONLY_DRUGS: ReadonlySet<Ester> = new Set<Ester>([
+    Ester.T,
+    Ester.TC,
+    Ester.TE,
+    Ester.TU,
+    Ester.ANA,
+    Ester.LET,
+    Ester.EXE,
+]);
+
+export function isTransmascOnlyDrug(e: Ester): boolean {
+    return TRANSMASC_ONLY_DRUGS.has(e);
+}
+
+/** Drugs offered in both modes (GnRH depot injections and custom medications). */
+export const MODE_SHARED_DRUGS: ReadonlySet<Ester> = new Set<Ester>([Ester.LEUP, Ester.TRIP, Ester.CUSTOM]);
+
+export function isModeSharedDrug(e: Ester): boolean {
+    return MODE_SHARED_DRUGS.has(e);
+}
+
+/**
  * Drugs the plan and the log carry with no level model behind them. Their
  * doses are tracked as taken or not and nothing more: the simulation leaves
  * them out, so they draw no curve and add nothing to any estimate.
  */
-export const UNMODELLED_DRUGS: ReadonlySet<Ester> = new Set<Ester>([
-    Ester.SPIRO,
-    Ester.MPA,
-    Ester.LEUP,
-    Ester.TRIP,
-    Ester.RLX,
-]);
-// Bicalutamide gained an optional PK submodel (issue #206 §3). It is no
-// longer in UNMODELLED_DRUGS, but the model is off by default and only runs
-// when runSimulation is called with bicalutamide enabled (see below).
+export const UNMODELLED_DRUGS: ReadonlySet<Ester> = new Set<Ester>([Ester.MPA, Ester.RLX, Ester.CUSTOM]);
+// Bicalutamide has an optional PK submodel (issue #206 §3). It is not in
+// UNMODELLED_DRUGS, but the model is off by default and only runs when
+// runSimulation is called with bicalutamide enabled (see below).
 
 /** GnRH agonists: a depot injection every few weeks rather than a daily pill. */
 export const GNRH_AGONISTS: ReadonlySet<Ester> = new Set<Ester>([Ester.LEUP, Ester.TRIP]);
+
+/** Estrogenic compounds that contribute to the estradiol curve. */
+export const ESTROGEN_ESTERS: ReadonlySet<Ester> = new Set<Ester>([
+    Ester.E2,
+    Ester.EB,
+    Ester.EV,
+    Ester.EC,
+    Ester.EN,
+    Ester.EU,
+]);
+
+/** Drugs with an adjunct PK model (CPA shows in both legacy and adjunct fields). */
+export const MODELED_ADJUNCTS: ReadonlySet<Ester> = new Set<Ester>([
+    Ester.CPA,
+    Ester.BICA,
+    Ester.SPIRO,
+    Ester.P4,
+    Ester.ANA,
+    Ester.LET,
+    Ester.EXE,
+    Ester.LEUP,
+    Ester.TRIP,
+]);
+
+export function isModeledAdjunct(e: Ester): boolean {
+    return MODELED_ADJUNCTS.has(e);
+}
 
 const KNOWN_ESTERS: ReadonlySet<string> = new Set<string>(Object.values(Ester));
 
@@ -55,18 +101,41 @@ export function isUnmodelledDrug(e: Ester): boolean {
     return !KNOWN_ESTERS.has(e) || UNMODELLED_DRUGS.has(e);
 }
 
+/** Longest custom medication name kept by storage, sync, backups and the UI. */
+export const CUSTOM_NAME_MAX = 80;
+
 /**
- * A drug whose dose is only ever its own amount: cyproterone, bicalutamide and
- * the unmodelled drugs contain no estradiol, so there is no "E2 equivalent" to
- * convert to or show.
+ * One free-text drug name for Ester.CUSTOM, cleaned for display and storage:
+ * trimmed, no control characters, single spaces, capped at CUSTOM_NAME_MAX.
+ * Undefined when nothing readable is left.
  */
-export function hasNoE2Equivalent(e: Ester): boolean {
-    return e === Ester.CPA || e === Ester.BICA || isUnmodelledDrug(e);
+export function sanitizeCustomName(raw: unknown): string | undefined {
+    if (typeof raw !== 'string') return undefined;
+    const cleaned = Array.from(raw, ch => {
+        const code = ch.charCodeAt(0);
+        return code <= 0x1f || code === 0x7f ? ' ' : ch;
+    })
+        .join('')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .slice(0, CUSTOM_NAME_MAX)
+        .trim();
+    return cleaned || undefined;
 }
 
-/** An estradiol form, i.e. what feeds the E2 curve: not testosterone, not cyproterone, not an unmodelled drug. */
+/**
+ * A drug whose dose is only ever its own amount: cyproterone, bicalutamide,
+ * adjuncts, custom and unmodelled drugs contain no estradiol, so there is no
+ * "E2 equivalent" to convert to or show. Testosterone esters keep their own
+ * molecular-weight conversion and are deliberately excluded here.
+ */
+export function hasNoE2Equivalent(e: Ester): boolean {
+    return !ESTROGEN_ESTERS.has(e) && !T_ESTERS.has(e);
+}
+
+/** An estradiol form, i.e. what feeds the E2 curve. Explicit so adjuncts never leak in. */
 export function isEstradiolEster(e: Ester): boolean {
-    return !T_ESTERS.has(e) && e !== Ester.CPA && e !== Ester.BICA && !isUnmodelledDrug(e);
+    return ESTROGEN_ESTERS.has(e);
 }
 
 export const LAB_ASSAYS: readonly LabAssay[] = ['immuno', 'lcms', 'chemi'];
@@ -76,10 +145,43 @@ export const CorePK = {
     vdPerKG: 2.0, // L/kg for E2
     vdPerKG_CPA: 14.0, // L/kg for CPA (Cyproterone Acetate, ~986L/70kg)
     vdPerKG_BICA: 2.295, // L/kg for bicalutamide, from CL/F 0.8 L/h and t1/2 5.8 d at 70 kg
+    vdPerKG_P4: 7.3, // L/kg apparent Vd/F fitted to Prometrium single-dose peaks
+    vdPerKG_SPIRO: 6.6, // L/kg apparent Vd for active metabolites (canrenone)
+    vdPerKG_ANA: 1.0, // L/kg apparent Vd/F from anastrozole CL/F and t1/2
+    vdPerKG_LET: 0.95, // L/kg apparent Vd/F from letrozole label exposure
+    vdPerKG_EXE: 8.1, // L/kg apparent Vd/F from exemestane CL/F and t1/2
+    vdPerKG_LEUP: 27 / 70, // L/kg; ~27 L total distribution volume
+    vdPerKG_TRIP: 35 / 70, // L/kg; ~35 L total distribution volume
     kClear: 0.41,
     kClearInjection: 0.041,
     depotK1Corr: 1.0,
 };
+
+/** Apparent volume of distribution (L/kg) used to turn central amount into concentration. */
+export function vdPerKGFor(e: Ester): number {
+    switch (e) {
+        case Ester.CPA:
+            return CorePK.vdPerKG_CPA;
+        case Ester.BICA:
+            return CorePK.vdPerKG_BICA;
+        case Ester.P4:
+            return CorePK.vdPerKG_P4;
+        case Ester.SPIRO:
+            return CorePK.vdPerKG_SPIRO;
+        case Ester.ANA:
+            return CorePK.vdPerKG_ANA;
+        case Ester.LET:
+            return CorePK.vdPerKG_LET;
+        case Ester.EXE:
+            return CorePK.vdPerKG_EXE;
+        case Ester.LEUP:
+            return CorePK.vdPerKG_LEUP;
+        case Ester.TRIP:
+            return CorePK.vdPerKG_TRIP;
+        default:
+            return isTestosteroneEster(e) ? T_CorePK.vdPerKG : CorePK.vdPerKG;
+    }
+}
 
 export const EsterInfo = {
     [Ester.E2]: { name: 'Estradiol', mw: 272.38 },
@@ -91,10 +193,15 @@ export const EsterInfo = {
     [Ester.CPA]: { name: 'Cyproterone Acetate', mw: 416.94 },
     [Ester.SPIRO]: { name: 'Spironolactone', mw: 416.57 },
     [Ester.BICA]: { name: 'Bicalutamide', mw: 430.37 },
+    [Ester.P4]: { name: 'Progesterone', mw: 314.46 },
+    [Ester.ANA]: { name: 'Anastrozole', mw: 293.37 },
+    [Ester.LET]: { name: 'Letrozole', mw: 285.3 },
+    [Ester.EXE]: { name: 'Exemestane', mw: 296.4 },
     [Ester.MPA]: { name: 'Medroxyprogesterone Acetate', mw: 386.52 },
     [Ester.LEUP]: { name: 'Leuprorelin', mw: 1209.42 },
     [Ester.TRIP]: { name: 'Triptorelin', mw: 1311.45 },
     [Ester.RLX]: { name: 'Raloxifene', mw: 473.58 },
+    [Ester.CUSTOM]: { name: 'Custom medication', mw: 1 },
     // Testosterone esters (MW = parent + ester group)
     [Ester.T]: { name: 'Testosterone', mw: 288.42 },
     [Ester.TC]: { name: 'Testosterone Cypionate', mw: 412.6 },
@@ -117,12 +224,12 @@ export function activeCompoundName(ester: Ester): string {
  */
 export function getToE2Factor(ester: Ester): number {
     if (ester === Ester.E2) return 1.0;
-    // No estradiol in these (or nothing known about them): a dose stays the number it was typed as.
-    if (hasNoE2Equivalent(ester)) return 1.0;
     if (isTestosteroneEster(ester)) {
         // "to‑T" factor: mg of ester → mg of free testosterone
         return EsterInfo[Ester.T].mw / EsterInfo[ester].mw;
     }
+    // No estradiol in these (or nothing known about them): a dose stays the number it was typed as.
+    if (hasNoE2Equivalent(ester)) return 1.0;
     return EsterInfo[Ester.E2].mw / EsterInfo[ester].mw;
 }
 

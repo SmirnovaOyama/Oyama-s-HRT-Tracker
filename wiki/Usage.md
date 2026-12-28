@@ -55,9 +55,13 @@ in the sidebar.
   including adherence assumptions. It is a simulation; it does not modify your
   records.
 
-Adjunct drugs (spironolactone, bicalutamide, medroxyprogesterone acetate,
-raloxifene, leuprorelin, and triptorelin) can be logged, but they have no level
-model and draw no curve.
+Adjunct drugs with a PK model — oral progesterone, spironolactone,
+anastrozole, letrozole, exemestane, and depot leuprorelin/triptorelin — draw
+their own ng/mL curves alongside estradiol or testosterone. Cyproterone
+acetate is modeled too, and bicalutamide remains an opt-in model.
+Medroxyprogesterone acetate, raloxifene, and user-named custom medications can
+be logged, planned, stocked and shared, but they have no level model and draw
+no curve.
 
 ## Labs and calibration
 

@@ -74,6 +74,13 @@ export const buildSharedDosageSnapshot = ({
         const calibratedE2 = indexes.map(
             sourceIndex => simulation.concPGmL_E2[sourceIndex] * calibrationFn(simulation.timeH[sourceIndex]),
         );
+        const adjunctConc = simulation.adjunctConc
+            ? Object.fromEntries(
+                  Object.entries(simulation.adjunctConc)
+                      .filter((entry): entry is [string, number[]] => Array.isArray(entry[1]))
+                      .map(([ester, values]) => [ester, indexes.map(index => values[index] ?? 0)]),
+              )
+            : undefined;
         sharedSimulation = {
             timeH: indexes.map(index => simulation.timeH[index]),
             concPGmL_CPA: indexes.map(index => simulation.concPGmL_CPA[index]),
@@ -81,6 +88,7 @@ export const buildSharedDosageSnapshot = ({
             concNGdL_T: indexes.map(index => simulation.concNGdL_T[index]),
             concPGmL_E2: calibratedE2,
             concPGmL: calibratedE2,
+            ...(adjunctConc && Object.keys(adjunctConc).length > 0 ? { adjunctConc } : {}),
             auc: simulation.auc,
         };
     }

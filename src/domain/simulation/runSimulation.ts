@@ -1,6 +1,16 @@
 import { Ester, Route } from '../types';
 import type { DoseEvent, PKCustomParams, SimulationResult } from '../types';
-import { CorePK, DEFAULT_PK_PARAMS, T_CorePK, T_ESTERS, isPlausibleBirthYear, isUnmodelledDrug } from '../constants';
+import {
+    CorePK,
+    DEFAULT_PK_PARAMS,
+    T_CorePK,
+    T_ESTERS,
+    isEstradiolEster,
+    isModeledAdjunct,
+    isPlausibleBirthYear,
+    isUnmodelledDrug,
+    vdPerKGFor,
+} from '../constants';
 import { resolveParams } from '../dispatch';
 import { PrecomputedEventModel, computeMaxLifetimeH } from '../shared/eventModel';
 import { getActivePKParams, setActivePKParams } from '../shared/activeParams';
@@ -139,6 +149,21 @@ export function runSimulation(
     const plasmaVolumeML_BICA = CorePK.vdPerKG_BICA * bodyWeightKG * 1000; // Bicalutamide: ~2.3 L/kg
     const plasmaVolumeML_T = T_CorePK.vdPerKG * bodyWeightKG * 1000; // T: ~1.0 L/kg
 
+    // Modeled adjuncts present in this run, in first-seen order. CPA/BICA stay
+    // in their legacy dedicated curves as well; all modeled adjuncts also get
+    // the generic ng/mL map used by the UI/interpolator.
+    const adjunctEsters: Ester[] = [];
+    for (const pc of precomputed) {
+        if (isModeledAdjunct(pc.ester) && !adjunctEsters.includes(pc.ester)) adjunctEsters.push(pc.ester);
+    }
+    const adjunctIndex = new Map<Ester, number>();
+    adjunctEsters.forEach((ester, i) => adjunctIndex.set(ester, i));
+    const adjunctVolumesML = adjunctEsters.map(ester => vdPerKGFor(ester) * bodyWeightKG * 1000);
+    const adjunctConc: Partial<Record<Ester, number[]>> = {};
+    for (const ester of adjunctEsters) adjunctConc[ester] = [];
+    const cpaIndex = adjunctIndex.get(Ester.CPA);
+    const bicaIndex = adjunctIndex.get(Ester.BICA);
+
     const timeH: number[] = [];
     const concPGmL: number[] = [];
     const concPGmL_E2: number[] = [];
@@ -210,22 +235,20 @@ export function runSimulation(
         }
 
         let totalAmountMG_E2 = 0;
-        let totalAmountMG_CPA = 0;
-        let totalAmountMG_BICA = 0;
         let totalAmountMG_T = 0;
         let swallowedAmountMG_E2 = 0;
+        const adjunctAmountsMG = new Array<number>(adjunctEsters.length).fill(0);
 
         for (const { model, ester } of active) {
             const amount = model.amount(t);
-            if (ester === Ester.CPA) {
-                totalAmountMG_CPA += amount;
-            } else if (ester === Ester.BICA) {
-                totalAmountMG_BICA += amount;
+            if (isEstradiolEster(ester)) {
+                totalAmountMG_E2 += amount;
+                if (options.swallowedE2 || dynamicShbgRequested) swallowedAmountMG_E2 += model.swallowedAmount(t);
             } else if (T_ESTERS.has(ester)) {
                 totalAmountMG_T += amount;
             } else {
-                totalAmountMG_E2 += amount;
-                if (options.swallowedE2 || dynamicShbgRequested) swallowedAmountMG_E2 += model.swallowedAmount(t);
+                const idx = adjunctIndex.get(ester);
+                if (idx !== undefined) adjunctAmountsMG[idx] += amount;
             }
         }
 
@@ -233,10 +256,16 @@ export function runSimulation(
         const currentConc_E2 = (totalAmountMG_E2 * 1e9) / plasmaVolumeML_E2;
 
         // CPA: ng/mL (using CPA Vd, convert from mg to ng: 1e6 instead of 1e9)
-        const currentConc_CPA = (totalAmountMG_CPA * 1e6) / plasmaVolumeML_CPA;
+        const currentConc_CPA = cpaIndex === undefined ? 0 : (adjunctAmountsMG[cpaIndex] * 1e6) / plasmaVolumeML_CPA;
 
         // Bicalutamide: ng/mL (issue #206 §3), optional submodel.
-        const currentConc_BICA = (totalAmountMG_BICA * 1e6) / plasmaVolumeML_BICA;
+        const currentConc_BICA =
+            bicaIndex === undefined ? 0 : (adjunctAmountsMG[bicaIndex] * 1e6) / plasmaVolumeML_BICA;
+
+        for (let j = 0; j < adjunctEsters.length; j++) {
+            const conc = (adjunctAmountsMG[j] * 1e6) / adjunctVolumesML[j];
+            adjunctConc[adjunctEsters[j]]!.push(conc);
+        }
 
         // T: ng/dL (mg → ng: *1e6; mL → dL: /100 → factor 1e8/V_mL).
         // Optional endogenous suppression (adjunct to antiandrogens): when a
@@ -289,6 +318,7 @@ export function runSimulation(
         concPGmL_E2_bioavailable,
         auc,
     };
+    if (adjunctEsters.length > 0) result.adjunctConc = adjunctConc;
     if (options.swallowedE2 || dynamicShbgRequested) result.concPGmL_E2_swallowed = concPGmL_E2_swallowed;
     if (dynamicShbgRequested) {
         try {

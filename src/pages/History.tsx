@@ -411,7 +411,7 @@ const History: React.FC<HistoryProps> = ({
                                 cut "Patch Re…" no longer says it is a removal. */}
                             <div className={`flex flex-wrap items-baseline gap-x-2 min-w-0 ${isSaved ? 'pe-5' : ''}`}>
                                 <span className="font-medium text-[var(--text)] [overflow-wrap:anywhere] text-sm">
-                                    {isRemoval ? t('route.patchRemove') : drugLabel(ev.ester, t)}
+                                    {isRemoval ? t('route.patchRemove') : drugLabel(ev.ester, t, ev.customName)}
                                 </span>
                                 {wornH !== undefined && (
                                     <span className={`shrink-0 text-xs ${muted}`}>

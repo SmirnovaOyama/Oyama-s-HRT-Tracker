@@ -22,13 +22,23 @@ export { normalizeCalibrationMethod, computeCalibrationPoints, geometricMeanRati
 export {
     T_ESTERS,
     isTestosteroneEster,
+    TRANSMASC_ONLY_DRUGS,
+    isTransmascOnlyDrug,
+    MODE_SHARED_DRUGS,
+    isModeSharedDrug,
     UNMODELLED_DRUGS,
     GNRH_AGONISTS,
+    ESTROGEN_ESTERS,
+    MODELED_ADJUNCTS,
+    isModeledAdjunct,
     isKnownEster,
     isDrugCode,
     isUnmodelledDrug,
+    CUSTOM_NAME_MAX,
+    sanitizeCustomName,
     hasNoE2Equivalent,
     isEstradiolEster,
+    vdPerKGFor,
     LAB_ASSAYS,
     isLabAssay,
     activeCompoundName,
@@ -145,6 +155,7 @@ export {
     interpolateConcentration_CPA,
     interpolateConcentration_T_free,
     interpolateConcentration_BICA,
+    interpolateConcentration_Adjunct,
     interpolateConcentration_T,
 } from './simulation/interpolate';
 
@@ -154,6 +165,15 @@ export type { TransmascIntegrationOptions, TransmascIntegrationResult } from './
 export { integrateTransmascState } from './simulation/transmascIntegration';
 
 export { BICALUTAMIDE_ORAL } from './transfem/bica-oral';
+export {
+    PROGESTERONE_ORAL,
+    SPIRONOLACTONE_ORAL,
+    ANASTROZOLE_ORAL,
+    LETROZOLE_ORAL,
+    EXEMESTANE_ORAL,
+    ADJUNCT_ORAL_PK,
+} from './transfem/adjunct-oral';
+export { gnrhDepotPK } from './shared/gnrh-injection';
 
 export { sublingualThetaFromHold, sublingualHoldFromTheta } from './transfem/e2-sublingual';
 

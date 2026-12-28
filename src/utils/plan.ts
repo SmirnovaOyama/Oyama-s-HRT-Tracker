@@ -5,6 +5,7 @@ import {
     GNRH_AGONISTS,
     Route,
     isDrugCode,
+    sanitizeCustomName,
     sublingualHoldFromTheta,
     sublingualThetaFromHold,
 } from '../domain';
@@ -22,6 +23,8 @@ export interface PlanItem {
     /** mg per dose. 0 for a patch, which is described by its release rate in `extras`. */
     doseMG: number;
     extras: Partial<Record<ExtraKey, number>>;
+    /** User-entered name when `ester` is Ester.CUSTOM. */
+    customName?: string;
     /** One dose day every this many days. 1 is daily; a patch changed twice a week is 3.5. */
     everyDays: number;
     /** Doses on a dose day. Only meaningful when `everyDays` is 1. */
@@ -103,14 +106,25 @@ export const customSeed = (key: string): string => {
  */
 export const PLAN_DRUGS: Record<'transfem' | 'transmasc', Partial<Record<Route, Ester[]>>> = {
     transfem: {
-        [Route.injection]: [Ester.EV, Ester.EB, Ester.EC, Ester.EN, Ester.EU, Ester.LEUP, Ester.TRIP],
-        [Route.oral]: [Ester.EV, Ester.E2, Ester.CPA, Ester.SPIRO, Ester.BICA, Ester.MPA, Ester.RLX],
+        [Route.injection]: [Ester.EV, Ester.EB, Ester.EC, Ester.EN, Ester.EU, Ester.LEUP, Ester.TRIP, Ester.CUSTOM],
+        [Route.oral]: [
+            Ester.EV,
+            Ester.E2,
+            Ester.CPA,
+            Ester.SPIRO,
+            Ester.BICA,
+            Ester.MPA,
+            Ester.RLX,
+            Ester.P4,
+            Ester.CUSTOM,
+        ],
         [Route.sublingual]: [Ester.E2, Ester.EV],
         [Route.gel]: [Ester.E2],
         [Route.patchApply]: [Ester.E2],
     },
     transmasc: {
-        [Route.injection]: [Ester.TC, Ester.TE, Ester.TU],
+        [Route.injection]: [Ester.TC, Ester.TE, Ester.TU, Ester.LEUP, Ester.TRIP, Ester.CUSTOM],
+        [Route.oral]: [Ester.ANA, Ester.LET, Ester.EXE, Ester.CUSTOM],
         [Route.gel]: [Ester.T],
         [Route.patchApply]: [Ester.T],
     },
@@ -127,9 +141,14 @@ export const usualFor = (route: Route, ester: Ester): { dose: string; freq: stri
     if (ester === Ester.CPA) return { dose: '12.5', freq: 'd1' };
     if (ester === Ester.SPIRO) return { dose: '50', freq: 'd2' };
     if (ester === Ester.BICA) return { dose: '25', freq: 'd1' };
+    if (ester === Ester.P4) return { dose: '100', freq: 'd1' };
+    if (ester === Ester.ANA) return { dose: '1', freq: 'd1' };
+    if (ester === Ester.LET) return { dose: '2.5', freq: 'd1' };
+    if (ester === Ester.EXE) return { dose: '25', freq: 'd1' };
     if (ester === Ester.MPA) return { dose: '10', freq: 'd1' };
     if (GNRH_AGONISTS.has(ester)) return { dose: '3.75', freq: 'e28' };
     if (ester === Ester.RLX) return { dose: '60', freq: 'd1' };
+    if (ester === Ester.CUSTOM) return { dose: '1', freq: 'd1' };
     if (route === Route.patchApply) return { dose: '100', freq: 'e3.5' };
     if (route === Route.injection)
         return { dose: ester === Ester.TU ? '1000' : [Ester.TC, Ester.TE].includes(ester) ? '50' : '5', freq: 'e7' };
@@ -141,6 +160,8 @@ export const usualFor = (route: Route, ester: Ester): { dose: string; freq: stri
 export interface PlanDraft {
     route: Route;
     ester: Ester;
+    /** User-entered name when `ester` is Ester.CUSTOM. */
+    customName?: string;
     /** mg, or µg/day for a patch. */
     dose: string;
     freq: string;
@@ -156,9 +177,10 @@ export interface PlanDraft {
     gelSite: number;
 }
 
-export const freshDraft = (route: Route, ester: Ester): PlanDraft => ({
+export const freshDraft = (route: Route, ester: Ester, customName?: string): PlanDraft => ({
     route,
     ester,
+    customName: ester === Ester.CUSTOM ? customName : undefined,
     slTier: 2,
     slHold: null,
     gelSite: 0,
@@ -188,7 +210,8 @@ function sublingualExtras(d: PlanDraft): PlanItem['extras'] {
 export const draftToItem = (d: PlanDraft, id: string): PlanItem | null => {
     const dose = parseFloat(d.dose);
     const f = parseFrequency(d.freq);
-    if (!(dose > 0) || !f || !draftHoldOk(d)) return null;
+    const customName = d.ester === Ester.CUSTOM ? sanitizeCustomName(d.customName) : undefined;
+    if (!(dose > 0) || !f || !draftHoldOk(d) || (d.ester === Ester.CUSTOM && !customName)) return null;
     const isPatch = d.route === Route.patchApply;
     const extras: PlanItem['extras'] = isPatch
         ? { [ExtraKey.releaseRateUGPerDay]: dose, [ExtraKey.patchWearH]: f.everyDays * 24 }
@@ -201,6 +224,7 @@ export const draftToItem = (d: PlanDraft, id: string): PlanItem | null => {
         id,
         route: d.route,
         ester: d.ester,
+        ...(d.ester === Ester.CUSTOM && customName ? { customName } : {}),
         doseMG: isPatch ? 0 : dose,
         extras,
         everyDays: f.everyDays,
@@ -217,6 +241,7 @@ export const itemToDraft = (i: PlanItem): PlanDraft => {
     return {
         route: i.route,
         ester: i.ester,
+        customName: i.ester === Ester.CUSTOM ? i.customName : undefined,
         dose: String(
             i.route === Route.patchApply ? (i.extras[ExtraKey.releaseRateUGPerDay] ?? 0) : Number(i.doseMG.toFixed(3)),
         ),
@@ -246,10 +271,12 @@ export const normalizePlanItem = (raw: any): PlanItem | null => {
         doseMG < 0
     )
         return null;
+    const customName = raw.ester === Ester.CUSTOM ? sanitizeCustomName(raw.customName) : undefined;
     return {
         id: raw.id,
         route: raw.route,
         ester: raw.ester,
+        ...(customName ? { customName } : {}),
         doseMG,
         extras: raw.extras && typeof raw.extras === 'object' ? raw.extras : {},
         everyDays,
@@ -280,9 +307,16 @@ export const legacyCpaItem = (raw: string | null): PlanItem | null => {
     }
 };
 
+const customNameKey = (name?: string) => (name ?? '').trim().toLowerCase();
+
 /** A logged dose counts toward an item when it is the same drug by the same route, whatever the amount. */
-export const matchesItem = (item: Pick<PlanItem, 'route' | 'ester'>, e: DoseEvent) =>
-    e.route === item.route && e.ester === item.ester;
+export const matchesItem = (
+    item: Pick<PlanItem, 'route' | 'ester'> & { customName?: string },
+    e: Pick<DoseEvent, 'route' | 'ester'> & { customName?: string },
+) =>
+    e.route === item.route &&
+    e.ester === item.ester &&
+    (item.ester !== Ester.CUSTOM || customNameKey(e.customName) === customNameKey(item.customName));
 
 export type PlanStatus =
     /** Today is a dose day and it isn't all logged yet. `done` of `total` are in. */
@@ -347,6 +381,7 @@ export const planEvent = (item: PlanItem, id: string, nowMs: number): DoseEvent 
     id,
     route: item.route,
     ester: item.ester,
+    ...(item.ester === Ester.CUSTOM && item.customName ? { customName: item.customName } : {}),
     doseMG: item.doseMG,
     extras: { ...item.extras },
     timeH: nowMs / 3600000,
@@ -378,6 +413,7 @@ export function regimensFromPlan(plan: PlanItem[], events: DoseEvent[], nowH: nu
                 loose: true,
                 route: item.route,
                 ester: item.ester,
+                ...(item.ester === Ester.CUSTOM && item.customName ? { customName: item.customName } : {}),
                 doseMG: item.doseMG,
                 extras: { ...item.extras },
                 hormone: hormoneOf(item.ester),

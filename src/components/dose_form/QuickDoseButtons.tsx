@@ -3,12 +3,14 @@ import { Plus, Close } from '../icons';
 import { v4 as uuidv4 } from 'uuid';
 import { useTranslation } from '../../contexts/LanguageContext';
 import { useDialog } from '../../contexts/DialogContext';
-import { Route, Ester } from '../../domain';
+import { Route, Ester, sanitizeCustomName } from '../../domain';
 
 export interface QuickDose {
     id: string;
     route: Route;
     ester: Ester;
+    /** User-entered name when `ester` is Ester.CUSTOM. */
+    customName?: string;
     value: number;
     createdAt: number;
 }
@@ -16,6 +18,7 @@ export interface QuickDose {
 interface QuickDoseButtonsProps {
     route: Route;
     ester: Ester;
+    customName?: string;
     quickDoses: QuickDose[];
     currentDose: string;
     onSelectDose: (value: number) => void;
@@ -27,6 +30,7 @@ interface QuickDoseButtonsProps {
 const QuickDoseButtons: React.FC<QuickDoseButtonsProps> = ({
     route,
     ester,
+    customName,
     quickDoses,
     currentDose,
     onSelectDose,
@@ -36,10 +40,16 @@ const QuickDoseButtons: React.FC<QuickDoseButtonsProps> = ({
 }) => {
     const { t } = useTranslation();
     const { showDialog } = useDialog();
+    const nameKey = (name?: string) => (name ?? '').trim().toLowerCase();
 
-    // Filter quick doses for current route + ester combination
+    // Filter quick doses for current route + ester combination (and custom name)
     const filteredDoses = quickDoses
-        .filter(d => d.route === route && d.ester === ester)
+        .filter(
+            d =>
+                d.route === route &&
+                d.ester === ester &&
+                (ester !== Ester.CUSTOM || nameKey(d.customName) === nameKey(customName)),
+        )
         .sort((a, b) => a.value - b.value);
 
     const handleAdd = () => {
@@ -53,10 +63,12 @@ const QuickDoseButtons: React.FC<QuickDoseButtonsProps> = ({
         const exists = filteredDoses.some(d => Math.abs(d.value - val) < 0.0001);
         if (exists) return;
 
+        const cleanedCustomName = ester === Ester.CUSTOM ? sanitizeCustomName(customName) : undefined;
         const newDose: QuickDose = {
             id: uuidv4(),
             route,
             ester,
+            ...(cleanedCustomName ? { customName: cleanedCustomName } : {}),
             value: val,
             createdAt: Date.now(),
         };

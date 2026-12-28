@@ -1,7 +1,7 @@
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useTranslation } from '../contexts/LanguageContext';
 import { formatDate, formatTime } from '../utils/helpers';
-import { fill } from '../utils/regimenText';
+import { esterName, fill } from '../utils/regimenText';
 import { labVsModelPct } from '../utils/labReport';
 import {
     SimulationResult,
@@ -9,14 +9,16 @@ import {
     LabResult,
     HRTMode,
     interpolateConcentration_E2,
-    interpolateConcentration_CPA,
+    interpolateConcentration_Adjunct,
     interpolateConcentration_T,
     convertToPgMl,
     convertToNgDl,
     isT_LabUnit,
     T_ESTERS,
+    Ester,
     CPA_MIN_NGML,
     isEstradiolEster,
+    isModeledAdjunct,
     isUnmodelledDrug,
 } from '../domain';
 import type { E2Projection } from '../domain/calibration';
@@ -342,30 +344,42 @@ const ResultChart = ({
           };
 
     // Which series are relevant for the current mode / logged doses: total T
-    // for transmasc; E2 for transfem, with cyproterone on its own right-hand
-    // axis, or cyproterone alone when it is all that has been logged.
+    // for transmasc; E2 for transfem. A modeled adjunct (CPA, Spironolactone,
+    // progesterone, an aromatase inhibitor or a GnRH depot) gets a secondary
+    // plot beside the primary hormone, or becomes the primary curve itself
+    // when it is all that has been logged.
     const hasE2 = !isTransmasc && events.some(e => isEstradiolEster(e.ester));
-    const hasCPA = !isTransmasc && events.some(e => e.ester === 'CPA');
-    const primaryIsCPA = hasCPA && !hasE2;
+    const hasT = isTransmasc && events.some(e => T_ESTERS.has(e.ester));
+    const adjunctEsters = events
+        .filter(e => isModeledAdjunct(e.ester))
+        .map(e => e.ester)
+        .filter((e, i, arr) => arr.indexOf(e) === i);
+    const preferredAdjunct =
+        adjunctEsters.find(e => e === Ester.CPA) ?? adjunctEsters.find(e => e !== Ester.BICA) ?? adjunctEsters[0];
+    const primaryAdjunct: Ester | null = !hasE2 && !hasT ? (preferredAdjunct ?? null) : null;
+    const primaryIsAdjunct = primaryAdjunct !== null;
+    const secondaryEster: Ester | null = hasE2 || hasT ? (preferredAdjunct ?? null) : null;
     // The band belongs to the fitted estradiol curve. Testosterone has no
-    // calibration, and cyproterone is not what the labs fit, so neither gets one.
-    const bandSd = !isTransmasc && !primaryIsCPA ? errorSdFn : null;
+    // calibration, and an adjunct is not what the labs fit, so neither gets one.
+    const bandSd = !isTransmasc && !primaryIsAdjunct ? errorSdFn : null;
     // A wash lifts further off a dark page than off a white one.
     const bandFill = isDarkMode ? 0.13 : 0.16;
-    const hasSecondary = hasE2 && hasCPA;
+    const hasSecondary = secondaryEster !== null;
 
     const primaryMeta = isTransmasc
-        ? { label: t('label.total_t'), unit: 'ng/dL', decimals: 0 }
-        : primaryIsCPA
-          ? { label: t('label.cpa_chart'), unit: 'ng/mL', decimals: 2 }
+        ? hasT || !primaryAdjunct
+            ? { label: t('label.total_t'), unit: 'ng/dL', decimals: 0 }
+            : { label: esterName(primaryAdjunct, t), unit: 'ng/mL', decimals: 2 }
+        : primaryAdjunct
+          ? { label: esterName(primaryAdjunct, t), unit: 'ng/mL', decimals: 2 }
           : { label: t('label.e2'), unit: 'pg/mL', decimals: 1 };
 
     // The target band, the same one the status labels are held against (see
-    // useAppData currentStatus). Cyproterone has no target range, so it gets none.
+    // useAppData currentStatus). An adjunct has no target range, so it gets none.
     const primaryTarget = useMemo<TargetBand>(() => {
-        if (primaryIsCPA && !isTransmasc) return null;
+        if (primaryIsAdjunct) return null;
         return target === undefined ? bandOf(DEFAULT_TARGET_RANGES[isTransmasc ? 'T' : 'E2']) : target;
-    }, [isTransmasc, primaryIsCPA, target]);
+    }, [isTransmasc, primaryIsAdjunct, target]);
 
     // A clock that ticks, not one that is read on every render. `now` anchors the
     // visible window, the "now" marker and the calibration read-off; taking it
@@ -383,7 +397,7 @@ const ResultChart = ({
     // The solid curve and current markers share the recorded-dose estimate.
     const nowVal = useMemo(() => {
         if (!sim) return null;
-        if (primaryIsCPA) return interpolateConcentration_CPA(sim, nowH);
+        if (primaryAdjunct) return interpolateConcentration_Adjunct(sim, primaryAdjunct, nowH);
         const v = isTransmasc
             ? interpolateConcentration_T(sim, nowH)
             : (() => {
@@ -391,15 +405,15 @@ const ResultChart = ({
                   return e == null ? null : e * calibrationFn(nowH);
               })();
         return v != null && Number.isFinite(v) ? v : null;
-    }, [sim, nowH, isTransmasc, primaryIsCPA, calibrationFn]);
+    }, [sim, nowH, isTransmasc, primaryAdjunct, calibrationFn]);
     const nowValS = useMemo(
-        () => (sim && hasSecondary ? interpolateConcentration_CPA(sim, nowH) : null),
-        [sim, nowH, hasSecondary],
+        () => (sim && secondaryEster ? interpolateConcentration_Adjunct(sim, secondaryEster, nowH) : null),
+        [sim, nowH, secondaryEster],
     );
     const fittedE2AtNow = useMemo(() => {
-        if (!showAhead || !ahead || !predictionE2 || isTransmasc || primaryIsCPA) return null;
+        if (!showAhead || !ahead || !predictionE2 || isTransmasc || primaryIsAdjunct) return null;
         return predictionE2.atTime(nowH);
-    }, [showAhead, ahead, predictionE2, isTransmasc, primaryIsCPA, nowH]);
+    }, [showAhead, ahead, predictionE2, isTransmasc, primaryIsAdjunct, nowH]);
 
     // Resample the simulation into the (time, primary, secondary) shape we
     // plot, `f` marking samples after "now". Those come from `ahead` when
@@ -411,14 +425,26 @@ const ResultChart = ({
     const data = useMemo(() => {
         type Pt = { t: number; p: number | null; s: number | null; f: boolean; primaryOnly?: boolean };
         if (!sim || sim.timeH.length === 0) return [] as Pt[];
+        const adjunctAt = (src: SimulationResult, ester: Ester, i: number): number =>
+            src.adjunctConc?.[ester]?.[i] ??
+            (ester === Ester.CPA ? src.concPGmL_CPA[i] : ester === Ester.BICA ? src.concPGmL_BICA[i] : 0) ??
+            0;
         const point = (src: SimulationResult, i: number, fitted?: number): Pt => {
             const h = src.timeH[i];
             const time = h * HOUR;
             const f = showAhead && h > nowH;
-            if (isTransmasc) return { t: time, p: src.concNGdL_T?.[i] ?? 0, s: null, f };
-            const cpa = src.concPGmL_CPA[i] ?? 0;
-            if (primaryIsCPA) return { t: time, p: cpa, s: null, f };
-            return { t: time, p: fitted ?? src.concPGmL_E2[i] * calibrationFn(h), s: hasSecondary ? cpa : null, f };
+            const secondary = secondaryEster ? adjunctAt(src, secondaryEster, i) : null;
+            if (isTransmasc) {
+                if (primaryAdjunct) return { t: time, p: adjunctAt(src, primaryAdjunct, i), s: null, f };
+                return { t: time, p: src.concNGdL_T?.[i] ?? 0, s: secondary, f };
+            }
+            if (primaryAdjunct) return { t: time, p: adjunctAt(src, primaryAdjunct, i), s: null, f };
+            return {
+                t: time,
+                p: fitted ?? src.concPGmL_E2[i] * calibrationFn(h),
+                s: secondary,
+                f,
+            };
         };
         const out: Pt[] = [];
         for (let i = 0; i < sim.timeH.length; i++) {
@@ -430,7 +456,7 @@ const ResultChart = ({
         }
         if (showAhead && ahead) {
             const endH = sim.timeH[sim.timeH.length - 1];
-            const fitted = isTransmasc || primaryIsCPA ? undefined : predictionE2;
+            const fitted = isTransmasc || primaryIsAdjunct ? undefined : predictionE2;
             const times = fitted?.timeH ?? ahead.timeH;
             let gridIndex = 0;
             for (let i = 0; i < times.length && times[i] <= endH; i++) {
@@ -439,7 +465,8 @@ const ResultChart = ({
                 // Extra E2 points need a CPA reading for hover, never a new spline knot.
                 if (fitted && (h !== ahead.timeH[gridIndex] || h === times[i + 1])) {
                     if (h > nowH) {
-                        const s = hasSecondary ? interpolateConcentration_CPA(ahead, h) : null;
+                        const s =
+                            secondaryEster != null ? interpolateConcentration_Adjunct(ahead, secondaryEster, h) : null;
                         out.push({ t: h * HOUR, p: fitted.samples[i], s, f: true, primaryOnly: true });
                     }
                     continue;
@@ -460,7 +487,9 @@ const ResultChart = ({
         nowValS,
         calibrationFn,
         isTransmasc,
-        primaryIsCPA,
+        primaryIsAdjunct,
+        primaryAdjunct,
+        secondaryEster,
         hasSecondary,
     ]);
 
@@ -544,26 +573,32 @@ const ResultChart = ({
         if (!sim) return [];
         return events
             .map(e => {
+                if (isUnmodelledDrug(e.ester)) return null;
                 const isT = T_ESTERS.has(e.ester);
-                const isCPA = e.ester === 'CPA';
-                if ((isTransmasc ? !isT : isT) || isUnmodelledDrug(e.ester)) return null;
+                const isE2 = isEstradiolEster(e.ester);
                 let value: number | null, axis: 'p' | 's';
-                if (isTransmasc) {
+                if (isT) {
+                    if (!isTransmasc || !hasT) return null;
                     value = interpolateConcentration_T(sim, e.timeH);
                     axis = 'p';
-                } else if (isCPA) {
-                    value = interpolateConcentration_CPA(sim, e.timeH);
-                    axis = hasSecondary ? 's' : 'p';
-                } else {
+                } else if (isE2) {
+                    if (isTransmasc) return null;
                     const v = interpolateConcentration_E2(sim, e.timeH);
                     value = v == null ? null : v * calibrationFn(e.timeH);
                     axis = 'p';
+                } else if (isModeledAdjunct(e.ester)) {
+                    if (e.ester === primaryAdjunct) axis = 'p';
+                    else if (e.ester === secondaryEster && hasSecondary) axis = 's';
+                    else return null;
+                    value = interpolateConcentration_Adjunct(sim, e.ester, e.timeH);
+                } else {
+                    return null;
                 }
                 const v = value != null && Number.isFinite(value) ? value : 0;
                 return { t: e.timeH * HOUR, v, axis, event: e };
             })
             .filter((m): m is { t: number; v: number; axis: 'p' | 's'; event: DoseEvent } => !!m);
-    }, [sim, events, isTransmasc, hasSecondary, calibrationFn]);
+    }, [sim, events, isTransmasc, hasT, hasSecondary, primaryAdjunct, secondaryEster, calibrationFn]);
 
     const onScreen = (time: number) => time >= Math.min(t0, vt0) && time <= Math.max(t1, vt1);
     const labPoints = allLabPoints.filter(l => onScreen(l.t));
@@ -615,16 +650,22 @@ const ResultChart = ({
     const S_STEPS = 3;
 
     const yPrimary = useMemo(
-        () => buildYDomain(windowExtent.pLo, windowExtent.pHi, 4, isTransmasc ? 100 : primaryIsCPA ? CPA_AXIS_MIN : 20),
-        [windowExtent, isTransmasc, primaryIsCPA],
+        () =>
+            buildYDomain(
+                windowExtent.pLo,
+                windowExtent.pHi,
+                4,
+                isTransmasc ? (hasT ? 100 : CPA_AXIS_MIN) : primaryIsAdjunct ? CPA_AXIS_MIN : 20,
+            ),
+        [windowExtent, isTransmasc, hasT, primaryIsAdjunct],
     );
 
     const ySecondary = useMemo(() => {
         if (!hasSecondary) return [0, 1] as [number, number];
         return buildYDomain(windowExtent.sLo, windowExtent.sHi, S_STEPS, CPA_AXIS_MIN);
     }, [windowExtent, hasSecondary]);
-    // The lower axis is only labelled while the window holds a level of
-    // cyproterone worth reading; the curve itself is drawn either way.
+    // The lower axis is only labelled while the window holds an adjunct level
+    // worth reading; the curve itself is drawn either way.
     const cpaInView = hasSecondary && cpaMeaningful(windowExtent.sHi);
 
     // Layout. The plot is drawn in raw SVG units, so unlike the rest of the UI
@@ -982,20 +1023,21 @@ const ResultChart = ({
                 unit: primaryMeta.unit,
                 decimals: primaryMeta.decimals,
                 colour: c.primary,
-                dotted: isMono && primaryIsCPA,
+                dotted: isMono && primaryIsAdjunct,
                 now: nowVal,
                 fittedStart: fittedE2AtNow,
             },
-            secondary: hasSecondary
-                ? {
-                      label: t('label.cpa_chart'),
-                      unit: 'ng/mL',
-                      decimals: 2,
-                      colour: c.second,
-                      dotted: isMono,
-                      now: nowValS,
-                  }
-                : null,
+            secondary:
+                hasSecondary && secondaryEster
+                    ? {
+                          label: esterName(secondaryEster, t),
+                          unit: 'ng/mL',
+                          decimals: 2,
+                          colour: c.second,
+                          dotted: isMono,
+                          now: nowValS,
+                      }
+                    : null,
             target: primaryTarget,
             errorSdFn: bandSd,
             doses: allMarkers.map(m => ({ t: m.t, axis: m.axis })),
@@ -1028,14 +1070,14 @@ const ResultChart = ({
             text: `${primaryMeta.label} ${primaryMeta.unit}${bandErrLabel ? ` ${bandErrLabel}` : ''}`,
             color: c.primary,
             weight: 2,
-            dash: isMono && primaryIsCPA ? '2 5' : undefined,
+            dash: isMono && primaryIsAdjunct ? '2 5' : undefined,
         },
-        ...(hasSecondary
+        ...(hasSecondary && secondaryEster
             ? [
                   {
                       key: 's',
                       y: sTop - 14 * ui,
-                      text: `${t('label.cpa_chart')} ng/mL`,
+                      text: `${esterName(secondaryEster, t)} ng/mL`,
                       color: c.second,
                       weight: 1.5,
                       dash: isMono ? '2 5' : undefined,
@@ -1329,7 +1371,7 @@ const ResultChart = ({
                                             />
                                         </g>
                                     )}
-                                    {/* Primary curve — dotted in mono when it's the CPA series */}
+                                    {/* Primary curve — dotted in mono when it's the adjunct series */}
                                     <path
                                         d={linePath('p', false)}
                                         fill="none"
@@ -1337,7 +1379,7 @@ const ResultChart = ({
                                         strokeWidth={2}
                                         strokeLinejoin="round"
                                         strokeLinecap="round"
-                                        strokeDasharray={isMono && primaryIsCPA ? '2 5' : undefined}
+                                        strokeDasharray={isMono && primaryIsAdjunct ? '2 5' : undefined}
                                     />
                                     <path
                                         d={linePath('p', true)}
@@ -1346,12 +1388,12 @@ const ResultChart = ({
                                         strokeWidth={2}
                                         strokeLinejoin="round"
                                         strokeLinecap="round"
-                                        strokeDasharray={isMono && primaryIsCPA ? '2 5' : AHEAD_DASH}
+                                        strokeDasharray={isMono && primaryIsAdjunct ? '2 5' : AHEAD_DASH}
                                         opacity={AHEAD_OPACITY}
                                     />
                                 </g>
 
-                                {/* Secondary curve (CPA), in the lower plot — kept quiet so E2 stays the focus; dotted in mono so the curves stay distinguishable */}
+                                {/* Secondary curve (adjunct), in the lower plot — kept quiet so the primary hormone stays the focus */}
                                 {hasSecondary && (
                                     <g clipPath={`url(#clip-s-${clipId})`}>
                                         <path

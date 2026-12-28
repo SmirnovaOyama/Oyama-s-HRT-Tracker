@@ -5,9 +5,9 @@ import { cleanDoseMG } from '../cleanDose';
 import { isApplicableRecord } from './validity';
 
 const CONTENT_FIELDS: Record<RecordKind, readonly string[]> = {
-    events: ['route', 'ester', 'doseMG', 'timeH', 'extras'],
+    events: ['route', 'ester', 'customName', 'doseMG', 'timeH', 'extras'],
     labResults: ['unit', 'concValue', 'timeH', 'assay'],
-    doseTemplates: ['name', 'route', 'ester', 'doseMG', 'extras'],
+    doseTemplates: ['name', 'route', 'ester', 'customName', 'doseMG', 'extras'],
 };
 
 export function stableString(value: unknown): string {

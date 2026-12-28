@@ -1,3 +1,4 @@
+import { Ester } from '../types';
 import type { SimulationResult } from '../types';
 
 /**
@@ -78,6 +79,14 @@ export function interpolateConcentration_T_free(sim: SimulationResult, hour: num
 
 export function interpolateConcentration_BICA(sim: SimulationResult, hour: number): number | null {
     return readCurve(sim, sim.concPGmL_BICA, hour);
+}
+
+/** Any modeled adjunct (CPA, BICA, P4, SPIRO, AI, GnRH depot), ng/mL. */
+export function interpolateConcentration_Adjunct(sim: SimulationResult, ester: Ester, hour: number): number | null {
+    const curve =
+        sim.adjunctConc?.[ester] ??
+        (ester === Ester.CPA ? sim.concPGmL_CPA : ester === Ester.BICA ? sim.concPGmL_BICA : undefined);
+    return readCurve(sim, curve, hour);
 }
 
 // Testosterone (ng/dL) interpolation

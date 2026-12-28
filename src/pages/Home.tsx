@@ -10,6 +10,8 @@ import {
     getHormoneLevelAdvisory,
     isT_LabUnit,
     CPA_MIN_NGML,
+    isModeledAdjunct,
+    interpolateConcentration_Adjunct,
 } from '../domain';
 import type { E2Projection } from '../domain/calibration';
 import ResultChart from '../components/ResultChart';
@@ -33,7 +35,7 @@ import { getShareCopy } from '../i18n/share';
 import { Regimen, Supply, supplyStatus } from '../utils/regimen';
 import { PlanItem, planStatus, matchesItem } from '../utils/plan';
 import { dayTurnH } from '../utils/reminderTimes';
-import { planItemLabel, supplyLabel, dueLabel, fill, fillNodes } from '../utils/regimenText';
+import { planItemLabel, supplyLabel, dueLabel, fill, fillNodes, esterName } from '../utils/regimenText';
 import PixelSnowwoman from '../components/PixelSnowwoman';
 import PageHeader, { PAGE_COLUMN, headerAction, headerActionAccent } from '../components/PageHeader';
 import SavePicture from '../components/SavePicture';
@@ -258,19 +260,41 @@ const Home: React.FC<HomeProps> = ({
           };
 
     // The second reading, flush right at the same size as the first: for
-    // transmasc, the same total T in nmol/L; for transfem, cyproterone. Only
-    // shown once there is something to show: a permanent "CPA --" for anyone
-    // not taking it was just noise. An estimate under CPA_MIN_NGML goes in as
-    // 0, which reads "--", rather than a washed-out tail that never hits zero.
-    const hasCPA = !isTransmasc && events.some(e => e.ester === Ester.CPA);
+    // transmasc, the same total T in nmol/L; for transfem, the primary modeled
+    // adjunct (CPA when present, matching the chart's secondary plot, else the
+    // first one logged). Only shown once there is something to show: a
+    // permanent "--" for anyone not taking one was just noise. An estimate
+    // under CPA_MIN_NGML goes in as 0, which reads "--", rather than a
+    // washed-out tail that never hits zero.
+    const adjunctEsters = events
+        .filter(e => isModeledAdjunct(e.ester))
+        .map(e => e.ester)
+        .filter((e, i, arr) => arr.indexOf(e) === i);
+    const adjunct =
+        adjunctEsters.find(e => e === Ester.CPA) ?? adjunctEsters.find(e => e !== Ester.BICA) ?? adjunctEsters[0];
+    const adjunctValue =
+        adjunct === undefined
+            ? null
+            : adjunct === Ester.CPA
+              ? currentCPA
+              : simulation
+                ? interpolateConcentration_Adjunct(simulation, adjunct, nowH)
+                : null;
     const companion = isTransmasc
         ? currentT > 0
             ? { label: '', value: currentT / 28.842, decimals: 1, unit: 'nmol/L' }
-            : null
-        : hasCPA
+            : adjunct !== undefined && adjunctValue !== null
+              ? {
+                    label: esterName(adjunct, t),
+                    value: adjunctValue >= CPA_MIN_NGML ? adjunctValue : 0,
+                    decimals: 1,
+                    unit: 'ng/mL',
+                }
+              : null
+        : adjunct !== undefined && adjunctValue !== null
           ? {
-                label: t('label.cpa_chart'),
-                value: currentCPA >= CPA_MIN_NGML ? currentCPA : 0,
+                label: esterName(adjunct, t),
+                value: adjunctValue >= CPA_MIN_NGML ? adjunctValue : 0,
                 decimals: 1,
                 unit: 'ng/mL',
             }

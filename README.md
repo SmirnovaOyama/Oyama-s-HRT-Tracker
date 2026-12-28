@@ -46,7 +46,7 @@
 
 # Introduction
 
-**Oyama's HRT Tracker** is a privacy-focused tool for logging hormone replacement therapy and simulating the hormone levels your doses produce. It has a feminizing mode (estradiol, plus cyproterone acetate) and a masculinizing mode (testosterone), and it can log other adjunct drugs too.
+**Oyama's HRT Tracker** is a privacy-focused tool for logging hormone replacement therapy and simulating the hormone levels your doses produce. It has a feminizing mode (estradiol, plus cyproterone acetate and other adjuncts) and a masculinizing mode (testosterone, plus blockers and aromatase inhibitors), and it can log user-named custom medications too.
 
 **Runs in the browser, as an installable app, on macOS and Windows, or on your own server.**
 
@@ -84,9 +84,11 @@ See [DONATE.md](./docs/DONATE.md) for how donations are split (40% project, 30% 
 
 ## Hormone levels
 
-- See the estimated level over time: estradiol in pg/mL, cyproterone acetate in ng/mL, total testosterone in ng/dL
+- See the estimated level over time: estradiol in pg/mL, cyproterone acetate and other modeled adjuncts in ng/mL, and total testosterone in ng/dL
 - Estradiol by injection (benzoate, valerate, cypionate, enanthate, and undecylate in beta), oral, sublingual, gel and patch
 - Testosterone by injection (cypionate, enanthate, undecanoate) and gel
+- Modeled adjuncts: oral progesterone, spironolactone, anastrozole, letrozole, exemestane, and depot leuprorelin/triptorelin; bicalutamide remains an opt-in model
+- Log medroxyprogesterone acetate, raloxifene and custom medications (with your own name); they have no level model, so they draw no curve
 - For sublingual doses, select how long the tablet is held (2 to 15 minutes) or enter a custom time
 - Once enough lab results are logged, the timeline draws a typical-error band around the estimate
 
@@ -98,7 +100,6 @@ See [DONATE.md](./docs/DONATE.md) for how donations are split (40% project, 30% 
 - Compare continuing the current regimen with a planned change in the what-if view
 - Look back on a year: an animated pixel winter landscape grown from your doses and estimated levels, with its totals, estimated levels and lab results, to save as an image made on the device
 - Save the overview or year in review as an image, choosing what it shows in a live preview before saving
-- Log spironolactone, bicalutamide, medroxyprogesterone acetate, raloxifene, leuprorelin and triptorelin as well; they have no level model, so they draw no curve
 
 ## Lab results
 

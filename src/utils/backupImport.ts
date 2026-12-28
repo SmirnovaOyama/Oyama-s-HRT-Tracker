@@ -16,13 +16,16 @@ import {
     DoseEvent,
     EVENT_TIME_H_MAX,
     EVENT_TIME_H_MIN,
+    Ester,
     LabResult,
     PKCustomParams,
     Route,
     isDrugCode,
     isT_LabUnit,
+    sanitizeCustomName,
     isPlausibleBirthYear,
-    isTestosteroneEster,
+    isModeSharedDrug,
+    isTransmascOnlyDrug,
     sanitizePKParams,
 } from '../domain';
 import {
@@ -46,6 +49,12 @@ import {
 import { MODE_KEYS, ModeKey, RecordKind } from './syncMerge';
 import { readMergeAndWriteRecords } from './recordMerge';
 import { PlanItem, normalizePlanItem } from './plan';
+
+/** Whether a v1 flat record belongs in `activeMode`. Shared drugs stay put. */
+const v1EsterBelongsInMode = (ester: Ester, activeMode: ModeKey): boolean => {
+    if (isModeSharedDrug(ester)) return true;
+    return isTransmascOnlyDrug(ester) ? activeMode === 'transmasc' : activeMode === 'transfem';
+};
 
 export interface ImportActiveRecords {
     events: DoseEvent[];
@@ -119,6 +128,8 @@ const validateEvents = (raw: unknown[], label: string): void => {
         const dose = finiteNumber(item.doseMG);
         if (dose === null || dose < 0) throw new Error(`Invalid event dose in ${label}`);
         if (!isDrugCode(item.ester)) throw new Error(`Invalid event ester in ${label}`);
+        if (item.ester === Ester.CUSTOM && !sanitizeCustomName(item.customName))
+            throw new Error(`Custom medication name missing in ${label}`);
     }
 };
 
@@ -143,6 +154,8 @@ const validateTemplates = (raw: unknown[], label: string): void => {
         assertRecordId(item, 'dose templates', seen, label);
         if (!Object.values(Route).includes(item.route)) throw new Error(`Invalid template route in ${label}`);
         if (!isDrugCode(item.ester)) throw new Error(`Invalid template ester in ${label}`);
+        if (item.ester === Ester.CUSTOM && !sanitizeCustomName(item.customName))
+            throw new Error(`Custom medication name missing in ${label}`);
         const dose = finiteNumber(item.doseMG);
         if (dose === null || dose < 0) throw new Error(`Invalid template dose in ${label}`);
         if (item.createdAt !== undefined && finiteNumber(item.createdAt) === null)
@@ -681,8 +694,7 @@ export function processImportedDataToStorage(
     // *other* HRT mode (T esters / T-unit labs), siphon them into that mode's
     // storage so they don't silently corrupt the active record.
     if (!('modes' in (parsed || {}))) {
-        const eventBelongs = (e: DoseEvent) =>
-            mode === 'transmasc' ? isTestosteroneEster(e.ester) : !isTestosteroneEster(e.ester);
+        const eventBelongs = (e: DoseEvent) => v1EsterBelongsInMode(e.ester, mode);
         const keepEvs: DoseEvent[] = [];
         const otherEvs: DoseEvent[] = [];
         for (const e of newEvents) (eventBelongs(e) ? keepEvs : otherEvs).push(e);
@@ -962,8 +974,7 @@ export function mergeImportedDataToStorage(
     // the other mode's store so a transfem backup merged from transmasc mode
     // doesn't contaminate the transmasc record.
     if (!('modes' in (parsed || {}))) {
-        const eventBelongs = (e: DoseEvent) =>
-            mode === 'transmasc' ? isTestosteroneEster(e.ester) : !isTestosteroneEster(e.ester);
+        const eventBelongs = (e: DoseEvent) => v1EsterBelongsInMode(e.ester, mode);
         const keepEvs: DoseEvent[] = [];
         const otherEvs: DoseEvent[] = [];
         for (const e of incomingEvents) (eventBelongs(e) ? keepEvs : otherEvs).push(e);

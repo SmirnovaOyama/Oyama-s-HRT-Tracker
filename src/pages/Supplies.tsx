@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { v4 as uuidv4 } from 'uuid';
 import { ChevronDown } from '../components/icons';
-import { DoseEvent, Ester, Route } from '../domain';
+import { CUSTOM_NAME_MAX, DoseEvent, Ester, Route, sanitizeCustomName } from '../domain';
 import { AddCancelLabel } from '../components/StableLabel';
 import PageHeader, { PAGE_COLUMN, headerAction, headerActionAccent } from '../components/PageHeader';
 import CustomSelect from '../components/CustomSelect';
@@ -37,13 +37,16 @@ const STOCKABLE: Record<'transfem' | 'transmasc', [Route, Ester][]> = {
         [Route.injection, Ester.EU],
         [Route.injection, Ester.LEUP],
         [Route.injection, Ester.TRIP],
+        [Route.injection, Ester.CUSTOM],
         [Route.oral, Ester.EV],
         [Route.oral, Ester.E2],
+        [Route.oral, Ester.P4],
         [Route.oral, Ester.CPA],
         [Route.oral, Ester.SPIRO],
         [Route.oral, Ester.BICA],
         [Route.oral, Ester.MPA],
         [Route.oral, Ester.RLX],
+        [Route.oral, Ester.CUSTOM],
         [Route.sublingual, Ester.E2],
         [Route.gel, Ester.E2],
         [Route.patchApply, Ester.E2],
@@ -52,6 +55,13 @@ const STOCKABLE: Record<'transfem' | 'transmasc', [Route, Ester][]> = {
         [Route.injection, Ester.TC],
         [Route.injection, Ester.TE],
         [Route.injection, Ester.TU],
+        [Route.injection, Ester.LEUP],
+        [Route.injection, Ester.TRIP],
+        [Route.injection, Ester.CUSTOM],
+        [Route.oral, Ester.ANA],
+        [Route.oral, Ester.LET],
+        [Route.oral, Ester.EXE],
+        [Route.oral, Ester.CUSTOM],
         [Route.gel, Ester.T],
         [Route.patchApply, Ester.T],
     ],
@@ -216,36 +226,64 @@ const Supplies: React.FC<SuppliesProps> = ({
     const { showDialog } = useDialog();
 
     // Whatever is in use now first, then everything else that can be logged.
+    // A custom medication's key carries its name so two different ones never
+    // share a stock entry.
     const options = useMemo(() => {
         const seen = new Set<string>();
         const out: { value: string; label: string; description?: string }[] = [];
-        const add = (route: Route, ester: Ester, description?: string) => {
-            const value = `${route}|${ester}`;
+        const add = (route: Route, ester: Ester, customName?: string, description?: string) => {
+            const name = ester === Ester.CUSTOM ? (sanitizeCustomName(customName) ?? '') : '';
+            const value = `${route}|${ester}|${name}`;
             if (seen.has(value)) return;
             seen.add(value);
-            out.push({ value, label: supplyLabel({ route, ester }, t), description });
+            out.push({
+                value,
+                label: supplyLabel({ route, ester, customName: name || undefined }, t),
+                description,
+            });
         };
-        regimens.forEach(r => add(r.route, r.ester, intervalLabel(r.intervalH, t)));
-        STOCKABLE[mode].forEach(([r, e]) => add(r, e));
+        regimens.forEach(r => add(r.route, r.ester, r.customName, intervalLabel(r.intervalH, t)));
+        STOCKABLE[mode].forEach(([r, e]) => {
+            if (e === Ester.CUSTOM) return;
+            add(r, e);
+        });
+        STOCKABLE[mode].forEach(([r, e]) => {
+            if (e === Ester.CUSTOM) add(r, e);
+        });
         return out;
     }, [regimens, mode, t]);
+
+    const splitPick = (value: string): { route: Route; ester: Ester; customName: string } => {
+        const [route, ester, ...rest] = value.split('|');
+        return { route: route as Route, ester: ester as Ester, customName: rest.join('|') };
+    };
 
     // A pack as it starts out for this drug. A tablet holds the planned dose
     // of it when there is one, else its usual dose: defaultPack's 2 mg is an
     // estradiol tablet, and taken as a cyproterone one it counted a fraction
     // of the stock, so the run-out warning came days early.
-    const packFor = (kind: PackKind, route: Route, ester: Ester): Pack => {
+    const packFor = (kind: PackKind, route: Route, ester: Ester, customName?: string): Pack => {
         const p = defaultPack(kind);
         if (p.kind !== 'pill') return p;
-        const planned = regimens.find(r => r.route === route && r.ester === ester)?.doseMG ?? 0;
+        const nameKey = (n?: string) => (n ?? '').trim().toLowerCase();
+        const planned =
+            regimens.find(
+                r =>
+                    r.route === route &&
+                    r.ester === ester &&
+                    (ester !== Ester.CUSTOM || nameKey(r.customName) === nameKey(customName)),
+            )?.doseMG ?? 0;
         const mg = planned > 0 ? planned : parseFloat(usualFor(route, ester).dose);
         return mg > 0 ? { kind: 'pill', mg } : p;
     };
 
     const [adding, setAdding] = useState(false);
     const [pick, setPick] = useState(() => options[0]?.value ?? '');
-    const [pickRoute, pickEster] = pick.split('|') as [Route, Ester];
-    const [pack, setPack] = useState<Pack>(() => packFor(packKindsFor(pickRoute)[0], pickRoute, pickEster));
+    const { route: pickRoute, ester: pickEster } = splitPick(pick);
+    const [customName, setCustomName] = useState(() => splitPick(pick).customName);
+    const [pack, setPack] = useState<Pack>(() =>
+        packFor(packKindsFor(pickRoute)[0], pickRoute, pickEster, splitPick(pick).customName),
+    );
     const [count, setCount] = useState('');
     const [openId, setOpenId] = useState<string | null>(null);
     const [recount, setRecount] = useState('');
@@ -257,16 +295,27 @@ const Supplies: React.FC<SuppliesProps> = ({
     // starts it again; a vial's size and concentration are kept.
     const choose = (value: string) => {
         setPick(value);
-        const [route, ester] = value.split('|') as [Route, Ester];
-        if (!packKindsFor(route).includes(pack.kind)) setPack(packFor(packKindsFor(route)[0], route, ester));
-        else if (pack.kind === 'pill') setPack(packFor('pill', route, ester));
+        const picked = splitPick(value);
+        setCustomName(picked.customName);
+        if (!packKindsFor(picked.route).includes(pack.kind))
+            setPack(packFor(packKindsFor(picked.route)[0], picked.route, picked.ester, picked.customName));
+        else if (pack.kind === 'pill') setPack(packFor('pill', picked.route, picked.ester, picked.customName));
     };
     const packValid = (p: Pack) => p.kind === 'patch' || p.kind === 'bulk' || packUnitMG(p) > 0;
     const countNum = num(count);
-    const canAdd = !!pick && countNum > 0 && packValid(pack);
+    const cleanedCustomName = pickEster === Ester.CUSTOM ? sanitizeCustomName(customName) : undefined;
+    const canAdd = !!pick && countNum > 0 && packValid(pack) && (pickEster !== Ester.CUSTOM || !!cleanedCustomName);
     const add = () => {
         if (!canAdd) return;
-        onSave({ id: uuidv4(), route: pickRoute, ester: pickEster, pack, count: countNum, startedAt: Date.now() });
+        onSave({
+            id: uuidv4(),
+            route: pickRoute,
+            ester: pickEster,
+            ...(cleanedCustomName ? { customName: cleanedCustomName } : {}),
+            pack,
+            count: countNum,
+            startedAt: Date.now(),
+        });
         setCount('');
         setAdding(false);
     };
@@ -327,11 +376,25 @@ const Supplies: React.FC<SuppliesProps> = ({
                                     options={options}
                                 />
                             </div>
+                            {pickEster === Ester.CUSTOM && (
+                                <label className="block col-span-2">
+                                    <span className={labelCls}>{t('field.custom_name')}</span>
+                                    <input
+                                        type="text"
+                                        maxLength={CUSTOM_NAME_MAX}
+                                        value={customName}
+                                        onChange={e => setCustomName(e.target.value)}
+                                        placeholder={t('field.custom_name_placeholder')}
+                                        className={inputCls}
+                                        style={{ fontSize: '16px' }}
+                                    />
+                                </label>
+                            )}
                             <ChipChoice
                                 className="col-span-2"
                                 label={t('supplies.pack')}
                                 value={pack.kind}
-                                onChange={k => setPack(packFor(k as PackKind, pickRoute, pickEster))}
+                                onChange={k => setPack(packFor(k as PackKind, pickRoute, pickEster, customName))}
                                 options={packOptions}
                             />
                             <PackFields pack={pack} onChange={setPack} t={t} />

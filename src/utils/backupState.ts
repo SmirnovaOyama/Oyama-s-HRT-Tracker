@@ -8,6 +8,7 @@ import {
     DOSE_MG_MAX,
     isDrugCode,
     isLabAssay,
+    sanitizeCustomName,
     sanitizePKParams,
     isPlausibleBodyWeightKG,
     isPlausibleBirthYear,
@@ -32,6 +33,8 @@ export interface DoseTemplate {
     name: string;
     route: Route;
     ester: Ester;
+    /** User-entered name when `ester` is Ester.CUSTOM. */
+    customName?: string;
     doseMG: number;
     extras: any;
     createdAt: number;
@@ -43,6 +46,8 @@ export interface QuickDose {
     id: string;
     route: Route;
     ester: Ester;
+    /** User-entered name when `ester` is Ester.CUSTOM. */
+    customName?: string;
     value: number;
     createdAt: number;
 }
@@ -286,12 +291,14 @@ export const sanitizeImportedEvents = (raw: any): DoseEvent[] => {
             const doseNum = Number(doseMG);
             const validEster = isDrugCode(ester) ? ester : Ester.E2;
             const sanitizedExtras = extras && typeof extras === 'object' ? extras : {};
+            const customName = validEster === Ester.CUSTOM ? sanitizeCustomName(item.customName) : undefined;
             return {
                 id: typeof item.id === 'string' ? item.id : uuidv4(),
                 route,
                 timeH: timeNum,
                 doseMG: Number.isFinite(doseNum) ? cleanDoseMG(Math.min(DOSE_MG_MAX, Math.max(0, doseNum))) : 0,
                 ester: validEster,
+                ...(customName ? { customName } : {}),
                 extras: sanitizedExtras,
                 updatedAt: keepStamp(item),
             } as DoseEvent;
@@ -330,11 +337,13 @@ export const sanitizeImportedTemplates = (raw: any): DoseTemplate[] => {
             if (!isApplicableTemplate(item)) return null;
             const { name, route, ester, doseMG, extras, createdAt } = item;
             const doseNum = Number(doseMG);
+            const customName = ester === Ester.CUSTOM ? sanitizeCustomName(item.customName) : undefined;
             return {
                 id: typeof item.id === 'string' ? item.id : uuidv4(),
                 name: typeof name === 'string' ? name : 'Template',
                 route,
                 ester,
+                ...(customName ? { customName } : {}),
                 doseMG: cleanDoseMG(doseNum),
                 extras: extras && typeof extras === 'object' ? extras : {},
                 createdAt: Number.isFinite(createdAt) ? createdAt : Date.now(),

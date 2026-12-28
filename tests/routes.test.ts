@@ -396,18 +396,15 @@ describe('testosterone routes', () => {
 });
 
 describe('unmodelled drugs', () => {
-    it.each([Ester.SPIRO, Ester.MPA, Ester.LEUP, Ester.TRIP, Ester.RLX])(
-        '%s draws no curve and does not count as estradiol',
-        ester => {
-            expect(runSimulation([dose(Route.oral, ester, 100, NOW_H - 10)], BW)).toBeNull();
-            const withE2 = runSimulation(
-                [dose(Route.oral, ester, 100, NOW_H - 10), dose(Route.oral, Ester.E2, 2, NOW_H - 10)],
-                BW,
-            )!;
-            const alone = runSimulation([dose(Route.oral, Ester.E2, 2, NOW_H - 10)], BW)!;
-            expect(E2(withE2, NOW_H - 7)).toBeCloseTo(E2(alone, NOW_H - 7)!, 9);
-        },
-    );
+    it.each([Ester.MPA, Ester.RLX, Ester.CUSTOM])('%s draws no curve and does not count as estradiol', ester => {
+        expect(runSimulation([dose(Route.oral, ester, 100, NOW_H - 10)], BW)).toBeNull();
+        const withE2 = runSimulation(
+            [dose(Route.oral, ester, 100, NOW_H - 10), dose(Route.oral, Ester.E2, 2, NOW_H - 10)],
+            BW,
+        )!;
+        const alone = runSimulation([dose(Route.oral, Ester.E2, 2, NOW_H - 10)], BW)!;
+        expect(E2(withE2, NOW_H - 7)).toBeCloseTo(E2(alone, NOW_H - 7)!, 9);
+    });
 
     it('a drug code from a newer version is left out too', () => {
         expect(runSimulation([dose(Route.oral, 'FUTURE' as Ester, 5, NOW_H - 10)], BW)).toBeNull();

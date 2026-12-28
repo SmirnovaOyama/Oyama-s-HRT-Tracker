@@ -1,6 +1,14 @@
 import React, { useState } from 'react';
 import { Calendar, ChevronDown, Download, Plus } from '../components/icons';
-import { ExtraKey, GEL_SITE_ORDER, Route, SL_TIER_ORDER, SublingualTierParams } from '../domain';
+import {
+    CUSTOM_NAME_MAX,
+    Ester,
+    ExtraKey,
+    GEL_SITE_ORDER,
+    Route,
+    SL_TIER_ORDER,
+    SublingualTierParams,
+} from '../domain';
 import PageHeader, { PAGE_COLUMN, headerAction, headerActionAccent } from '../components/PageHeader';
 import CustomSelect from '../components/CustomSelect';
 import ChipChoice from '../components/ChipChoice';
@@ -47,6 +55,20 @@ const AmountFields: React.FC<{
     const [custom, setCustom] = useState(() => !isPresetFrequency(draft.freq));
     return (
         <>
+            {draft.ester === Ester.CUSTOM && (
+                <label className="block col-span-2">
+                    <span className={labelCls}>{t('field.custom_name')}</span>
+                    <input
+                        type="text"
+                        maxLength={CUSTOM_NAME_MAX}
+                        value={draft.customName ?? ''}
+                        onChange={e => onChange({ customName: e.target.value })}
+                        placeholder={t('field.custom_name_placeholder')}
+                        className={inputCls}
+                        style={{ fontSize: '16px' }}
+                    />
+                </label>
+            )}
             <label className="block">
                 <span className={labelCls}>
                     {draft.route === Route.patchApply ? t('field.patch_rate') : `${t('plan.dose')} (mg)`}
@@ -142,9 +164,10 @@ const Plan: React.FC<PlanProps> = ({ onBack, plan, onSave, onDelete, events }) =
     const { mode } = useHRTMode();
     const { showDialog } = useDialog();
 
-    // Nothing left to add once every drug of every route is in the plan.
+    // Nothing left to add once every drug of every route is in the plan; custom
+    // medications can always be added again under another name.
     const canAdd = (Object.keys(PLAN_DRUGS[mode]) as Route[]).some(r =>
-        (PLAN_DRUGS[mode][r] ?? []).some(e => !plan.some(i => i.route === r && i.ester === e)),
+        (PLAN_DRUGS[mode][r] ?? []).some(e => e === Ester.CUSTOM || !plan.some(i => i.route === r && i.ester === e)),
     );
 
     // An empty plan opens straight into the questions: there is nothing else here to look at yet.

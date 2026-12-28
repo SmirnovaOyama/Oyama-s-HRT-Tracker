@@ -24,7 +24,10 @@ export const fillNodes = (template: string, vars: Record<string, React.ReactNode
 const trimNum = (n: number, maxDecimals = 2) => String(Number(n.toFixed(maxDecimals)));
 
 /** "戊酸雌二醇 (EV)". A code this build doesn't know (a newer version's drug) reads as itself, not as a missing key. */
-export const drugLabel = (ester: Ester, t: T) => (isKnownEster(ester) ? t(`ester.${ester}`) : ester);
+export const drugLabel = (ester: Ester, t: T, customName?: string) => {
+    if (ester === Ester.CUSTOM && customName?.trim()) return customName.trim();
+    return isKnownEster(ester) ? t(`ester.${ester}`) : ester;
+};
 
 /**
  * The bracketed tail a settings list carries: " (EV)", " (Arm)". Full-width too,
@@ -33,7 +36,8 @@ export const drugLabel = (ester: Ester, t: T) => (isKnownEster(ester) ? t(`ester
 const BRACKETED_TAIL = /\s*[(（].*$/;
 
 /** "戊酸雌二醇": the ester's name without the code the settings lists carry ("戊酸雌二醇 (EV)"). */
-export const esterName = (ester: Ester, t: T) => drugLabel(ester, t).replace(BRACKETED_TAIL, '').trim();
+export const esterName = (ester: Ester, t: T, customName?: string) =>
+    ester === Ester.CUSTOM ? drugLabel(ester, t, customName) : drugLabel(ester, t).replace(BRACKETED_TAIL, '').trim();
 
 // Kana and Han only: Korean writes Hangul with spaces between words ("경구 에스트라디올").
 const CJK = /[\u3040-\u30ff\u3400-\u9fff]/;
@@ -58,20 +62,20 @@ export const doseOf = (dose: string, drug: string, t: T) => {
 };
 
 /** "雌二醇凝胶", "雌二醇贴片"; a pill or an injection is just the drug's name. */
-const drugForm = (i: { route: Route; ester: Ester }, t: T) =>
+const drugForm = (i: { route: Route; ester: Ester; customName?: string }, t: T) =>
     i.route === Route.gel || i.route === Route.patchApply
-        ? glue(esterName(i.ester, t), inPhrase(t(`regimen.route.${i.route}`)))
-        : esterName(i.ester, t);
+        ? glue(esterName(i.ester, t, i.customName), inPhrase(t(`regimen.route.${i.route}`)))
+        : esterName(i.ester, t, i.customName);
 
 /** How a plan item is named in a sentence. Two items that would read the same get their route in front: "口服雌二醇". */
 export function planItemLabel(
-    item: { id: string; route: Route; ester: Ester },
-    plan: readonly { id: string; route: Route; ester: Ester }[],
+    item: { id: string; route: Route; ester: Ester; customName?: string },
+    plan: readonly { id: string; route: Route; ester: Ester; customName?: string }[],
     t: T,
 ): string {
     const base = drugForm(item, t);
     const clash = plan.some(o => o.id !== item.id && drugForm(o, t) === base);
-    return clash ? glue(t(`regimen.route.${item.route}`), inPhrase(esterName(item.ester, t))) : base;
+    return clash ? glue(t(`regimen.route.${item.route}`), inPhrase(esterName(item.ester, t, item.customName))) : base;
 }
 
 /** "手臂": where a gel goes, without the English the settings list carries ("手臂 (Arm)"). */
@@ -117,19 +121,19 @@ export function productNames(route: Route, ester: Ester, t: T): string {
 
 /** "戊酸雌二醇 5 mg 肌注", "雌二醇贴片 100 µg/天": the way a prescription line reads. */
 export function regimenLabel(
-    r: { route: Route; ester: Ester; doseMG: number; extras: Partial<Record<ExtraKey, number>> },
+    r: { route: Route; ester: Ester; doseMG: number; extras: Partial<Record<ExtraKey, number>>; customName?: string },
     t: T,
 ): string {
     const route = inPhrase(t(`regimen.route.${r.route}`));
     const rate = r.extras[ExtraKey.releaseRateUGPerDay];
     if (r.route === Route.patchApply && rate)
-        return `${glue(esterName(r.ester, t), route)} ${trimNum(rate)} µg${t('regimen.per_day')}`;
-    return `${esterName(r.ester, t)} ${trimNum(r.doseMG)} mg ${route}`;
+        return `${glue(esterName(r.ester, t, r.customName), route)} ${trimNum(rate)} µg${t('regimen.per_day')}`;
+    return `${esterName(r.ester, t, r.customName)} ${trimNum(r.doseMG)} mg ${route}`;
 }
 
 /** "戊酸雌二醇 肌注": a supply is a drug and a form, not a dose. */
-export const supplyLabel = (s: { route: Route; ester: Ester }, t: T) =>
-    `${esterName(s.ester, t)} ${inPhrase(t(`regimen.route.${s.route}`))}`;
+export const supplyLabel = (s: { route: Route; ester: Ester; customName?: string }, t: T) =>
+    `${esterName(s.ester, t, s.customName)} ${inPhrase(t(`regimen.route.${s.route}`))}`;
 
 /** "每周", "每 3.5 天", "每 12 小时". */
 export function intervalLabel(h: number, t: T): string {
