@@ -7,8 +7,8 @@ import type { Lang } from '../i18n/translations';
 import type { User } from '../services/auth';
 import { cloudService } from '../services/cloud';
 import {
-    COMPLETE_BACKUP_FORMAT,
     classifyCompleteBackupOutcome,
+    isCompleteBackupFormat,
     completeBackupPreviewFingerprint,
     type CompleteBackupPreview,
     type PortablePreferences,
@@ -288,7 +288,7 @@ export const useBackupActions = ({
             if (parsed && typeof parsed === 'object' && parsed.c && typeof parsed.c === 'string') {
                 parsed = JSON.parse(await decompressData(parsed.c));
             }
-            if (!parsed || typeof parsed !== 'object' || parsed.format !== COMPLETE_BACKUP_FORMAT) {
+            if (!parsed || typeof parsed !== 'object' || !isCompleteBackupFormat(parsed.format)) {
                 showDialog('alert', t('import.bundle_invalid'));
                 return false;
             }
@@ -317,7 +317,7 @@ export const useBackupActions = ({
                 parsed = JSON.parse(decompressed);
             }
 
-            if (parsed && typeof parsed === 'object' && parsed.format === COMPLETE_BACKUP_FORMAT) {
+            if (parsed && typeof parsed === 'object' && isCompleteBackupFormat(parsed.format)) {
                 return await confirmCompleteBackupImport(parsed);
             }
 
@@ -349,7 +349,7 @@ export const useBackupActions = ({
                 }
                 setIsPasswordInputOpen(false);
                 setPendingImportText(null);
-                if (parsed && typeof parsed === 'object' && parsed.format === COMPLETE_BACKUP_FORMAT) {
+                if (parsed && typeof parsed === 'object' && isCompleteBackupFormat(parsed.format)) {
                     await confirmCompleteBackupImport(parsed);
                     return;
                 }

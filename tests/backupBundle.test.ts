@@ -4,6 +4,7 @@ import {
     ALLOWED_CLOCK_SKEW_MS,
     COMPLETE_BACKUP_FORMAT,
     COMPLETE_BACKUP_FORMAT_VERSION,
+    LEGACY_COMPLETE_BACKUP_FORMAT,
     CompleteBackupExportError,
     PARTIAL_WRITE_MESSAGE,
     PLAN_EVERY_DAYS_MAX,
@@ -571,8 +572,12 @@ describe('complete backup bundle data layer', () => {
 
         // Pinned: changing how the tag is made would stop every older backup matching.
         expect(completeBackupAccountTag(owner)).toBe(
+            'f7167c369c599b4b26776d5c085d240ab7b4a2bae8e9128f5667db39370bd208',
+        );
+        expect(completeBackupAccountTag(owner, LEGACY_COMPLETE_BACKUP_FORMAT)).toBe(
             '37c7f3c86ce6d5023385369227ad8d9e755e736833063123b000b0e336e2cb85',
         );
+        expect(bundle.format).toBe(COMPLETE_BACKUP_FORMAT);
         expect(bundle.sourceAccount).toBe(completeBackupAccountTag(owner));
         expect(JSON.stringify(bundle)).not.toContain(owner);
         expect(completeBackupAccountTag('synthetic-account-2')).not.toBe(bundle.sourceAccount);
@@ -606,6 +611,55 @@ describe('complete backup bundle data layer', () => {
         );
         expect(odd.ok).toBe(true);
         expect(odd.account).toBe('unknown');
+    });
+
+    it('imports a legacy-format bundle with its original account tag derivation', () => {
+        const storage = seed();
+        const legacy = {
+            ...buildCompleteBackupBundleFromStorage(
+                storage,
+                'synthetic-account-1',
+                'transfem',
+                activeFrom(storage, 'transfem'),
+                CREATED_AT,
+                NOW,
+            ),
+            format: LEGACY_COMPLETE_BACKUP_FORMAT,
+            sourceAccount: completeBackupAccountTag('synthetic-account-1', LEGACY_COMPLETE_BACKUP_FORMAT),
+        };
+        const into = (owner: string): CompleteBackupContext => ({ ...context(new MemoryStorage()), owner });
+        const preview = inspectCompleteBackupBundle(legacy, into('synthetic-account-1'));
+
+        expect(preview.ok).toBe(true);
+        expect(preview.account).toBe('same');
+        expect(inspectCompleteBackupBundle(legacy, into('synthetic-account-2')).account).toBe('other');
+        const merged = mergeCompleteBackupBundleToStorage(legacy, into('synthetic-account-1'));
+        expect(merged.blocked).toEqual([]);
+        expect(modeOf(merged, 'transfem').events?.[0].id).toBe('tf-e1');
+    });
+
+    it('rejects a bundle with an unknown format', () => {
+        const preview = inspectCompleteBackupBundle(
+            { ...build(seed()), format: 'some-other-format' },
+            context(new MemoryStorage()),
+        );
+
+        expect(preview.ok).toBe(false);
+        expect(preview.errors.join(' ')).toContain('Unknown backup format');
+    });
+
+    it('rejects a legacy-format bundle with an unknown format version', () => {
+        const preview = inspectCompleteBackupBundle(
+            {
+                ...build(seed()),
+                format: LEGACY_COMPLETE_BACKUP_FORMAT,
+                formatVersion: COMPLETE_BACKUP_FORMAT_VERSION + 1,
+            },
+            context(new MemoryStorage()),
+        );
+
+        expect(preview.ok).toBe(false);
+        expect(preview.errors.join(' ')).toContain('Unsupported backup format version');
     });
 
     it('does not write anything when the envelope version is unknown', () => {
