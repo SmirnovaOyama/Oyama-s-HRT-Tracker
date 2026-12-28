@@ -92,8 +92,6 @@ user exports a backup, the file is their responsibility.
 
 ## Hardening a self-hosted deployment
 
-The deployment pages carry the exact commands; this is the checklist.
-
 - [ ] Generate `JWT_SECRET` with `openssl rand -base64 48`, store it as a
       secret, and never commit it. Changing it invalidates every session.
 - [ ] Set `ADMIN_USERNAME` and `ADMIN_PASSWORD` together or not at all, with a
@@ -170,7 +168,4 @@ problems. Dependency alerts cover known CVEs in libraries, not logic flaws in
 this application. The security model is described in the code and in the Tools
 wiki; treat claims there as design intent, and verify them for your deployment.
 
-Related pages: [Deployment](Deployment),
-[Docker](Deployment-Docker),
-[Cloudflare Workers](Deployment-Cloudflare),
-[Local development](Deployment-Local).
+Related page: [Local development](Deployment-Local).

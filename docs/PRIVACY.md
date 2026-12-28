@@ -98,7 +98,7 @@ plaintext uploads.
 or is read by an administrator. It does not protect against a server operator
 who deliberately changes the server or app code, because your password passes
 through the server when you sign in and the app's code is served by the same
-server. If you need protection against the operator, self-host.
+server.
 
 **Changing your password** derives a new key. Backups encrypted under the old
 key can no longer be decrypted by anyone, and are replaced by the next upload.
@@ -288,12 +288,6 @@ this code. Deleted rows may remain in that history until it ages out.
 Rate limits use Cloudflare's Workers Rate Limiting binding, keyed by IP address
 or account. These counters live in Cloudflare's memory and are not written to
 the database.
-
-## Self-hosting
-
-The Docker image runs the Worker, D1 and R2 locally, with data in `./data` on
-your machine. It does not connect to the hosted instance's database or storage.
-Everything above still applies, with you as the operator.
 
 ## Questions
 

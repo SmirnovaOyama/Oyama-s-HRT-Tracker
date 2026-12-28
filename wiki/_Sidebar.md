@@ -2,12 +2,7 @@
 
 - [Home](Home)
 - [Usage](Usage)
-- [Deployment](Deployment)
-  - [Cloudflare Workers](Deployment-Cloudflare)
-  - [Docker / Compose](Deployment-Docker)
-  - [VPS, native Node](Deployment-VPS)
-  - [Local development](Deployment-Local)
-- [Run it locally](Local-Tool)
+- [Local development](Deployment-Local)
 - [Developers](Developers)
 - [Security researchers](Security-Researchers)
 - [Vulnerability report templates](Security-Reporting)

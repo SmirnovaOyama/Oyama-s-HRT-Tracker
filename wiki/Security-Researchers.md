@@ -17,10 +17,7 @@ fixes — plus the post-quantum migration and Tor/I2P compatibility work (#357):
 versioned envelope v2 and optional hybrid ML-DSA-65 `hrt/1` device
 authentication. It follows `v1.5.3` (2026-10-31), the `TRUSTED_IP_SOURCE`
 default-to-`none` security release, which built on `v1.5.2` (2026-10-30) and its
-share decompression cap, Docker runtime hardening, and dependency refresh. The
-VPS-native unit and proxy example in [Deployment-VPS](Deployment-VPS) apply the
-same switches and block `/cdn-cgi/*`; apply those lines if your unit predates
-them.
+share decompression cap, Docker runtime hardening, and dependency refresh.
 
 `main` may now carry unreleased post-1.6.0 changes after the release tag. Do not
 deploy `main` to production to pick up an unreleased fix; wait for the next
@@ -93,8 +90,7 @@ docker compose up -d --build
 The Compose file publishes `127.0.0.1:8787`, and the container's inner Worker
 should bind `127.0.0.1` as well (`BIND_HOST=127.0.0.1`). For a completely
 throwaway environment, use a dedicated Compose project name and a dedicated
-volume, then remove them with `docker compose down -v` when finished. See
-[Local-Tool](Local-Tool).
+volume, then remove them with `docker compose down -v` when finished.
 
 Create two normal accounts in the local instance and use synthetic data. Test
 resource ownership with both accounts before testing admin behavior. If you
@@ -182,5 +178,4 @@ and [Security](Security) for self-hosting hardening and the disclosure policy.
 
 - [Architecture](Architecture) — components, request flow, trust boundaries
 - [Developers](Developers) — local setup and API conventions
-- [Local-Tool](Local-Tool) — loopback-only container setup
 - [Security](Security) — operator hardening and reporting
