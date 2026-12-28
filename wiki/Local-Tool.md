@@ -11,16 +11,18 @@ for using the CLI against a real API without touching a shared deployment.
 
 - Docker Engine and Docker Compose v2, or Node.js 22 if you prefer the
   developer setup.
-- The **`v1.6.0` release**, not `main`.
+- A release checkout. The renamed repository currently has no published release tag
+  (checked 2026-12-29); the old `v1.6.0` tag predates the rename and is not
+  present here. Clone the default branch until a renamed release tag is
+  published, then pin that tag.
 - A free loopback port. The examples use `8787`; do not use a port that is
   already serving something else.
 
 ## Docker on loopback
 
 ```bash
-git clone --branch v1.6.0 --depth 1 \
-  https://github.com/xunxunProjects/Oyama-s-HRT-Tracker.git
-cd Oyama-s-HRT-Tracker
+git clone --depth 1 https://github.com/fantuanmtf/Transgender-HRT-Tracker.git
+cd Transgender-HRT-Tracker
 
 cp docker/env.example .env
 printf 'JWT_SECRET=%s\n' "$(openssl rand -base64 48)" >> .env

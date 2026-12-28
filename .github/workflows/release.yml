@@ -55,14 +55,14 @@ jobs:
           notes=""
           if [ "$MAC_SIGNED" != "true" ]; then
             notes=$(cat <<'EOF'
-          > **macOS:** this build is not notarized by Apple, so the first launch says Apple could not verify it is free of malware. Open the app once, then go to **System Settings → Privacy & Security** and click **Open Anyway**. Or run `xattr -dr com.apple.quarantine "/Applications/Oyama's HRT Tracker.app"` in Terminal.
+          > **macOS:** this build is not notarized by Apple, so the first launch says Apple could not verify it is free of malware. Open the app once, then go to **System Settings → Privacy & Security** and click **Open Anyway**. Or run `xattr -dr com.apple.quarantine "/Applications/Transgender HRT Tracker.app"` in Terminal.
           >
           > **macOS：** 此版本未经 Apple 公证，首次打开时会提示“无法验证是否包含恶意软件”。先尝试打开一次，然后前往 **系统设置 → 隐私与安全性**，点击 **仍要打开**；或在终端运行上面的 `xattr` 命令。
           EOF
             )
           fi
           gh release create "$TAG" --draft --verify-tag --generate-notes \
-            --title "Oyama's HRT Tracker ${TAG#v}" --notes "$notes"
+            --title "Transgender HRT Tracker ${TAG#v}" --notes "$notes"
 
   desktop:
     name: Build ${{ matrix.name }}
@@ -88,9 +88,9 @@ jobs:
             bundles: src-tauri/target/release/bundle/msi/*.msi
     env:
       # Desktop builds load the app from a custom protocol, so relative /api
-      # URLs cannot reach the Worker. Forks set the VITE_API_ORIGIN repository
-      # variable to their own origin.
-      VITE_API_ORIGIN: ${{ vars.VITE_API_ORIGIN || 'https://hrt.mahiro.uk' }}
+      # URLs cannot reach the Worker. This repository variable must be set to
+      # the deployment origin; the build guard below rejects an empty value.
+      VITE_API_ORIGIN: ${{ vars.VITE_API_ORIGIN }}
       RUST_TARGETS: ${{ matrix.rust-targets }}
       BUILD_ARGS: ${{ matrix.build-args }}
       BUNDLES: ${{ matrix.bundles }}
@@ -116,6 +116,13 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Require a deployment origin for desktop builds
+        run: |
+          if [ -z "${VITE_API_ORIGIN:-}" ]; then
+            echo "::error::Set the VITE_API_ORIGIN repository variable to your deployed origin before releasing desktop builds."
+            exit 1
+          fi
 
       - name: Build installer
         env:

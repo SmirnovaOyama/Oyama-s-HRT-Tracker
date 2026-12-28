@@ -9,8 +9,8 @@ Requirements: Node.js 22.23.4+, npm, and a C toolchain only if you build the des
 app.
 
 ```bash
-git clone https://github.com/xunxunProjects/Oyama-s-HRT-Tracker.git
-cd Oyama-s-HRT-Tracker
+git clone https://github.com/fantuanmtf/Transgender-HRT-Tracker.git
+cd Transgender-HRT-Tracker
 npm install
 
 # Worker secrets for local development
@@ -147,7 +147,8 @@ the public internet unless you have reviewed the exposure. The Docker image
 starts it only when enabled and exits if it dies. Cloudflare Workers cannot
 accept a raw TLS connection; use the HTTPS API there.
 
-The CLI's side of the protocol is documented in the Tools wiki:
+The CLI's side of the protocol is documented in the HRT Tracker Tools wiki
+(an independent repository that was not renamed):
 [Architecture and Protocols](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker-Tools/wiki/Architecture-and-Protocols).
 
 ## Tests and CI

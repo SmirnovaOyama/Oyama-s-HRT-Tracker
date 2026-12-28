@@ -1,11 +1,11 @@
 services:
-  hrt-tracker:
+  transgender-hrt-tracker:
     # Built from this checkout. To run a published image instead, replace these
-    # three lines with: image: ghcr.io/xunxunprojects/oyama-s-hrt-tracker:latest
+    # three lines with: image: ghcr.io/fantuanmtf/transgender-hrt-tracker:latest
     build: .
-    image: hrt-tracker:local
+    image: transgender-hrt-tracker:local
     pull_policy: build
-    container_name: hrt-tracker
+    container_name: transgender-hrt-tracker
     init: true
     restart: unless-stopped
     ports:

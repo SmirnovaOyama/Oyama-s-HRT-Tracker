@@ -80,7 +80,11 @@ import { applyReplaceJournal, type ReplaceJournalEntry } from './replaceJournal'
 import { sha256 } from '@noble/hashes/sha2.js';
 import { bytesToHex, utf8ToBytes } from '@noble/hashes/utils.js';
 
-export const COMPLETE_BACKUP_FORMAT = 'oyama-hrt-complete-backup';
+export const COMPLETE_BACKUP_FORMAT = 'transgender-hrt-complete-backup';
+export const LEGACY_COMPLETE_BACKUP_FORMAT = 'oyama-hrt-complete-backup';
+export type CompleteBackupFormat = typeof COMPLETE_BACKUP_FORMAT | typeof LEGACY_COMPLETE_BACKUP_FORMAT;
+export const isCompleteBackupFormat = (value: unknown): value is CompleteBackupFormat =>
+    value === COMPLETE_BACKUP_FORMAT || value === LEGACY_COMPLETE_BACKUP_FORMAT;
 export const COMPLETE_BACKUP_FORMAT_VERSION = 1;
 
 /** Allowance for a device clock that is a little ahead of the importer. */
@@ -358,8 +362,11 @@ const ACCOUNT_TAG = /^[0-9a-f]{64}$/;
  * compared with the importing account's own tag, to catch the wrong file; it
  * is not a signature and proves nothing about who wrote the file.
  */
-export const completeBackupAccountTag = (owner: string): string | undefined =>
-    owner === 'local' ? undefined : bytesToHex(sha256(utf8ToBytes(`${COMPLETE_BACKUP_FORMAT}/account/${owner}`)));
+export const completeBackupAccountTag = (
+    owner: string,
+    format: CompleteBackupFormat = COMPLETE_BACKUP_FORMAT,
+): string | undefined =>
+    owner === 'local' ? undefined : bytesToHex(sha256(utf8ToBytes(`${format}/account/${owner}`)));
 
 const isStamp = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value) && value > 0;
 
@@ -1170,6 +1177,7 @@ export function buildCompleteBackupBundleFromStorage(
 
 interface ParsedBundle {
     errors: string[];
+    format?: CompleteBackupFormat;
     createdAt?: string;
     formatVersion?: number;
     sourceMode?: ModeKey;
@@ -1214,7 +1222,8 @@ const parseBundle = (raw: unknown, now: number): ParsedBundle => {
             preferences,
         };
     }
-    if (raw.format !== COMPLETE_BACKUP_FORMAT) errors.push('Unknown backup format');
+    const format = isCompleteBackupFormat(raw.format) ? raw.format : undefined;
+    if (!format) errors.push('Unknown backup format');
     const formatVersion = raw.formatVersion;
     if (formatVersion !== COMPLETE_BACKUP_FORMAT_VERSION) {
         errors.push(
@@ -1233,6 +1242,7 @@ const parseBundle = (raw: unknown, now: number): ParsedBundle => {
     if (errors.length > 0) {
         return {
             errors,
+            format,
             createdAt: isIsoDate(raw.createdAt) ? raw.createdAt : undefined,
             formatVersion: typeof formatVersion === 'number' ? formatVersion : undefined,
             sourceMode: raw.mode === 'transfem' || raw.mode === 'transmasc' ? raw.mode : undefined,
@@ -1392,6 +1402,7 @@ const parseBundle = (raw: unknown, now: number): ParsedBundle => {
 
     return {
         errors,
+        format,
         createdAt: raw.createdAt as string,
         formatVersion: raw.formatVersion as number,
         sourceMode: raw.mode as ModeKey,
@@ -2149,7 +2160,7 @@ function buildMergePreview(
             parsed.categoryCounts[`${mode}.deletions`] ?? (block?.deletions ? countTombstones(block.deletions) : 0);
     }
 
-    const ownTag = completeBackupAccountTag(context.owner);
+    const ownTag = completeBackupAccountTag(context.owner, parsed.format ?? COMPLETE_BACKUP_FORMAT);
 
     return {
         ok: parsed.errors.length === 0,

@@ -18,6 +18,11 @@ is equally important.
 - **Source:** GitHub pull request list, merged pull requests, sorted by merge time
 - **Excluded:** pull requests closed without merging, drafts, and direct commits
   that never had a pull request
+- **Historical links:** pull request links below point to the former upstream
+  repository at the snapshot date and are preserved as historical facts; the
+  current canonical repository is
+  [fantuanmtf/Transgender-HRT-Tracker](https://github.com/fantuanmtf/Transgender-HRT-Tracker)
+  (see [Migration](Migration))
 
 Only merged pull requests are listed. A closed or abandoned pull request is not
 evidence of a change to the app, so it is out of scope for this report.
@@ -120,7 +125,7 @@ The table is generated from GitHub, not maintained by hand. From a checkout with
 `gh` authenticated:
 
 ```bash
-gh pr list --repo xunxunProjects/Oyama-s-HRT-Tracker \
+gh pr list --repo fantuanmtf/Transgender-HRT-Tracker \
   --state merged --limit 100 \
   --json number,title,mergedAt,author,url \
   --jq 'sort_by(.mergedAt) | reverse | .[0:40]'

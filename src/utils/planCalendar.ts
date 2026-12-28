@@ -96,7 +96,12 @@ function firstDose(item: PlanItem, events: DoseEvent[], nowMs: number): Date {
 }
 
 export function planToCalendar(plan: PlanItem[], events: DoseEvent[], words: CalendarText, nowMs = Date.now()): string {
-    const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Oyama Tracker//Plan//EN', 'CALSCALE:GREGORIAN'];
+    const lines = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//Transgender HRT Tracker//Plan//EN',
+        'CALSCALE:GREGORIAN',
+    ];
     const stamp = utc(new Date(nowMs));
     for (const item of plan) {
         const title = words.title(item);
@@ -127,7 +132,7 @@ export function planToCalendar(plan: PlanItem[], events: DoseEvent[], words: Cal
         series.forEach((s, k) => {
             lines.push(
                 'BEGIN:VEVENT',
-                `UID:plan-${calendarUidPart(item.id)}-${k}@oyama-tracker`,
+                `UID:plan-${calendarUidPart(item.id)}-${k}@transgender-hrt-tracker`,
                 `DTSTAMP:${stamp}`,
                 `DTSTART:${local(s.start)}`,
                 'DURATION:PT15M',

@@ -20,7 +20,7 @@ import { summarizeLocalData } from '../utils/localDataMigration';
 import { buildClosedSiteBackup, countRecords, openCloudCopy, readCloudCopy } from '../utils/closedSiteBackup';
 import type { SyncState } from '../utils/syncMerge';
 
-const REPO = 'https://github.com/SmirnovaOyama/Oyama-s-HRT-Tracker';
+const REPO = 'https://github.com/fantuanmtf/Transgender-HRT-Tracker';
 
 const Frame: React.FC<{ children: React.ReactNode }> = ({ children }) => (
     <div className="h-[100dvh] w-full overflow-y-auto bg-[var(--bg)] pt-[env(safe-area-inset-top,0px)] font-sans text-[var(--text)]">

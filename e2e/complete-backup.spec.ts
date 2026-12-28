@@ -107,7 +107,7 @@ test.describe('complete backup export (L3 browser)', () => {
         await gotoApp(page);
         const bundle = await downloadCompleteBackup(page);
 
-        expect(bundle.format).toBe('oyama-hrt-complete-backup');
+        expect(bundle.format).toBe('transgender-hrt-complete-backup');
         expect(bundle.formatVersion).toBe(1);
         expect(bundle.mode).toBe('transfem');
         expect(bundle.modes.transfem.events).toEqual([localEvent]);
@@ -171,6 +171,23 @@ test.describe('complete backup import (L3 browser)', () => {
             expect(await readStorage(page, 'hrt-events')).toMatchObject([{ id: 'new-dose' }]);
         });
     }
+
+    test('imports a legacy-format complete backup', async ({ page, context }) => {
+        await seedStorage(context, baseStorage());
+        const incoming = makeBundle({
+            format: 'oyama-hrt-complete-backup',
+            modes: { transfem: { events: [event('legacy-dose', 4, stamp())] }, transmasc: {} },
+            calibration: { method: 'ekf', historyMode: 'retrospective' },
+        });
+        await gotoApp(page);
+        await pasteAndImport(page, JSON.stringify(incoming));
+        await confirmDialog(page, 'Merge');
+        await expect(page.locator('[data-prompt="alert"]')).toContainText('Backup merged.');
+        await dismissAlert(page);
+        await page.reload();
+        await expect(page.getByRole('button', { name: 'Settings', exact: true })).toBeVisible();
+        expect(await readStorage(page, 'hrt-events')).toMatchObject([{ id: 'legacy-dose' }]);
+    });
 
     test('uses the checked merge plan when the clock crosses the boundary during the Merge click', async ({
         page,
@@ -614,7 +631,7 @@ test.describe('complete backup import (L3 browser)', () => {
         await pasteAndImport(
             page,
             JSON.stringify({
-                format: 'oyama-hrt-complete-backup',
+                format: 'transgender-hrt-complete-backup',
                 formatVersion: 1,
                 createdAt: 'not-a-date',
                 mode: 'transfem',

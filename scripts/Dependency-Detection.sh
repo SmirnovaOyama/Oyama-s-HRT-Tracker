@@ -16,8 +16,8 @@ CHECKS_FILE=
 CHECK_PORT_ARG=
 CHECK_PORT=8787
 PORT_CHECKED=0
-PROJECT_NAME=oyama-hrt
-CONTAINER_NAME=hrt-tracker
+PROJECT_NAME=transgender-hrt-tracker
+CONTAINER_NAME=transgender-hrt-tracker
 
 usage() {
     cat <<'EOF'
@@ -307,9 +307,17 @@ check_vps_tools() {
     fi
 }
 
+container_project() {
+    docker inspect -f '{{ index .Config.Labels "com.docker.compose.project" }}' "$1" 2>/dev/null || true
+}
+
+container_data_mount() {
+    docker inspect -f '{{range .Mounts}}{{if eq .Destination "/data"}}{{.Source}}{{end}}{{end}}' "$1" 2>/dev/null || true
+}
+
 container_is_ours() {
     if command -v docker >/dev/null 2>&1 && docker inspect "$CONTAINER_NAME" >/dev/null 2>&1; then
-        project=$(docker inspect -f '{{ index .Config.Labels "com.docker.compose.project" }}' "$CONTAINER_NAME" 2>/dev/null || true)
+        project=$(container_project "$CONTAINER_NAME")
         if [ "$project" = "$PROJECT_NAME" ]; then
             return 0
         fi
@@ -332,7 +340,7 @@ check_port() {
     port_in_use "$CHECK_PORT" || port_status=$?
     if [ "$port_status" -eq 0 ]; then
         if container_is_ours && container_publishes_port "$CHECK_PORT"; then
-            record "port $CHECK_PORT" ok 'used by the existing hrt-tracker container'
+            record "port $CHECK_PORT" ok 'used by the existing transgender-hrt-tracker container'
         else
             record "port $CHECK_PORT" fail 'already in use; stop the other service or choose another host port'
         fi
@@ -454,16 +462,40 @@ check_docker() {
             record 'Docker daemon' fail 'not reachable; start Docker or fix access to /var/run/docker.sock'
         fi
 
-        if docker inspect hrt-tracker >/dev/null 2>&1; then
-            project=$(docker inspect -f '{{ index .Config.Labels "com.docker.compose.project" }}' hrt-tracker 2>/dev/null || true)
-            if [ "$project" = 'oyama-hrt' ]; then
-                record 'container hrt-tracker' ok 'belongs to the oyama-hrt Compose project'
+        if docker inspect "$CONTAINER_NAME" >/dev/null 2>&1; then
+            project=$(docker inspect -f '{{ index .Config.Labels "com.docker.compose.project" }}' "$CONTAINER_NAME" 2>/dev/null || true)
+            if [ "$project" = "$PROJECT_NAME" ]; then
+                record "container $CONTAINER_NAME" ok "belongs to the $PROJECT_NAME Compose project"
             else
-                record 'container hrt-tracker' fail "already exists in Compose project '${project:-unknown}'; refusing to reuse it"
+                record "container $CONTAINER_NAME" fail "already exists in Compose project '${project:-unknown}'; refusing to reuse it"
             fi
         else
-            record 'container hrt-tracker' ok 'no existing container with that name'
+            record "container $CONTAINER_NAME" ok 'no existing container with that name'
         fi
+
+        if docker inspect hrt-tracker >/dev/null 2>&1; then
+            project=$(container_project hrt-tracker)
+            if [ -n "$project" ]; then
+                record 'container hrt-tracker' warn "legacy container from Compose project '$project'; stop the old stack with 'docker compose -p $project down' and reuse ./data"
+            else
+                record 'container hrt-tracker' warn "legacy container without a Compose project; stop it with 'docker stop hrt-tracker' and reuse ./data"
+            fi
+        fi
+
+        data_dir="$(pwd -P)/data"
+        for name in $(docker ps --format '{{.Names}}' 2>/dev/null || true); do
+            if [ "$name" = "$CONTAINER_NAME" ] || [ "$name" = 'hrt-tracker' ]; then
+                continue
+            fi
+            if [ "$(container_data_mount "$name")" = "$data_dir" ]; then
+                project=$(container_project "$name")
+                if [ -n "$project" ]; then
+                    record "container $name" warn "container from Compose project '$project' mounts ./data; stop it with 'docker compose -p $project down' and reuse ./data"
+                else
+                    record "container $name" warn "container mounts ./data without a Compose project; stop it with 'docker stop $name' and reuse ./data"
+                fi
+            fi
+        done
     fi
 
     if [ -f .env ]; then

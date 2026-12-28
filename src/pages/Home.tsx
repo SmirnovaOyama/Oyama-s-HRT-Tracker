@@ -422,9 +422,9 @@ const Home: React.FC<HomeProps> = ({
             },
             target: t('chart.target'),
             locale: LOCALE_MAP[lang] || 'en-US',
-            name: ['Oyama', 'Tracker'],
+            name: ['Transgender', 'HRT Tracker'],
             host: window.location.hostname,
-            file: `oyama-tracker-${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`,
+            file: `transgender-hrt-tracker-${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`,
         };
     };
     const headerActions = hasReading ? (

@@ -9,7 +9,7 @@ set -euo pipefail
 # Keep the D1/R2 files outside the Vite root: Vite watches the project
 # directory, and a D1 write on every authenticated request would otherwise
 # full-reload the page under the test.
-PERSIST="${E2E_PERSIST_DIR:-$(mktemp -d "${TMPDIR:-/tmp}/oyama-hrt-e2e.XXXXXX")}"
+PERSIST="${E2E_PERSIST_DIR:-$(mktemp -d "${TMPDIR:-/tmp}/transgender-hrt-e2e.XXXXXX")}"
 trap 'rm -rf "$PERSIST"' EXIT
 
 seconds="$(date +%s)"

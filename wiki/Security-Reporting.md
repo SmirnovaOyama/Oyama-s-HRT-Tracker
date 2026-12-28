@@ -1,12 +1,12 @@
 # Vulnerability report templates
 
 This page gives you a report shape for each kind of problem, so triage does not
-start with a guessing game. It complements [SECURITY.md](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/blob/main/.github/SECURITY.md)
+start with a guessing game. It complements [SECURITY.md](https://github.com/fantuanmtf/Transgender-HRT-Tracker/blob/main/.github/SECURITY.md)
 and [Security-Researchers](Security-Researchers); it does not change the private
 disclosure policy.
 
 **Report privately.** Use GitHub's private advisory form:
-<https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/security/advisories/new>.
+<https://github.com/fantuanmtf/Transgender-HRT-Tracker/security/advisories/new>.
 Never open a public issue, discussion, or pull request with exploit details.
 Reports can be written in English or Chinese. 报告可用英文或中文。
 
@@ -30,8 +30,10 @@ triaged first, but do not assume a faster written reply.
 | Denial of service         | A logic flaw lets one account exhaust a shared resource; not a load test against a live site | `[DoS]`            |
 
 Do not use this page to report a wrong concentration estimate, a feature
-request, or a problem in a third-party deployment. Those go through the normal
-issue templates or to the operator of that deployment.
+request, or a problem in a third-party deployment. The canonical repository has
+Issues disabled; use a pull request, the repository page, or the private
+advisory form for security-sensitive matters, or contact the operator of that
+deployment.
 
 ## Common skeleton
 
@@ -254,4 +256,4 @@ for the local lab and the recent security history.
 
 - [Security](Security) — operator hardening and the disclosure policy
 - [Security-Researchers](Security-Researchers) — safe local lab and recent fixes
-- [SECURITY.md](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/blob/main/.github/SECURITY.md) — the canonical policy
+- [SECURITY.md](https://github.com/fantuanmtf/Transgender-HRT-Tracker/blob/main/.github/SECURITY.md) — the canonical policy

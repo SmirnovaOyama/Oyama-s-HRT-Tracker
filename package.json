@@ -1,5 +1,5 @@
 {
-  "name": "oyama-s-hrt-tracker",
+  "name": "transgender-hrt-tracker",
   "private": true,
   "version": "1.6.0",
   "type": "module",
@@ -21,8 +21,8 @@
     "wrangler:migrate:remote": "wrangler d1 migrations apply hrt-tracker-prod --remote",
     "wrangler:migrate:reconcile": "node docker/reconcile.mjs hrt-tracker-prod --remote",
     "reminders:keys": "node scripts/reminder-keys.mjs",
-    "tauri:dev": "tauri dev",
-    "tauri:build": "tauri build",
+    "tauri:dev": "node scripts/tauri.mjs dev",
+    "tauri:build": "node scripts/tauri.mjs build",
     "tauri": "tauri",
     "lint": "eslint . --cache --cache-location node_modules/.cache/eslint/",
     "format": "prettier --write .",

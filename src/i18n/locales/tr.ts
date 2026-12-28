@@ -43,7 +43,7 @@ export const TR = {
     'plan.calendar_title': 'Takvimimde hatırlat',
     'plan.calendar_desc':
         'Planı takvim dosyası olarak kaydeder; hatırlatmaları takvim uygulamanız yapar ve hiçbir veri gönderilmez',
-    'plan.calendar_note': "Oyama Tracker'daki planınızdan. Dozu aldıktan sonra lütfen uygulamaya kaydedin.",
+    'plan.calendar_note': "Transgender HRT Tracker'daki planınızdan. Dozu aldıktan sonra lütfen uygulamaya kaydedin.",
     'plan.calendar_done': 'Takvime eklemek için kaydettiğiniz dosyayı açın; plan değiştiğinde yeniden kaydedin',
     'dose.line_what': '{dose} {drug}',
     'dose.line_when': '{route}, {when}',
@@ -317,7 +317,7 @@ export const TR = {
     'drawer.import_success': 'Dozlar içe aktarıldı.',
     'drawer.lang': 'Dil',
     'drawer.model_title': 'Model açıklaması',
-    'drawer.model_confirm': 'Üçüncü taraf bir siteye (mahiro.uk) yönlendirileceksiniz. Devam edilsin mi?',
+    'drawer.model_confirm': 'Üçüncü taraf bir siteye ({host}) yönlendirileceksiniz. Devam edilsin mi?',
     'drawer.github_confirm': 'Üçüncü taraf bir siteye (github.com) yönlendirileceksiniz. Devam edilsin mi?',
     'drawer.disclaimer': 'Sorumluluk reddi',
     'hrt_guide.title': 'HRT rehberi',
@@ -1233,7 +1233,7 @@ export const TR = {
     'gel.absorbed': 'Emilen miktar',
     'disclaimer.title': 'Sorumluluk reddi',
     'disclaimer.text.intro':
-        "Oyama's HRT Tracker tıbbi tavsiye vermez. Uygulamada tıbbi içerikler bulunsa da bunların doğru ya da güncel olduğu garanti edilmez. İçerik sizin durumunuza tam olarak uymayabilir. Lütfen şunlara dikkat edin:",
+        'Transgender HRT Tracker tıbbi tavsiye vermez. Uygulamada tıbbi içerikler bulunsa da bunların doğru ya da güncel olduğu garanti edilmez. İçerik sizin durumunuza tam olarak uymayabilir. Lütfen şunlara dikkat edin:',
     'disclaimer.text.point1':
         'Tıbbi bilgiler yalnızca bilgilendirme amaçlıdır; yetkin bir sağlık çalışanının teşhis ya da tedavi önerisinin yerini tutmaz.',
     'disclaimer.text.point2': 'İçerik doğru olsa bile sağlık durumunuza uymayabilir.',

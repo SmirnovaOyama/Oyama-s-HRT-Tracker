@@ -41,6 +41,7 @@ describe('buildAnonPayUrl', () => {
         );
         expect(url.origin).toBe('https://trocador.app');
         expect(url.pathname).toBe('/anonpay/');
+        expect(url.searchParams.get('name')).toBe('Transgender HRT Tracker');
         expect(url.searchParams.get('ticker_to')).toBe('xmr');
         expect(url.searchParams.get('network_to')).toBe('Mainnet');
         expect(url.searchParams.get('ticker_from')).toBe('btc');

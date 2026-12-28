@@ -9,7 +9,7 @@ The English text below is the binding version.
 > 性征、性别认同与表达、经验、教育、经济状况、国籍、外貌、种族、宗教或性取向如何。
 > 请友善、尊重不同意见、坦然接受建设性批评。骚扰、人身攻击、带有性意味的言行、
 > 以及未经许可公开他人的私人信息（包括健康信息与跨性别身份）都不被接受。
-> 遇到问题请通过仓库的[私密报告表单](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/security/advisories/new)
+> 遇到问题请通过仓库的[私密报告表单](https://github.com/fantuanmtf/Transgender-HRT-Tracker/security/advisories/new)
 > 联系维护者（标题以 "Conduct:" 开头），所有报告都会被保密处理。
 
 ## Our Pledge
@@ -48,7 +48,7 @@ This Code of Conduct applies within all community spaces, and also applies when 
 
 ## Enforcement
 
-Instances of abusive, harassing, or otherwise unacceptable behavior may be reported privately to the community leaders responsible for enforcement through the repository's [private reporting form](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/security/advisories/new) (start the title with "Conduct:"). All complaints will be reviewed and investigated promptly and fairly.
+Instances of abusive, harassing, or otherwise unacceptable behavior may be reported privately to the community leaders responsible for enforcement through the repository's [private reporting form](https://github.com/fantuanmtf/Transgender-HRT-Tracker/security/advisories/new) (start the title with "Conduct:"). All complaints will be reviewed and investigated promptly and fairly.
 
 All community leaders are obligated to respect the privacy and security of the reporter of any incident.
 

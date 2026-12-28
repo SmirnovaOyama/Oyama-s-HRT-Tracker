@@ -1,7 +1,10 @@
 # Deploy with Docker
 
-> **Production: pin the `v1.6.0` release tag.** Do not deploy `main`; it may
-> contain unreleased post-1.6.0 changes. Build the image from a release checkout.
+> **Production: pin a published release tag.** The renamed repository currently
+> has no published release tag (checked 2026-12-29); the old `v1.6.0` tag
+> predates the rename and is not present here. Clone the default branch until a
+> renamed release tag is published, then pin that tag. Do not deploy untagged
+> commits once a release tag exists.
 
 The container runs the complete app: the Worker API under Wrangler's local
 workerd runtime, a local D1 database, R2-compatible avatar storage, and
@@ -16,12 +19,16 @@ You need Git, Docker, and Docker Compose v2. The repository scripts can do the
 first deploy:
 
 ```bash
-git clone --branch v1.6.0 --depth 1 \
-  https://github.com/xunxunProjects/Oyama-s-HRT-Tracker.git
-cd Oyama-s-HRT-Tracker
+git clone --depth 1 https://github.com/fantuanmtf/Transgender-HRT-Tracker.git
+cd Transgender-HRT-Tracker
 ./scripts/Dependency-Detection.sh --docker   # read-only preflight
 ./scripts/docker-install.sh                  # asks: loopback, domain, or LAN
 ```
+
+When a renamed release tag is published, replace the clone with a checkout of
+that tag before deploying. The old `v1.6.0` tag is not on the renamed
+repository; the current default branch includes the rename and may also carry
+post-1.6.0 changes.
 
 The Docker preflight checks the app version in `package.json`, the release tag,
 Docker, Compose, the daemon, `.env`, `./data`, and the port. It does not require
@@ -40,6 +47,18 @@ terminate TLS:
 
 The script sets `PUBLIC_APP_ORIGIN` and `TRUSTED_IP_SOURCE` and prints a Caddy,
 nginx, Cloudflare, or Tailscale snippet. It does not edit your proxy config.
+
+> **Upgrading from the old name:** the Compose project, service, container, and
+> local image are now `transgender-hrt-tracker`. Stop the former stack with its
+> actual Compose project (`docker compose -p oyama-hrt down` for the old default,
+> or the directory-named project if you used plain `docker compose up`), or stop
+> a `docker run` container with `docker stop hrt-tracker`; keep `./data`, then
+> start the new stack from this checkout. Do not delete `./data`.
+> `scripts/docker-install.sh` detects the old `hrt-tracker` container and any
+> running container mounting this checkout's `./data`, then stops with the
+> matching stop command instead of taking over the old stack; it runs this check
+> before port preflight. `scripts/Dependency-Detection.sh` warns about them. See
+> [Migration](Migration).
 
 For a trusted LAN without TLS, use `--mode lan --port 18787`; never expose that
 port directly to the internet.

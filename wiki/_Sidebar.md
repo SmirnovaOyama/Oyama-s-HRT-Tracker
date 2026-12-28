@@ -1,6 +1,7 @@
 **Start by role**
 
 - [Home](Home)
+- [Migration](Migration)
 - [Usage](Usage)
 - [Deployment](Deployment)
   - [Cloudflare Workers](Deployment-Cloudflare)

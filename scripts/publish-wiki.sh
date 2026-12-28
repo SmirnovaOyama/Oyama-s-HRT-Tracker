@@ -7,6 +7,7 @@
 #
 # The wiki git repository only exists after the first page has been saved in
 # the web UI once. This script detects that case and prints the exact steps.
+# Without WIKI_URL it prefers the origin remote, falling back to upstream.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -16,7 +17,7 @@ for arg in "$@"; do
         --check) MODE="check" ;;
         --dry-run) MODE="dry-run" ;;
         -h|--help)
-            sed -n '2,9p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+            sed -n '2,10p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
             exit 0
             ;;
         *)
@@ -34,13 +35,13 @@ fi
 if [ -n "${WIKI_URL:-}" ]; then
     :
 else
-    # Prefer the canonical upstream remote over a personal fork.
-    REPO_URL="$(git -C "$ROOT" remote get-url upstream 2>/dev/null || true)"
+    # Prefer the canonical origin remote over an old upstream mirror.
+    REPO_URL="$(git -C "$ROOT" remote get-url origin 2>/dev/null || true)"
     if [ -z "$REPO_URL" ]; then
-        REPO_URL="$(git -C "$ROOT" remote get-url origin 2>/dev/null || true)"
+        REPO_URL="$(git -C "$ROOT" remote get-url upstream 2>/dev/null || true)"
     fi
     if [ -z "$REPO_URL" ]; then
-        echo "publish-wiki: no upstream or origin remote; set WIKI_URL" >&2
+        echo "publish-wiki: no origin or upstream remote; set WIKI_URL" >&2
         exit 1
     fi
     WIKI_URL="${REPO_URL%.git}.wiki.git"

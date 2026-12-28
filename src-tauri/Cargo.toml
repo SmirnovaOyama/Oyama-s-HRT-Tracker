@@ -1,8 +1,8 @@
 [package]
 name = "hrt-tracker"
 version = "1.6.0"
-description = "Oyama's HRT Tracker desktop app"
-authors = ["SmirnovaOyama"]
+description = "Transgender HRT Tracker desktop app"
+authors = ["Transgender HRT Tracker contributors"]
 license = "MIT"
 edition = "2021"
 

@@ -50,9 +50,12 @@ not accidentally deploy `main`. Use `--port N` when the host port is not 8787.
 
 For Docker, `./scripts/docker-install.sh` runs the checker, creates or validates `.env`,
 generates `JWT_SECRET` without printing it, prepares `./data` for uid 1000,
-starts `docker compose -p oyama-hrt up -d --build`, and waits for
+starts `docker compose -p transgender-hrt-tracker up -d --build`, and waits for
 `/api/transparency`. It refuses to rotate an existing weak secret or take over a
-container owned by another Compose project.
+container owned by another Compose project. Upgrading from the former Docker
+stack requires stopping it first with `docker compose -p oyama-hrt down` and
+reusing `./data`; see [Migration](Migration). The install script refuses to
+start while the legacy stack exists and never deletes data.
 
 - `--mode loopback` (default) publishes `127.0.0.1:8787`.
 - `--mode proxy --domain hrt.example.com --proxy caddy` keeps the app on
@@ -69,7 +72,10 @@ defaults. The script assumes Docker Engine and Compose v2 are already installed.
 
 - **Cloudflare:** Node.js 22.23.4+ (the October 2026 security release), npm, a
   Cloudflare account, D1 and R2 enabled, and
-  a domain if you do not want a `workers.dev` address.
+  a domain if you do not want a `workers.dev` address. For self-hosting,
+  Cloudflare Workers Paid (USD $5/month) is sufficient for login and database
+  queries; the project maintainer's own Cloudflare domain/account setup is
+  handled separately by @SweetSophia and is not automated by this repository.
 - **Docker:** Git, Docker Engine, Docker Compose v2. The image is built from
   source; the published GHCR image is private for now. Run
   `./scripts/Dependency-Detection.sh --docker` first.

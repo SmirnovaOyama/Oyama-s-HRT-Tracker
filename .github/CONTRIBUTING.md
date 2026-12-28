@@ -1,10 +1,10 @@
 # Contributing 贡献指南
 
-Thank you for helping with **HRT Recorder Web**. Bug reports, translations,
+Thank you for helping with **Transgender HRT Tracker**. Bug reports, translations,
 documentation and code are all welcome, and you do not need to be a programmer
 to help.
 
-感谢您愿意为 **HRT Recorder Web** 出一份力。无论是报告问题、翻译、完善文档还是写代码，
+感谢您愿意为 **Transgender HRT Tracker** 出一份力。无论是报告问题、翻译、完善文档还是写代码，
 我们都非常欢迎；不会写代码也一样可以参与。
 
 By taking part you agree to follow our [Code of Conduct](./CODE_OF_CONDUCT.md).
@@ -15,34 +15,45 @@ By taking part you agree to follow our [Code of Conduct](./CODE_OF_CONDUCT.md).
 
 ## Ways to help 参与方式
 
-- **Report a bug**: open an issue with the _Bug report_ template.
+Issues are currently disabled on this repository. Fork the repository and open a
+pull request for fixes, reproductions, feature ideas or documentation changes;
+if issues are enabled later, the relevant templates are in
+`.github/ISSUE_TEMPLATE/`.
 
-  **报告问题**：使用 _Bug report_ 模板提交 issue。
+本仓库目前关闭了 issue。请 fork 仓库并通过 PR 提交修复、复现步骤、功能建议或文档修改；
+如果之后重新开启 issue，可使用 `.github/ISSUE_TEMPLATE/` 中的对应模板。
+
+- **Report a bug**: open a pull request with a fix or a minimal reproduction and
+  a short description of the problem.
+
+  **报告问题**：通过 PR 提交修复或最小复现步骤，并简要描述问题。
 
 - **Ask about an estimate**: if the modelled concentration looks far from your
-  lab result, use the _Question about a concentration estimate_ template. These
-  reports help us check the model.
+  lab result, open a pull request describing the comparison. These reports help
+  us check the model.
 
-  **询问浓度估算**：如果模型估算的浓度与您的化验结果差距很大，请使用
-  _Question about a concentration estimate_ 模板。这类反馈能帮助我们检验模型。
+  **询问浓度估算**：如果模型估算的浓度与您的化验结果差距很大，请通过 PR 描述这组对比。
+  这类反馈能帮助我们检验模型。
 
-- **Suggest a feature**: use the _Feature request_ template.
+- **Suggest a feature**: open a pull request describing the idea or
+  implementation.
 
-  **建议新功能**：使用 _Feature request_ 模板。
+  **建议新功能**：通过 PR 描述想法或实现。
 
 - **Translate**: see [Translations](#translations-翻译) below.
 
   **翻译**：见下方[翻译](#translations-翻译)一节。
 
-- **Report a security problem**: please do **not** open a public issue. Follow
-  [SECURITY.md](./SECURITY.md) instead.
+- **Report a security problem**: please do **not** report it publicly in a
+  pull request or other public channel. Follow [SECURITY.md](./SECURITY.md)
+  privately instead.
 
-  **报告安全问题**：请**不要**公开提交 issue，请按照 [SECURITY.md](./SECURITY.md) 私下报告。
+  **报告安全问题**：请**不要**通过 PR 或其他公开渠道报告，请按照 [SECURITY.md](./SECURITY.md) 私下报告。
 
 Please never paste real personal or medical data you would not want made public
-into an issue. Round numbers or made-up values are fine.
+into a public pull request or issue. Round numbers or made-up values are fine.
 
-请不要在 issue 中粘贴任何您不希望公开的真实个人信息或医疗数据，用近似值或虚构数据即可。
+请不要在公开的 PR 或 issue 中粘贴任何您不希望公开的真实个人信息或医疗数据，用近似值或虚构数据即可。
 
 ---
 
@@ -55,8 +66,8 @@ You need **Node.js 22** (the version CI uses) and npm.
 ### Frontend only 仅前端
 
 ```bash
-git clone https://github.com/xunxunProjects/Oyama-s-HRT-Tracker.git
-cd Oyama-s-HRT-Tracker
+git clone https://github.com/fantuanmtf/Transgender-HRT-Tracker.git
+cd Transgender-HRT-Tracker
 npm install
 npm run dev
 ```
@@ -102,8 +113,8 @@ build the image from your checkout:
 
 ```bash
 cp docker/env.example .env      # then set JWT_SECRET 然后填写 JWT_SECRET
-docker build -t hrt-tracker:dev .
-docker run --rm -p 127.0.0.1:8787:8787 --env-file .env -v "$(pwd)/data:/data" hrt-tracker:dev
+docker build -t transgender-hrt-tracker:dev .
+docker run --rm -p 127.0.0.1:8787:8787 --env-file .env -v "$(pwd)/data:/data" transgender-hrt-tracker:dev
 ```
 
 ### Desktop app 桌面应用
@@ -147,10 +158,12 @@ npm run tauri:dev
 
 ## Proposing a change 提交修改
 
-1. **Open an issue first** for anything larger than a small fix, so we can agree
-   on the approach before you spend time on it.
+1. **Discuss larger changes first.** Issues are currently disabled, so fork the
+   repository and open a draft pull request for anything larger than a small
+   fix, so we can agree on the approach before you spend time on it.
 
-   **先提交 issue 讨论**：除细微修复外，请先提交 issue，确认方向后再开始修改，以免无效投入。
+   **先讨论较大修改**：本仓库目前关闭了 issue，除细微修复外，请先 fork 并提交草稿 PR，
+   确认方向后再开始修改，以免无效投入。
 
 2. **Fork and branch.** Create a branch from `main` with a short descriptive
    name, for example `fix/patch-removal-time`.
@@ -349,7 +362,7 @@ Secrets 后，发布版本会自动签名并公证；未添加时应用仅做临
 
 ## Questions 有疑问？
 
-If anything here is unclear or out of date, open an issue or ask in your pull
-request. Improving this guide is a contribution too.
+If anything here is unclear or out of date, open a pull request or ask in your
+pull request. Improving this guide is a contribution too.
 
-如果本指南有不清楚或过时的地方，欢迎提交 issue 或在 PR 中提问。完善这份指南本身也是一种贡献。
+如果本指南有不清楚或过时的地方，欢迎提交 PR 或在 PR 中提问。完善这份指南本身也是一种贡献。

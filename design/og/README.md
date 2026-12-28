@@ -1,8 +1,10 @@
 # Link preview picture
 
-`og.html` is the source of `public/og.png`, the 1200 by 630 picture shown when
-a link to hrt.mahiro.uk is shared (the `og:image` and `twitter:image` tags in
-`index.html`).
+`og.html` is the source of `public/og.png`, the 1200 by 630 link-preview
+picture referenced by the relative `og:image` and `twitter:image` tags in
+`index.html`, so it resolves against whichever origin serves the app. The
+picture itself carries a neutral project label instead of a fixed deployment
+domain.
 
 It follows the app's design system: the white page, the system type stack,
 `text` and `text-muted` for the words, axes and figures, `chart-grid` lines, and

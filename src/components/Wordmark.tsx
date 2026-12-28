@@ -10,8 +10,8 @@ const Wordmark: React.FC = () => (
     <div className="mx-auto flex w-full max-w-lg shrink-0 items-center gap-2.5 px-6 pt-[calc(0.875rem+env(safe-area-inset-top,0px))]">
         <img src="/pwa-192x192.png" alt="" width={30} height={30} className="size-[30px] rounded-[8px]" />
         <span className="font-display text-[1.25rem] leading-none tracking-[-0.015em]">
-            <span className="font-normal text-[var(--text)]">Oyama</span>{' '}
-            <span className="font-light text-[var(--text-muted)]">Tracker</span>
+            <span className="font-normal text-[var(--text)]">Transgender</span>{' '}
+            <span className="font-light text-[var(--text-muted)]">HRT Tracker</span>
         </span>
     </div>
 );

@@ -1,21 +1,29 @@
 # Donate
 
-Oyama's HRT Tracker is free: no subscriptions, no paid features, no ads.
+Transgender HRT Tracker is free: no subscriptions, no paid features, no ads.
 Donations are **optional and never required**, and they never unlock or add
 anything in the app. They serve only to support the
 maintainers in continuing the work.
 
 ## Why donations are needed
 
-Operating the project incurs real costs: hosting the public instance, the
-domain, and the AI calls used during development and testing. If funding
-remains insufficient for an extended period, development will slow down.
+Operating the project incurs real costs: the domain, Cloudflare and self-host
+infrastructure, and the AI calls used during development and testing. The old
+public hosted instance is no longer running. If funding remains insufficient
+for an extended period, development will slow down.
+
+For self-hosting, the Cloudflare Workers Paid plan (US$5/month) is sufficient
+for sign-in and database queries; external Cloudflare setup is handled
+separately.
 
 ## Where the money goes
 
-- 30% — [@fantuanmtf](https://github.com/fantuanmtf)
-- 30% — [@SmirnovaOyama](https://github.com/SmirnovaOyama)
-- 40% — project development and maintenance (infrastructure, releases, reviews)
+- 40% — [@fantuanmtf](https://github.com/fantuanmtf) (server costs)
+- 40% — [@SweetSophia](https://github.com/SweetSophia)
+- 20% — project development and maintenance
+
+The earlier 30% @fantuanmtf / 30% @SmirnovaOyama / 40% project split recorded
+in the 2026-11 community vote is historical and is not the current allocation.
 
 ## Channels
 

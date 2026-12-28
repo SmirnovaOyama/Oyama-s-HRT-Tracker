@@ -422,7 +422,7 @@ export const PK_REFERENCE_GROUPS: PkReferenceGroup[] = [
             },
             {
                 name: 'Drug labels and prescribing information',
-                href: 'https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/blob/main/docs/Algorithm%20Explanation.md',
+                href: 'https://github.com/fantuanmtf/Transgender-HRT-Tracker/blob/main/docs/Algorithm%20Explanation.md',
                 desc: 'EstroGel, Divigel, Climara, Vivelle-Dot, AndroGel, Angeliq, Xyosted, Aveed, Azmiro, Nebido, Androcur/Dianette, Prometrium, Aldactone, Arimidex, Femara, Aromasin, Lupron Depot, and Trelstar.',
             },
         ],

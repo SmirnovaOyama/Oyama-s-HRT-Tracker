@@ -35,7 +35,7 @@ test('December offers the year from the Overview, and Back returns there', async
     await expect(page.locator('img[src^="blob:"]')).toBeVisible();
     const saved = page.waitForEvent('download');
     await page.getByRole('button', { name: 'Save image' }).click();
-    expect((await saved).suggestedFilename()).toBe('oyama-tracker-2026.png');
+    expect((await saved).suggestedFilename()).toBe('transgender-hrt-tracker-2026.png');
 
     await page.goBack();
     await expect(page.getByRole('button', { name: 'Your 2026 in review' })).toBeVisible();

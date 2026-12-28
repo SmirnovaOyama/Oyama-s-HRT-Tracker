@@ -204,7 +204,7 @@ const Plan: React.FC<PlanProps> = ({ onBack, plan, onSave, onDelete, events }) =
         const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }));
         const link = document.createElement('a');
         link.href = url;
-        link.download = 'oyama-plan.ics';
+        link.download = 'transgender-hrt-plan.ics';
         link.click();
         URL.revokeObjectURL(url);
         showDialog('alert', t('plan.calendar_done'));

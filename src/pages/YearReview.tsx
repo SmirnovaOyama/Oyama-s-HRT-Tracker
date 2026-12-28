@@ -241,13 +241,13 @@ const YearReview: React.FC<YearReviewProps> = ({ events, labResults, simulation,
                     },
                     labs: { heading: t('picture.part_labs'), rows: words.labs },
                     christmas,
-                    name: ['Oyama', 'Tracker'],
+                    name: ['Transgender', 'HRT Tracker'],
                     host: window.location.hostname,
                 },
                 options,
             );
     }, [review, words, options, t, christmas]);
-    const { url, current, failed, saving, done, save } = useDrawnPicture(draw, `oyama-tracker-${year}`);
+    const { url, current, failed, saving, done, save } = useDrawnPicture(draw, `transgender-hrt-tracker-${year}`);
 
     if (!review || !words)
         return (

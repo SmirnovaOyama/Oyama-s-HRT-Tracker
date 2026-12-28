@@ -117,7 +117,7 @@ export function makeBundle(overrides: Partial<BundleFixture> = {}): BundleFixtur
         transmasc: emptyMode(),
     };
     return {
-        format: 'oyama-hrt-complete-backup',
+        format: 'transgender-hrt-complete-backup',
         formatVersion: 1,
         createdAt: new Date(Date.now() - 60_000).toISOString(),
         mode: 'transfem',

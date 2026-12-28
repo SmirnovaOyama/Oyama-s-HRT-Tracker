@@ -15,11 +15,11 @@ problem.** Report it privately instead:
 **请不要通过公开的 issue、讨论或 PR 报告安全问题**，请私下报告：
 
 1. Go to the repository's **Security** tab and choose **Report a vulnerability**,
-   or open <https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/security/advisories/new>
+   or open <https://github.com/fantuanmtf/Transgender-HRT-Tracker/security/advisories/new>
    directly.
 
    打开仓库的 **Security** 标签页并选择 **Report a vulnerability**，或直接访问
-   <https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/security/advisories/new>。
+   <https://github.com/fantuanmtf/Transgender-HRT-Tracker/security/advisories/new>。
 
 2. Describe the problem, how to reproduce it, which version or deployment it
    affects, and what an attacker could do with it. A proof of concept helps, but
@@ -53,11 +53,10 @@ Only the maintainers can see the report. You can write in English or Chinese.
 
 ## Supported versions 支持的版本
 
-Security fixes go into the latest release and the hosted site. Please update to
-the latest release before reporting, and tell us if an older version you rely
-on is affected.
+Security fixes go into the latest release. Please update to the latest release
+before reporting, and tell us if an older version you rely on is affected.
 
-安全修复会进入最新版本与官方托管站点。报告前请先更新到最新版本；如果您依赖的旧版本受影响，也请告诉我们。
+安全修复会进入最新版本。报告前请先更新到最新版本；如果您依赖的旧版本受影响，也请告诉我们。
 
 | Version 版本            | Supported 支持 |
 | ----------------------- | -------------- |
@@ -75,9 +74,10 @@ anything that comes from our code.
 第三方部署的问题请联系其运营者；但如果问题源于我们的代码，也欢迎告诉我们。
 
 Questions about the accuracy of a concentration estimate are not security
-issues; please use the issue templates for those.
+issues; issues are currently disabled on this repository, so please share them
+in a pull request or through the repository instead.
 
-关于浓度估算准确性的问题不属于安全问题，请使用 issue 模板提交。
+关于浓度估算准确性的问题不属于安全问题。本仓库目前关闭了 issue，请通过 PR 或仓库主页与我们分享。
 
 ## Post-quantum status 后量子状态
 
@@ -96,27 +96,46 @@ hrt/1 迁移会在现有 P-256 设备证书之外增加可选的 ML-DSA-65 签�
 
 ## Release signing 发布签名
 
-Release binaries and checksum files are signed with the project's OpenPGP
-key. The signing key is currently held by **@fantuanmtf**. The Owner,
-**@SmirnovaOyama**, will be added to the Trusted Keys later; once that
-happens, two people will hold Trusted Keys and both will be trusted.
+The old project release signing key is **revoked**. Its fingerprint was
+`D8673DAE5E8222E597564DC20BAE60175E7820DB` (uid `xunxunProjects`), and it was
+distributed in the v1.6.0 release as `oyama-release-key.asc` (older
+documentation referred to `xunxunProjects-public.asc`, which did not match the
+published asset). Do not trust signatures or downloads verified with that old
+key.
 
-Release downloads include the public key as `xunxunProjects-public.asc` and
-detached `.sig` files next to each binary and checksum file. Verify them
-before running a downloaded binary:
+旧的项目发布签名密钥已**吊销**。其指纹为
+`D8673DAE5E8222E597564DC20BAE60175E7820DB`（uid `xunxunProjects`），曾以
+`oyama-release-key.asc` 随 v1.6.0 版本发布（旧文档提到的
+`xunxunProjects-public.asc` 与实际发布文件名不一致）。请勿信任使用该旧密钥验证的
+签名或下载。
 
-发布二进制与校验和文件使用项目 OpenPGP 密钥签名。签名密钥目前由
-**@fantuanmtf** 持有。Owner **@SmirnovaOyama** 后续也会加入 Trusted Keys；
-此后将有两位持有 Trusted Keys 的人，且两人都是可信任的。
+The expected fingerprint for future release signing keys is:
 
-版本下载会附带公钥 `xunxunProjects-public.asc`，以及每个二进制与校验和文件旁的
-分离签名 `.sig`。运行下载的二进制前请先验证：
+未来发布签名密钥的预期指纹为：
+
+`74E9A1F9139AE1037205C2C97F48C5124D0D5298E1869D676960F8D2ACE56096`
+
+At the time of writing, no new public key download location, keyserver
+identity or signed release artifact has been published and verified in this
+repository. When a future release provides a public key, check its full
+fingerprint before importing it:
+
+截至本文撰写时，本仓库尚未发布并验证新的公钥下载地址、密钥服务器身份或已签名的
+发布产物。未来版本提供公钥时，请先核对完整指纹再导入：
 
 ```bash
-gpg --import xunxunProjects-public.asc
-gpg --verify SHA512SUMS.sig SHA512SUMS
-sha512sum -c SHA512SUMS
+gpg --show-keys --with-fingerprint <keyfile>
 ```
+
+Only import the key if every fingerprint character matches the expected
+fingerprint above. Then verify the detached signature and checksum before
+running a downloaded binary; report any mismatch privately through the
+security advisory link above. Do not trust a key file merely because it
+carries the project name.
+
+仅当指纹的每一位都与上方预期指纹一致时才导入该密钥。随后请验证分离签名与校验和，
+确认无误后再运行下载的二进制文件；如有不一致，请通过上方安全公告链接私下报告。
+不要仅因密钥文件带有项目名称就信任它。
 
 GPG signatures verify file integrity and the signer's identity. They are not a
 substitute for Apple notarization or Windows Authenticode.

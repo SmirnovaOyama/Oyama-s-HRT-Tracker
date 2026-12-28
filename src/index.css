@@ -1,5 +1,5 @@
 @import "tailwindcss";
-@import "./styles/oyama-tokens.css";
+@import "./styles/transgender-hrt-tokens.css";
 @import "./styles/motion.css";
 
 @variant dark (&:is(.dark *));
@@ -49,7 +49,7 @@
     --radius-2xl: 32px;
     --radius-full: 9999px;
 
-    /* Motion tokens live in oyama-tokens.css and every animation in motion.css;
+    /* Motion tokens live in transgender-hrt-tokens.css and every animation in motion.css;
        these mirror the ones Tailwind utilities reach for. */
     --ease-standard: cubic-bezier(0.2, 0, 0, 1);
     --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
@@ -60,7 +60,7 @@
 }
 
 /* Color, spacing, radius, shadow, type, ink and motion tokens live in
-   src/styles/oyama-tokens.css. Every semantic token switches under `.dark`,
+   src/styles/transgender-hrt-tokens.css. Every semantic token switches under `.dark`,
    so a class names one token and never pairs it with a `dark:` twin.
    --surface-glass-bar is app chrome the export does not carry: the sticky
    page header's glass. At rest it is the page itself, so the bar only shows
@@ -884,7 +884,7 @@ button.chip-static:hover {
     outline-offset: -2px;
 }
 
-/* Pixel-cat colours live in oyama-tokens.css, their frames in motion.css. */
+/* Pixel-cat colours live in transgender-hrt-tokens.css, their frames in motion.css. */
 
 @media (prefers-reduced-motion: reduce) {
     .btn-primary,

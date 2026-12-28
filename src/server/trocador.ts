@@ -88,7 +88,7 @@ export function buildAnonPayUrl(input: AnonPayInvoiceInput): string {
     params.set('min_kycrating', MIN_KYC_RATING);
     params.set('direct', 'False');
     params.set('fiat_equiv', 'USD');
-    params.set('name', "Oyama's HRT Tracker");
+    params.set('name', 'Transgender HRT Tracker');
     params.set('description', 'Donation, converted to Monero');
     if (input.webhookUrl) {
         params.set('webhook', input.webhookUrl);

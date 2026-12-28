@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./docs/images/hero-dark.png" />
-    <img src="./docs/images/hero-light.png" alt="Oyama's HRT Tracker on a phone: the current estimated estradiol level, today's dose and the hormone level timeline, next to a month of estradiol levels" />
+    <img src="./docs/images/hero-light.png" alt="Transgender HRT Tracker on a phone: the current estimated estradiol level, today's dose and the hormone level timeline, next to a month of estradiol levels" />
   </picture>
 </p>
 
@@ -16,11 +16,11 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/SmirnovaOyama/Oyama-s-HRT-Tracker/fork"><b>Fork</b></a>
+  <a href="https://github.com/fantuanmtf/Transgender-HRT-Tracker/fork"><b>Fork</b></a>
   &nbsp;&nbsp;&nbsp;
   <a href="#cloudflare"><b>Deploy to your Cloudflare</b></a>
   &nbsp;&nbsp;&nbsp;
-  <a href="https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/releases/latest"><b>macOS and Windows</b></a>
+  <a href="https://github.com/fantuanmtf/Transgender-HRT-Tracker/releases/latest"><b>macOS and Windows</b></a>
   &nbsp;&nbsp;&nbsp;
   <a href="#docker"><b>Self-host with Docker</b></a>
   &nbsp;&nbsp;&nbsp;
@@ -28,7 +28,7 @@
 </p>
 
 > [!IMPORTANT]
-> **Everyone: fork this repository and run your own copy.** The hosted site, hrt.mahiro.uk, is no longer available and only offers a download of your data. [Fork the repository](https://github.com/SmirnovaOyama/Oyama-s-HRT-Tracker/fork), [deploy it to your own Cloudflare account](#cloudflare), and import the file you downloaded. No permission is needed.
+> **Everyone: fork this repository and run your own copy.** The hosted site, hrt.mahiro.uk, is no longer available and only offers a download of your data. [Fork the repository](https://github.com/fantuanmtf/Transgender-HRT-Tracker/fork), [deploy it to your own Cloudflare account](#cloudflare), and import the file you downloaded. No permission is needed. See the [migration guide](./docs/MIGRATION.md) for the old-to-new identifier map and data compatibility; the renamed repository currently has no published release.
 
 # Table of Contents
 
@@ -51,7 +51,7 @@
 
 # Introduction
 
-**Oyama's HRT Tracker** is a privacy-focused tool for logging hormone replacement therapy and simulating the hormone levels your doses produce. It has a feminizing mode (estradiol, plus cyproterone acetate and other adjuncts) and a masculinizing mode (testosterone, plus blockers and aromatase inhibitors), and it can log user-named custom medications too.
+**Transgender HRT Tracker** is a privacy-focused tool for logging hormone replacement therapy and simulating the hormone levels your doses produce. It has a feminizing mode (estradiol, plus cyproterone acetate and other adjuncts) and a masculinizing mode (testosterone, plus blockers and aromatase inhibitors), and it can log user-named custom medications too.
 
 **Runs in the browser, as an installable app, on macOS and Windows, or on your own server.**
 
@@ -71,12 +71,12 @@ From left to right: the overview with the current estimate, a month of estradiol
 
 The tracker is free and will remain free: there are no subscriptions, paid features or advertisements, and donations never unlock or add anything. If you find it useful and wish to support it, you may make a donation. Donations are **optional and never required**.
 
-Why donations are needed: the public instance, the domain, and the AI calls used during development all incur real costs. If funding remains insufficient for an extended period, development will slow down.
+Why donations are needed: the project's domain, Cloudflare/self-host infrastructure, development and testing (including AI calls) all incur real costs. The old public hosted instance is no longer running. If funding remains insufficient for an extended period, development will slow down.
 
 - Monero: `86fnX9pg9VqD5SjJNDjbxKemf5wEvHz7mDojKztJyov8PVKCGVeC7QKijLQrb9QT7KabaXhXFn3HoPbDvWAk6dYrUBgB9p5`
 - Bitcoin: `bc1qdgfj0rm0tguna4nk36lxmeq45h59hscusrthk2`
 
-See [DONATE.md](./docs/DONATE.md) for how donations are split (40% project, 30% @fantuanmtf, 30% @SmirnovaOyama).
+See [DONATE.md](./docs/DONATE.md) for how donations are split (40% @fantuanmtf for server costs, 40% @SweetSophia, 20% project development and maintenance). The earlier 30/30/40 split from the 2026-11 community vote is historical; see the [migration guide](./docs/MIGRATION.md).
 
 # Features
 
@@ -131,14 +131,14 @@ This project has since adjusted and extended the model: it adds testosterone (in
 
 # Command-line tools
 
-The offline tools live in the separate **[Oyama-s-HRT-Tracker-Tools](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker-Tools)** repository. [`hrt-tool`](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker-Tools/blob/main/tools/hrt-tool/README.md) is a pre-release command-line client for the same data:
+The offline tools live in the separate **[HRT Tracker Tools](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker-Tools)** repository (an independent repository that has not been renamed). [`hrt-tool`](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker-Tools/blob/main/tools/hrt-tool/README.md) is a pre-release command-line client for the same data:
 
 - `status` shows the current estimate, the projected curve and recent blood tests;
 - `add dose` records a dose interactively;
 - `proxy socks5://…` connects through Tor or I2P, with DNS resolved by the proxy;
 - the vault, sessions and named connections are encrypted at rest.
 
-The CLI is experimental; the website does not depend on it and never handles OpenPGP keys or passphrases. Build and release downloads are in the [Tools repository](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker-Tools).
+The CLI is experimental; the website does not depend on it and never handles OpenPGP keys or passphrases. Build and release downloads are in the [HRT Tracker Tools repository](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker-Tools).
 
 # Self-hosting
 
@@ -155,8 +155,8 @@ The fastest path is the two helper scripts in the repository root. They do not
 install Docker itself.
 
 ```bash
-git clone https://github.com/xunxunProjects/Oyama-s-HRT-Tracker.git
-cd Oyama-s-HRT-Tracker
+git clone https://github.com/fantuanmtf/Transgender-HRT-Tracker.git
+cd Transgender-HRT-Tracker
 ./scripts/Dependency-Detection.sh --docker   # read-only preflight
 ./scripts/docker-install.sh                  # asks: loopback, public domain, or LAN
 ```
@@ -238,7 +238,8 @@ npm run wrangler:migrate:remote
 
 Web and Docker builds use same-origin `/api` requests by default. Desktop and
 other custom-protocol builds should set `VITE_API_ORIGIN` to their Worker/API
-origin at build time; the release workflow supplies the hosted origin.
+origin at build time; the release workflow requires `VITE_API_ORIGIN` as a
+repository variable.
 
 To stop the app without deleting its data:
 
@@ -249,12 +250,12 @@ docker compose down
 Without Compose, build and run the image with plain Docker:
 
 ```bash
-docker build -t hrt-tracker:local .
-docker run -d --name hrt-tracker \
+docker build -t transgender-hrt-tracker:local .
+docker run -d --name transgender-hrt-tracker \
   -p 127.0.0.1:8787:8787 \
   --env-file .env \
   -v "$(pwd)/data:/data" \
-  hrt-tracker:local
+  transgender-hrt-tracker:local
 ```
 
 The mapping above is loopback-only. Use `-p 8787:8787` only if you intend to
@@ -407,20 +408,20 @@ The guide is in English so different agents and tools can share one canonical re
   <a href="https://github.com/LaoZhong-Mihari">@LaoZhong-Mihari</a>
   <br />
   <br />
-  <b><a href="https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/graphs/contributors">Contributors</a></b>
+  <b><a href="https://github.com/fantuanmtf/Transgender-HRT-Tracker/graphs/contributors">Contributors</a></b>
   <br />
   <br />
-  <a href="https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/graphs/contributors">
-    <img src="https://contrib.rocks/image?repo=xunxunProjects/Oyama-s-HRT-Tracker" alt="Contributors" />
+  <a href="https://github.com/fantuanmtf/Transgender-HRT-Tracker/graphs/contributors">
+    <img src="https://contrib.rocks/image?repo=fantuanmtf/Transgender-HRT-Tracker" alt="Contributors" />
   </a>
 </p>
 
-To report a bug or suggest an improvement, [open an issue](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/issues/new/choose).
+New issues are disabled on the renamed repository. To report a bug or suggest an improvement, open a pull request or fork the repository. Report security problems privately through the [security advisories](https://github.com/fantuanmtf/Transgender-HRT-Tracker/security/advisories/new).
 
 Wishing steady progress and good health to everyone who uses this tool.
 
 # Legal
 
-**Oyama's HRT Tracker is for information only and is not medical advice. Its estimates come from a model and can differ substantially from your real levels. Use it at your own risk, and consult a clinician about any change to your treatment.**
+**Transgender HRT Tracker is for information only and is not medical advice. Its estimates come from a model and can differ substantially from your real levels. Use it at your own risk, and consult a clinician about any change to your treatment.**
 
 This project is released under the MIT License; see [LICENSE](./LICENSE). How your data is handled is described in the [privacy notice](./docs/PRIVACY.md).

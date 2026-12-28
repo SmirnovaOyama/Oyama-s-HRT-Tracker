@@ -37,7 +37,7 @@ export const ZH = {
     'reminder.push_end': '您的计划中有一项安排。请打开应用以继续接收提醒',
     'plan.calendar_title': '在日历里提醒我',
     'plan.calendar_desc': '保存为日历文件后，日历应用将按时提醒，文件不会发送至任何地方',
-    'plan.calendar_note': '来自 Oyama Tracker 的用药方案。用药后请在应用中记录。',
+    'plan.calendar_note': '来自 Transgender HRT Tracker 的用药方案。用药后请在应用中记录。',
     'plan.calendar_done': '打开已保存的文件即可将其加入日历；方案变更后，请重新保存',
     'dose.line_what': '{drug} {dose}',
     'dose.line_when': '{when}，{route}',
@@ -739,7 +739,7 @@ export const ZH = {
 
     'drawer.lang': '语言设置',
     'drawer.model_title': '模型说明',
-    'drawer.model_confirm': '即将访问第三方网站 (mahiro.uk)，是否继续？',
+    'drawer.model_confirm': '即将访问第三方网站 ({host})，是否继续？',
     'drawer.github_confirm': '即将访问第三方网站 (github.com)，是否继续？',
 
     'settings.group.general': '常规设置',
@@ -758,7 +758,7 @@ export const ZH = {
 
     'disclaimer.title': '免责声明',
     'disclaimer.text.intro':
-        "Oyama's HRT Tracker 不提供医学建议。本应用包含一些医学相关内容，但不保证其准确性或时效性，也未必完全适用于您的具体情况。请注意以下事项：",
+        'Transgender HRT Tracker 不提供医学建议。本应用包含一些医学相关内容，但不保证其准确性或时效性，也未必完全适用于您的具体情况。请注意以下事项：',
     'disclaimer.text.point1': '医学信息仅供参考，不能替代具备资质的医务人员的诊断或治疗建议。',
     'disclaimer.text.point2': '即使内容准确无误，也可能不适用于您的健康状况。',
     'disclaimer.text.point3': '若有任何健康疑虑，请咨询具备资质的医务人员。',
