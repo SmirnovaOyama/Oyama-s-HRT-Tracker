@@ -3,7 +3,7 @@ import type { DoseEvent, PKParams } from './types';
 import { getBioavailabilityMultiplier, resolveParams } from './dispatch';
 import { PrecomputedEventModel } from './shared/eventModel';
 import { sublingualThetaFromHold } from './transfem/e2-sublingual';
-import { isTestosteroneEster } from './constants';
+import { isTestosteroneEster, vdPerKGFor } from './constants';
 
 export interface PkSandboxInputs {
     doseMG: number;
@@ -61,16 +61,14 @@ const STEP_H = 0.1;
 const T_ESTERS_LIST: Ester[] = [Ester.TC, Ester.TE, Ester.TU];
 
 function vdMlFor(ester: Ester, bodyWeightKG: number): number {
-    if (ester === Ester.CPA) return 14.0 * bodyWeightKG * 1000;
-    if (ester === Ester.BICA) return 2.295 * bodyWeightKG * 1000;
-    if (isTestosteroneEster(ester)) return 1.0 * bodyWeightKG * 1000;
-    return 2.0 * bodyWeightKG * 1000;
+    return vdPerKGFor(ester) * bodyWeightKG * 1000;
 }
 
 function defaultDose(route: Route, ester: Ester): number {
     const t = isTestosteroneEster(ester);
     switch (route) {
         case Route.injection:
+            if (ester === Ester.LEUP || ester === Ester.TRIP) return 3.75;
             return t ? 100 : 5;
         case Route.sc:
             return 100;
@@ -81,6 +79,11 @@ function defaultDose(route: Route, ester: Ester): number {
         case Route.oral:
             if (ester === Ester.CPA) return 50;
             if (ester === Ester.BICA) return 50;
+            if (ester === Ester.P4) return 100;
+            if (ester === Ester.SPIRO) return 50;
+            if (ester === Ester.ANA) return 1;
+            if (ester === Ester.LET) return 2.5;
+            if (ester === Ester.EXE) return 25;
             if (ester === Ester.TU) return 40;
             return t ? 40 : 2;
         case Route.nasal:
@@ -148,6 +151,13 @@ const MODEL_DEFS: { route: Route; ester: Ester }[] = [
     { route: Route.patchApply, ester: Ester.E2 },
     { route: Route.oral, ester: Ester.CPA },
     { route: Route.oral, ester: Ester.BICA },
+    { route: Route.injection, ester: Ester.LEUP },
+    { route: Route.injection, ester: Ester.TRIP },
+    { route: Route.oral, ester: Ester.P4 },
+    { route: Route.oral, ester: Ester.SPIRO },
+    { route: Route.oral, ester: Ester.ANA },
+    { route: Route.oral, ester: Ester.LET },
+    { route: Route.oral, ester: Ester.EXE },
     ...T_ESTERS_LIST.map(ester => ({ route: Route.injection, ester })),
     { route: Route.sc, ester: Ester.T },
     { route: Route.gel, ester: Ester.T },

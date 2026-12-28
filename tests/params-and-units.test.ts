@@ -61,6 +61,15 @@ describe('molecular-weight factors', () => {
         [Ester.TU, 288.42 / 456.7],
         [Ester.T, 1],
         [Ester.SPIRO, 1],
+        [Ester.P4, 1],
+        [Ester.ANA, 1],
+        [Ester.LET, 1],
+        [Ester.EXE, 1],
+        [Ester.LEUP, 1],
+        [Ester.TRIP, 1],
+        [Ester.MPA, 1],
+        [Ester.RLX, 1],
+        [Ester.CUSTOM, 1],
     ])('%s → %f', (ester, factor) => {
         expect(getToE2Factor(ester)).toBeCloseTo(factor, 12);
     });
@@ -84,9 +93,15 @@ describe('drug classification', () => {
         expect(isUnmodelledDrug(Ester.CPA)).toBe(false);
         expect(isEstradiolEster(Ester.BICA)).toBe(false);
         expect(isUnmodelledDrug(Ester.BICA)).toBe(false);
-        for (const e of [Ester.SPIRO, Ester.MPA, Ester.LEUP, Ester.TRIP, Ester.RLX]) {
+        for (const e of [Ester.SPIRO, Ester.P4, Ester.ANA, Ester.LET, Ester.EXE, Ester.LEUP, Ester.TRIP]) {
+            expect(isUnmodelledDrug(e)).toBe(false);
+            expect(isEstradiolEster(e)).toBe(false);
+            expect(isTestosteroneEster(e)).toBe(false);
+        }
+        for (const e of [Ester.MPA, Ester.RLX, Ester.CUSTOM]) {
             expect(isUnmodelledDrug(e)).toBe(true);
             expect(isEstradiolEster(e)).toBe(false);
+            expect(isTestosteroneEster(e)).toBe(false);
         }
     });
 

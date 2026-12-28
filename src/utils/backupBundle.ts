@@ -27,9 +27,11 @@ import {
     DOSE_MG_MAX,
     EVENT_TIME_H_MAX,
     EVENT_TIME_H_MIN,
+    Ester,
     Route,
     isLabAssay,
     isDrugCode,
+    sanitizeCustomName,
     isPlausibleBirthYear,
     isPlausibleBodyWeightKG,
     normalizeCalibrationMethod,
@@ -441,6 +443,8 @@ const validateEvent = (raw: unknown, path: string, now?: number): Validation<Dos
     if (!isFiniteNumber(raw.doseMG) || raw.doseMG < 0 || raw.doseMG > DOSE_MG_MAX)
         return { error: `${path}: doseMG is invalid` };
     if (!isDrugCode(raw.ester)) return { error: `${path}: ester must be a drug code` };
+    const customName = raw.ester === Ester.CUSTOM ? sanitizeCustomName(raw.customName) : undefined;
+    if (raw.ester === Ester.CUSTOM && !customName) return { error: `${path}: customName is required` };
     const extras = raw.extras === undefined || raw.extras === null ? {} : raw.extras;
     if (!isObject(extras)) return { error: `${path}: extras must be an object` };
     const stamp = readStamp(raw.updatedAt, now);
@@ -451,6 +455,7 @@ const validateEvent = (raw: unknown, path: string, now?: number): Validation<Dos
         timeH,
         doseMG: cleanDoseMG(raw.doseMG),
         ester: raw.ester,
+        ...(customName ? { customName } : {}),
         extras: extras as DoseEvent['extras'],
     };
     if (stamp.value !== undefined) value.updatedAt = stamp.value;
@@ -485,6 +490,8 @@ const validateTemplate = (raw: unknown, path: string, now?: number): Validation<
     if (typeof raw.name !== 'string') return { error: `${path}: name must be a string` };
     if (!isRoute(raw.route)) return { error: `${path}: unknown route` };
     if (!isDrugCode(raw.ester)) return { error: `${path}: ester must be a drug code` };
+    const customName = raw.ester === Ester.CUSTOM ? sanitizeCustomName(raw.customName) : undefined;
+    if (raw.ester === Ester.CUSTOM && !customName) return { error: `${path}: customName is required` };
     if (!isFiniteNumber(raw.doseMG) || raw.doseMG < 0) return { error: `${path}: doseMG is invalid` };
     const extras = raw.extras === undefined || raw.extras === null ? {} : raw.extras;
     if (!isObject(extras)) return { error: `${path}: extras must be an object` };
@@ -496,6 +503,7 @@ const validateTemplate = (raw: unknown, path: string, now?: number): Validation<
         name: raw.name,
         route: raw.route,
         ester: raw.ester,
+        ...(customName ? { customName } : {}),
         doseMG: cleanDoseMG(raw.doseMG),
         extras,
         createdAt: raw.createdAt,
@@ -509,6 +517,8 @@ const validateQuickDose = (raw: unknown, path: string): Validation<QuickDose> =>
     if (!isRecordId(raw.id)) return { error: `${path}: id must be a non-empty string and not a prototype name` };
     if (!isRoute(raw.route)) return { error: `${path}: unknown route` };
     if (!isDrugCode(raw.ester)) return { error: `${path}: ester must be a drug code` };
+    const customName = raw.ester === Ester.CUSTOM ? sanitizeCustomName(raw.customName) : undefined;
+    if (raw.ester === Ester.CUSTOM && !customName) return { error: `${path}: customName is required` };
     if (!isFiniteNumber(raw.value)) return { error: `${path}: value must be finite` };
     if (!isFiniteNumber(raw.createdAt)) return { error: `${path}: createdAt must be finite` };
     return {
@@ -516,6 +526,7 @@ const validateQuickDose = (raw: unknown, path: string): Validation<QuickDose> =>
             id: raw.id,
             route: raw.route,
             ester: raw.ester,
+            ...(customName ? { customName } : {}),
             value: raw.value,
             createdAt: raw.createdAt,
         },
@@ -553,6 +564,8 @@ const validateSupply = (raw: unknown, path: string): Validation<Supply> => {
     if (!isRecordId(raw.id)) return { error: `${path}: id must be a non-empty string and not a prototype name` };
     if (!isRoute(raw.route)) return { error: `${path}: unknown route` };
     if (!isDrugCode(raw.ester)) return { error: `${path}: ester must be a drug code` };
+    const customName = raw.ester === Ester.CUSTOM ? sanitizeCustomName(raw.customName) : undefined;
+    if (raw.ester === Ester.CUSTOM && !customName) return { error: `${path}: customName is required` };
     const pack = validatePack(raw.pack, `${path}.pack`);
     if (pack.value === undefined) return { error: pack.error ?? `${path}: invalid pack` };
     if (!isFiniteNumber(raw.count) || raw.count < 0) return { error: `${path}: count must be finite and >= 0` };
@@ -563,6 +576,7 @@ const validateSupply = (raw: unknown, path: string): Validation<Supply> => {
             id: raw.id,
             route: raw.route,
             ester: raw.ester,
+            ...(customName ? { customName } : {}),
             pack: pack.value,
             count: raw.count,
             startedAt: raw.startedAt,
@@ -575,6 +589,8 @@ const validatePlan = (raw: unknown, path: string): Validation<PlanItem> => {
     if (!isRecordId(raw.id)) return { error: `${path}: id must be a non-empty string and not a prototype name` };
     if (!isRoute(raw.route)) return { error: `${path}: unknown route` };
     if (!isDrugCode(raw.ester)) return { error: `${path}: ester must be a drug code` };
+    const customName = raw.ester === Ester.CUSTOM ? sanitizeCustomName(raw.customName) : undefined;
+    if (raw.ester === Ester.CUSTOM && !customName) return { error: `${path}: customName is required` };
     if (!isFiniteNumber(raw.doseMG) || raw.doseMG < 0) return { error: `${path}: doseMG must be finite and >= 0` };
     const extras = raw.extras === undefined || raw.extras === null ? {} : raw.extras;
     if (!isObject(extras)) return { error: `${path}: extras must be an object` };
@@ -594,6 +610,7 @@ const validatePlan = (raw: unknown, path: string): Validation<PlanItem> => {
             id: raw.id,
             route: raw.route,
             ester: raw.ester,
+            ...(customName ? { customName } : {}),
             doseMG: raw.doseMG,
             extras: extras as PlanItem['extras'],
             everyDays,

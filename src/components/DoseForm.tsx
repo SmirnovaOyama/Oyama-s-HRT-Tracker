@@ -9,12 +9,14 @@ import {
     ExtraKey,
     DoseEvent,
     SL_TIER_ORDER,
+    CUSTOM_NAME_MAX,
     SublingualTierParams,
     getBioavailabilityMultiplier,
     getToE2Factor,
     getDoseAdvisory,
     isEstradiolEster,
     isKnownEster,
+    sanitizeCustomName,
     sublingualThetaFromHold as thetaFromHold,
     sublingualHoldFromTheta as holdFromTheta,
 } from '../domain';
@@ -42,6 +44,8 @@ export interface DoseTemplate {
     name: string;
     route: Route;
     ester: Ester;
+    /** User-entered name when `ester` is Ester.CUSTOM. */
+    customName?: string;
     doseMG: number;
     extras: Partial<Record<ExtraKey, number>>;
     createdAt: number;
@@ -120,11 +124,10 @@ const TESTOSTERONE_ONLY_ROUTES: Route[] = [Route.nasal, Route.sc, Route.pellet];
 const menuRoutes = (isTransmasc: boolean): Route[] => {
     const all = [...ROUTE_MENU_ORDER, ...Object.values(Route).filter(r => !ROUTE_MENU_ORDER.includes(r))];
     if (!isTransmasc) return all.filter(r => !TESTOSTERONE_ONLY_ROUTES.includes(r));
-    // Transmasc: no oral/sublingual; no patches (T patches are uncommon and
-    // not realistically modeled with the current µg/day scheme).
-    return all.filter(
-        r => r !== Route.oral && r !== Route.sublingual && r !== Route.patchApply && r !== Route.patchRemove,
-    );
+    // Transmasc: oral is available for aromatase inhibitors and custom
+    // medications; no sublingual or patches (T patches are uncommon and not
+    // realistically modeled with the current µg/day scheme).
+    return all.filter(r => r !== Route.sublingual && r !== Route.patchApply && r !== Route.patchRemove);
 };
 
 const DoseForm: React.FC<DoseFormProps> = ({
@@ -180,6 +183,7 @@ const DoseForm: React.FC<DoseFormProps> = ({
     const { isTransmasc } = useHRTMode();
     const [route, setRoute] = useState<Route>(Route.injection);
     const [ester, setEster] = useState<Ester>(isTransmasc ? Ester.TC : Ester.EV);
+    const [customName, setCustomName] = useState('');
     // A drug code a newer version logged and this one doesn't know, from the
     // dose being edited or a template being loaded. It is offered on its own
     // route next to the known drugs, so changing the time or amount keeps it
@@ -221,9 +225,13 @@ const DoseForm: React.FC<DoseFormProps> = ({
     // Puts a saved dose back into the form: a template, or for a new dose the
     // last one taken. withAmount: false keeps the route, drug and how it was
     // taken (hold time, gel site, wear time) but leaves the amount empty.
-    const fillFrom = (preset: Pick<DoseTemplate, 'route' | 'ester' | 'doseMG' | 'extras'>, withAmount: boolean) => {
+    const fillFrom = (
+        preset: Pick<DoseTemplate, 'route' | 'ester' | 'doseMG' | 'extras' | 'customName'>,
+        withAmount: boolean,
+    ) => {
         setRoute(preset.route);
         setEster(preset.ester);
+        setCustomName(preset.ester === Ester.CUSTOM ? (preset.customName ?? '') : '');
         if (!isKnownEster(preset.ester)) setForeignDrug({ route: preset.route, ester: preset.ester });
 
         if (withAmount) {
@@ -278,6 +286,7 @@ const DoseForm: React.FC<DoseFormProps> = ({
             setDateStr(iso);
             setRoute(eventToEdit.route);
             setEster(eventToEdit.ester);
+            setCustomName(eventToEdit.ester === Ester.CUSTOM ? (eventToEdit.customName ?? '') : '');
             setForeignDrug(
                 isKnownEster(eventToEdit.ester) ? null : { route: eventToEdit.route, ester: eventToEdit.ester },
             );
@@ -351,6 +360,7 @@ const DoseForm: React.FC<DoseFormProps> = ({
             setDateStr(iso);
             setRoute(isTransmasc ? Route.injection : Route.sublingual);
             setEster(isTransmasc ? Ester.TC : Ester.EV);
+            setCustomName('');
             setForeignDrug(null);
             setRawDose('');
             setE2Dose('');
@@ -439,7 +449,17 @@ const DoseForm: React.FC<DoseFormProps> = ({
     // Why the last Save was refused, said under the dose fields instead of in
     // a dialog that hid them. It stands until any of the values it was about
     // changes, so it goes as soon as the field is fixed.
-    const valuesKey = [route, ester, patchMode, rawDose, e2Dose, patchRate, useCustomTheta, customHoldValue].join('|');
+    const valuesKey = [
+        route,
+        ester,
+        customName,
+        patchMode,
+        rawDose,
+        e2Dose,
+        patchRate,
+        useCustomTheta,
+        customHoldValue,
+    ].join('|');
     const [doseError, setDoseError] = useState<{ message: string; key: string } | null>(null);
     const shownDoseError = doseError && doseError.key === valuesKey ? doseError.message : null;
     const doseErrorId = React.useId();
@@ -469,11 +489,13 @@ const DoseForm: React.FC<DoseFormProps> = ({
             return;
         }
 
+        const cleanedCustomName = ester === Ester.CUSTOM ? sanitizeCustomName(customName) : undefined;
         const template: DoseTemplate = {
             id: uuidv4(),
             name: templateName.trim(),
             route,
             ester,
+            ...(cleanedCustomName ? { customName: cleanedCustomName } : {}),
             doseMG: parseFloat(rawDose) || 0,
             extras: {},
             createdAt: Date.now(),
@@ -540,6 +562,13 @@ const DoseForm: React.FC<DoseFormProps> = ({
             }
         }
 
+        const cleanedCustomName =
+            route !== Route.patchRemove && ester === Ester.CUSTOM ? sanitizeCustomName(customName) : undefined;
+        if (route !== Route.patchRemove && ester === Ester.CUSTOM && !cleanedCustomName) {
+            failSave(t('modal.dose.custom_name_required'));
+            return;
+        }
+
         if (route === Route.patchApply && patchMode === 'rate') {
             const rateVal = parseFloat(patchRate);
             if (!Number.isFinite(rateVal) || rateVal <= 0) {
@@ -592,15 +621,17 @@ const DoseForm: React.FC<DoseFormProps> = ({
             }
         }
 
+        const finalEster =
+            route === Route.patchRemove || route === Route.patchApply || route === Route.gel
+                ? isTransmasc
+                    ? Ester.T
+                    : Ester.E2
+                : ester;
         const newEvent: DoseEvent = {
             id: eventToEdit?.id || uuidv4(),
             route,
-            ester:
-                route === Route.patchRemove || route === Route.patchApply || route === Route.gel
-                    ? isTransmasc
-                        ? Ester.T
-                        : Ester.E2
-                    : ester,
+            ester: finalEster,
+            ...(finalEster === Ester.CUSTOM && cleanedCustomName ? { customName: cleanedCustomName } : {}),
             timeH,
             doseMG: cleanDoseMG(finalDose),
             extras,
@@ -620,7 +651,9 @@ const DoseForm: React.FC<DoseFormProps> = ({
         if (isTransmasc) {
             switch (route) {
                 case Route.injection:
-                    return [Ester.TC, Ester.TE, Ester.TU];
+                    return [Ester.TC, Ester.TE, Ester.TU, Ester.LEUP, Ester.TRIP, Ester.CUSTOM];
+                case Route.oral:
+                    return [Ester.ANA, Ester.LET, Ester.EXE, Ester.CUSTOM];
                 case Route.gel:
                     return [Ester.T];
                 default:
@@ -629,9 +662,19 @@ const DoseForm: React.FC<DoseFormProps> = ({
         }
         switch (route) {
             case Route.injection:
-                return [Ester.EB, Ester.EV, Ester.EC, Ester.EN, Ester.EU, Ester.LEUP, Ester.TRIP];
+                return [Ester.EB, Ester.EV, Ester.EC, Ester.EN, Ester.EU, Ester.LEUP, Ester.TRIP, Ester.CUSTOM];
             case Route.oral:
-                return [Ester.E2, Ester.EV, Ester.CPA, Ester.SPIRO, Ester.BICA, Ester.MPA, Ester.RLX];
+                return [
+                    Ester.E2,
+                    Ester.EV,
+                    Ester.CPA,
+                    Ester.SPIRO,
+                    Ester.BICA,
+                    Ester.MPA,
+                    Ester.RLX,
+                    Ester.P4,
+                    Ester.CUSTOM,
+                ];
             case Route.sublingual:
                 return [Ester.E2, Ester.EV];
             default:
@@ -710,7 +753,7 @@ const DoseForm: React.FC<DoseFormProps> = ({
         const what =
             ev.route === Route.patchRemove
                 ? t('route.patchRemove')
-                : doseOf(rate ? `${rate} µg/d` : `${trimDose(ev.doseMG)} mg`, drugLabel(ev.ester, t), t);
+                : doseOf(rate ? `${rate} µg/d` : `${trimDose(ev.doseMG)} mg`, drugLabel(ev.ester, t, ev.customName), t);
         const when = new Date(ev.timeH * 3600000).toLocaleString(LOCALE_MAP[lang] || 'en-US', {
             month: 'short',
             day: 'numeric',
@@ -800,6 +843,7 @@ const DoseForm: React.FC<DoseFormProps> = ({
         return short === key ? t(`route.${r}`) : short;
     };
     const isPatch = route === Route.patchApply || route === Route.patchRemove;
+    const customNameId = React.useId();
     const label = 'block text-xs font-medium text-[var(--text-muted)] mb-1.5';
 
     // A real form, so Enter in a field (or Go on a phone keyboard) saves.
@@ -907,10 +951,28 @@ const DoseForm: React.FC<DoseFormProps> = ({
                                 onChange={val => setEster(val as Ester)}
                                 options={availableEsters.map(e => ({
                                     value: e,
-                                    label: drugLabel(e, t),
+                                    label: drugLabel(e, t, e === Ester.CUSTOM ? customName : undefined),
                                     description: productNames(route, e, t) || undefined,
                                 }))}
                             />
+                        )}
+
+                        {ester === Ester.CUSTOM && (
+                            <div className="space-y-1.5">
+                                <label htmlFor={customNameId} className="field-label">
+                                    {t('field.custom_name')}
+                                </label>
+                                <input
+                                    id={customNameId}
+                                    type="text"
+                                    value={customName}
+                                    onChange={e => setCustomName(e.target.value)}
+                                    maxLength={CUSTOM_NAME_MAX}
+                                    placeholder={t('field.custom_name_placeholder')}
+                                    className="input-base w-full text-[var(--text)]"
+                                    style={{ fontSize: '16px' }}
+                                />
+                            </div>
                         )}
 
                         {quickDoses && onAddQuickDose && onDeleteQuickDose && (
@@ -918,6 +980,7 @@ const DoseForm: React.FC<DoseFormProps> = ({
                                 <QuickDoseButtons
                                     route={route}
                                     ester={ester}
+                                    customName={ester === Ester.CUSTOM ? customName : undefined}
                                     quickDoses={quickDoses}
                                     currentDose={rawDose}
                                     onSelectDose={val => handleRawChange(val.toString())}

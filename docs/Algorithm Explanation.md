@@ -8,7 +8,7 @@ This document explains the algorithms used for each drug/route, key parameters a
 
 ## 0) 总览（模型架构）
 
-**目标**：用一套轻量的、可解释的 PK 近似模型，覆盖常见雌激素制剂与给药途径（以及口服 CPA 与跨男模式的睾酮），在本地（浏览器或 App 内）实时算出血药浓度-时间曲线与 AUC。
+**目标**：用一套轻量的、可解释的 PK 近似模型，覆盖常见雌激素制剂与给药途径（以及口服 CPA、已建模的辅助用药与跨男模式的睾酮），在本地（浏览器或 App 内）实时算出血药浓度-时间曲线与 AUC。
 
 **核心构件（与 `src/domain/` 中的代码对应）**
 - **`DoseEvent`**：一次给药事件，带路由 `route`、时间 `timeH`（自 1970 年起的小时数）、剂量 `doseMG`、酯别 `ester` 与附加字段 `extras`（如凝胶部位 `gelSite`、贴片标称释放速率 `releaseRateUGPerDay`（µg/day）、计划佩戴时长 `patchWearH`、舌下档位 `sublingualTier` 或分流系数 `sublingualTheta`）。
@@ -18,26 +18,27 @@ This document explains the algorithms used for each drug/route, key parameters a
   - `_analytic2C` 与 `oneCompAmount`：单室 Bateman 形式（吸收 → 清除，无第二步），按一阶差商计算（`_expDivDiff1`）；`oneCompAmount` 即以 `k1_fast`、`k3` 调用 `_analytic2C`。
 - **`PrecomputedEventModel`**：为每个事件按路由选用解析核，生成“时间 → 中心室药量”的函数：
   - 注射：快/慢两库各一个 `_analytic3C`（k₂ = 0 时改用 `_analytic2C`）。
-  - 凝胶、口服 EV：`oneCompAmount`。口服 E2：`_analytic3C`（吸收 → 雌酮库 → 清除）。口服 CPA：两个 `_analytic2C` 之和（一阶吸收 + 双相处置，§13）。
+  - 凝胶、口服 EV：`oneCompAmount`。口服 E2：`_analytic3C`（吸收 → 雌酮库 → 清除）。口服 CPA：两个 `_analytic2C` 之和（一阶吸收 + 双相处置，§13）。口服辅助用药（孕酮、螺内酯、阿那曲唑、来曲唑、依西美坦）：`buildOneCompAmount`（单室 Bateman，§21）。GnRH 激动剂（亮丙瑞林、曲普瑞林）注射：`buildTwoPartAmount`（爆发相与缓释库，§21）。
   - 舌下双通路（快：口腔黏膜；慢：吞咽 = 口服）：**E2 快支 `_analytic2C`、慢支 `_analytic3C`（经雌酮库）；EV 快支 `_analytic3C`（水解）、慢支 `_analytic2C`**。E2 快支按自己的回落速率 `k3_fast`（`OralPK.kElimSL`，§6.4）下降，其余各支用 `k₃`。
   - 贴片：零阶输入在佩戴窗口内，移除后按 k₃ 衰减；或一阶“假库”（未填标称释放率时）。
-- **`runSimulation`**：先剔除未建模的药物，再把其余 `DoseEvent` 预编译为上述函数，遍历时间点，按 E2 / CPA / 睾酮三组线性叠加各事件的中心室药量，再以各自的分布容积换算为浓度；AUC 只对 E2 曲线用梯形法则积分（§7）。
+- **`runSimulation`**：先剔除未建模的药物，再把其余 `DoseEvent` 预编译为上述函数，遍历时间点，按 E2 / 睾酮 / 每种建模辅助用药分别线性叠加各事件的中心室药量，再以各自的分布容积换算为浓度。每种辅助用药都会写入 `adjunctConc[ester]`（ng/mL），CPA/BICA 继续保留旧字段；AUC 只对 E2 曲线用梯形法则积分（§7）。
 - **`shbg.ts`**：`runSimulation` 默认用基线 SHBG/白蛋白按质量作用算出游离 E2 与生物可利用 E2 曲线（恒定蛋白结合，随总 E2 变化），因此 `concPGmL_E2_free` / `concPGmL_E2_bioavailable` 属于默认输出；睾酮的 `concNGdL_T_free` 同样默认给出。随时间变化的动态 SHBG 子模型是另一层，需显式调用 `freeEstradiol()` 并传 `{ shbg: 'dynamic' }`；`runSimulation` 只在传入 `{ swallowedE2: true }` 时另外返回其中被吞下的那部分 E2 曲线供它使用（§18）。
 
 **单位与换算**
 - 剂量 `doseMG` 按**所记录化合物（酯）的 mg** 存储，**不是** E2 等效量（见 `DoseEvent.doseMG` 的注释）。记录表单可以输入酯 mg 或 E2 等效 mg，保存时一律换算回酯 mg。中心室药量的计算单位也是 mg。
-- 各路由的 `F` 都乘以 `getToE2Factor(ester)` = MW(E2) / MW(酯)，把酯 mg 换算为 E2 mg；对睾酮酯，同一函数返回 MW(T) / MW(酯)。CPA 不含雌二醇，`getToE2Factor(CPA)` 返回 1，口服 CPA 的 `F` 为 0.88（§13）。
+- 各路由的 `F` 都乘以 `getToE2Factor(ester)` = MW(E2) / MW(酯)，把酯 mg 换算为 E2 mg；对睾酮酯，同一函数返回 MW(T) / MW(酯)。CPA 以及其他辅助用药、自定义药物都不含雌二醇，`getToE2Factor` 对这些药返回 1；口服 CPA 的 `F` 为 0.88（§13）。
 
 | 酯 | EB | EV | EC | EN | EU | TC | TE | TU |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | `getToE2Factor` | 0.7235 | 0.7640 | 0.6868 | 0.7083 | 0.6181 | 0.6990 | 0.7200 | 0.6315 |
 
-E2、未酯化 T 与 CPA 为 1.0。分子量取自 `EsterInfo`：E2 272.38、EB 376.50、EV 356.50、EC 396.58、EN 384.56、EU 440.66、T 288.42、TC 412.60、TE 400.59、TU 456.70。
+E2、未酯化 T、CPA 与其他辅助用药/自定义药物均为 1.0。分子量取自 `EsterInfo`：E2 272.38、EB 376.50、EV 356.50、EC 396.58、EN 384.56、EU 440.66、T 288.42、TC 412.60、TE 400.59、TU 456.70、P4 314.46、ANA 293.37、LET 285.30、EXE 296.40。
 - 浓度输出：
   - E2：pg/mL，`conc = amountMG × 1e9 / Vd_ml`。
   - CPA：ng/mL，`conc = amountMG × 1e6 / Vd_CPA_ml`（§13）。
+  - 其他建模辅助用药（BICA、SPIRO、P4、ANA、LET、EXE、LEUP、TRIP）：ng/mL，`conc = amountMG × 1e6 / Vd_ml`，存入 `adjunctConc[ester]`；CPA/BICA 也保留 `concPGmL_CPA`/`concPGmL_BICA`（§15、§21）。
   - 总睾酮：ng/dL，`conc = amountMG × 1e8 / Vd_T_ml`（§14）。
-- 体分布体积：`Vd = vdPerKG × BW`。E2 的 `vdPerKG` 为 **2.0 L·kg⁻¹**（固定常量；用户只能设置体重 BW），CPA 为 14.0 L·kg⁻¹，睾酮为 1.0 L·kg⁻¹。
+- 体分布体积：`Vd = vdPerKG × BW`。E2 的 `vdPerKG` 为 **2.0 L·kg⁻¹**（固定常量；用户只能设置体重 BW），CPA 为 14.0 L·kg⁻¹，BICA 2.295，P4 7.3，SPIRO 6.6，ANA 1.0，LET 0.95，EXE 8.1，亮丙瑞林/曲普瑞林分别为 27/70 与 35/70，睾酮为 1.0 L·kg⁻¹。
 - 年龄（Beta，默认关闭）：在设置中打开“年龄调整”并填写出生年份时，E2 与睾酮的清除速率 k₃ 按给药时的年龄调整（§17）；关闭或不填时模型不变。下文“填写了出生年份时”均指开关已打开。
 
 ---
@@ -48,6 +49,13 @@ E2、未酯化 T 与 CPA 为 1.0。分子量取自 `EsterInfo`：E2 272.38、EB 
 | --- | --- | --- | --- |
 | `vdPerKG` | 表观分布容积（每 kg） | 2.0 L·kg⁻¹ | 固定常量；用于 mg → pg/mL 换算 |
 | `vdPerKG_CPA` | CPA 表观分布容积（每 kg） | 14.0 L·kg⁻¹ | 固定常量；CPA 输出 ng/mL，见 §13 |
+| `vdPerKG_BICA` | 比卡鲁胺表观分布容积（每 kg） | 2.295 L·kg⁻¹ | 可选子模型，见 §19 |
+| `vdPerKG_P4` | 孕酮表观分布容积（每 kg） | 7.3 L·kg⁻¹ | 口服，见 §21 |
+| `vdPerKG_SPIRO` | 螺内酯（活性代谢物坎利酮）表观分布容积 | 6.6 L·kg⁻¹ | 口服，见 §21 |
+| `vdPerKG_ANA` | 阿那曲唑表观分布容积 | 1.0 L·kg⁻¹ | 口服，见 §21 |
+| `vdPerKG_LET` | 来曲唑表观分布容积 | 0.95 L·kg⁻¹ | 口服，见 §21 |
+| `vdPerKG_EXE` | 依西美坦表观分布容积 | 8.1 L·kg⁻¹ | 口服，见 §21 |
+| `vdPerKG_LEUP` / `vdPerKG_TRIP` | GnRH 激动剂表观分布容积 | 27/70、35/70 L·kg⁻¹ | 肌注储库，见 §21 |
 | `kClear`（运行时读 `e2_kClear`） | 游离 E2 清除速率常数 k₃ | 0.41 h⁻¹ | 对应 t½ ≈ 1.69 h；为经验标定值，用于与项目中目标曲线贴合；可在 PK 参数页修改 |
 | `kClearInjection`（运行时读 `e2_kClearInj`） | 注射专用游离 E2 清除速率常数 k₃（仅 injection 路由使用） | 0.041 h⁻¹ | 对应 t½ ≈ 16.9 h；保持 flip‑flop 形状以匹配 EEN/EV/EC 的 Tmax/Cmax，不等同于生理清除；可在 PK 参数页修改 |
 | `depotK1Corr` | 注射两库 k₁ 的全局校正系数 | 1.0 | 固定代码常量，界面未开放；改峰/拖尾时可整体缩放 E2 注射的 k₁ |
@@ -77,7 +85,7 @@ E2、未酯化 T 与 CPA 为 1.0。分子量取自 `EsterInfo`：E2 272.38、EB 
 - 解析解使用三室模型：吸收 k₁、酯水解 k₂、清除 k₃。
 - **参数来源**：`TwoPartDepotPK`（`Frac_fast`、`k1_fast`、`k1_slow`）、`EsterPK.k2`、形成分数 `e2_ff_*`（`DEFAULT_PK_PARAMS`，可在 PK 参数页修改；未酯化 E2 取 `InjectionPK.formationFraction[E2] = 1.0`）、`getToE2Factor`、`e2_kClearInj`、`CorePK.depotK1Corr`。
 - **代码入口**：`resolveParams`（`case Route.injection`）→ `PrecomputedEventModel` → 快/慢库各一个 `_analytic3C`；`k2 = 0` 时两项都改为 `_analytic2C`。
-- 记录表单的注射酯列表是 EB/EV/EC/EN/EU（另有不建模的 LEUP/TRIP，见 §15）。未酯化 E2 不在列表中，只有记录里已有 E2 注射事件时才会用到下表最后一行。
+- 记录表单的注射酯列表是 EB/EV/EC/EN/EU（另有按储库模型建模的 LEUP/TRIP，见 §15、§21）。未酯化 E2 不在列表中，只有记录里已有 E2 注射事件时才会用到下表最后一行。
 
 ### 2.2 关键数值（默认）
 
@@ -335,7 +343,7 @@ Doll 2022 另报告 0-8 h 的 AUC 为口服的 1.8 倍（总浓度）；按 issu
 ---
 
 ## 7) AUC 计算与稳态
-- **AUC**：`runSimulation` 只对 E2 浓度轨迹 `concPGmL_E2` 采用梯形法积分（单位 `pg·h/mL`），覆盖整个时间网格。合成轨迹 `concPGmL` 仍是 E2（pg/mL）与 CPA（ng/mL × 1000，换算为 pg/mL）之和、不含睾酮，但不再用于 AUC：CPA 换算到 pg/mL 后数值大三个数量级，会淹没 E2（2026‑10‑13 之前 AUC 积分的是 `concPGmL`）。界面目前不显示 AUC，它只随分享快照（`src/services/shareSnapshot.ts`）一并保存。
+- **AUC**：`runSimulation` 只对 E2 浓度轨迹 `concPGmL_E2` 采用梯形法积分（单位 `pg·h/mL`），覆盖整个时间网格。合成轨迹 `concPGmL` 仍是 E2（pg/mL）与 CPA（ng/mL × 1000，换算为 pg/mL）之和、不含睾酮，但不再用于 AUC：CPA 换算到 pg/mL 后数值大三个数量级，会淹没 E2（2026‑10‑13 之前 AUC 积分的是 `concPGmL`）。界面目前不显示 AUC，它只随分享快照（`src/services/shareSnapshot.ts`）一并保存。新增辅助用药浓度单独保存在 `adjunctConc`（ng/mL），不进入 `concPGmL` 或 AUC。
 - **稳态**：模型为线性系统（在当前常数 `k₃` 设定下），重复给药时叠加自然收敛至稳态。注射两库、口服雌酮库与贴片零阶输入也保持线性可叠加性。
 - **注意**：由于本项目对若干参数做了经验缩放使 `Cmax/Tmax` 更贴近观测，AUC 的绝对值在不同路由间比较时需谨慎，适合作为同一路由下的相对比较与个体内优化。
 
@@ -383,7 +391,7 @@ Doll 2022 另报告 0-8 h 的 AUC 为口服的 1.8 倍（总浓度）；按 issu
 - **2026‑07‑31**：贴片移除事件改为先进先出配对，每个 `patchRemove` 配给尚未配对的最早一片（配对不考虑 `patchWearH` 与激素种类）。此前每片取其后的第一个移除事件，交错佩戴两片时，第二片会在第一片取下时一并停止给药（5052432）。2026‑10‑13 起改为按激素种类、最短佩戴时间与计划时长挑选，见下文与 §3.1。
 - **2026‑08‑01**：未酯化 E2 注射（k₂ = 0）改用 `_analytic2C`。修复前 `_analytic3C` 乘以 k₂ 恒为 0，这类剂量对曲线没有任何贡献（84c906e）。
 - **2026‑08‑28**：更正 E2 凝胶 `F` 与 `k₁` 的文献出处（36 h 半衰期出自 EstroGel 而非 Divigel；5% 改由说明书稳态浓度反推），数值不变（f8744ef）。
-- **2026‑10‑01**：新增辅助用药的记录（SPIRO、BICA、MPA、LEUP、TRIP、RLX）。它们不建模，`runSimulation` 会先把它们剔除，以免被当作雌二醇计算（a57e671），见 §15。
+- **2026‑10‑01**：新增辅助用药的记录（SPIRO、BICA、MPA、LEUP、TRIP、RLX）。当时它们不建模，`runSimulation` 会先把它们剔除，以免被当作雌二醇计算（a57e671）；其中螺内酯、孕酮、芳香化酶抑制剂与 GnRH 激动剂后来在 issue #410 中补上 PK 模型，见 §15、§21。
 - **2026‑10‑13**（PR #90：e8c0cd0、8e24335、12ab5a8、494f71b、ddff7b1、4a6c118、e480bc0、56dc5ca、1b61183、0e186a1）：修正单元测试（`tests/`）记录下的计算问题。
   - 贴片配对：移除事件只配给同一激素、在移除前至少 1 h 贴上、且未超出计划佩戴时长加 24 h 宽限的贴片中最早的一片；都不符合时配给该激素最新的一片（若尚未配对），否则忽略。此前一次移除可能配给计划早已到期的贴片，与新贴片同时记录的移除会结束新贴片，一个多余的移除会让之后的配对整体错位，睾酮贴片的移除也会结束雌二醇贴片。`computeMaxLifetimeH` 改为按事件本身解析佩戴窗口，同一时刻贴上的第二片不再继承第一片的佩戴时长（e8c0cd0、0e186a1，§3.1）。
   - 采样：每个给药事件都加给药后的加密采样点，只跳过超出该事件贡献寿命的偏移；此前只给模拟终点仍有贡献的事件加，短效的口服 E2 与舌下 E2 因此从不加密，长历史下舌下峰值最多低画约 7%。当前时刻也作为采样点，读取的当前浓度即模型值（8e24335，§12）。
@@ -493,7 +501,7 @@ Doll 2022 另报告 0-8 h 的 AUC 为口服的 1.8 倍（总浓度）；按 issu
 - 注射溶剂/体积影响：对扩散 `k₁` 的影响尚未显式参数化，现仅能通过代码常量 `depotK1Corr` 整体近似。
 - 口服 E2 与舌下 E2 吞咽部分的雌酮及其硫酸酯储库只用一个一阶库（`kE1Pool`）近似，其速率取自口服 EV 后测得的 E2 半衰期；模型不输出雌酮浓度，口服 EV 也不经此库（§5）。
 - AUC 的跨路由可比性有限：参数含经验缩放，AUC 适合于相同路由内的相对比较与个体内优化。
-- CPA 与睾酮注射的参数按说明书数据标定（§13、§14），但都是线性模型，且不经化验校准；螺内酯、比卡鲁胺等辅助用药只记录不建模（§13 至 §15）。
+- CPA、比卡鲁胺与各辅助用药、睾酮注射的参数主要按说明书数据标定（§13、§14、§19、§21），但都是线性模型，且不经化验校准；螺内酯、孕酮、芳香化酶抑制剂与 GnRH 激动剂已建 PK 曲线，MPA、雷洛昔芬与自定义药物只记录不建模（§15）。
 - 与已发表数据的已知差距，记录在 `tests/literature.test.ts` 的 `it.fails` 中，修好时测试会提醒（70 kg）：
   - 舌下 E2 1 mg（Standard 档，θ = 0.11）峰值约 350 pg/mL，约为 Doll 2022 LC-MS/MS 实测 144 pg/mL 的 2.4 倍（`kElimSL` 之前为 509 pg/mL、3.5 倍，即 issue #22 的反馈）。该研究未写含服时长，队列偏重（据 issue #22 的转述，平均 BMI 33），测试的 70 kg 没有计入这一点；而 1 h 采样的 RIA 研究（Price 1997、Pines 1998）每 mg 约 440-450 pg/mL，高于模型。峰值的高低仍未定，留待带时间的化验结果（§6.4）。
   - 口服 E2 1 mg 在 8 h 时约 16 pg/mL，不到 Doll 2022 的 35 pg/mL 的一半；1 mg/天稳态的峰时约 8.5 h，Angeliq 说明书约 2 h（§5.2）。
@@ -515,6 +523,12 @@ Doll 2022 另报告 0-8 h 的 AUC 为口服的 1.8 倍（总浓度）；按 issu
 | 口服 EV | 解析 | mg（酯） | 单室 Bateman（水解折叠进 `kAbsEV`，不经雌酮库） | `kAbsEV = 0.05, k3 = 0.41` | `e2_oral_bio` 0.03 × `toE2Factor` |
 | 舌下 E2/EV | 解析 | mg（酯） | 双通路：快 = 黏膜、慢 = 吞咽→口服；**E2 快支 `_analytic2C`、慢支 `_analytic3C`（雌酮库）；EV 快支 `_analytic3C`、慢支 `_analytic2C`** | `θ` 来自四档（2/5/10/15 分钟）或自定义时长（档间插值，15 分钟以上按溶解-吞咽模型）；`kAbsSL = 1.8`，`kAbsE2/EV`，`k2(EV) = 0.070`（仅快支），`kE1Pool`（仅 E2 慢支），`k3 = 0.41`，`kElimSL = 1.2`（仅 E2 快支，代替 `k3`） | 快 `toE2Factor`；慢 `F_oral = 0.03` × `toE2Factor` |
 | 口服 CPA | 解析 | mg | 一阶吸收 + 双相处置（两个 `_analytic2C` 之和） | `ka = 0.5, α = 0.25, β = ln2/43.9 ≈ 0.0158`，Vd 14 L/kg | 固定 0.88 |
+| 口服 P4（孕酮） | 解析 | mg | 单室 Bateman | `ka = 1.5, k3 = ln2/16 h⁻¹`，Vd 7.3 L/kg | 固定 0.10 |
+| 口服 SPIRO（螺内酯） | 解析 | mg | 单室 Bateman | `ka = 0.7, k3 = ln2/16.5 h⁻¹`，Vd 6.6 L/kg | 固定 1.0 |
+| 口服 ANA（阿那曲唑） | 解析 | mg | 单室 Bateman | `ka = 2.5, k3 = ln2/40 h⁻¹`，Vd 1.0 L/kg | 固定 0.85 |
+| 口服 LET（来曲唑） | 解析 | mg | 单室 Bateman | `ka = 3.72, k3 = ln2/48 h⁻¹`，Vd 0.95 L/kg | 固定 0.98 |
+| 口服 EXE（依西美坦） | 解析 | mg | 单室 Bateman | `ka = 2.17, k3 = ln2/24 h⁻¹`，Vd 8.1 L/kg | 固定 0.42 |
+| 注射 LEUP/TRIP（GnRH 储库） | 解析 | mg | 两库释放：爆发相 + 缓释库 `buildTwoPartAmount` | 爆发 `ka = 0.7`，消除 `t½ = 3 h`，缓释 `t½`：<10 mg 28 天 / 10-29 mg 84 天 / ≥30 mg 168 天 | 固定 0.85；爆发分数 min(0.05, 0.15/剂量) |
 | 睾酮注射 TC/TE/TU | 解析 | mg（酯） | 两库吸收 + k₂ 水解 + k₃ 清除（TU 只有一个库） | 见 §14；`k2 = 0.20`（TU 0.036），`k3 = t_kClearInj = 0.035` | `t_ff_*` 0.043 × toT 因子 |
 | 睾酮凝胶 | 解析 | mg + 涂抹部位 | 单室 Bateman | `k1 = 0.05, k3 = t_kClear = 0.5` | 按部位：手臂/大腿 0.10、阴囊 0.50（`t_gel_*`）× toT 因子（T 为 1） |
 
@@ -531,10 +545,10 @@ Doll 2022 另报告 0-8 h 的 AUC 为口服的 1.8 倍（总浓度）；按 issu
   - 零阶：佩戴内 `rateMGh/k3 × (1 − e^{−k3 t})`；移除后按 `e^{−k3 Δt}` 衰减。
   - 一阶：用 `oneCompAmount` 计算佩戴内药量；移除后取 `oneCompAmount(wearH)` 再按 `e^{−k3 Δt}` 衰减，使吸收在 `wearH` 处截断。
 - **`runSimulation`**：
-  - 先用 `isUnmodelledDrug` 剔除未建模药物与本版本不认识的药物代码（§15）；没有剩余事件或体重 ≤ 0 时返回 null。
+  - 先用 `isUnmodelledDrug` 剔除未建模药物与本版本不认识的药物代码（§15）；比卡鲁胺 BICA 仅在 `options` 含 bica/bicalutamide 开关时参与模拟（§19）；没有剩余事件或体重 ≤ 0 时返回 null。
   - 时间范围：首个事件前 24 h 到 max(最后一个事件 + 14 天, 当前时刻 + 24 h)。均匀网格点数为 `min(100000, max(2000, ceil(总小时数)))`，约每小时一个点；再并入每个事件的时刻、每个事件后 0.25/0.5/0.75/1/2/4/6/8/12/24/48 h 的加密采样点（超出该事件贡献寿命的偏移跳过），以及落在时间范围内的当前时刻（使读取的当前浓度就是模型值，而不是插值）。
-  - 贡献寿命（`computeMaxLifetimeH`）：取事件最小的非零速率常数 `k_min`（`k1_fast`、`k1_slow`、`k2`、`k2_slow`、`k3`；口服 CPA 为 `ka` 与 β），`maxLifetimeH = ceil(13.816 / k_min)`（13.816 ≈ ln 1e6，即 e^{−k_min·τ} < 1e‑6）；贴片为 `wearH + ceil(13.816 / k3)`，`wearH` 按这一事件本身解析，一直佩戴的贴片始终计算。超过寿命的事件不再求值。
-  - 逐点按药物分组累加药量：CPA 一组，睾酮各形式一组，其余（雌二醇各形式）一组；分别换算为 E2 pg/mL、CPA ng/mL、总睾酮 ng/dL（§0）。
+  - 贡献寿命（`computeMaxLifetimeH`）：取事件最小的非零速率常数 `k_min`（`k1_fast`、`k1_slow`、`k2`、`k2_slow`、`k3`；口服 CPA 为 `ka` 与 β，口服辅助用药为 `ka` 与 `k3`，GnRH 储库为爆发 `ka`、缓释 `k1_slow` 与 `k3`），`maxLifetimeH = ceil(13.816 / k_min)`（13.816 ≈ ln 1e6，即 e^{−k_min·τ} < 1e‑6）；贴片为 `wearH + ceil(13.816 / k3)`，`wearH` 按这一事件本身解析，一直佩戴的贴片始终计算。超过寿命的事件不再求值。
+  - 逐点按药物分组累加药量：雌二醇各形式一组、睾酮各形式一组、每种建模辅助用药各一组；分别换算为 E2 pg/mL、总睾酮 ng/dL、辅助用药 ng/mL 并写入 `adjunctConc[ester]`。CPA 同时写入旧字段 `concPGmL_CPA`，BICA 写入 `concPGmL_BICA`；旧式 `concPGmL` 仍为 E2 + CPA×1000，不含其他辅助用药。
   - **AUC**：对 E2 浓度梯形法累计（§7）。
   - 传入 `{ swallowedE2: true }` 时，另把每个 E2 事件中被吞下的部分（口服全部，舌下的慢支）单独累加为 `concPGmL_E2_swallowed`，供 §18 的 SHBG 子模型使用；不传时不计算也不返回，其余输出不受影响。
   - 可选开关（`dynamicShbg`、`hpg`、`bicalutamide`、`antiandrogen`、`swallowedE2`）取值为 `false`、`null`、`0` 或空字符串时视为关闭；睾酮基线（`testosteroneBaselineNgDl` 及其别名，§20）只接受非负数字或表示数字的字符串，`null`、空字符串与布尔值按未提供处理（此前开关只看键名，`false` 也会打开；`null` 与空字符串被读成基线 0）。
@@ -559,7 +573,7 @@ Doll 2022 另报告 0-8 h 的 AUC 为口服的 1.8 倍（总浓度）；按 issu
 
 ## 19) 比卡鲁胺（Bicalutamide，口服，可选子模型，默认关闭）
 
-- **状态**：比卡鲁胺是 `UNMODELLED_DRUGS` 中第一个获得 PK 子模型的抗雄激素（issue #206 §3）。模型为单室、一级吸收、线性，输出单位 ng/mL，时间轴与现有模拟一致。默认关闭，与 `shbg.ts` 的 off-by-default 一致；通过 `runSimulation(..., { bicalutamide: true })`（或含 "bica"/"bicalutamide" 的等价开关）启用。启用前比卡鲁胺仍按未建模处理（不画曲线）。
+- **状态**：比卡鲁胺是 `MODELED_ADJUNCTS` 中默认关闭的可选 PK 子模型（issue #206 §3）。模型为单室、一级吸收、线性，输出单位 ng/mL，时间轴与现有模拟一致。默认关闭，与 `shbg.ts` 的 off-by-default 一致；通过 `runSimulation(..., { bicalutamide: true })`（或含 "bica"/"bicalutamide" 的等价开关）启用。启用前比卡鲁胺仍按未建模处理（不画曲线）。
 
 - **模型**：单室 Bateman 吸收-清除：
   $$
@@ -646,14 +660,13 @@ Doll 2022 另报告 0-8 h 的 AUC 为口服的 1.8 倍（总浓度）；按 issu
 
 ---
 
-## 15) 其他辅助用药（只记录，不建模）
-- `Ester` 枚举里还有五种仍只记录不建模的药：螺内酯 SPIRO、醋酸甲羟孕酮 MPA、雷洛昔芬 RLX（表单在口服路由提供），以及 GnRH 激动剂亮丙瑞林 LEUP、曲普瑞林 TRIP（在注射路由提供）。比卡鲁胺 BICA 已有可选 PK 子模型（§19），默认关闭。
-- 它们都在 `UNMODELLED_DRUGS` 中：可以记录、排进计划，但 `runSimulation` 一开始就把它们剔除，所以不画曲线，也不计入任何浓度估计、AUC 或校准。较新版本记录的、本版本不认识的药物代码（`isKnownEster` 为假）同样按未建模处理。
-- 它们的剂量按输入的数值原样保存（`getToE2Factor` 对它们返回 1.0）。
-- **实际参与模拟的只有**：雌二醇各形式（E2、EB、EV、EC、EN、EU）、CPA，以及睾酮各形式（T、TC、TE、TU）。
+## 15) 辅助用药（部分建模）与自定义药物
+- **已建模的辅助用药**（`MODELED_ADJUNCTS`）：CPA、比卡鲁胺 BICA（可选，§19）、螺内酯 SPIRO、孕酮 P4、阿那曲唑 ANA、来曲唑 LET、依西美坦 EXE、亮丙瑞林 LEUP、曲普瑞林 TRIP。它们在默认模拟中参与曲线计算（BICA 需显式开启），浓度以 ng/mL 写入 `adjunctConc[ester]`；CPA/BICA 继续保留旧字段 `concPGmL_CPA` / `concPGmL_BICA`。具体参数与依据见 §13、§19、§21。
+- **只记录的药物**（`UNMODELLED_DRUGS`）：醋酸甲羟孕酮 MPA、雷洛昔芬 RLX 与自定义药物 CUSTOM。它们可以记录、排进计划并获得提醒，但 `runSimulation` 一开始就把它们剔除，不画曲线，也不计入任何浓度估计、AUC 或校准。
+- **自定义药物**：使用固定枚举代码 `Ester.CUSTOM`，名称另存于 `customName`（最多 `CUSTOM_NAME_MAX = 80` 个字符，去掉控制字符并合并空白）；不会把用户输入当成任意药物代码。`customName` 是计划、方案识别、库存与分享/备份匹配的一部分（比较时忽略大小写与首尾空白）；未知的新版本药物代码（`isKnownEster` 为假）同样按未建模处理。
+- 辅助用药与自定义药物的剂量按输入值保存（`getToE2Factor` 返回 1.0）。**实际参与模拟的药物**包括雌二醇各形式（E2、EB、EV、EC、EN、EU）、睾酮各形式（T、TC、TE、TU）、CPA 与其余已建模辅助用药；BICA 默认关闭。
 
 ---
-
 ## 16) 化验校准（只作用于 E2）
 - **数据点**（`computeCalibrationPoints`）：只取 E2 单位的化验值（pg/mL，或 pmol/L 按 ÷ 3.671 换算）；睾酮单位（ng/dL、nmol/L）的化验值不参与。对每个化验值取同一时刻的原始模型预测 `pred`；`pred < 1 pg/mL` 或实测值 ≤ 0 的点舍弃（例如首次给药前的基线抽血），其余计算 `ratio = obs / pred`。
 - **输出**：一个随时间变化的倍数 `factorFn(t)`，校准后 E2 = 模型 E2(t) × `factorFn(t)`，倍数截在 [0.01, 100]。概览页的当前 E2 估计、历史曲线和方案试算页都使用这个倍数。概览的预测虚线使用已记录用药和化验拟合出的参数，重新计算包含计划剂量的曲线。这样即使旧剂量已经消退，拟合出的清除率仍会用于预测。如果没有后续计划剂量，预测虚线也会按拟合出的清除率计算已记录剂量的消退过程。只校正幅度的方法继续使用 `factorFn(t)`。
@@ -895,3 +908,19 @@ const constant = freeEstradiol(sim!, { shbg: 'constant' }); // SHBG 停在基线
 ```
 
 参数通过 `model`（`ShbgModel`：基线、半衰期、按途径的诱导）与 `binding`（`BindingParams`：K_S、K_A、位点数、白蛋白）传入，默认值为 `DEFAULT_SHBG_MODEL` 与 `DEFAULT_BINDING`。
+
+
+---
+
+## 21) 辅助用药 PK 模型（issue #410）
+
+新增辅助用药均为线性药代模型，不参与 E2 化验校准或 SHBG 诱导。口服制剂使用 `AdjunctOralPK` / `buildOneCompAmount`，浓度单位为 ng/mL；分布容积见 §1，换算为 `conc = amountMG × 1e6 / Vd_ml`。
+
+- **口服孕酮 P4**：`F = 0.10`，`ka = 1.5 h⁻¹`，`t½ = 16 h`（`k3 = ln2/16`），`Vd = 7.3 L/kg`。微粉化口服孕酮吸收受食物与颗粒大小影响，按 Prometrium 说明书与单剂量资料取近似（Simon 1993, PMID 8513955；Hargrove 1989, PMID 2801843）；在跨性别女性中的使用与证据见 Bahr 2024 (PMID 37549733)、Millet/PROGEST 试验 Dijkman 2023 (PMID 38124194)、Cromer 2026 (PMID 42764919) 与 Milionis 2022 (PMID 35721880)。
+- **口服螺内酯 SPIRO**：`F = 1.0`，`ka = 0.7 h⁻¹`，`t½ = 16.5 h`，`Vd = 6.6 L/kg`，按活性代谢物坎利酮的总暴露近似（Aldactone 说明书；Overdiek 1985, PMID 4042530）。抗雄激素疗效与安全性参考 Angus 2019 (PMID 31234145)、Angus 2025 (PMID 39288020；关注通知 PMID 43122956) 等。
+- **口服阿那曲唑 ANA**：`F = 0.85`，`ka = 2.5 h⁻¹`，`t½ = 40 h`，`Vd = 1.0 L/kg`（Arimidex 说明书；Lønning 2003, PMID 14513434）。
+- **口服来曲唑 LET**：`F = 0.98`，`ka = 3.72 h⁻¹`，`t½ = 48 h`，`Vd = 0.95 L/kg`（Femara 说明书；Lønning 2003, PMID 14513434）。
+- **口服依西美坦 EXE**：`F = 0.42`，`ka = 2.17 h⁻¹`，`t½ = 24 h`，`Vd = 8.1 L/kg`（Aromasin 说明书；Lønning 2003, PMID 14513434）。
+- **注射亮丙瑞林 LEUP / 曲普瑞林 TRIP**：两库储库模型，`F = 0.85`，爆发分数 `min(0.05, 0.15/剂量)`，爆发吸收 `ka = 0.7 h⁻¹`，消除 `t½ = 3 h`；缓释释放半衰期按剂量分档：<10 mg 为 28 天，10-29 mg 为 84 天，≥30 mg 为 168 天。`Vd` 分别取 27 L/70 kg 与 35 L/70 kg（Lupron Depot、Trelstar 说明书；Sennello 1986, PMID 3083092；Bouchot 1998, PMID 9701702）。
+- **芳香化酶抑制剂与 GnRH 激动剂在跨性别治疗中的证据**：Martin 2021 (PMID 33795140)、Hembree 2017 指南 (PMID 28945902；通知 29244095、29905821)、Cirrincione 2024 (PMID 39187392)、Fung 2021 (PMID 34765730)、Chen 2025 (PMID 40644420)；抗雄激素与保肝监测见 Fuqua 2024 (PMID 39055625)、Angus 2024 (PMID 39691186)、Burgener 2026 (PMID 41625007)、Wilde 2024 (PMID 37791922)。
+- **局限**：以上多为单剂量或替代终点资料，未按多次给药或个体化验校准；仅用于可视化与趋势比较，不用于个体用药决策。自定义药物 CUSTOM 不参与 PK 计算。

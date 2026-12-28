@@ -204,9 +204,9 @@ const YearReview: React.FC<YearReviewProps> = ({ events, labResults, simulation,
                           unit: isTransmasc ? 'ng/dL' : 'pg/mL',
                       },
             medicines: review.drugs.map(d => ({
-                key: `${d.ester}|${d.route}`,
-                name: esterName(d.ester, t),
-                full: [esterName(d.ester, t), inPhrase(route(d.route))].join(t('list.sep')),
+                key: `${d.ester}|${d.route}|${d.customName ?? ''}`,
+                name: esterName(d.ester, t, d.customName),
+                full: [esterName(d.ester, t, d.customName), inPhrase(route(d.route))].join(t('list.sep')),
                 detail: [route(d.route), dateSpan(d.first, d.last, locale), ...(d.isNew ? [t('year.new')] : [])].join(
                     t('list.sep'),
                 ),
@@ -214,7 +214,9 @@ const YearReview: React.FC<YearReviewProps> = ({ events, labResults, simulation,
             })),
             stretchOf:
                 stretch &&
-                [esterName(stretch.ester, t), dateSpan(stretch.first, stretch.last, locale)].join(t('list.sep')),
+                [esterName(stretch.ester, t, stretch.customName), dateSpan(stretch.first, stretch.last, locale)].join(
+                    t('list.sep'),
+                ),
             labs: review.labs.map(l => ({
                 key: l.id,
                 name: day(l.timeH * 3600000),

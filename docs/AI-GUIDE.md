@@ -41,8 +41,10 @@ files named below are canonical.
 
 Oyama's HRT Tracker is a local-first hormone replacement therapy log and
 pharmacokinetic simulator. It has a feminizing mode (estradiol plus
-cyproterone acetate) and a masculinizing mode (testosterone), and it can log
-adjunct drugs that have no level model.
+cyproterone acetate) and a masculinizing mode (testosterone). It can also log
+modeled adjuncts (oral progesterone, spironolactone, aromatase inhibitors, depot
+leuprorelin/triptorelin), log-only adjuncts (MPA, raloxifene) and user-named
+custom medications.
 
 ```
 Browser / PWA ──HTTPS──┐
@@ -319,13 +321,14 @@ concepts:
 | Concept             | Meaning                                                                                                                                                           |
 | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `Route`             | `sublingual`, `injection`, `patchApply`, `patchRemove`, `gel`, `oral`, `nasal`, `sc`, `pellet`.                                                                   |
-| `Ester`             | Estradiol esters, CPA, unmodelled adjunct drugs, and testosterone esters.                                                                                         |
-| `DoseEvent`         | A dose at a time in hours, with route, ester, amount, and route-specific extras.                                                                                  |
+| `Ester`             | Estradiol esters, modeled adjuncts (CPA, BICA, SPIRO, P4, ANA, LET, EXE, LEUP, TRIP), unmodelled adjuncts (MPA, RLX, CUSTOM), and testosterone esters.            |
+| `DoseEvent`         | A dose at a time in hours, with route, ester, amount, and route-specific extras; `customName` names `Ester.CUSTOM`.                                               |
 | `SimulationResult`  | Sampled concentration curves plus optional SHBG/HPG/body-composition/lipid/VTE/transmasculine fields; the exact default shape is under review in audit F-09/F-10. |
 | `LabResult`         | A measured level with unit, assay, and time.                                                                                                                      |
 | `CalibrationMethod` | `off`, `ekf`, `ou_kalman`, `mipd`, `bayes`; calibration fits E2 to the user's own labs.                                                                           |
 | `PKCustomParams`    | User-editable model parameters, validated by `sanitizePKParams`.                                                                                                  |
-| `UNMODELLED_DRUGS`  | Adjunct drugs with no level model; they appear in logs but draw no curve.                                                                                         |
+| `MODELED_ADJUNCTS`  | Adjunct drugs with a PK curve in `runSimulation` (`adjunctConc`, ng/mL), including CPA/BICA and the new oral/depot adjuncts.                                      |
+| `UNMODELLED_DRUGS`  | Adjunct drugs with no level model (`MPA`, `RLX`, `CUSTOM`); they appear in logs but draw no curve.                                                                |
 
 Rules for model changes:
 

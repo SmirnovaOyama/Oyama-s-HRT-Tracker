@@ -22,14 +22,17 @@ export enum Ester {
     EN = 'EN',
     EU = 'EU',
     CPA = 'CPA',
-    // Anti-androgens and a SERM, as listed on mtf.wiki. None has a level model:
-    // see UNMODELLED_DRUGS.
     SPIRO = 'SPIRO', // Spironolactone
     BICA = 'BICA', // Bicalutamide
+    P4 = 'P4', // Progesterone
+    ANA = 'ANA', // Anastrozole
+    LET = 'LET', // Letrozole
+    EXE = 'EXE', // Exemestane
     MPA = 'MPA', // Medroxyprogesterone acetate
     LEUP = 'LEUP', // Leuprorelin (GnRH agonist)
     TRIP = 'TRIP', // Triptorelin (GnRH agonist)
     RLX = 'RLX', // Raloxifene (SERM)
+    CUSTOM = 'CUSTOM', // User-named medication, not modelled
     // Transmasculine HRT (testosterone) esters
     T = 'T', // Unesterified testosterone (gel / patch base)
     TC = 'TC', // Testosterone Cypionate
@@ -69,6 +72,8 @@ export interface DoseEvent {
     doseMG: number; // Dose in mg (of the ester/compound), NOT E2-equivalent
     ester: Ester;
     extras: Partial<Record<ExtraKey, number>>;
+    /** Display name for Ester.CUSTOM; ignored for known drugs. */
+    customName?: string;
     // Epoch ms of the last edit, stamped by the app on write. Only cloud sync
     // reads it: when two devices hold the same id with different contents, this
     // is what says which edit came second. Optional because records written
@@ -84,6 +89,10 @@ export interface SimulationResult {
     // Bicalutamide (optional PK submodel, issue #206 §3): ng/mL. Empty/zero
     // unless runSimulation is called with bicalutamide enabled.
     concPGmL_BICA: number[];
+    // Modeled adjuncts (including CPA and BICA) in ng/mL, keyed by ester.
+    // Present only when at least one modeled adjunct contributed to the result,
+    // so the default E2-only shape stays unchanged.
+    adjunctConc?: Partial<Record<Ester, number[]>>;
     // Transmasculine: total testosterone concentration in ng/dL
     concNGdL_T: number[];
     // Transmasculine: free testosterone (Vermeulen) in ng/dL, derived from

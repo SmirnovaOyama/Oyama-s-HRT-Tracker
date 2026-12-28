@@ -278,6 +278,101 @@ export const PK_REFERENCE_GROUPS: PkReferenceGroup[] = [
         ],
     },
     {
+        title: 'Adjunct medications',
+        references: [
+            {
+                name: 'Simon et al., 1993 — Oral micronized progesterone absorption',
+                href: 'https://pubmed.ncbi.nlm.nih.gov/8513955/',
+                desc: 'Fertil Steril. Dose proportionality, food effects, and absorption of oral progesterone.',
+            },
+            {
+                name: 'Hargrove et al., 1989 — Oral progesterone vehicle and particle size',
+                href: 'https://pubmed.ncbi.nlm.nih.gov/2801843/',
+                desc: 'Am J Obstet Gynecol. Bioavailability differences between oral progesterone formulations.',
+            },
+            {
+                name: 'Bahr et al., 2024 — Progesterone in feminizing hormone therapy',
+                href: 'https://pubmed.ncbi.nlm.nih.gov/37549733/',
+                desc: 'J Am Pharm Assoc. Progesterone use and outcomes in gender-affirming care.',
+            },
+            {
+                name: 'Dijkman et al., 2023 — Progesterone and breast development',
+                href: 'https://pubmed.ncbi.nlm.nih.gov/38124194/',
+                desc: 'BMC Pharmacol Toxicol. Randomized trial adding progesterone to feminizing hormone therapy.',
+            },
+            {
+                name: 'Cromer et al., 2026 — Progesterone protocol in feminizing GAHT',
+                href: 'https://pubmed.ncbi.nlm.nih.gov/42764919/',
+                desc: 'Contemp Clin Trials Commun. Study protocol for progesterone in feminizing hormone therapy.',
+            },
+            {
+                name: 'Milionis et al., 2022 — Progesterone in trans women',
+                href: 'https://pubmed.ncbi.nlm.nih.gov/35721880/',
+                desc: 'World J Biol Chem. Review of progesterone use in gender-affirming therapy.',
+            },
+            {
+                name: 'Angus et al., 2019 — Cyproterone acetate vs spironolactone',
+                href: 'https://pubmed.ncbi.nlm.nih.gov/31234145/',
+                desc: 'Endocr Connect. Testosterone suppression with CPA or spironolactone on estradiol.',
+            },
+            {
+                name: 'Angus et al., 2025 — Spironolactone vs cyproterone acetate breast growth',
+                href: 'https://pubmed.ncbi.nlm.nih.gov/39288020/',
+                desc: 'J Clin Endocrinol Metab. Randomized comparison of anti-androgens and breast development.',
+            },
+            {
+                name: 'Fuqua et al., 2024 — Bicalutamide in transfeminine youth',
+                href: 'https://pubmed.ncbi.nlm.nih.gov/39055625/',
+                desc: 'Int J Transgend Health. Retrospective experience with bicalutamide.',
+            },
+            {
+                name: 'Angus et al., 2024 — Bicalutamide in transgender adults',
+                href: 'https://pubmed.ncbi.nlm.nih.gov/39691186/',
+                desc: 'Ther Adv Endocrinol Metab. Case series of bicalutamide for testosterone suppression.',
+            },
+            {
+                name: 'Burgener et al., 2026 — Bicalutamide transaminases',
+                href: 'https://pubmed.ncbi.nlm.nih.gov/41625007/',
+                desc: 'Int J Transgend Health. Cohort monitoring of liver enzymes on bicalutamide.',
+            },
+            {
+                name: 'Wilde et al., 2024 — Bicalutamide hepatotoxicity',
+                href: 'https://pubmed.ncbi.nlm.nih.gov/37791922/',
+                desc: 'J Adolesc Health. Case report of bicalutamide-associated hepatotoxicity.',
+            },
+            {
+                name: 'Lønning, 2003 — Third-generation aromatase inhibitor pharmacokinetics',
+                href: 'https://pubmed.ncbi.nlm.nih.gov/14513434/',
+                desc: 'Semin Oncol. Pharmacokinetics of anastrozole, letrozole, and exemestane.',
+            },
+            {
+                name: 'Martin et al., 2021 — Letrozole after GnRH suppression',
+                href: 'https://pubmed.ncbi.nlm.nih.gov/33795140/',
+                desc: 'Fertil Steril. Letrozole use in trans adolescent fertility preservation.',
+            },
+            {
+                name: 'Hembree et al., 2017 — Endocrine Society guideline',
+                href: 'https://pubmed.ncbi.nlm.nih.gov/28945902/',
+                desc: 'J Clin Endocrinol Metab. Endocrine treatment of gender-dysphoric persons.',
+            },
+            {
+                name: 'Cirrincione et al., 2024 — Adolescent transgender clinical pharmacology',
+                href: 'https://pubmed.ncbi.nlm.nih.gov/39187392/',
+                desc: 'Br J Clin Pharmacol. Clinical pharmacology of gender-affirming medications.',
+            },
+            {
+                name: 'Fung et al., 2021 — Gynecomastia and aromatase inhibitors',
+                href: 'https://pubmed.ncbi.nlm.nih.gov/34765730/',
+                desc: 'AACE Clin Case Rep. Aromatase inhibitor use in a transgender boy.',
+            },
+            {
+                name: 'Chen et al., 2025 — Long-acting GnRH analog adverse events',
+                href: 'https://pubmed.ncbi.nlm.nih.gov/40644420/',
+                desc: 'PLoS One. Adverse event profile of long-acting GnRH analogs.',
+            },
+        ],
+    },
+    {
         title: 'Monitoring, assays, and population PK',
         references: [
             {
@@ -328,7 +423,7 @@ export const PK_REFERENCE_GROUPS: PkReferenceGroup[] = [
             {
                 name: 'Drug labels and prescribing information',
                 href: 'https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/blob/main/docs/Algorithm%20Explanation.md',
-                desc: 'EstroGel, Divigel, Climara, Vivelle-Dot, AndroGel, Angeliq, Xyosted, Aveed, Azmiro, Nebido, and Androcur/Dianette.',
+                desc: 'EstroGel, Divigel, Climara, Vivelle-Dot, AndroGel, Angeliq, Xyosted, Aveed, Azmiro, Nebido, Androcur/Dianette, Prometrium, Aldactone, Arimidex, Femara, Aromasin, Lupron Depot, and Trelstar.',
             },
         ],
     },

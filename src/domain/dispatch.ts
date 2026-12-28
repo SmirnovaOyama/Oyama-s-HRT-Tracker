@@ -10,6 +10,8 @@ import { e2PatchModule } from './transfem/e2-patch';
 import { e2OralModule } from './transfem/e2-oral';
 import { cpaOralModule } from './transfem/cpa-oral';
 import { bicaOralModule } from './transfem/bica-oral';
+import { adjunctOralModule } from './transfem/adjunct-oral';
+import { gnrhInjectionModule } from './shared/gnrh-injection';
 import { tInjectionModule } from './transmasc/t-injection';
 import { tScModule } from './transmasc/t-sc';
 import { tGelModule } from './transmasc/t-gel';
@@ -26,6 +28,8 @@ const MODULES: readonly PkRouteModule[] = [
     e2OralModule,
     cpaOralModule,
     bicaOralModule,
+    adjunctOralModule,
+    gnrhInjectionModule,
     tInjectionModule,
     tScModule,
     tGelModule,

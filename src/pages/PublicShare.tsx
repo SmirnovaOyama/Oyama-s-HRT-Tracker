@@ -539,7 +539,7 @@ const DoseHistoryRow = ({ event, time, wornH }: { event: DoseEvent; time: string
                 <div className="flex items-center justify-between gap-2">
                     <div className="flex min-w-0 flex-wrap items-baseline gap-x-2">
                         <p className="text-sm font-medium text-body [overflow-wrap:anywhere]">
-                            {isRemoval ? t('route.patchRemove') : drugLabel(event.ester, t)}
+                            {isRemoval ? t('route.patchRemove') : drugLabel(event.ester, t, event.customName)}
                         </p>
                         {wornH !== undefined && (
                             <span className="shrink-0 text-xs text-muted">

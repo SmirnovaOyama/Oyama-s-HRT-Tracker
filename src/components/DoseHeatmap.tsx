@@ -14,8 +14,9 @@ const addDays = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), 
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
-type DayTotals = { count: number; mg: Map<string, number> };
-type Cell = { col: number; row: number; date: Date; key: string; count: number; mg: Map<string, number> | null };
+type DayDrug = { ester: Ester; customName?: string; mg: number };
+type DayTotals = { count: number; mg: Map<string, DayDrug> };
+type Cell = { col: number; row: number; date: Date; key: string; count: number; mg: Map<string, DayDrug> | null };
 
 /**
  * A GitHub-contributions-style calendar of dosing days: one square per day, a
@@ -113,7 +114,18 @@ const DoseHeatmap = ({
                 m.set(key, rec);
             }
             rec.count += 1;
-            if (e.doseMG > 0) rec.mg.set(e.ester, (rec.mg.get(e.ester) ?? 0) + e.doseMG);
+            if (e.doseMG > 0) {
+                const name = e.ester === Ester.CUSTOM ? (e.customName ?? '').trim().toLowerCase() : '';
+                const key = name ? `${e.ester}|${name}` : e.ester;
+                const prev = rec.mg.get(key);
+                if (prev) prev.mg += e.doseMG;
+                else
+                    rec.mg.set(key, {
+                        ester: e.ester,
+                        ...(e.ester === Ester.CUSTOM && e.customName ? { customName: e.customName } : {}),
+                        mg: e.doseMG,
+                    });
+            }
         }
         return m;
     }, [events]);
@@ -252,7 +264,7 @@ const DoseHeatmap = ({
         if (e.pointerType === 'mouse') setHoverKey(null);
     };
 
-    const hoverMg = hover?.mg ? [...hover.mg.entries()].filter(([, mg]) => mg > 0) : [];
+    const hoverMg = hover?.mg ? [...hover.mg.values()].filter(d => d.mg > 0) : [];
 
     // The tooltip is as tall as the day is busy — two lines plus one per
     // compound — so where it fits can't be decided from the row index. Measured
@@ -378,12 +390,12 @@ const DoseHeatmap = ({
                         </div>
                         {/* Each drug by the name the plan rows above use, not its
                             code ("CPA"), and the amount as written ("12.5 mg"). */}
-                        {hoverMg.map(([ester, mg]) => (
+                        {hoverMg.map(d => (
                             <div
-                                key={ester}
+                                key={`${d.ester}|${d.customName ?? ''}`}
                                 className="text-xs whitespace-nowrap tabular-nums text-[var(--text-muted)]"
                             >
-                                {doseOf(`${Number(mg.toFixed(2))} mg`, esterName(ester as Ester, t), t)}
+                                {doseOf(`${Number(d.mg.toFixed(2))} mg`, esterName(d.ester, t, d.customName), t)}
                             </div>
                         ))}
                     </div>

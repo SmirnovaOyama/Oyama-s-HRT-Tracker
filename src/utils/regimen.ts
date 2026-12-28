@@ -11,7 +11,8 @@ import {
     computeCalibration,
     isTestosteroneEster,
     isKnownEster,
-    UNMODELLED_DRUGS,
+    isEstradiolEster,
+    sanitizeCustomName,
 } from '../domain';
 
 /**
@@ -37,6 +38,8 @@ export interface Regimen {
     ester: Ester;
     doseMG: number;
     extras: Partial<Record<ExtraKey, number>>;
+    /** User-entered name for Ester.CUSTOM. */
+    customName?: string;
     hormone: Hormone;
     /** Typical gap between doses, from the median of recent gaps. */
     intervalH: number;
@@ -70,13 +73,19 @@ export const hormoneOf = (ester: Ester): Hormone =>
         ? 'other'
         : ester === Ester.RLX
           ? 'SERM'
-          : // Bicalutamide is an anti-androgen too: counted as estradiol, it
-            // became the regimen the what-if starts from, a drug its list lacks.
-            ester === Ester.CPA || ester === Ester.BICA || UNMODELLED_DRUGS.has(ester)
-            ? 'AA'
-            : isTestosteroneEster(ester)
+          : ester === Ester.CUSTOM
+            ? 'other'
+            : // Any known drug that is neither estradiol nor testosterone is an
+              // adjunct (anti-androgen, progestogen, aromatase inhibitor or
+              // GnRH agonist). It must never become the E2 regimen the what-if
+              // starts from.
+              isTestosteroneEster(ester)
               ? 'T'
-              : 'E2';
+              : isEstradiolEster(ester)
+                ? 'E2'
+                : 'AA';
+
+const customNameKey = (name?: string) => (name ?? '').trim().toLowerCase();
 
 const extrasSignature = (e: Pick<DoseEvent, 'extras'>) =>
     [
@@ -86,11 +95,14 @@ const extrasSignature = (e: Pick<DoseEvent, 'extras'>) =>
         e.extras[ExtraKey.releaseRateUGPerDay] ?? '',
     ].join('|');
 
-const baseSignature = (e: Pick<DoseEvent, 'route' | 'ester' | 'extras'>) =>
-    [e.route, e.ester, extrasSignature(e)].join('|');
+const customSignature = (e: { ester: Ester; customName?: string }) =>
+    e.ester === Ester.CUSTOM ? customNameKey(e.customName) : '';
 
-const signature = (e: Pick<DoseEvent, 'route' | 'ester' | 'doseMG' | 'extras'>) =>
-    [e.route, e.ester, e.doseMG.toFixed(3), extrasSignature(e)].join('|');
+const baseSignature = (e: Pick<DoseEvent, 'route' | 'ester' | 'extras'> & { customName?: string }) =>
+    [e.route, e.ester, customSignature(e), extrasSignature(e)].join('|');
+
+const signature = (e: Pick<DoseEvent, 'route' | 'ester' | 'doseMG' | 'extras'> & { customName?: string }) =>
+    [e.route, e.ester, e.doseMG.toFixed(3), customSignature(e), extrasSignature(e)].join('|');
 
 const median = (xs: number[]) => {
     const s = [...xs].sort((a, b) => a - b);
@@ -103,7 +115,12 @@ export const lapseH = (intervalH: number) => intervalH * 2.5 + 12;
 
 /** Whether a logged dose belongs to a regimen. */
 export const regimenMatches = (r: Regimen, e: DoseEvent) => {
-    if (r.loose) return e.route === r.route && e.ester === r.ester;
+    if (r.loose)
+        return (
+            e.route === r.route &&
+            e.ester === r.ester &&
+            (e.ester !== Ester.CUSTOM || customNameKey(e.customName) === customNameKey(r.customName))
+        );
     if (baseSignature(e) !== baseSignature(r)) return false;
     return r.doseRange ? e.doseMG >= r.doseRange[0] && e.doseMG <= r.doseRange[1] : e.doseMG === r.doseMG;
 };
@@ -179,6 +196,7 @@ export function detectRegimens(events: DoseEvent[], nowH: number): Regimen[] {
                 key: signature(sample),
                 route: sample.route,
                 ester: sample.ester,
+                ...(sample.ester === Ester.CUSTOM && sample.customName ? { customName: sample.customName } : {}),
                 doseMG: sample.doseMG,
                 extras: { ...sample.extras },
                 hormone: hormoneOf(sample.ester),
@@ -214,6 +232,7 @@ function continuation(r: Regimen, untilH: number, fromH = -Infinity): DoseEvent[
             id: `proj-${r.key}-${t}`,
             route: r.route,
             ester: r.ester,
+            ...(r.ester === Ester.CUSTOM && r.customName ? { customName: r.customName } : {}),
             timeH: t,
             doseMG: r.doseMG,
             extras: r.extras,
@@ -242,6 +261,7 @@ export const dosesAhead = (regimens: Regimen[], nowH: number, untilH: number): D
                 id: `due-${r.key}`,
                 route: r.route,
                 ester: r.ester,
+                ...(r.ester === Ester.CUSTOM && r.customName ? { customName: r.customName } : {}),
                 timeH: atH,
                 doseMG: r.doseMG,
                 extras: r.extras,
@@ -255,6 +275,7 @@ export interface PlanSpec {
     ester: Ester;
     doseMG: number;
     extras: Partial<Record<ExtraKey, number>>;
+    customName?: string;
     intervalH: number;
     startH: number;
     /** Stop the current regimens of the same hormone from startH, rather than adding this on top. */
@@ -620,6 +641,7 @@ export function forecastPlan(input: ForecastInput, regimens: Regimen[], plan: Pl
             id: `plan-${t}`,
             route: plan.route,
             ester: plan.ester,
+            ...(plan.ester === Ester.CUSTOM && plan.customName ? { customName: plan.customName } : {}),
             timeH: t,
             doseMG: plan.doseMG,
             extras: plan.extras,
@@ -655,6 +677,8 @@ export interface Supply {
     id: string;
     route: Route;
     ester: Ester;
+    /** User-entered name for Ester.CUSTOM. */
+    customName?: string;
     pack: Pack;
     /** Units of `pack` on hand when counting started. */
     count: number;
@@ -713,13 +737,20 @@ export const defaultPack = (kind: PackKind): Pack => {
 /** Supplies saved before packs existed carried a bare amount; read them as bulk. */
 export const normalizeSupply = (raw: any): Supply | null => {
     if (!raw || typeof raw !== 'object' || typeof raw.id !== 'string') return null;
-    if (raw.pack && typeof raw.pack === 'object' && typeof raw.count === 'number') return raw as Supply;
+    const customName = raw.ester === Ester.CUSTOM ? sanitizeCustomName(raw.customName) : undefined;
+    if (raw.pack && typeof raw.pack === 'object' && typeof raw.count === 'number') {
+        const supply = { ...raw } as Supply;
+        if (customName) supply.customName = customName;
+        else delete supply.customName;
+        return supply;
+    }
     const amount = Number(raw.amount);
     if (!Number.isFinite(amount)) return null;
     return {
         id: raw.id,
         route: raw.route,
         ester: raw.ester,
+        ...(customName ? { customName } : {}),
         pack: raw.route === Route.patchApply ? { kind: 'patch' } : { kind: 'bulk' },
         count: amount,
         startedAt: Number(raw.startedAt) || Date.now(),
@@ -738,7 +769,10 @@ export interface SupplyStatus {
 
 export function supplyStatus(s: Supply, events: DoseEvent[], regimens: Regimen[], nowH: number): SupplyStatus {
     const fromH = s.startedAt / 3600000;
-    const matches = (e: { route: Route; ester: Ester }) => e.route === s.route && e.ester === s.ester;
+    const matches = (e: { route: Route; ester: Ester; customName?: string }) =>
+        e.route === s.route &&
+        e.ester === s.ester &&
+        (s.ester !== Ester.CUSTOM || customNameKey(e.customName) === customNameKey(s.customName));
     const perDose = (e: { doseMG: number }) => (s.route === Route.patchApply ? 1 : e.doseMG);
     const used = events
         .filter(e => matches(e) && e.timeH >= fromH && e.timeH <= nowH)

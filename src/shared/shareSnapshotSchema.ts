@@ -7,6 +7,7 @@
 
 export const MAX_SHARE_EVENTS = 10_000;
 export const MAX_SHARE_SIMULATION_POINTS = 100_000;
+export const MAX_SHARE_CUSTOM_NAME = 80;
 export const SHARE_ROUTES = new Set(['sublingual', 'injection', 'patchApply', 'patchRemove', 'gel', 'oral']);
 export const SHARE_ESTERS = new Set([
     'E2',
@@ -18,10 +19,15 @@ export const SHARE_ESTERS = new Set([
     'CPA',
     'SPIRO',
     'BICA',
+    'P4',
+    'ANA',
+    'LET',
+    'EXE',
     'MPA',
     'LEUP',
     'TRIP',
     'RLX',
+    'CUSTOM',
     'T',
     'TC',
     'TE',
@@ -37,12 +43,15 @@ export const TRANSFEM_ESTERS = new Set([
     'CPA',
     'SPIRO',
     'BICA',
+    'P4',
     'MPA',
     'LEUP',
     'TRIP',
     'RLX',
+    'CUSTOM',
 ]);
-export const TRANSMASC_ESTERS = new Set(['T', 'TC', 'TE', 'TU']);
+export const TRANSMASC_ESTERS = new Set(['T', 'TC', 'TE', 'TU', 'ANA', 'LET', 'EXE', 'LEUP', 'TRIP', 'CUSTOM']);
+export const SHARE_ADJUNCT_ESTERS = new Set(['CPA', 'BICA', 'SPIRO', 'P4', 'ANA', 'LET', 'EXE', 'LEUP', 'TRIP']);
 export const SHARE_EXTRA_KEYS = new Set([
     'concentrationMGmL',
     'areaCM2',
@@ -64,6 +73,7 @@ export interface DosageShareSnapshot {
         timeH: number;
         doseMG: number;
         ester: string;
+        customName?: string;
         extras: Record<string, number>;
     }>;
     simulation: null | {
@@ -71,7 +81,9 @@ export interface DosageShareSnapshot {
         concPGmL: number[];
         concPGmL_E2: number[];
         concPGmL_CPA: number[];
+        concPGmL_BICA?: number[];
         concNGdL_T: number[];
+        adjunctConc?: Record<string, number[]>;
         auc: number;
     };
 }
@@ -140,12 +152,28 @@ export function sanitizeShareSnapshot(raw: unknown): { snapshot?: DosageShareSna
                 return { error: `${path}.extras.${key} is invalid` };
             extras[key] = value;
         }
+        let customName: string | undefined;
+        if (event.ester === 'CUSTOM') {
+            if (typeof event.customName !== 'string') return { error: `${path}.customName is required` };
+            const cleaned = Array.from(event.customName, ch => {
+                const code = ch.charCodeAt(0);
+                return code <= 0x1f || code === 0x7f ? ' ' : ch;
+            })
+                .join('')
+                .replace(/\s+/g, ' ')
+                .trim()
+                .slice(0, MAX_SHARE_CUSTOM_NAME)
+                .trim();
+            if (!cleaned) return { error: `${path}.customName is required` };
+            customName = cleaned;
+        }
         events.push({
             id: event.id,
             route: event.route,
             timeH: event.timeH,
             doseMG: event.doseMG,
             ester: event.ester,
+            ...(customName ? { customName } : {}),
             extras,
         });
     }
@@ -156,8 +184,7 @@ export function sanitizeShareSnapshot(raw: unknown): { snapshot?: DosageShareSna
         const arrayFields = ['timeH', 'concPGmL', 'concPGmL_E2', 'concPGmL_CPA', 'concNGdL_T'] as const;
         const arrays: Record<(typeof arrayFields)[number], number[]> = {} as any;
         let pointCount: number | null = null;
-        for (const field of arrayFields) {
-            const values = raw.simulation[field];
+        const cleanArray = (values: unknown, field: string): { clean?: number[]; error?: string } => {
             if (!Array.isArray(values)) return { error: `snapshot.simulation.${field} must be an array` };
             if (values.length > MAX_SHARE_SIMULATION_POINTS)
                 return { error: `snapshot.simulation may contain at most ${MAX_SHARE_SIMULATION_POINTS} points` };
@@ -171,7 +198,12 @@ export function sanitizeShareSnapshot(raw: unknown): { snapshot?: DosageShareSna
                 }
                 clean.push(value);
             }
-            arrays[field] = clean;
+            return { clean };
+        };
+        for (const field of arrayFields) {
+            const parsed = cleanArray(raw.simulation[field], field);
+            if (parsed.error) return { error: parsed.error };
+            arrays[field] = parsed.clean!;
         }
         for (let i = 1; i < arrays.timeH.length; i++) {
             if (arrays.timeH[i] < arrays.timeH[i - 1]) return { error: 'snapshot.simulation.timeH must be sorted' };
@@ -183,12 +215,33 @@ export function sanitizeShareSnapshot(raw: unknown): { snapshot?: DosageShareSna
         ) {
             return { error: 'snapshot.simulation.auc is invalid' };
         }
+        let concPGmL_BICA: number[] | undefined;
+        if (raw.simulation.concPGmL_BICA !== undefined) {
+            const parsed = cleanArray(raw.simulation.concPGmL_BICA, 'concPGmL_BICA');
+            if (parsed.error) return { error: parsed.error };
+            concPGmL_BICA = parsed.clean!;
+        }
+        let adjunctConc: Record<string, number[]> | undefined;
+        if (raw.simulation.adjunctConc !== undefined) {
+            if (!isJsonObject(raw.simulation.adjunctConc))
+                return { error: 'snapshot.simulation.adjunctConc is invalid' };
+            adjunctConc = {};
+            for (const [ester, values] of Object.entries(raw.simulation.adjunctConc)) {
+                if (!SHARE_ADJUNCT_ESTERS.has(ester))
+                    return { error: `snapshot.simulation.adjunctConc.${ester} is unsupported` };
+                const parsed = cleanArray(values, `adjunctConc.${ester}`);
+                if (parsed.error) return { error: parsed.error };
+                adjunctConc[ester] = parsed.clean!;
+            }
+        }
         simulation = {
             timeH: arrays.timeH,
             concPGmL: arrays.concPGmL,
             concPGmL_E2: arrays.concPGmL_E2,
             concPGmL_CPA: arrays.concPGmL_CPA,
+            ...(concPGmL_BICA ? { concPGmL_BICA } : {}),
             concNGdL_T: arrays.concNGdL_T,
+            ...(adjunctConc ? { adjunctConc } : {}),
             auc: raw.simulation.auc,
         };
     }

@@ -6,7 +6,7 @@
    and those are plans, not a record. Taking a patch off ends a dose and isn't
    one, as in the heatmap. Days are the device's own calendar days. */
 
-import { isT_LabUnit, Route, type DoseEvent, type Ester, type LabResult, type SimulationResult } from '../domain';
+import { Ester, isT_LabUnit, Route, type DoseEvent, type LabResult, type SimulationResult } from '../domain';
 
 const HOUR = 3600000;
 const DAY = 24 * HOUR;
@@ -14,6 +14,7 @@ const DAY = 24 * HOUR;
 export interface YearDrug {
     ester: Ester;
     route: Route;
+    customName?: string;
     doses: number;
     /** First and last dose of it in the year, ms. */
     first: number;
@@ -25,6 +26,7 @@ export interface YearDrug {
 export interface YearStretch {
     ester: Ester;
     route: Route;
+    customName?: string;
     /** Calendar days from its first dose to its last, both counted. */
     days: number;
     first: number;
@@ -117,8 +119,15 @@ function longestStretch(byDrug: Map<string, DoseEvent[]>): YearStretch | null {
             if (i < days.length && gaps[i - 1] <= longest) continue;
             const length = days[i - 1].n - days[start].n + 1;
             if (i - start >= MIN_STRETCH_DOSE_DAYS && length > (best?.days ?? 0)) {
-                const { ester, route } = list[0];
-                best = { ester, route, days: length, first: days[start].ms, last: days[i - 1].ms };
+                const { ester, route, customName } = list[0];
+                best = {
+                    ester,
+                    route,
+                    ...(ester === Ester.CUSTOM && customName ? { customName } : {}),
+                    days: length,
+                    first: days[start].ms,
+                    last: days[i - 1].ms,
+                };
             }
             start = i;
         }
@@ -233,7 +242,10 @@ export function reviewYear({
     const doses = all.filter(e => inYear(msOf(e)));
     const logStart = all.length ? msOf(all[0]) : start;
 
-    const keyOf = (e: DoseEvent) => `${e.ester}|${e.route}`;
+    const keyOf = (e: DoseEvent) =>
+        e.ester === Ester.CUSTOM
+            ? `${e.ester}|${e.route}|${(e.customName ?? '').trim().toLowerCase()}`
+            : `${e.ester}|${e.route}`;
     const before = new Set(all.filter(e => msOf(e) < start).map(keyOf));
     const byDrug = new Map<string, DoseEvent[]>();
     const first = dayNumber(start);
@@ -262,6 +274,7 @@ export function reviewYear({
         drugs: ranked.map(([key, list]) => ({
             ester: list[0].ester,
             route: list[0].route,
+            ...(list[0].ester === Ester.CUSTOM && list[0].customName ? { customName: list[0].customName } : {}),
             doses: list.length,
             first: msOf(list[0]),
             last: msOf(list[list.length - 1]),

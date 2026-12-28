@@ -1,4 +1,4 @@
-import { isPlausibleBirthYear, isTestosteroneEster, isT_LabUnit } from '../../domain';
+import { isPlausibleBirthYear, isTransmascOnlyDrug, isT_LabUnit } from '../../domain';
 import type { ModeBlock, ModeKey, SyncState } from './types';
 import { emptySyncState } from './types';
 import { sanitizeTombstones } from './tombstones';
@@ -9,13 +9,13 @@ function asArray(value: unknown): any[] {
 
 function routeFlatPayload(payload: any, modes: Record<ModeKey, ModeBlock>): void {
     for (const ev of asArray(payload.events)) {
-        modes[isTestosteroneEster(ev.ester) ? 'transmasc' : 'transfem'].events.push(ev);
+        modes[isTransmascOnlyDrug(ev.ester) ? 'transmasc' : 'transfem'].events.push(ev);
     }
     for (const lab of asArray(payload.labResults)) {
         modes[isT_LabUnit(lab.unit) ? 'transmasc' : 'transfem'].labResults.push(lab);
     }
     for (const tpl of asArray(payload.doseTemplates)) {
-        modes[isTestosteroneEster(tpl.ester) ? 'transmasc' : 'transfem'].doseTemplates.push(tpl);
+        modes[isTransmascOnlyDrug(tpl.ester) ? 'transmasc' : 'transfem'].doseTemplates.push(tpl);
     }
 }
 

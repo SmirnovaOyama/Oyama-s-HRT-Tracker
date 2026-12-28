@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Check, Close, Plus } from '../components/icons';
-import { BODY_WEIGHT_KG_MAX, BODY_WEIGHT_KG_MIN, ExtraKey, Route, isPlausibleBodyWeightKG } from '../domain';
+import { BODY_WEIGHT_KG_MAX, BODY_WEIGHT_KG_MIN, Ester, ExtraKey, Route, isPlausibleBodyWeightKG } from '../domain';
 import PixelCat from '../components/PixelCat';
 import Doodle from '../components/Doodle';
 import PlanWizard from '../components/PlanWizard';
@@ -236,7 +236,7 @@ const Onboarding: React.FC<OnboardingProps> = ({
     const [addingPlan, setAddingPlan] = useState(false);
     const routes = Object.keys(PLAN_DRUGS[mode]) as Route[];
     const canAddPlan = routes.some(r =>
-        (PLAN_DRUGS[mode][r] ?? []).some(e => !plan.some(i => i.route === r && i.ester === e)),
+        (PLAN_DRUGS[mode][r] ?? []).some(e => e === Ester.CUSTOM || !plan.some(i => i.route === r && i.ester === e)),
     );
 
     const modeOptions = [

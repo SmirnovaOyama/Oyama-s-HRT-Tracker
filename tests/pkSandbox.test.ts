@@ -6,7 +6,7 @@ const model = (id: string) => PK_SANDBOX_MODELS.find(m => m.id === id)!;
 
 describe('pkSandbox model catalog', () => {
     it('covers every route/ester combination the dose form can log', () => {
-        expect(PK_SANDBOX_MODELS.length).toBe(20);
+        expect(PK_SANDBOX_MODELS.length).toBe(27);
         expect(model('oral:E2')).toBeDefined();
         expect(model('injection:EV')).toBeDefined();
         expect(model('sublingual:E2')).toBeDefined();
@@ -14,6 +14,13 @@ describe('pkSandbox model catalog', () => {
         expect(model('patchApply:E2')).toBeDefined();
         expect(model('oral:CPA')).toBeDefined();
         expect(model('oral:BICA')).toBeDefined();
+        expect(model('oral:P4')).toBeDefined();
+        expect(model('oral:SPIRO')).toBeDefined();
+        expect(model('oral:ANA')).toBeDefined();
+        expect(model('oral:LET')).toBeDefined();
+        expect(model('oral:EXE')).toBeDefined();
+        expect(model('injection:LEUP')).toBeDefined();
+        expect(model('injection:TRIP')).toBeDefined();
         expect(model('injection:TU')).toBeDefined();
         expect(model('sc:T')).toBeDefined();
         expect(model('gel:T')).toBeDefined();
@@ -25,6 +32,10 @@ describe('pkSandbox model catalog', () => {
         expect(PK_SANDBOX_MODELS.find(m => m.id === 'injection:E2')).toBeUndefined();
         expect(PK_SANDBOX_MODELS.find(m => m.id === 'oral:EB')).toBeUndefined();
         expect(PK_SANDBOX_MODELS[0].id).toBe('injection:EV');
+    });
+
+    it('has no model for unmodelled custom medications', () => {
+        expect(PK_SANDBOX_MODELS.find(m => m.ester === 'CUSTOM')).toBeUndefined();
     });
 
     it('has unique ids', () => {
@@ -70,6 +81,35 @@ describe('computePkSandbox', () => {
     it('gives a non-zero curve for bicalutamide when enabled', () => {
         const result = computePkSandbox('oral:BICA', { doseMG: 50, bodyWeightKG: 70, birthYear: 1990 });
         expect(Math.max(...result.concentration)).toBeGreaterThan(0);
+    });
+
+    it('uses the per-drug volume of distribution for modeled adjuncts', () => {
+        const expected = (id: string, vdPerKG: number) => {
+            const result = computePkSandbox(id, { bodyWeightKG: 70, birthYear: 1990 });
+            expect(result.vdMl).toBeCloseTo(vdPerKG * 70 * 1000, 6);
+        };
+        expected('oral:P4', 7.3);
+        expected('oral:SPIRO', 6.6);
+        expected('oral:ANA', 1.0);
+        expected('oral:LET', 0.95);
+        expected('oral:EXE', 8.1);
+        expected('injection:LEUP', 27 / 70);
+        expected('injection:TRIP', 35 / 70);
+    });
+
+    it('gives a non-zero curve for the newly modeled adjuncts', () => {
+        for (const id of [
+            'oral:P4',
+            'oral:SPIRO',
+            'oral:ANA',
+            'oral:LET',
+            'oral:EXE',
+            'injection:LEUP',
+            'injection:TRIP',
+        ]) {
+            const result = computePkSandbox(id, { birthYear: 1990 });
+            expect(Math.max(...result.concentration)).toBeGreaterThan(0);
+        }
     });
 
     it('reports null thresholds when the peak never exceeds them', () => {
