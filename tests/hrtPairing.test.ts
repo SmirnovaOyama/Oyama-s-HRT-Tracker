@@ -106,6 +106,13 @@ describe('/hrt pairing', () => {
         expect(token).not.toBe('');
     });
 
+    it('falls back to the request origin when PUBLIC_APP_ORIGIN is unset', async () => {
+        (env as { PUBLIC_APP_ORIGIN?: string }).PUBLIC_APP_ORIGIN = '';
+        const started = await startPairing();
+        expect(started.response.status).toBe(200);
+        expect(started.body?.verification_url).toMatch(/^https:\/\/example\.com\/settings\?hrtPair=/);
+    });
+
     it('advertises hrt support only when the transport is enabled', async () => {
         const version = await call('/api/tool/v1/version');
         expect(version.response.status).toBe(200);

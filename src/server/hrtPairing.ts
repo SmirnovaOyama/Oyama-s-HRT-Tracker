@@ -386,7 +386,7 @@ async function pairStart(request: Request, env: Env): Promise<Response> {
                 request_id: randomHex(16),
                 poll_secret: randomHex(32),
                 expires_at: now + PAIR_TTL_SECONDS,
-                verification_url: verificationUrl(env, ''),
+                verification_url: verificationUrl(env, '', new URL(request.url).origin),
             });
         }
         const count = (await env.DB.prepare(
@@ -400,7 +400,7 @@ async function pairStart(request: Request, env: Env): Promise<Response> {
                 request_id: randomHex(16),
                 poll_secret: randomHex(32),
                 expires_at: now + PAIR_TTL_SECONDS,
-                verification_url: verificationUrl(env, ''),
+                verification_url: verificationUrl(env, '', new URL(request.url).origin),
             });
         }
     }
@@ -422,12 +422,12 @@ async function pairStart(request: Request, env: Env): Promise<Response> {
         request_id: created.requestId,
         poll_secret: created.pollSecret,
         expires_at: created.expiresAt,
-        verification_url: verificationUrl(env, created.requestId),
+        verification_url: verificationUrl(env, created.requestId, new URL(request.url).origin),
     });
 }
 
-function verificationUrl(env: Env, requestId: string): string {
-    const origin = (env.PUBLIC_APP_ORIGIN || 'https://hrt.mahiro.uk').replace(/\/+$/, '');
+function verificationUrl(env: Env, requestId: string, requestOrigin: string): string {
+    const origin = (env.PUBLIC_APP_ORIGIN || requestOrigin).replace(/\/+$/, '');
     return requestId ? `${origin}/settings?hrtPair=${encodeURIComponent(requestId)}` : `${origin}/settings`;
 }
 
