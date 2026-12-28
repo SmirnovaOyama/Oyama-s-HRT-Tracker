@@ -1,10 +1,10 @@
 # Changelog 更新日志
 
 Notable changes to this project. Full release notes for each version are on the
-[GitHub releases page](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/releases).
+[GitHub releases page](https://github.com/fantuanmtf/Transgender-HRT-Tracker/releases).
 
 本文件记录项目的重要变更。每个版本的完整更新说明见
-[GitHub Releases](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/releases)。
+[GitHub Releases](https://github.com/fantuanmtf/Transgender-HRT-Tracker/releases)。
 
 ---
 

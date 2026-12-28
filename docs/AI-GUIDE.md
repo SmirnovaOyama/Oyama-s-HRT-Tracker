@@ -3,7 +3,7 @@
 > **Audience:** AI coding agents and the people directing them. Read this file
 > before changing code.
 >
-> **Scope:** Oyama's HRT Tracker v1.6.0 (latest published stable release,
+> **Scope:** Transgender HRT Tracker v1.6.0 (latest published stable release,
 > 2026-12-07; rc10 was the final candidate). Deployments pin the latest published
 > stable tag (`v1.6.0` today), never `main` or an rc tag; `main` may carry
 > unreleased post-1.6.0 changes. If this file disagrees with the code, the code
@@ -23,23 +23,24 @@
    setup, translations, and releases.
 4. The document for the area you are touching:
 
-| If you touch                            | Read first                                                                                                               |
-| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| Pharmacokinetic model or dosing         | [`Algorithm Explanation.md`](./Algorithm%20Explanation.md)                                                               |
-| Security, auth, crypto, privacy         | [`SECURITY.md`](../.github/SECURITY.md), [`PRIVACY.md`](./PRIVACY.md), [`wiki/Security.md`](../wiki/Security.md)         |
-| Worker API, D1, R2                      | [`wiki/Architecture.md`](../wiki/Architecture.md), [`docs/tool-interface/TOOL_API.md`](./tool-interface/TOOL_API.md)     |
-| Share links and backups                 | [`docs/backup-schema-audit/BACKUP_TEST_VECTORS.md`](./backup-schema-audit/BACKUP_TEST_VECTORS.md)                        |
-| F2F cohorts or the raw `hrt/1` protocol | [`docs/hrt-protocol/F2F_SERVICE.md`](./hrt-protocol/F2F_SERVICE.md), [`hrt-server/README.md`](../hrt-server/README.md)   |
-| UI, styling, motion                     | [`design/system/README.md`](../design/system/README.md), [`src/styles/oyama-tokens.css`](../src/styles/oyama-tokens.css) |
-| Deployment, versions, wiki              | [`wiki/Deployment.md`](../wiki/Deployment.md), [`wiki/Deployment-Docker.md`](../wiki/Deployment-Docker.md)               |
-| Security reports                        | [`wiki/Security-Reporting.md`](../wiki/Security-Reporting.md)                                                            |
+| If you touch                            | Read first                                                                                                                                   |
+| --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Pharmacokinetic model or dosing         | [`Algorithm Explanation.md`](./Algorithm%20Explanation.md)                                                                                   |
+| Security, auth, crypto, privacy         | [`SECURITY.md`](../.github/SECURITY.md), [`PRIVACY.md`](./PRIVACY.md), [`wiki/Security.md`](../wiki/Security.md)                             |
+| Worker API, D1, R2                      | [`wiki/Architecture.md`](../wiki/Architecture.md), [`docs/tool-interface/TOOL_API.md`](./tool-interface/TOOL_API.md)                         |
+| Share links and backups                 | [`docs/backup-schema-audit/BACKUP_TEST_VECTORS.md`](./backup-schema-audit/BACKUP_TEST_VECTORS.md)                                            |
+| F2F cohorts or the raw `hrt/1` protocol | [`docs/hrt-protocol/F2F_SERVICE.md`](./hrt-protocol/F2F_SERVICE.md), [`hrt-server/README.md`](../hrt-server/README.md)                       |
+| UI, styling, motion                     | [`design/system/README.md`](../design/system/README.md), [`src/styles/transgender-hrt-tokens.css`](../src/styles/transgender-hrt-tokens.css) |
+| Deployment, versions, wiki              | [`wiki/Deployment.md`](../wiki/Deployment.md), [`wiki/Deployment-Docker.md`](../wiki/Deployment-Docker.md)                                   |
+| Security reports                        | [`wiki/Security-Reporting.md`](../wiki/Security-Reporting.md)                                                                                |
+| Rename and migration from old names     | [`docs/MIGRATION.md`](./MIGRATION.md), [`docs/MIGRATION.zh-CN.md`](./MIGRATION.zh-CN.md)                                                     |
 
 `CONTRIBUTING.md` and the wiki are useful, but they are summaries. The source
 files named below are canonical.
 
 ## 1. System in one page
 
-Oyama's HRT Tracker is a local-first hormone replacement therapy log and
+Transgender HRT Tracker is a local-first hormone replacement therapy log and
 pharmacokinetic simulator. It has a feminizing mode (estradiol plus
 cyproterone acetate) and a masculinizing mode (testosterone). It can also log
 modeled adjuncts (oral progesterone, spironolactone, aromatase inhibitors, depot
@@ -237,7 +238,7 @@ The share key must never be sent to the server. It belongs in the URL fragment
 - Read [`design/system/README.md`](../design/system/README.md) before visual
   changes. It is the v3 design system; the editor rule
   `.cursor/rules/design-system.mdc` is the older v2 summary. When they differ,
-  the v3 document and `src/styles/oyama-tokens.css` win.
+  the v3 document and `src/styles/transgender-hrt-tokens.css` win.
 - Use the existing tokens and components. Do not hard-code colors, spacing,
   radii, or shadows.
 - Every visible string goes through `t()`. Add the key to every language pack
@@ -445,7 +446,7 @@ Treat these as hard constraints, not suggestions:
 | ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
 | Change UI copy or add a string  | `src/i18n/locales/*.ts` (one file per language), `src/i18n/translations.ts` (aggregator), `src/i18n/share.ts` for share pages                                                      | `npx vitest run tests/translations.test.ts`, `npm run build`                                                |
 | Add or change a screen          | `src/pages/`, `src/routes/lazyPages.ts`, `src/app/AppViews.tsx`, `src/hooks/useAppNavigation.ts` (`ViewKey`, `VIEW_ORDER`, `VIEW_TAB`), translations                               | typecheck, unit tests, `npm run build`, Playwright if user-visible                                          |
-| Change visual design            | `design/system/README.md`, `src/styles/oyama-tokens.css`, existing components                                                                                                      | visual check at phone and desktop widths; no hard-coded tokens                                              |
+| Change visual design            | `design/system/README.md`, `src/styles/transgender-hrt-tokens.css`, existing components                                                                                            | visual check at phone and desktop widths; no hard-coded tokens                                              |
 | Add an API endpoint             | `src/server/worker.ts` dispatch + matching `src/server/routes/` module, `src/services/apiClient.ts`, client service, docs if public                                                | `npx tsc --noEmit`, `tests/routes.test.ts`, hardening/cache tests                                           |
 | Change the database             | New file in `migrations/`, `src/server/worker.ts` or route-module queries, tests                                                                                                   | fresh local D1 + upgrade path; `tests/workerHardening.test.ts`                                              |
 | Change backup format            | `src/utils/backupState.ts`, `backupBundle.ts`, `backupImport.ts`, `src/utils/sync/`, `backupWarnings.ts`, `src/shared/backupPolicy.ts`, `docs/backup-schema-audit/`                | `backupBundle`, `backupImport`, `backupState`, `backupWarnings` tests                                       |

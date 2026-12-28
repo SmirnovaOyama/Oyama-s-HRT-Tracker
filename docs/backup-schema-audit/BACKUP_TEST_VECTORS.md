@@ -70,15 +70,24 @@ it has no keys or signature to check.
 
 A bundle exported while signed in carries an optional top-level
 `sourceAccount`: the lowercase hex SHA-256 of
-`oyama-hrt-complete-backup/account/<account id>`. It holds neither the account
-id nor the username. On import the website compares it with the same hash of
-the signed-in account, and the confirmation says whether the file came from
-this account or from another one. A file without the field (exported signed
-out, or by an older version), or a device that is signed out, gets the plain
-"make sure this backup is yours" check, and a malformed value is ignored. The
-tag catches the wrong file; it is not a signature and proves nothing about who
-wrote the file, which stays the Tools signing path's job. Tools accepts unknown
-envelope fields, so `formatVersion` stays 1.
+`transgender-hrt-complete-backup/account/<account id>`. It holds neither the
+account id nor the username. On import the website compares it with the same
+hash of the signed-in account, and the confirmation says whether the file came
+from this account or from another one. A file without the field (exported
+signed out, or by an older version), or a device that is signed out, gets the
+plain "make sure this backup is yours" check, and a malformed value is ignored.
+The tag catches the wrong file; it is not a signature and proves nothing about
+who wrote the file, which stays the Tools signing path's job. Tools accepts
+unknown envelope fields, so `formatVersion` stays 1.
+
+The legacy `oyama-hrt-complete-backup` format remains importable. Its
+`sourceAccount` is derived with the legacy prefix
+`oyama-hrt-complete-backup/account/<account id>`, and import uses that legacy
+prefix when comparing a legacy bundle's tag with the signed-in account. New
+exports always use the new prefix. For the synthetic account id
+`synthetic-account-id`, the pinned legacy tag is
+`37c7f3c86ce6d5023385369227ad8d9e755e736833063123b000b0e336e2cb85` and the new
+tag is `f7167c369c599b4b26776d5c085d240ab7b4a2bae8e9128f5667db39370bd208`.
 
 ## Review-fix notes (website)
 

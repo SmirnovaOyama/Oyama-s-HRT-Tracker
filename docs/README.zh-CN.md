@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./images/hero-dark.png" />
-    <img src="./images/hero-light.png" alt="手机上的 Oyama's HRT Tracker：当前估算的雌二醇浓度、今天的剂量和浓度曲线，旁边是一个月的雌二醇曲线" />
+    <img src="./images/hero-light.png" alt="手机上的 Transgender HRT Tracker：当前估算的雌二醇浓度、今天的剂量和浓度曲线，旁边是一个月的雌二醇曲线" />
   </picture>
 </p>
 
@@ -16,11 +16,11 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/SmirnovaOyama/Oyama-s-HRT-Tracker/fork"><b>Fork</b></a>
+  <a href="https://github.com/fantuanmtf/Transgender-HRT-Tracker/fork"><b>Fork</b></a>
   &nbsp;&nbsp;&nbsp;
   <a href="#cloudflare"><b>部署到您的 Cloudflare</b></a>
   &nbsp;&nbsp;&nbsp;
-  <a href="https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/releases/latest"><b>macOS 与 Windows 桌面版</b></a>
+  <a href="https://github.com/fantuanmtf/Transgender-HRT-Tracker/releases/latest"><b>macOS 与 Windows 桌面版</b></a>
   &nbsp;&nbsp;&nbsp;
   <a href="#docker"><b>用 Docker 自行部署</b></a>
   &nbsp;&nbsp;&nbsp;
@@ -28,7 +28,7 @@
 </p>
 
 > [!IMPORTANT]
-> **请每一个人都 fork 本仓库，部署自己的版本。** 托管网站 hrt.mahiro.uk 已停止服务，仅提供数据下载。请 [fork 本仓库](https://github.com/SmirnovaOyama/Oyama-s-HRT-Tracker/fork)，[部署到您自己的 Cloudflare 账户](#cloudflare)，再导入下载的文件，无需事先征求同意。
+> **请每一个人都 fork 本仓库，部署自己的版本。** 托管网站 hrt.mahiro.uk 已停止服务，仅提供数据下载。请 [fork 本仓库](https://github.com/fantuanmtf/Transgender-HRT-Tracker/fork)，[部署到您自己的 Cloudflare 账户](#cloudflare)，再导入下载的文件，无需事先征求同意。旧名称到新标识的对照与数据兼容说明见[迁移指南](./MIGRATION.zh-CN.md)；更名后的仓库目前尚未发布正式版本。
 
 # 目录
 
@@ -51,7 +51,7 @@
 
 # 介绍
 
-**Oyama's HRT Tracker**（HRT 记录工具）是一个注重隐私的工具，用于记录激素替代疗法用药，并模拟这些剂量带来的激素水平。它提供女性化模式（雌二醇，以及醋酸环丙孕酮）和男性化模式（睾酮），也可以记录其他辅助用药。
+**Transgender HRT Tracker**（HRT 记录工具）是一个注重隐私的工具，用于记录激素替代疗法用药，并模拟这些剂量带来的激素水平。它提供女性化模式（雌二醇，以及醋酸环丙孕酮）和男性化模式（睾酮），也可以记录其他辅助用药。
 
 **可以在浏览器中使用，也可以安装为应用、在 macOS 与 Windows 上运行，或部署到您自己的服务器。**
 
@@ -71,12 +71,12 @@
 
 本工具免费且将一直免费：没有订阅、没有付费功能、没有广告，捐赠也不会解锁或增加任何功能。如果您认为本工具有所帮助并愿意提供支持，可以进行捐赠。捐赠**完全自愿，绝不强制**。
 
-资金用途：运行公开实例、维持域名，以及开发测试中的 AI 调用均会产生实际费用。如果长期资金不足，开发进度将会放缓。
+资金用途：项目的域名、Cloudflare/自托管基础设施，以及开发测试（含 AI 调用）均会产生实际费用。旧的公开托管实例已停止运行。如果长期资金不足，开发进度将会放缓。
 
 - Monero：`86fnX9pg9VqD5SjJNDjbxKemf5wEvHz7mDojKztJyov8PVKCGVeC7QKijLQrb9QT7KabaXhXFn3HoPbDvWAk6dYrUBgB9p5`
 - Bitcoin：`bc1qdgfj0rm0tguna4nk36lxmeq45h59hscusrthk2`
 
-资金分配见 [DONATE.zh-CN.md](./DONATE.zh-CN.md)（40% 项目、30% @fantuanmtf、30% @SmirnovaOyama）。
+资金分配见 [DONATE.zh-CN.md](./DONATE.zh-CN.md)（35% @fantuanmtf、40% @SweetSophia 用于域名与 Cloudflare、25% 项目开发与维护）。2026-11 社区投票中的 30/30/40 方案属于历史记录，详见[迁移指南](./MIGRATION.zh-CN.md)。
 
 # 功能
 
@@ -130,14 +130,14 @@
 
 # 命令行工具
 
-离线工具位于独立仓库 **[Oyama-s-HRT-Tracker-Tools](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker-Tools)**。其中的 [`hrt-tool`](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker-Tools/blob/main/tools/hrt-tool/README.md) 是面向同一份数据的预发布命令行客户端：
+离线工具位于独立仓库 **[HRT Tracker Tools](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker-Tools)**（该独立仓库尚未更名）。其中的 [`hrt-tool`](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker-Tools/blob/main/tools/hrt-tool/README.md) 是面向同一份数据的预发布命令行客户端：
 
 - 用 `status` 查看当前估算值、未来各时间点的预测浓度与最近的检查结果；
 - 用 `add dose` 交互式记录一次用药；
 - 用 `proxy socks5://…` 通过 Tor 或 I2P 连接，域名由代理解析；
 - 保管库、会话和具名连接均加密存储。
 
-命令行工具仍在实验阶段，网站不依赖它，也不会接触 OpenPGP 密钥或口令。构建方式与发布下载见 [Tools 仓库](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker-Tools)。
+命令行工具仍在实验阶段，网站不依赖它，也不会接触 OpenPGP 密钥或口令。构建方式与发布下载见 [HRT Tracker Tools 仓库](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker-Tools)。
 
 # 自行部署
 
@@ -152,8 +152,8 @@ Docker 镜像会在本地运行完整应用，包括 Worker API、D1 数据库�
 最快的路径是使用仓库中的两个辅助脚本；它们不会安装 Docker 本身。
 
 ```bash
-git clone https://github.com/xunxunProjects/Oyama-s-HRT-Tracker.git
-cd Oyama-s-HRT-Tracker
+git clone https://github.com/fantuanmtf/Transgender-HRT-Tracker.git
+cd Transgender-HRT-Tracker
 ./scripts/Dependency-Detection.sh --docker   # 只读预检
 ./scripts/docker-install.sh                  # 询问：本机回环、公网域名或局域网
 ```
@@ -220,7 +220,7 @@ npm run wrangler:migrate:remote
 ```
 
 Web 与 Docker 版本默认使用同源的 `/api` 请求。桌面版和其他使用自定义协议的版本，需要在构建时把
-`VITE_API_ORIGIN` 设为对应的 Worker 或 API 地址；发布流程会自动填入官方托管的地址。
+`VITE_API_ORIGIN` 设为对应的 Worker 或 API 地址；发布流程要求在仓库变量中设置 `VITE_API_ORIGIN`。
 
 停止应用但保留数据：
 
@@ -231,12 +231,12 @@ docker compose down
 不使用 Compose 时，可以直接用 Docker 构建并运行：
 
 ```bash
-docker build -t hrt-tracker:local .
-docker run -d --name hrt-tracker \
+docker build -t transgender-hrt-tracker:local .
+docker run -d --name transgender-hrt-tracker \
   -p 127.0.0.1:8787:8787 \
   --env-file .env \
   -v "$(pwd)/data:/data" \
-  hrt-tracker:local
+  transgender-hrt-tracker:local
 ```
 
 上面的映射只绑定本机回环地址。仅在确实需要向局域网开放时使用 `-p 8787:8787`，
@@ -376,20 +376,20 @@ Cloudflare 生产数据库或存储桶。
   <a href="https://github.com/LaoZhong-Mihari">@LaoZhong-Mihari</a>
   <br />
   <br />
-  <b><a href="https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/graphs/contributors">贡献者</a></b>
+  <b><a href="https://github.com/fantuanmtf/Transgender-HRT-Tracker/graphs/contributors">贡献者</a></b>
   <br />
   <br />
-  <a href="https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/graphs/contributors">
-    <img src="https://contrib.rocks/image?repo=xunxunProjects/Oyama-s-HRT-Tracker" alt="贡献者" />
+  <a href="https://github.com/fantuanmtf/Transgender-HRT-Tracker/graphs/contributors">
+    <img src="https://contrib.rocks/image?repo=fantuanmtf/Transgender-HRT-Tracker" alt="贡献者" />
   </a>
 </p>
 
-如发现问题或有改进建议，欢迎[提交 issue](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/issues/new/choose)。
+更名后的仓库已关闭 issue。如发现问题或有改进建议，欢迎提交 pull request 或 fork 本仓库；安全问题请通过[安全公告](https://github.com/fantuanmtf/Transgender-HRT-Tracker/security/advisories/new)私下报告。
 
 祝愿每一位使用者一切顺利，身体健康。
 
 # 法律信息
 
-**Oyama's HRT Tracker 仅供参考，不构成医疗建议。估算值来自模型，可能与您真实的激素水平相差很大。使用风险由您自行承担，任何治疗调整请先咨询医生。**
+**Transgender HRT Tracker 仅供参考，不构成医疗建议。估算值来自模型，可能与您真实的激素水平相差很大。使用风险由您自行承担，任何治疗调整请先咨询医生。**
 
 本项目遵守 MIT License，详见 [LICENSE](../LICENSE)。数据的处理方式见[隐私说明](./PRIVACY.zh-CN.md)。

@@ -1,19 +1,25 @@
 # 捐赠
 
-Oyama's HRT Tracker 是免费的：没有订阅、没有付费功能、也没有广告。
+Transgender HRT Tracker 是免费的：没有订阅、没有付费功能、也没有广告。
 捐赠**完全自愿，绝不强制**，也不会解锁或增加应用中的任何功能，仅用于
 支持维护者持续开发。
 
 ## 资金用途说明
 
-项目运营会产生实际费用：托管公开实例、域名，以及开发和测试中使用的 AI
-调用。如果长期资金不足，开发进度将会放缓。
+项目运营会产生实际费用：域名、Cloudflare 与自托管基础设施，以及开发和测试中使用的 AI
+调用。旧的公开托管实例已停止运行。如果长期资金不足，开发进度将会放缓。
+
+自行部署时，Cloudflare 的 Workers Paid 计划（每月 5 美元）足以支持登录与数据库查询；
+Cloudflare 账户的配置由相关人员另行处理。
 
 ## 资金去向
 
-- 30% — [@fantuanmtf](https://github.com/fantuanmtf)
-- 30% — [@SmirnovaOyama](https://github.com/SmirnovaOyama)
-- 40% — 项目开发与维护（基础设施、发布、代码审查）
+- 35% — [@fantuanmtf](https://github.com/fantuanmtf)
+- 40% — [@SweetSophia](https://github.com/SweetSophia)（域名与 Cloudflare）
+- 25% — 项目开发与维护
+
+2026-11 社区投票中记录的 30% @fantuanmtf / 30% @SmirnovaOyama / 40% 项目方案属于历史记录，
+并非当前分配方式。
 
 ## 捐赠渠道
 

@@ -1,4 +1,4 @@
-# Oyama's HRT Tracker: Pharmacokinetic Models
+# Transgender HRT Tracker: Pharmacokinetic Models
 
 This document explains the algorithms used for each drug/route, key parameters and units, what was tuned, why we tuned it, and how the implementation evolved. It describes the TypeScript code in `src/domain/`; where a value can be overridden on the in-app PK parameters page, the number given here is the default.
 

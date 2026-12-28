@@ -218,7 +218,8 @@ signature check or downgrade a hybrid device silently.
 
 `@noble/post-quantum` is a server/test dependency. It is imported by
 `hrt-server/server.mjs` and by tests, not by the browser application bundle.
-The JS client lives in the separate `Oyama-s-HRT-Tracker-Tools` repository and
+The JS client lives in the separate HRT Tracker Tools repository
+(`xunxunProjects/Oyama-s-HRT-Tracker-Tools`, not renamed) and
 must implement the same transcript, key storage, and capability check.
 
 ## TLS

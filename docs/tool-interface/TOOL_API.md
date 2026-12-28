@@ -183,5 +183,7 @@ re-login and does not retry other 4xx responses blindly.
 
 - Decrypt a snapshot, derive the cloud key, or log the payload.
 - Parse the payload beyond the outer `{ "data": ... }` request envelope.
-- Store the `oyama-hrt-complete-backup` envelope; that is a local file format.
+- Store the `transgender-hrt-complete-backup` envelope; that is a local file
+  format. Import accepts the legacy `oyama-hrt-complete-backup` envelope for
+  existing exports, while new exports use the new format.
 - Compute concentrations in v1.
