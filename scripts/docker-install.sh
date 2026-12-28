@@ -1,5 +1,5 @@
 #!/bin/sh
-# One-command Docker Compose deployment for Oyama's HRT Tracker.
+# One-command Docker Compose deployment for Transgender HRT Tracker.
 #
 # This script assumes Docker Engine and the Compose v2 plugin are already
 # installed. It checks dependencies, prepares .env and ./data, starts the
@@ -8,8 +8,8 @@
 set -eu
 umask 077
 
-PROJECT_NAME=oyama-hrt
-CONTAINER_NAME=hrt-tracker
+PROJECT_NAME=transgender-hrt-tracker
+CONTAINER_NAME=transgender-hrt-tracker
 # The script lives in scripts/; everything it reads and writes is relative to
 # the repository root.
 REPO_ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
@@ -33,7 +33,7 @@ usage() {
     cat <<'EOF'
 Usage: ./scripts/docker-install.sh [options]
 
-Deploy Oyama's HRT Tracker with Docker Compose. Docker Engine and the Compose
+Deploy Transgender HRT Tracker with Docker Compose. Docker Engine and the Compose
 v2 plugin must already be installed; this script does not install Docker.
 
 Access modes:
@@ -347,6 +347,15 @@ container_is_ours() {
     return 1
 }
 
+check_legacy_stack() {
+    if command -v docker >/dev/null 2>&1 && docker inspect hrt-tracker >/dev/null 2>&1; then
+        project=$(docker inspect -f '{{ index .Config.Labels "com.docker.compose.project" }}' hrt-tracker 2>/dev/null || true)
+        if [ "$project" = 'oyama-hrt' ]; then
+            die "An older Oyama's HRT Tracker Docker stack (project oyama-hrt, container hrt-tracker) is still present. Stop it with 'docker compose -p oyama-hrt down', then rerun; ./data is kept and will be reused."
+        fi
+    fi
+}
+
 check_app_port() {
     if container_is_ours; then
         return
@@ -600,6 +609,7 @@ check_output=$(sh ./scripts/Dependency-Detection.sh --docker --port "$APP_PORT" 
 }
 printf '%s\n' "$check_output"
 
+check_legacy_stack
 ensure_env
 
 case $MODE in

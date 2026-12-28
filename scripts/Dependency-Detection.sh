@@ -16,8 +16,8 @@ CHECKS_FILE=
 CHECK_PORT_ARG=
 CHECK_PORT=8787
 PORT_CHECKED=0
-PROJECT_NAME=oyama-hrt
-CONTAINER_NAME=hrt-tracker
+PROJECT_NAME=transgender-hrt-tracker
+CONTAINER_NAME=transgender-hrt-tracker
 
 usage() {
     cat <<'EOF'
@@ -332,7 +332,7 @@ check_port() {
     port_in_use "$CHECK_PORT" || port_status=$?
     if [ "$port_status" -eq 0 ]; then
         if container_is_ours && container_publishes_port "$CHECK_PORT"; then
-            record "port $CHECK_PORT" ok 'used by the existing hrt-tracker container'
+            record "port $CHECK_PORT" ok 'used by the existing transgender-hrt-tracker container'
         else
             record "port $CHECK_PORT" fail 'already in use; stop the other service or choose another host port'
         fi
@@ -454,15 +454,24 @@ check_docker() {
             record 'Docker daemon' fail 'not reachable; start Docker or fix access to /var/run/docker.sock'
         fi
 
+        if docker inspect "$CONTAINER_NAME" >/dev/null 2>&1; then
+            project=$(docker inspect -f '{{ index .Config.Labels "com.docker.compose.project" }}' "$CONTAINER_NAME" 2>/dev/null || true)
+            if [ "$project" = "$PROJECT_NAME" ]; then
+                record "container $CONTAINER_NAME" ok "belongs to the $PROJECT_NAME Compose project"
+            else
+                record "container $CONTAINER_NAME" fail "already exists in Compose project '${project:-unknown}'; refusing to reuse it"
+            fi
+        else
+            record "container $CONTAINER_NAME" ok 'no existing container with that name'
+        fi
+
         if docker inspect hrt-tracker >/dev/null 2>&1; then
             project=$(docker inspect -f '{{ index .Config.Labels "com.docker.compose.project" }}' hrt-tracker 2>/dev/null || true)
             if [ "$project" = 'oyama-hrt' ]; then
-                record 'container hrt-tracker' ok 'belongs to the oyama-hrt Compose project'
+                record 'container hrt-tracker' warn "legacy container from the oyama-hrt Compose project; stop the old stack with 'docker compose -p oyama-hrt down' and reuse ./data"
             else
-                record 'container hrt-tracker' fail "already exists in Compose project '${project:-unknown}'; refusing to reuse it"
+                record 'container hrt-tracker' info "existing container in Compose project '${project:-unknown}'; not managed by this stack"
             fi
-        else
-            record 'container hrt-tracker' ok 'no existing container with that name'
         fi
     fi
 

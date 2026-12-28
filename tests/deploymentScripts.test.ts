@@ -50,6 +50,8 @@ function fakeCommands(
         portOccupied?: boolean;
         containerExists?: boolean;
         containerProject?: string;
+        legacyContainerExists?: boolean;
+        legacyContainerProject?: string;
     } = {},
 ): Record<string, string> {
     const nodeVersion = options.nodeVersion ?? 'v22.23.4';
@@ -57,7 +59,9 @@ function fakeCommands(
     const daemon = options.daemon ?? true;
     const portOccupied = options.portOccupied ?? false;
     const containerExists = options.containerExists ?? false;
-    const containerProject = options.containerProject ?? 'oyama-hrt';
+    const containerProject = options.containerProject ?? 'transgender-hrt-tracker';
+    const legacyContainerExists = options.legacyContainerExists ?? false;
+    const legacyContainerProject = options.legacyContainerProject ?? 'oyama-hrt';
 
     return {
         node: `if [ "\${1:-}" = "--version" ]; then printf '%s\\n' '${nodeVersion}'; exit 0; fi\nexit 0`,
@@ -70,7 +74,7 @@ function fakeCommands(
         curl: `exit 0`,
         ss: portOccupied ? `printf '%s\\n' 'LISTEN 0 128 127.0.0.1:8787 0.0.0.0:*'` : `exit 0`,
         docker: docker
-            ? `case "\${1:-}" in\n  --version) printf '%s\\n' 'Docker version 29.0.0, build test' ;;\n  info) exit ${daemon ? 0 : 1} ;;\n  compose)\n    if [ "\${2:-}" = "version" ]; then printf '%s\\n' 'Docker Compose version v2.30.0'; exit 0; fi\n    exit 0 ;;\n  inspect)\n    if [ "${containerExists ? '1' : '0'}" = "1" ]; then\n      if [ "\${2:-}" = "-f" ]; then printf '%s\\n' '${containerProject}'; else printf '%s\\n' 'container'; fi\n      exit 0\n    fi\n    exit 1 ;;\n  port) printf '%s\\n' '127.0.0.1:8787'; exit 0 ;;\n  *) exit 0 ;;\nesac`
+            ? `case "\${1:-}" in\n  --version) printf '%s\\n' 'Docker version 29.0.0, build test' ;;\n  info) exit ${daemon ? 0 : 1} ;;\n  compose)\n    if [ "\${2:-}" = "version" ]; then printf '%s\\n' 'Docker Compose version v2.30.0'; exit 0; fi\n    exit 0 ;;\n  inspect)\n    for arg in "$@"; do last="$arg"; done\n    exists=0\n    project=\n    if [ "$last" = "transgender-hrt-tracker" ] && [ "${containerExists ? '1' : '0'}" = "1" ]; then exists=1; project='${containerProject}'; fi\n    if [ "$last" = "hrt-tracker" ] && [ "${legacyContainerExists ? '1' : '0'}" = "1" ]; then exists=1; project='${legacyContainerProject}'; fi\n    if [ "$exists" = "1" ]; then\n      if [ "\${2:-}" = "-f" ]; then printf '%s\\n' "$project"; else printf '%s\\n' 'container'; fi\n      exit 0\n    fi\n    exit 1 ;;\n  port) printf '%s\\n' '127.0.0.1:8787'; exit 0 ;;\n  *) exit 0 ;;\nesac`
             : `exit 127`,
     };
 }
@@ -179,17 +183,25 @@ describe('Dependency-Detection.sh', () => {
         expect(String(result.stdout)).toMatch(/port|listen/i);
     });
 
-    it('accepts the port when the existing hrt-tracker container owns it', () => {
+    it('accepts the port when the existing transgender-hrt-tracker container owns it', () => {
         const bin = fakeBin(
             fakeCommands({
                 portOccupied: true,
                 containerExists: true,
-                containerProject: 'oyama-hrt',
+                containerProject: 'transgender-hrt-tracker',
             }),
         );
         const result = runScript('scripts/Dependency-Detection.sh', ['--docker'], { PATH: pathWith(bin) });
         expect(result.status).toBe(0);
-        expect(String(result.stdout)).toContain('existing hrt-tracker container');
+        expect(String(result.stdout)).toContain('existing transgender-hrt-tracker container');
+    });
+
+    it('warns about a legacy oyama-hrt container with stop instructions', () => {
+        const bin = fakeBin(fakeCommands({ legacyContainerExists: true }));
+        const result = runScript('scripts/Dependency-Detection.sh', ['--docker'], { PATH: pathWith(bin) });
+        expect(result.status).toBe(0);
+        expect(String(result.stdout)).toContain('oyama-hrt');
+        expect(String(result.stdout)).toContain('docker compose -p oyama-hrt down');
     });
 
     it('emits machine-readable JSON for the Docker path', () => {
@@ -327,6 +339,26 @@ describe('docker-install.sh', () => {
         expect(String(result.stderr)).toContain('JWT_SECRET');
         expect(readFileSync(join(dir, '.env'), 'utf8')).toContain('JWT_SECRET=short');
         expect(String(result.stdout) + String(result.stderr)).not.toContain('short');
+    });
+
+    it('refuses to start while a legacy oyama-hrt container exists and keeps ./data', () => {
+        const dir = copyDeployProject();
+        writeFileSync(join(dir, 'data-placeholder'), '');
+        mkdirSync(join(dir, 'data'));
+        const bin = fakeBin(fakeCommands({ legacyContainerExists: true }));
+        const result = runScript(
+            'scripts/docker-install.sh',
+            ['--yes', '--mode', 'loopback'],
+            { PATH: pathWith(bin) },
+            dir,
+        );
+        expect(result.status).toBe(1);
+        const stderr = String(result.stderr);
+        expect(stderr).toContain('oyama-hrt');
+        expect(stderr).toContain('docker compose -p oyama-hrt down');
+        expect(stderr).toContain('./data');
+        expect(existsSync(join(dir, '.env'))).toBe(false);
+        expect(existsSync(join(dir, 'data'))).toBe(true);
     });
 
     it('refuses to take over a container owned by another Compose project', () => {
