@@ -389,9 +389,7 @@ The guide is in English so different agents and tools can share one canonical re
 <p align="center">
   <b>Maintainers</b>
   <br />
-  <a href="https://github.com/SmirnovaOyama">@SmirnovaOyama</a>
-  <br />
-  <a href="https://github.com/fantuanmtf">@fantuanmtf</a>
+  everyone on this planet
   <br />
   <br />
   <b>Original model</b>

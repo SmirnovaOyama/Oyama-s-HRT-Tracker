@@ -15,6 +15,9 @@ Notable changes to this project. Full release notes for each version are on the
   reads. Self-hosted copies and the desktop app are not affected.
   托管站点已停止服务（`src/shared/siteClosed.ts`）：仅保留下载全部数据的页面，
   API 仅响应登录与读取备份。自托管实例与桌面应用不受影响。
+- The maintainer on the Credits page and in the READMEs is now "everyone on this
+  planet".
+  致谢页面与 README 中的维护者改为 “everyone on this planet”。
 - Features: custom target range in Settings → General (applied on this device
   to the Overview, chart, and forecast; shared pages keep the default range);
   dose reminders on the Plan page (anonymous push subscription and times,

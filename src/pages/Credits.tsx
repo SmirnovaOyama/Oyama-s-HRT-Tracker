@@ -188,7 +188,7 @@ const muted = 'text-[var(--text-muted)]';
 const metaLabel = 'text-xs font-medium text-[var(--text-muted)]';
 const DeveloperRow: React.FC<{ developer: Developer }> = ({ developer }) => {
     const [open, setOpen] = React.useState(false);
-    const panelId = `developer-${developer.login}`;
+    const panelId = React.useId();
     const name = developer.name ?? developer.login;
 
     return (
@@ -255,18 +255,22 @@ const DeveloperRow: React.FC<{ developer: Developer }> = ({ developer }) => {
                             </div>
                         )}
 
-                        <a
-                            href={`https://github.com/${developer.login}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="mt-4 flex items-center justify-between gap-3 rounded-[var(--radius-md)] border-(length:--hairline) border-[var(--border)] px-3.5 py-3 text-sm text-[var(--text)] hover:bg-[var(--surface-hover)]"
-                        >
-                            <span className="min-w-0">
-                                <span className="block font-medium">GitHub</span>
-                                <span className={`mt-0.5 block break-all text-xs ${muted}`}>@{developer.login}</span>
-                            </span>
-                            <ArrowUpRight size={16} strokeWidth={1.75} className={`shrink-0 ${muted}`} />
-                        </a>
+                        {developer.login && (
+                            <a
+                                href={`https://github.com/${developer.login}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="mt-4 flex items-center justify-between gap-3 rounded-[var(--radius-md)] border-(length:--hairline) border-[var(--border)] px-3.5 py-3 text-sm text-[var(--text)] hover:bg-[var(--surface-hover)]"
+                            >
+                                <span className="min-w-0">
+                                    <span className="block font-medium">GitHub</span>
+                                    <span className={`mt-0.5 block break-all text-xs ${muted}`}>
+                                        @{developer.login}
+                                    </span>
+                                </span>
+                                <ArrowUpRight size={16} strokeWidth={1.75} className={`shrink-0 ${muted}`} />
+                            </a>
+                        )}
                     </div>
                 </div>
             </div>
@@ -303,7 +307,7 @@ const Credits: React.FC<CreditsProps> = ({ onBack }) => {
                 <p className="text-xs text-[var(--text-muted)]">The people behind the app. Open a row to read more.</p>
                 <div>
                     {DEVELOPERS.map(developer => (
-                        <DeveloperRow key={developer.login} developer={developer} />
+                        <DeveloperRow key={developer.login ?? developer.name} developer={developer} />
                     ))}
                 </div>
                 <h2 className={heading}>Contributors</h2>
@@ -386,7 +390,7 @@ const Credits: React.FC<CreditsProps> = ({ onBack }) => {
 
                 <h2 className={heading}>Join us</h2>
                 <p className="text-sm text-[var(--text-muted)]">
-                    Oyama's HRT Tracker is built by a small group of maintainers, and we welcome new developers and
+                    Oyama's HRT Tracker is maintained by everyone on this planet, and we welcome new developers and
                     maintainers. You do not need to be a programmer to help: bug reports, translations, design,
                     documentation, and testing all count.
                 </p>

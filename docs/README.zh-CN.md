@@ -358,9 +358,7 @@ Cloudflare 生产数据库或存储桶。
 <p align="center">
   <b>维护者</b>
   <br />
-  <a href="https://github.com/SmirnovaOyama">@SmirnovaOyama</a>
-  <br />
-  <a href="https://github.com/fantuanmtf">@fantuanmtf</a>
+  everyone on this planet
   <br />
   <br />
   <b>原始模型</b>
