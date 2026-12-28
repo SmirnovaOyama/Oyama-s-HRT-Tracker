@@ -32,7 +32,7 @@ export const DEVELOPERS: Developer[] = [
         name: 'everyone on this planet',
         avatar: everyoneAvatar,
         role: 'Maintainer',
-        bio: 'One cannot be defeated',
+        bio: 'The one cannot be defeated',
     },
     {
         login: 'LaoZhong-Mihari',

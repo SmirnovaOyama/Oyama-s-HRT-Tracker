@@ -392,6 +392,11 @@ The guide is in English so different agents and tools can share one canonical re
   everyone on this planet
   <br />
   <br />
+  <img src="./src/assets/everyone.webp" alt="An anime girl with twin tails smiling and holding out her hand" width="480" />
+  <br />
+  The one cannot be defeated
+  <br />
+  <br />
   <b>Original model</b>
   <br />
   <a href="https://github.com/LaoZhong-Mihari">@LaoZhong-Mihari</a>

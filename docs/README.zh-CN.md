@@ -361,6 +361,11 @@ Cloudflare 生产数据库或存储桶。
   everyone on this planet
   <br />
   <br />
+  <img src="../src/assets/everyone.webp" alt="双马尾的动漫女孩微笑着伸出手" width="480" />
+  <br />
+  The one cannot be defeated
+  <br />
+  <br />
   <b>原始模型</b>
   <br />
   <a href="https://github.com/LaoZhong-Mihari">@LaoZhong-Mihari</a>

@@ -1,5 +1,6 @@
 import React, { Suspense, useEffect, useMemo, useState } from 'react';
 import { useAppPreferences } from '../app/useAppPreferences';
+import everyone from '../assets/everyone.webp';
 import CustomSelect from '../components/CustomSelect';
 import { Busy, Cloud, CloudOff, Database, Lock, Logout } from '../components/icons';
 import PageHeader, { PAGE_COLUMN } from '../components/PageHeader';
@@ -303,6 +304,19 @@ const SiteClosed: React.FC = () => {
                     onChange={next => setLang(next as Lang)}
                     options={languageOptions}
                 />
+
+                <figure lang="en" className="max-w-sm">
+                    <img
+                        src={everyone}
+                        alt=""
+                        width={1200}
+                        height={670}
+                        className="h-auto w-full rounded-[var(--radius-lg)]"
+                    />
+                    <figcaption className="mt-2 text-xs text-[var(--text-muted)]">
+                        Maintained by everyone on this planet. The one cannot be defeated
+                    </figcaption>
+                </figure>
             </main>
 
             <PasswordPrompt
