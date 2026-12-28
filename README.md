@@ -76,7 +76,7 @@ Why donations are needed: the project's domain, Cloudflare/self-host infrastruct
 - Monero: `86fnX9pg9VqD5SjJNDjbxKemf5wEvHz7mDojKztJyov8PVKCGVeC7QKijLQrb9QT7KabaXhXFn3HoPbDvWAk6dYrUBgB9p5`
 - Bitcoin: `bc1qdgfj0rm0tguna4nk36lxmeq45h59hscusrthk2`
 
-See [DONATE.md](./docs/DONATE.md) for how donations are split (35% @fantuanmtf, 40% @SweetSophia for domain and Cloudflare, 25% project development and maintenance). The earlier 30/30/40 split from the 2026-11 community vote is historical; see the [migration guide](./docs/MIGRATION.md).
+See [DONATE.md](./docs/DONATE.md) for how donations are split (40% @fantuanmtf for server costs, 40% @SweetSophia, 20% project development and maintenance). The earlier 30/30/40 split from the 2026-11 community vote is historical; see the [migration guide](./docs/MIGRATION.md).
 
 # Features
 

@@ -76,7 +76,7 @@
 - Monero：`86fnX9pg9VqD5SjJNDjbxKemf5wEvHz7mDojKztJyov8PVKCGVeC7QKijLQrb9QT7KabaXhXFn3HoPbDvWAk6dYrUBgB9p5`
 - Bitcoin：`bc1qdgfj0rm0tguna4nk36lxmeq45h59hscusrthk2`
 
-资金分配见 [DONATE.zh-CN.md](./DONATE.zh-CN.md)（35% @fantuanmtf、40% @SweetSophia 用于域名与 Cloudflare、25% 项目开发与维护）。2026-11 社区投票中的 30/30/40 方案属于历史记录，详见[迁移指南](./MIGRATION.zh-CN.md)。
+资金分配见 [DONATE.zh-CN.md](./DONATE.zh-CN.md)（40% @fantuanmtf 用于服务器费用、40% @SweetSophia、20% 项目开发与维护）。2026-11 社区投票中的 30/30/40 方案属于历史记录，详见[迁移指南](./MIGRATION.zh-CN.md)。
 
 # 功能
 

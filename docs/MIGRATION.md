@@ -107,9 +107,9 @@ The historical November 2026 community vote (40% project development, 30% [@fant
 
 The current split is:
 
-- 35% — [@fantuanmtf](https://github.com/fantuanmtf)
-- 40% — [@SweetSophia](https://github.com/SweetSophia) (domain and Cloudflare)
-- 25% — project development and maintenance
+- 40% — [@fantuanmtf](https://github.com/fantuanmtf) (server costs)
+- 40% — [@SweetSophia](https://github.com/SweetSophia)
+- 20% — project development and maintenance
 
 Donation addresses are unchanged; see [`docs/DONATE.md`](DONATE.md) for the published channels and `docs/DONATE.zh-CN.md` for the Chinese version.
 

@@ -12,7 +12,7 @@
 - 将**用户可见的项目品牌**统一为 **Transgender HRT Tracker**（仓库名、URL、文档：`Transgender-HRT-Tracker` / `https://github.com/fantuanmtf/Transgender-HRT-Tracker`）。
 - 按用户选定的**全量重命名**方案，同步重命名项目自身的技术标识（npm/Cargo 包名、Tauri identifier、Docker 项目/容器/镜像名、CSS token 文件、导出文件名、日历 UID、Tauri/PWA metadata 等），并保留**旧数据的向后兼容读取/导入**。
 - 提供中英双语的迁移说明（`docs/` 与项目 `wiki/` 源文件），讲清旧站关闭、仓库/域名/签名密钥变化，以及各类用户数据如何无损迁移。
-- 同步更新**当前捐赠分配政策**：`@fantuanmtf` 35%、`@SweetSophia` 40%、项目开发与维护 25%（`@SweetSophia` 负责域名与 Cloudflare 相关投入）。历史社区投票页面/数据保留原样，不篡改已结束投票记录。
+- 同步更新**当前捐赠分配政策**：`@fantuanmtf` 40%（承担服务器费用）、`@SweetSophia` 40%、项目开发与维护 20%。历史社区投票页面/数据保留原样，不篡改已结束投票记录。
 - 保持第三方归属、MIT 版权与历史记录不变；不夸大尚未发生的事（新域名/新公开实例未上线、新仓库尚无 release、新 wiki 尚未初始化、新签名公钥尚未随仓库发布）。
 - Cloudflare 部署配置由 `@SweetSophia` 负责（外部操作，不在本次代码/文档改动中执行）；文档可记录讨论结论：Workers Paid（USD $5/月）计划足以覆盖登录与数据库查询等需求，作为自建部署建议。
 
@@ -70,7 +70,7 @@
 - Docker：数据位于绑定挂载 `./data`；迁移文档要求停止旧项目/旧容器后在新 compose 项目复用同一 `./data` 目录，不删除数据卷；脚本在检测到旧 `oyama-hrt` 项目/`hrt-tracker` 容器时给出明确升级提示（或安全停旧启新），测试覆盖新项目名与旧项目识别。
 - 服务端与构建默认值不得再指向失效的 `hrt.mahiro.uk`：`hrtPairing` 回退到请求 origin 或显式配置；`VITE_API_ORIGIN` 不再以旧站作为默认，构建/运行时采用显式变量或安全的相对/空回退（实施时按现有 API client 行为选择并测试）。
 - 第三方归属保留：MIT LICENSE 版权、原算法作者 LaoZhong-Mihari、Oyama Journal 设计灵感注释、历史贡献者/捐赠相关个人姓名（SmirnovaOyama/fantuanmtf/SweetSophia）的归属不变；只将**项目品牌/仓库链接**与**当前捐赠分配**改为新值。
-- 当前捐赠分配（新）：`@fantuanmtf` 35%、`@SweetSophia` 40%（承担域名与 Cloudflare 投入）、项目开发与维护 25%。`docs/DONATE.md`、`docs/DONATE.zh-CN.md`、`README.md`、`docs/README.zh-CN.md`、wiki 与迁移文档统一使用此比例，并说明 2026-11 投票与旧 30/30/40 分配属于历史记录；不改写历史投票代码/数据库约束/测试数据。
+- 当前捐赠分配（新）：`@fantuanmtf` 40%（承担服务器费用）、`@SweetSophia` 40%、项目开发与维护 20%。`docs/DONATE.md`、`docs/DONATE.zh-CN.md`、`README.md`、`docs/README.zh-CN.md`、wiki 与迁移文档统一使用此比例，并说明 2026-11 投票与旧 30/30/40 分配属于历史记录；不改写历史投票代码/数据库约束/测试数据。
 - 内部设计系统名称（`design/system/README.md`、`.cursor/rules/design-system.mdc` 中的 “Oyama design system / Oyama Tracker 设计系统”）属于本项目品牌，改为 “Transgender HRT Tracker design system / Transgender HRT Tracker 设计系统”；Oyama Journal 作为灵感来源的归属说明保留。
 - 独立工具仓库 `xunxunProjects/Oyama-s-HRT-Tracker-Tools` 在文档正文中统一以 **HRT Tracker Tools** 指代，同时保留其真实仓库名与 URL，并注明该独立仓库暂未更名。
 
@@ -94,8 +94,8 @@
 
 ### 3. 文档与 Wiki
 
-- 更新 `README.md` 与 `docs/README.zh-CN.md`：名称、fork/下载/克隆/工具/贡献链接、已关闭 Issues 的替代入口、旧站关闭与更名说明、迁移文档入口；当前捐赠分配改为 35% @fantuanmtf、40% @SweetSophia、25% 项目开发，Monero 等收款地址不变。
-- 更新 `docs/DONATE.md` / `docs/DONATE.zh-CN.md`、`docs/Algorithm Explanation.md`、`docs/CHANGELOG.md` 当前入口链接、`.github/SECURITY.md`、`CONTRIBUTING.md`、`CODE_OF_CONDUCT.md`、issue/PR 模板中当前项目名与仓库链接（保留历史版本记录与个人归属）。DONATE 资金用途说明可准确写明 `@SweetSophia` 负责域名与 Cloudflare 投入，以及自建推荐 Workers Paid $5/月（来自协作讨论）
+- 更新 `README.md` 与 `docs/README.zh-CN.md`：名称、fork/下载/克隆/工具/贡献链接、已关闭 Issues 的替代入口、旧站关闭与更名说明、迁移文档入口；当前捐赠分配改为 40% @fantuanmtf（服务器费用）、40% @SweetSophia、20% 项目开发，Monero 等收款地址不变。
+- 更新 `docs/DONATE.md` / `docs/DONATE.zh-CN.md`、`docs/Algorithm Explanation.md`、`docs/CHANGELOG.md` 当前入口链接、`.github/SECURITY.md`、`CONTRIBUTING.md`、`CODE_OF_CONDUCT.md`、issue/PR 模板中当前项目名与仓库链接（保留历史版本记录与个人归属）。DONATE 资金用途说明可准确写明 `@fantuanmtf` 承担服务器费用，以及自建推荐 Workers Paid $5/月（来自协作讨论）
 - **新增迁移文档**：
   - `docs/MIGRATION.md` 与 `docs/MIGRATION.zh-CN.md`（或一份中英双语文件，由实施者选择更易维护并与现有 README 双语结构一致的方式；优先双语独立文件以匹配现有习惯）。
   - 内容：旧站关闭与仅数据下载；旧/新仓库与重定向关系；新项目定位与社区维护；新旧名称/包名/Tauri identifier/Docker 名/备份格式/日历 UID 映射；浏览器用户（本地数据原样保留，导出/导入备份升级格式）；桌面端（先旧版导出完整备份→安装新版→导入；旧数据目录不自动迁移）；Docker 用户（停止旧 stack，复用 `./data`，镜像/项目名变化）；日历用户（重新导出订阅/文件，旧 UID 兼容）；签名密钥轮换（旧指纹已撤销，新指纹仅按公布值列示，说明应如何核对）；托管实例/自建部署注意事项；工具仓库仍在旧地址；不宣称新域名已上线。

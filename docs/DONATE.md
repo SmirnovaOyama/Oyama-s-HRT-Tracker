@@ -18,9 +18,9 @@ separately.
 
 ## Where the money goes
 
-- 35% — [@fantuanmtf](https://github.com/fantuanmtf)
-- 40% — [@SweetSophia](https://github.com/SweetSophia) (domain and Cloudflare)
-- 25% — project development and maintenance
+- 40% — [@fantuanmtf](https://github.com/fantuanmtf) (server costs)
+- 40% — [@SweetSophia](https://github.com/SweetSophia)
+- 20% — project development and maintenance
 
 The earlier 30% @fantuanmtf / 30% @SmirnovaOyama / 40% project split recorded
 in the 2026-11 community vote is historical and is not the current allocation.

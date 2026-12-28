@@ -14,9 +14,9 @@ Cloudflare 账户的配置由相关人员另行处理。
 
 ## 资金去向
 
-- 35% — [@fantuanmtf](https://github.com/fantuanmtf)
-- 40% — [@SweetSophia](https://github.com/SweetSophia)（域名与 Cloudflare）
-- 25% — 项目开发与维护
+- 40% — [@fantuanmtf](https://github.com/fantuanmtf)（服务器费用）
+- 40% — [@SweetSophia](https://github.com/SweetSophia)
+- 20% — 项目开发与维护
 
 2026-11 社区投票中记录的 30% @fantuanmtf / 30% @SmirnovaOyama / 40% 项目方案属于历史记录，
 并非当前分配方式。

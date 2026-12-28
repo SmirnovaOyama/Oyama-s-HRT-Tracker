@@ -105,9 +105,9 @@ gpg --verify <artifact>.sig <artifact>
 
 当前分配比例为：
 
-- 35% — [@fantuanmtf](https://github.com/fantuanmtf)
-- 40% — [@SweetSophia](https://github.com/SweetSophia)（域名与 Cloudflare）
-- 25% — 项目开发与维护
+- 40% — [@fantuanmtf](https://github.com/fantuanmtf)（服务器费用）
+- 40% — [@SweetSophia](https://github.com/SweetSophia)
+- 20% — 项目开发与维护
 
 捐款地址没有变化；已公布的渠道见 [`docs/DONATE.zh-CN.md`](DONATE.zh-CN.md)，英文版见 [`docs/DONATE.md`](DONATE.md)。
 
