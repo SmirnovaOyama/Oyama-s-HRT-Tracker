@@ -83,6 +83,8 @@ interface AccountProps {
     /** Signed out, and sent here by a feature that needs an account: the form
      *  says which, and why, above itself. */
     signInReason?: 'share' | 'vote';
+    /** Only the sign-in form, without the page around it or signing up. */
+    signInOnly?: boolean;
     /** Back to Settings, which the account is a page of. */
     onBack?: () => void;
 }
@@ -244,6 +246,7 @@ const Account: React.FC<AccountProps> = ({
     syncErrorCode,
     lastSyncedAt,
     signInReason,
+    signInOnly = false,
     onBack,
 }) => {
     const [avatarError, setAvatarError] = useState(false);
@@ -710,8 +713,8 @@ const Account: React.FC<AccountProps> = ({
     const authAnim = useSwitchAnimation(isLogin ? 'sign-in' : 'sign-up', AUTH_TABS);
 
     return (
-        <div className="relative md:pb-32">
-            <PageHeader onBack={onBack} title={t('account.title')} />
+        <div className={signInOnly ? 'relative' : 'relative md:pb-32'}>
+            {!signInOnly && <PageHeader onBack={onBack} title={t('account.title')} />}
 
             {user ? (
                 <div className={`${PAGE_COLUMN} mt-3 space-y-8`}>
@@ -1351,7 +1354,7 @@ const Account: React.FC<AccountProps> = ({
                     </section>
                 </div>
             ) : (
-                <div className={`${PAGE_COLUMN} mt-3 [&>*]:max-w-sm [&>*]:mx-auto`}>
+                <div className={signInOnly ? 'mt-3 max-w-sm' : `${PAGE_COLUMN} mt-3 [&>*]:max-w-sm [&>*]:mx-auto`}>
                     {/* Sent here by Share: what Share does, in its own words,
                         then why it needs an account. No space after a CJK full
                         stop, which carries its own. */}
@@ -1369,41 +1372,45 @@ const Account: React.FC<AccountProps> = ({
                     {signInReason === 'vote' && (
                         <p className="mb-5 text-sm leading-relaxed text-[var(--text)]">{t('vote.signin.reason')}</p>
                     )}
-                    {/* What an account is for, before the form asks for one.
+                    {!signInOnly && (
+                        <>
+                            {/* What an account is for, before the form asks for one.
                         Bare, the form read as the app requiring it, and said
                         nothing about what it would do with medical records.
                         The intro's own rows and words, so the promise reads
                         as the one made on the first day. */}
-                    <div className="mb-4">
-                        <Point
-                            mark="lock"
-                            title={t('onboarding.privacy_local')}
-                            desc={t('onboarding.privacy_local_desc')}
-                        />
-                        <Point
-                            mark="cloud"
-                            title={t('onboarding.privacy_cloud')}
-                            desc={t('onboarding.privacy_cloud_desc')}
-                        />
-                    </div>
+                            <div className="mb-4">
+                                <Point
+                                    mark="lock"
+                                    title={t('onboarding.privacy_local')}
+                                    desc={t('onboarding.privacy_local_desc')}
+                                />
+                                <Point
+                                    mark="cloud"
+                                    title={t('onboarding.privacy_cloud')}
+                                    desc={t('onboarding.privacy_cloud_desc')}
+                                />
+                            </div>
 
-                    {/* Login / Register tabs */}
-                    <Tabs
-                        tabs={[
-                            { id: 'sign-in', label: t('auth.sign_in') },
-                            { id: 'sign-up', label: t('auth.sign_up') },
-                        ]}
-                        value={isLogin ? 'sign-in' : 'sign-up'}
-                        onChange={id => {
-                            setIsLogin(id === 'sign-in');
-                            setAuthError(null);
-                            setNeedsTOTP(false);
-                            setTwoFAMethod(null);
-                            pendingPasskeyRef.current = null;
-                            acceptedPasswordRef.current = null;
-                        }}
-                        className="mb-5"
-                    />
+                            {/* Login / Register tabs */}
+                            <Tabs
+                                tabs={[
+                                    { id: 'sign-in', label: t('auth.sign_in') },
+                                    { id: 'sign-up', label: t('auth.sign_up') },
+                                ]}
+                                value={isLogin ? 'sign-in' : 'sign-up'}
+                                onChange={id => {
+                                    setIsLogin(id === 'sign-in');
+                                    setAuthError(null);
+                                    setNeedsTOTP(false);
+                                    setTwoFAMethod(null);
+                                    pendingPasskeyRef.current = null;
+                                    acceptedPasswordRef.current = null;
+                                }}
+                                className="mb-5"
+                            />
+                        </>
+                    )}
 
                     <div key={isLogin ? 'sign-in' : 'sign-up'} className={authAnim}>
                         <form onSubmit={handleAuthSubmit} className="space-y-4">

@@ -23,6 +23,16 @@ export interface UpdateDay {
 
 export const UPDATES: UpdateDay[] = [
     {
+        date: '2026-12-28',
+        lines: [
+            {
+                en: 'The hosted site, hrt.mahiro.uk, is no longer available. It now offers only a download of all data, cloud backup included, as a single file.',
+                zh: '托管网站 hrt.mahiro.uk 已停止服务，目前仅提供全部数据的下载，包括云端备份，保存为一个文件。',
+                'zh-TW': '託管網站 hrt.mahiro.uk 已停止服務，目前僅提供全部資料的下載，包括雲端備份，儲存為一個檔案。',
+            },
+        ],
+    },
+    {
         date: '2026-12-23',
         lines: [
             {

@@ -5,8 +5,10 @@ import { DialogProvider } from '../contexts/DialogContext';
 import { HRTModeProvider } from '../contexts/HRTModeContext';
 import { LanguageProvider } from '../contexts/LanguageContext';
 import { PixelCatProvider } from '../contexts/PixelCatContext';
+import SiteClosed, { ClosedShareNotice } from '../pages/SiteClosed';
 import PublicShare from '../pages/PublicShare';
 import { parseShareFragment } from '../services/shareCrypto';
+import { isSiteClosed } from '../shared/siteClosed';
 
 interface ShareRoute {
     isShareRoute: boolean;
@@ -27,6 +29,8 @@ const getShareRoute = (): ShareRoute => {
 
     return { isShareRoute: true, token, shareKey: key };
 };
+
+const closed = isSiteClosed(window.location.hostname);
 
 /**
  * The provider stack, with the public share route kept outside the signed-in
@@ -50,13 +54,17 @@ const AppProviders = ({ children }: { children: ReactNode }) => {
             <HRTModeProvider>
                 {shareRoute.isShareRoute ? (
                     <ErrorBoundary>
-                        <PublicShare token={shareRoute.token} shareKey={shareRoute.shareKey} />
+                        {closed ? (
+                            <ClosedShareNotice />
+                        ) : (
+                            <PublicShare token={shareRoute.token} shareKey={shareRoute.shareKey} />
+                        )}
                     </ErrorBoundary>
                 ) : (
                     <DialogProvider>
                         <AuthProvider>
                             <PixelCatProvider>
-                                <ErrorBoundary>{children}</ErrorBoundary>
+                                <ErrorBoundary>{closed ? <SiteClosed /> : children}</ErrorBoundary>
                             </PixelCatProvider>
                         </AuthProvider>
                     </DialogProvider>
