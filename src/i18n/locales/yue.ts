@@ -893,6 +893,11 @@ export const YUE = {
     'closed.contents_none': '呢個瀏覽器同讀取到嘅備份入面，都冇呢個帳戶嘅用藥記錄或化驗結果。',
     'closed.contents_none_here': '呢個瀏覽器入面冇未登入時儲存嘅用藥記錄或化驗結果。',
     'closed.saved': '檔案已經產生。離開呢頁之前，請確認檔案已經喺您嘅下載項目入面。',
+    'closed.fork_title': '部署您自己嘅版本',
+    'closed.fork_desc':
+        'HRT Tracker 係開源專案，歡迎每一個人自行部署。請 fork 呢個儲存庫，部署到您自己嘅 Cloudflare 帳戶，再匯入喺呢度下載嘅檔案。',
+    'closed.fork': '喺 GitHub 上 fork',
+    'closed.fork_guide': '部署指南',
     'closed.cloud': '雲端備份',
     'closed.cloud_loading': '正在檢查雲端備份',
     'closed.cloud_sign_in': '如果您有使用帳戶，請登入，將帳戶嘅記錄同雲端備份一併包含喺檔案入面。',

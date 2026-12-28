@@ -1282,6 +1282,11 @@ export const TR = {
     'closed.contents_none_here': 'Bu tarayıcıda oturum kapalıyken kaydedilmiş doz kaydı veya laboratuvar sonucu yok.',
     'closed.saved':
         'Dosya oluşturuldu. Bu sayfadan ayrılmadan önce lütfen dosyanın indirilenler arasında olduğunu kontrol edin.',
+    'closed.fork_title': 'Kendi kopyanızı çalıştırın',
+    'closed.fork_desc':
+        'HRT Tracker açık kaynaklıdır ve herkes kendi kopyasını çalıştırabilir. Depoyu çatallayın, kendi Cloudflare hesabınıza dağıtın ve buradan indirdiğiniz dosyayı içe aktarın.',
+    'closed.fork': 'GitHub’da çatalla',
+    'closed.fork_guide': 'Dağıtım kılavuzu',
     'closed.cloud': 'Bulut yedeği',
     'closed.cloud_loading': 'Bulut yedeği denetleniyor',
     'closed.cloud_sign_in':
