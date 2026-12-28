@@ -8,8 +8,13 @@ Notable changes to this project. Full release notes for each version are on the
 
 ---
 
-## Unreleased after 1.6.0 (main, as of 2026-12-27)
+## Unreleased after 1.6.0 (main, as of 2026-12-28)
 
+- The hosted site is no longer available (`src/shared/siteClosed.ts`): one page
+  for downloading all data remains, and an API that answers only sign-in and backup
+  reads. Self-hosted copies and the desktop app are not affected.
+  托管站点已停止服务（`src/shared/siteClosed.ts`）：仅保留下载全部数据的页面，
+  API 仅响应登录与读取备份。自托管实例与桌面应用不受影响。
 - Features: custom target range in Settings → General (applied on this device
   to the Overview, chart, and forecast; shared pages keep the default range);
   dose reminders on the Plan page (anonymous push subscription and times,

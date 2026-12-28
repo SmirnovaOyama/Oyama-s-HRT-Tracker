@@ -1273,4 +1273,29 @@ export const JA = {
     'session.unknown_device': '不明な端末',
     'session.sign_out_device': '端末をサインアウト',
     'account.passkey': 'パスキー',
+    'closed.title': '提供を終了しました',
+    'closed.body':
+        'このサイトでの HRT Tracker の提供は終了しました。現在ご利用いただけるのは、データのダウンロードのみです。',
+    'closed.advice': '今すぐすべてのデータをダウンロードし、ファイルを安全な場所に保管してください。',
+    'closed.download': 'すべてのデータをダウンロード',
+    'closed.contents':
+        'ファイルには、投与記録 {doses} 件と検査結果 {labs} 件のほか、投与プラン、在庫、設定が含まれます。',
+    'closed.contents_none':
+        'このブラウザにも、読み取り可能なバックアップにも、このアカウントの投与記録や検査結果はありません。',
+    'closed.contents_none_here': 'このブラウザには、サインアウト中に保存された投与記録や検査結果はありません。',
+    'closed.saved':
+        'ファイルを作成しました。このページを離れる前に、ダウンロードに保存されていることをご確認ください。',
+    'closed.cloud': 'クラウドバックアップ',
+    'closed.cloud_loading': 'クラウドバックアップを確認しています',
+    'closed.cloud_sign_in':
+        'アカウントをご利用の場合は、サインインすると、アカウントの記録とクラウドバックアップをファイルに含めることができます。',
+    'closed.cloud_locked':
+        'クラウドバックアップは暗号化されており、まだファイルに含まれていません。含めるには、パスワードでロックを解除してください。',
+    'closed.cloud_failed': 'クラウドバックアップを読み取れなかったため、ファイルには含まれません。',
+    'closed.cloud_included': '最新のクラウドバックアップがファイルに含まれます。',
+    'closed.cloud_empty': 'このアカウントにはクラウドバックアップがありません。',
+    'closed.signed_out': 'サインアウト中に保存された記録',
+    'closed.signed_out_desc':
+        'このブラウザに保存されていますが、アカウントには含まれていないため、別のファイルとしてダウンロードされます。',
+    'closed.share': 'この共有ページの提供は終了しました。',
 } as const;

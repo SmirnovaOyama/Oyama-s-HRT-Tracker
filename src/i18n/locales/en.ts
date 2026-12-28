@@ -1576,6 +1576,28 @@ export const EN_BASE = {
     'vote.prompt.one_day_left': '1 day left',
     'vote.prompt.under_a_day': 'Less than a day left',
     'vote.prompt.go': 'Go',
+    'closed.title': 'No longer available',
+    'closed.body':
+        'HRT Tracker is no longer available on this site. The only thing that still works here is downloading your data.',
+    'closed.advice': 'Please download a complete copy of your data now and keep the file somewhere safe.',
+    'closed.download': 'Download all data',
+    'closed.contents':
+        'The file will contain your dose records ({doses}), lab results ({labs}), plan, supplies and settings.',
+    'closed.contents_none':
+        'This account has no dose records or lab results in this browser or in a backup that can be read.',
+    'closed.contents_none_here': 'This browser holds no dose records or lab results saved while signed out.',
+    'closed.saved': 'The file has been created. Please check that it is in your downloads before leaving this page.',
+    'closed.cloud': 'Cloud backup',
+    'closed.cloud_loading': 'Checking for a cloud backup',
+    'closed.cloud_sign_in': 'If you use an account, sign in to include its records and cloud backup in the file.',
+    'closed.cloud_locked':
+        'The cloud backup is encrypted and is not in the file yet. Unlock it with your password to include it.',
+    'closed.cloud_failed': 'The cloud backup could not be read and is not in the file.',
+    'closed.cloud_included': 'The latest cloud backup is included in the file.',
+    'closed.cloud_empty': 'This account has no cloud backup.',
+    'closed.signed_out': 'Records saved while signed out',
+    'closed.signed_out_desc': 'These are in this browser but not in your account, and download as a separate file.',
+    'closed.share': 'This shared page is no longer available.',
 } as const;
 
 export const EN = {

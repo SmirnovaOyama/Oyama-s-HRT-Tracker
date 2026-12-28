@@ -1259,4 +1259,27 @@ export const TR = {
     'session.unknown_device': 'Bilinmeyen cihaz',
     'session.sign_out_device': 'Cihazın oturumunu kapat',
     'account.passkey': 'Geçiş anahtarı',
+    'closed.title': 'Artık kullanılamıyor',
+    'closed.body': 'HRT Tracker artık bu sitede kullanılamıyor. Burada yalnızca verilerinizi indirebilirsiniz.',
+    'closed.advice': 'Lütfen verilerinizin tam bir kopyasını şimdi indirin ve dosyayı güvenli bir yerde saklayın.',
+    'closed.download': 'Tüm verileri indir',
+    'closed.contents':
+        'Dosya, {doses} doz kaydı ve {labs} laboratuvar sonucunun yanı sıra planınızı, ilaç stoğunuzu ve ayarlarınızı içerecektir.',
+    'closed.contents_none':
+        'Bu tarayıcıda veya okunabilen bir yedekte bu hesaba ait doz kaydı ya da laboratuvar sonucu yok.',
+    'closed.contents_none_here': 'Bu tarayıcıda oturum kapalıyken kaydedilmiş doz kaydı veya laboratuvar sonucu yok.',
+    'closed.saved':
+        'Dosya oluşturuldu. Bu sayfadan ayrılmadan önce lütfen dosyanın indirilenler arasında olduğunu kontrol edin.',
+    'closed.cloud': 'Bulut yedeği',
+    'closed.cloud_loading': 'Bulut yedeği denetleniyor',
+    'closed.cloud_sign_in':
+        'Hesap kullanıyorsanız, hesabınızdaki kayıtları ve bulut yedeğini dosyaya eklemek için oturum açın.',
+    'closed.cloud_locked': 'Bulut yedeği şifrelidir ve henüz dosyada değildir. Eklemek için şifrenizle kilidini açın.',
+    'closed.cloud_failed': 'Bulut yedeği okunamadı ve dosyaya eklenmedi.',
+    'closed.cloud_included': 'En son bulut yedeği dosyaya dahildir.',
+    'closed.cloud_empty': 'Bu hesabın bulut yedeği yok.',
+    'closed.signed_out': 'Oturum kapalıyken kaydedilen kayıtlar',
+    'closed.signed_out_desc':
+        'Bu kayıtlar bu tarayıcıdadır ancak hesabınızda değildir ve ayrı bir dosya olarak indirilir.',
+    'closed.share': 'Bu paylaşım sayfası artık kullanılamıyor.',
 } as const;

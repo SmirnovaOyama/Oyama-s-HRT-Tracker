@@ -11,6 +11,7 @@ import {
     sanitizeEncryptedShareSnapshot,
     sanitizeShareSnapshot,
 } from '../shared/shareSnapshotSchema';
+import { isOpenWhileClosed, isSiteClosed } from '../shared/siteClosed';
 import { passwordStrength } from '../shared/passwordStrength';
 import { validateUsername, validatePassword, reservedForAdmin } from './validation';
 import { getClientIP, MAX_JSON_BODY_BYTES, readSmallJsonBody } from './requestInput';
@@ -176,6 +177,7 @@ export type ApiErrorCode =
     | 'UNSUPPORTED_ENCRYPTION'
     | 'INVALID_ENCRYPTION'
     | 'SERVICE_UNAVAILABLE'
+    | 'SITE_CLOSED'
     | 'UNAVAILABLE'
     | 'UPSTREAM_ERROR'
     | 'NOT_IMPLEMENTED'
@@ -409,6 +411,13 @@ export default {
 
         if (request.method === 'OPTIONS') {
             return new Response(null, { headers: corsHeaders });
+        }
+
+        // The hosted site is closed and so is its API, also to copies of the
+        // app still open from before: nothing is written, and only signing in
+        // and reading a backup are answered.
+        if (isSiteClosed(url.hostname) && !isOpenWhileClosed(request.method, url.pathname)) {
+            return jsonError('SITE_CLOSED', 'This site is no longer available.', 410);
         }
 
         // Session-level 401s (missing/expired/revoked token) are tagged with a
