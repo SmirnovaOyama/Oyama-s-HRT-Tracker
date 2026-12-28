@@ -210,6 +210,60 @@
     }
 }
 
+/* The phone bar's active-tab mark (BottomNav): a taut terracotta stroke
+   running the full width of the bar. Its small ink bead leaps between tabs in
+   an arc; on landing its weight bows the two halves of the line down and lets
+   them spring back, while the bead settles without hopping. BottomNav drives
+   the arc and the bend. */
+.nav-indicator {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    z-index: 0;
+    pointer-events: none;
+}
+.nav-indicator-line {
+    left: 0;
+    right: 0;
+    z-index: 20;
+}
+.nav-line {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 1px;
+    height: 2px;
+    pointer-events: none;
+}
+.nav-line-half {
+    position: absolute;
+    top: 0;
+    height: 100%;
+    background: var(--accent);
+    pointer-events: none;
+    will-change: transform;
+}
+.nav-line-half-left {
+    left: 0;
+    border-radius: var(--radius-full) 0 0 var(--radius-full);
+    transform-origin: left center;
+}
+.nav-line-half-right {
+    right: 0;
+    border-radius: 0 var(--radius-full) var(--radius-full) 0;
+    transform-origin: right center;
+}
+.nav-line-dot {
+    position: absolute;
+    bottom: 0;
+    width: 4px;
+    height: 4px;
+    border-radius: var(--radius-full);
+    background: var(--accent);
+    transform: translateX(-50%);
+    pointer-events: none;
+    will-change: transform, translate;
+}
 @keyframes slide-in-from-end {
     from {
         transform: translateX(calc(100% * var(--move-dir)));
