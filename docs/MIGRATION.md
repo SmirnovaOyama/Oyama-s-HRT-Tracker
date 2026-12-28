@@ -32,6 +32,14 @@ Your local data stays in place. `localStorage` and IndexedDB keys did not change
 - Importing a complete backup still accepts the legacy `oyama-hrt-complete-backup` format, including bundles whose `sourceAccount` tag was computed with the legacy format prefix. Importing an old backup works as before; the next export writes the new format.
 - Old backups are not silently rewritten until you export again.
 
+> **Backup format warning:** New exports use `transgender-hrt-complete-backup`.
+> Older app versions (up to and including 1.6.0) reject that format, and at the
+> time of writing the Tools clients `hrt-cold` and `hrt-tool` accept only the
+> legacy `oyama-hrt-complete-backup` format. Before upgrading, keep or export a
+> legacy-format complete backup if you rely on either client, and wait for
+> Tools to accept the new format before relying on new-format backups there.
+> See BTV-20 in `docs/backup-schema-audit/BACKUP_TEST_VECTORS.md`.
+
 ## Desktop-app users
 
 The Tauri application identifier changed from `com.smirnovayama.hrttracker` to `com.fantuanmtf.transgenderhrttracker`. Desktop operating systems store WebView data in a directory keyed by that identifier, so the new app will not automatically see the old app's local data.
@@ -47,13 +55,19 @@ Do not assume the old desktop data will appear automatically in the renamed app.
 
 The Docker Compose project, service, container, and local image names changed to `transgender-hrt-tracker`. The data bind mount `./data:/data` and the internal `Dockerfile` database name are unchanged, so existing data can be reused.
 
-If an old stack is still present, `scripts/docker-install.sh` refuses to start and tells you to stop it safely:
+If an old stack is still present, `scripts/docker-install.sh` refuses to start and tells you to stop it safely. For the old default Compose project:
 
 ```sh
 docker compose -p oyama-hrt down
 ```
 
-Then start the new stack from the current checkout. Do not delete `./data`; the new stack uses the same bind mount. `scripts/Dependency-Detection.sh` recognizes the new stack and warns about a legacy `oyama-hrt`/`hrt-tracker` container without removing it.
+If you started it another way, use its actual project or stop the container directly:
+
+- plain `docker compose up` from a differently named directory: find the project label or directory name and run `docker compose -p <project> down`;
+- manual `docker run --name hrt-tracker`: run `docker stop hrt-tracker` and remove the old container;
+- any other running container that mounts this checkout's `./data`: `scripts/docker-install.sh` detects it, prints the matching stop command, and refuses to start. It also runs this check before port preflight, so a busy old port does not hide the upgrade instruction.
+
+Then start the new stack from the current checkout. Do not delete `./data`; the new stack uses the same bind mount. `scripts/Dependency-Detection.sh` recognizes the new stack and warns about a legacy `hrt-tracker` container or any other running container mounting `./data` without removing it.
 
 For existing Cloudflare deployments, the Worker name `hrt-tracker`, D1 database names/IDs (`hrt-tracker-prod`), and R2 bucket (`mahiro-contents`) are unchanged. The rename does not migrate or rename those deployment resources.
 

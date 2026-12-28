@@ -32,6 +32,12 @@ Oyama's HRT Tracker 现已更名为 **Transgender HRT Tracker**。本指南说�
 - 导入完整备份仍接受旧版 `oyama-hrt-complete-backup` 格式，包括使用旧格式前缀计算 `sourceAccount` 标签的备份。旧备份可照常导入；下次导出时才会写入新格式。
 - 在你再次导出之前，旧备份文件不会被自动改写。
 
+> **备份格式警告：** 新导出的完整备份使用 `transgender-hrt-complete-backup`。
+> 旧版本应用（截至并包括 1.6.0）会拒绝该格式；截至本文撰写时，Tools 客户端
+> `hrt-cold` 与 `hrt-tool` 也只接受旧格式 `oyama-hrt-complete-backup`。如果你依赖
+> 这些客户端，请在升级前保留一份旧格式完整备份；在 Tools 支持新格式之前，不要只保留
+> 新格式备份。详见 `docs/backup-schema-audit/BACKUP_TEST_VECTORS.md` 的 BTV-20。
+
 ## 桌面端用户
 
 Tauri 应用标识符已从 `com.smirnovayama.hrttracker` 改为 `com.fantuanmtf.transgenderhrttracker`。桌面操作系统按标识符保存 WebView 数据目录，因此新应用不会自动读取旧应用的本地数据。
@@ -47,13 +53,19 @@ Tauri 应用标识符已从 `com.smirnovayama.hrttracker` 改为 `com.fantuanmtf
 
 Docker Compose 项目、服务、容器和本地镜像名已改为 `transgender-hrt-tracker`。数据挂载 `./data:/data` 和 `Dockerfile` 中的内部数据库名保持不变，因此可以继续使用原有数据。
 
-如果旧栈仍然存在，`scripts/docker-install.sh` 会拒绝启动，并提示先安全停止旧栈：
+如果旧栈仍然存在，`scripts/docker-install.sh` 会拒绝启动，并提示先安全停止旧栈。对于旧的默认 Compose 项目：
 
 ```sh
 docker compose -p oyama-hrt down
 ```
 
-然后从当前代码目录启动新栈。不要删除 `./data`，新栈会复用同一个挂载目录。`scripts/Dependency-Detection.sh` 能识别新栈，并对旧的 `oyama-hrt`/`hrt-tracker` 容器发出警告，但不会自动删除容器。
+如果你是用其他方式启动的：
+
+- 在名称不同的目录里直接运行 `docker compose up`：找到它实际的 Compose 项目名，再运行 `docker compose -p <project> down`；
+- 手动运行 `docker run --name hrt-tracker`：运行 `docker stop hrt-tracker` 并删除旧容器；
+- 其他任何挂载了当前代码目录 `./data` 的运行中容器：`scripts/docker-install.sh` 都会检测到，打印对应的停止命令并拒绝启动。该检查在端口预检之前运行，所以旧端口被占用不会掩盖升级提示。
+
+然后从当前代码目录启动新栈。不要删除 `./data`，新栈会复用同一个挂载目录。`scripts/Dependency-Detection.sh` 能识别新栈，并对旧的 `hrt-tracker` 容器或其他挂载 `./data` 的运行中容器发出警告，但不会自动删除容器。
 
 已有的 Cloudflare 部署中，Worker 名称 `hrt-tracker`、D1 数据库名称/ID（`hrt-tracker-prod`）和 R2 存储桶（`mahiro-contents`）均未改变。此次更名不会迁移或重命名这些部署资源。
 

@@ -417,13 +417,8 @@ const Credits: React.FC<CreditsProps> = ({ onBack }) => {
                         contributing guide
                     </a>{' '}
                     or{' '}
-                    <a
-                        href={`${REPO}/issues/new/choose`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className={inlineLink}
-                    >
-                        open an issue
+                    <a href={`${REPO}/pulls`} target="_blank" rel="noopener noreferrer" className={inlineLink}>
+                        open a pull request
                     </a>
                     .
                 </p>

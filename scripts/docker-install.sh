@@ -12,7 +12,7 @@ PROJECT_NAME=transgender-hrt-tracker
 CONTAINER_NAME=transgender-hrt-tracker
 # The script lives in scripts/; everything it reads and writes is relative to
 # the repository root.
-REPO_ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+REPO_ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd -P)
 cd "$REPO_ROOT"
 
 MODE=
@@ -337,9 +337,17 @@ port_in_use() {
     return 2
 }
 
+container_project() {
+    docker inspect -f '{{ index .Config.Labels "com.docker.compose.project" }}' "$1" 2>/dev/null || true
+}
+
+container_data_mount() {
+    docker inspect -f '{{range .Mounts}}{{if eq .Destination "/data"}}{{.Source}}{{end}}{{end}}' "$1" 2>/dev/null || true
+}
+
 container_is_ours() {
     if command -v docker >/dev/null 2>&1 && docker inspect "$CONTAINER_NAME" >/dev/null 2>&1; then
-        project=$(docker inspect -f '{{ index .Config.Labels "com.docker.compose.project" }}' "$CONTAINER_NAME" 2>/dev/null || true)
+        project=$(container_project "$CONTAINER_NAME")
         if [ "$project" = "$PROJECT_NAME" ]; then
             return 0
         fi
@@ -347,13 +355,33 @@ container_is_ours() {
     return 1
 }
 
-check_legacy_stack() {
-    if command -v docker >/dev/null 2>&1 && docker inspect hrt-tracker >/dev/null 2>&1; then
-        project=$(docker inspect -f '{{ index .Config.Labels "com.docker.compose.project" }}' hrt-tracker 2>/dev/null || true)
-        if [ "$project" = 'oyama-hrt' ]; then
-            die "An older Oyama's HRT Tracker Docker stack (project oyama-hrt, container hrt-tracker) is still present. Stop it with 'docker compose -p oyama-hrt down', then rerun; ./data is kept and will be reused."
-        fi
+refuse_legacy_container() {
+    name=$1
+    project=$(container_project "$name")
+    if [ -n "$project" ]; then
+        die "An older Oyama's HRT Tracker Docker stack container '$name' (Compose project '$project') is still present. Stop it with 'docker compose -p $project down', then rerun; ./data is kept and will be reused."
+    else
+        die "An older Oyama's HRT Tracker Docker container '$name' is still present. Stop it with 'docker stop $name' (or remove it), then rerun; ./data is kept and will be reused."
     fi
+}
+
+check_legacy_stack() {
+    if ! command -v docker >/dev/null 2>&1; then
+        return
+    fi
+    if docker inspect hrt-tracker >/dev/null 2>&1; then
+        refuse_legacy_container hrt-tracker
+    fi
+    data_dir=$REPO_ROOT/data
+    containers=$(docker ps --format '{{.Names}}' 2>/dev/null || true)
+    for name in $containers; do
+        if [ "$name" = "$CONTAINER_NAME" ]; then
+            continue
+        fi
+        if [ "$(container_data_mount "$name")" = "$data_dir" ]; then
+            refuse_legacy_container "$name"
+        fi
+    done
 }
 
 check_app_port() {
@@ -603,13 +631,14 @@ if [ ! -f ./scripts/Dependency-Detection.sh ]; then
     die 'scripts/Dependency-Detection.sh is missing from this checkout'
 fi
 
+check_legacy_stack
+
 check_output=$(sh ./scripts/Dependency-Detection.sh --docker --port "$APP_PORT" 2>&1) || {
     printf '%s\n' "$check_output" >&2
     die 'Dependency check failed; fix the required items above and rerun.'
 }
 printf '%s\n' "$check_output"
 
-check_legacy_stack
 ensure_env
 
 case $MODE in

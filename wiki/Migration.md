@@ -12,6 +12,8 @@ Oyama's HRT Tracker 已更名为 **Transgender HRT Tracker**，规范仓库为 [
 
 完整说明见 [`docs/MIGRATION.zh-CN.md`](https://github.com/fantuanmtf/Transgender-HRT-Tracker/blob/main/docs/MIGRATION.zh-CN.md)，英文版见 [`docs/MIGRATION.md`](https://github.com/fantuanmtf/Transgender-HRT-Tracker/blob/main/docs/MIGRATION.md)。截至 2026-12-29，新仓库还没有已发布版本，请查看规范 [Releases 页面](https://github.com/fantuanmtf/Transgender-HRT-Tracker/releases)。仓库已关闭 Issues，请通过 Pull Request 参与，漏洞使用私密安全公告渠道。旧仓库链接可能重定向到历史上游 `SmirnovaOyama/Oyama-s-HRT-Tracker`。
 
+**备份格式警告：** 旧版本应用（截至并包括 1.6.0）以及当前的 Tools 客户端 `hrt-cold`、`hrt-tool` 只接受旧格式 `oyama-hrt-complete-backup`；新导出使用 `transgender-hrt-complete-backup`，在这些客户端支持前请保留旧格式备份。详见 BTV-20。
+
 ## Identifier map
 
 | Area                                  | Before                                               | After                                                                         | Notes                                                                  |
@@ -34,6 +36,7 @@ Oyama's HRT Tracker 已更名为 **Transgender HRT Tracker**，规范仓库为 [
 - Local data stays in place: `localStorage` and IndexedDB keys did not change, including `oyama-picture-options`.
 - Exporting writes the new `transgender-hrt-complete-backup` format. Importing accepts both the new format and legacy `oyama-hrt-complete-backup` (with the legacy account-tag derivation), so old backups still classify same/other accounts correctly.
 - The next export after importing an old backup upgrades the file to the new format.
+- **Compatibility warning:** older app versions (up to and including 1.6.0) and the current Tools clients `hrt-cold` and `hrt-tool` accept only the legacy `oyama-hrt-complete-backup` format. Keep a legacy-format export before upgrading if you rely on them; see BTV-20 in `docs/backup-schema-audit/BACKUP_TEST_VECTORS.md`.
 
 ### Desktop app
 
@@ -43,8 +46,8 @@ Oyama's HRT Tracker 已更名为 **Transgender HRT Tracker**，规范仓库为 [
 
 ### Docker / self-hosted
 
-- Stop an existing old stack with `docker compose -p oyama-hrt down`, then start the new `transgender-hrt-tracker` stack from the current checkout.
-- Keep `./data`: the bind mount is unchanged and is reused by the new stack. `scripts/docker-install.sh` refuses to start while a legacy `oyama-hrt`/`hrt-tracker` stack exists and prints these instructions; it never deletes data. `scripts/Dependency-Detection.sh` warns about the legacy container.
+- Stop an existing old stack with its actual project (`docker compose -p oyama-hrt down` for the old default), or stop a manual `docker run --name hrt-tracker` container with `docker stop hrt-tracker`; then start the new `transgender-hrt-tracker` stack from the current checkout.
+- Keep `./data`: the bind mount is unchanged and is reused by the new stack. `scripts/docker-install.sh` refuses to start while the old `hrt-tracker` container or any other running container mounting this checkout's `./data` exists, prints the matching stop command before port preflight, and never deletes data. `scripts/Dependency-Detection.sh` warns about them.
 - Existing Cloudflare deployments keep the Worker name `hrt-tracker`, D1 names/IDs (`hrt-tracker-prod`), and R2 bucket `mahiro-contents`. The rename does not migrate or rename those resources.
 - Cloudflare domain/account setup for maintainers is handled externally by @SweetSophia; this repository does not configure it for you. A Workers Paid plan at USD $5/month is sufficient for login/database-query needs when self-hosting. No new official hosted instance is live.
 

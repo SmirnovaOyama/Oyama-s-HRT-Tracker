@@ -177,6 +177,7 @@ test.describe('complete backup import (L3 browser)', () => {
         const incoming = makeBundle({
             format: 'oyama-hrt-complete-backup',
             modes: { transfem: { events: [event('legacy-dose', 4, stamp())] }, transmasc: {} },
+            calibration: { method: 'ekf', historyMode: 'retrospective' },
         });
         await gotoApp(page);
         await pasteAndImport(page, JSON.stringify(incoming));

@@ -185,5 +185,8 @@ re-login and does not retry other 4xx responses blindly.
 - Parse the payload beyond the outer `{ "data": ... }` request envelope.
 - Store the `transgender-hrt-complete-backup` envelope; that is a local file
   format. Import accepts the legacy `oyama-hrt-complete-backup` envelope for
-  existing exports, while new exports use the new format.
+  existing exports, while new exports use the new format. Older app versions
+  (up to and including 1.6.0) and current Tools clients (`hrt-cold`, `hrt-tool`)
+  accept only the legacy format; see the migration guides and BTV-20 before
+  relying on new-format backups with them.
 - Compute concentrations in v1.

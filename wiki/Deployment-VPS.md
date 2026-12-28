@@ -5,10 +5,15 @@ VPS, supervised by systemd, behind a TLS reverse proxy. It uses the same
 sources as the Docker image, but you own the process, the data directory, and
 the updates.
 
-> **Use the `v1.6.0` release tag, not `main`.** This path is not the supported
+> **Use a published release tag, not `main`.** This path is not the supported
 > self-host default. If you want the maintained packaging, use
 > [Docker](Deployment-Docker). Run this only if you need a native service and
 > can maintain it.
+>
+> The renamed repository currently has no published release tag (checked
+> 2026-12-29); the old `v1.6.0` tag predates the rename and is not present here.
+> Clone the default branch until a renamed release tag is published, then pin
+> that tag.
 
 ## Why this path exists
 
@@ -56,11 +61,13 @@ sudo useradd --system --home /opt/hrt-tracker --shell /usr/sbin/nologin hrt
 sudo mkdir -p /opt/hrt-tracker /var/lib/hrt-tracker
 sudo chown hrt:hrt /opt/hrt-tracker /var/lib/hrt-tracker
 
-sudo -u hrt git clone --branch v1.6.0 --depth 1 \
+sudo -u hrt git clone --depth 1 \
   https://github.com/fantuanmtf/Transgender-HRT-Tracker.git /opt/hrt-tracker
 cd /opt/hrt-tracker
 sudo -u hrt npm ci
 sudo -u hrt npm run build
+# When a renamed release tag is published:
+# sudo -u hrt git fetch --tags && sudo -u hrt git checkout <new-release-tag>
 ```
 
 Create `/opt/hrt-tracker/.dev.vars` (mode `0600`, owner `hrt`). Wrangler reads
@@ -184,7 +191,7 @@ sudo systemctl stop hrt-tracker
 sudo -u hrt tar -C /var/lib/hrt-tracker -czf /var/backups/hrt-tracker-$(date +%F).tar.gz .
 cd /opt/hrt-tracker
 sudo -u hrt git fetch --tags
-sudo -u hrt git checkout v1.6.0      # replace with the new release tag
+sudo -u hrt git checkout <new-release-tag>  # a renamed release tag once published
 sudo -u hrt npm ci
 sudo -u hrt npm run build
 sudo -u hrt node ./docker/reconcile.mjs hrt-tracker-prod \

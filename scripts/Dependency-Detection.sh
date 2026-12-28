@@ -307,9 +307,17 @@ check_vps_tools() {
     fi
 }
 
+container_project() {
+    docker inspect -f '{{ index .Config.Labels "com.docker.compose.project" }}' "$1" 2>/dev/null || true
+}
+
+container_data_mount() {
+    docker inspect -f '{{range .Mounts}}{{if eq .Destination "/data"}}{{.Source}}{{end}}{{end}}' "$1" 2>/dev/null || true
+}
+
 container_is_ours() {
     if command -v docker >/dev/null 2>&1 && docker inspect "$CONTAINER_NAME" >/dev/null 2>&1; then
-        project=$(docker inspect -f '{{ index .Config.Labels "com.docker.compose.project" }}' "$CONTAINER_NAME" 2>/dev/null || true)
+        project=$(container_project "$CONTAINER_NAME")
         if [ "$project" = "$PROJECT_NAME" ]; then
             return 0
         fi
@@ -466,13 +474,28 @@ check_docker() {
         fi
 
         if docker inspect hrt-tracker >/dev/null 2>&1; then
-            project=$(docker inspect -f '{{ index .Config.Labels "com.docker.compose.project" }}' hrt-tracker 2>/dev/null || true)
-            if [ "$project" = 'oyama-hrt' ]; then
-                record 'container hrt-tracker' warn "legacy container from the oyama-hrt Compose project; stop the old stack with 'docker compose -p oyama-hrt down' and reuse ./data"
+            project=$(container_project hrt-tracker)
+            if [ -n "$project" ]; then
+                record 'container hrt-tracker' warn "legacy container from Compose project '$project'; stop the old stack with 'docker compose -p $project down' and reuse ./data"
             else
-                record 'container hrt-tracker' info "existing container in Compose project '${project:-unknown}'; not managed by this stack"
+                record 'container hrt-tracker' warn "legacy container without a Compose project; stop it with 'docker stop hrt-tracker' and reuse ./data"
             fi
         fi
+
+        data_dir="$(pwd -P)/data"
+        for name in $(docker ps --format '{{.Names}}' 2>/dev/null || true); do
+            if [ "$name" = "$CONTAINER_NAME" ] || [ "$name" = 'hrt-tracker' ]; then
+                continue
+            fi
+            if [ "$(container_data_mount "$name")" = "$data_dir" ]; then
+                project=$(container_project "$name")
+                if [ -n "$project" ]; then
+                    record "container $name" warn "container from Compose project '$project' mounts ./data; stop it with 'docker compose -p $project down' and reuse ./data"
+                else
+                    record "container $name" warn "container mounts ./data without a Compose project; stop it with 'docker stop $name' and reuse ./data"
+                fi
+            fi
+        done
     fi
 
     if [ -f .env ]; then

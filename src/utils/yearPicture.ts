@@ -10,6 +10,7 @@
    reader's language already. */
 
 import { loadImage, tokens } from './levelPicture';
+import { placePictureFooter } from './pictureFooter';
 import type { YearReview } from './yearReview';
 import { SNOW_W, snowScene } from './yearSnow';
 import { SNOW_SETTLED, snowArt, treeColour } from './yearSnowArt';
@@ -189,14 +190,17 @@ export async function drawYearPicture(p: YearPicture, o: YearPictureOptions): Pr
             ctx.drawImage(logo, PAD * S, y * S, icon * S, icon * S);
             ctx.restore();
         }
+        const brandX = PAD + (logo ? icon + 10 : 0);
+        const firstW = measure(`${p.name[0]} `, 400, 17, T.display);
+        const secondW = measure(p.name[1], 300, 17, T.display);
+        const hostW = measure(p.host, 400, 12);
+        const footer = placePictureFooter(firstW, secondW, hostW, W - PAD - brandX);
         if (draw) {
-            const x = PAD + (logo ? icon + 10 : 0);
-            const firstW = measure(`${p.name[0]} `, 400, 17, T.display);
-            text(`${p.name[0]} `, x, y + 20, 400, 17, T.text, 'left', T.display);
-            text(p.name[1], x + firstW, y + 20, 300, 17, T.muted, 'left', T.display);
-            text(p.host, W - PAD, y + 19, 400, 12, T.muted, 'right');
+            text(`${p.name[0]} `, brandX, y + 20, 400, 17, T.text, 'left', T.display);
+            text(p.name[1], brandX + firstW, y + 20, 300, 17, T.muted, 'left', T.display);
+            text(p.host, W - PAD, y + footer.hostBaselineOffset, 400, 12, T.muted, 'right');
         }
-        return y + icon + PAD;
+        return y + Math.max(icon, footer.contentHeight) + PAD;
     };
 
     canvas.width = W * S;

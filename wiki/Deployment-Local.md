@@ -1,7 +1,9 @@
 # Local development
 
-> This is not a production deployment. For production, pin the `v1.6.0`
-> release tag. For a loopback-only personal instance, see [Local-Tool](Local-Tool).
+> This is not a production deployment. For production, pin a published release
+> tag; the renamed repository currently has no published release tag, so see
+> [Migration](Migration) before deploying. For a loopback-only personal
+> instance, see [Local-Tool](Local-Tool).
 
 The app has two servers in development:
 
@@ -87,8 +89,11 @@ The desktop shell loads the built app. Point it at a server with
 VITE_API_ORIGIN=https://hrt.example.com npm run tauri:dev
 ```
 
-For a release build, use `npm run tauri:build`. Tauri 2 is pinned through
-`src-tauri/Cargo.lock`; update it as a reviewed dependency change.
+For a release build, use `npm run tauri:build`. `VITE_API_ORIGIN` must be a
+bare HTTP(S) origin (no path, query, credentials, or fragment); the desktop
+scripts add it to the Tauri `connect-src` CSP for both development and release
+builds. Tauri 2 is pinned through `src-tauri/Cargo.lock`; update it as a
+reviewed dependency change.
 
 ## Tests and checks
 

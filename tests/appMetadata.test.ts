@@ -47,6 +47,12 @@ describe('application metadata', () => {
         expect(vite).toContain("short_name: 'Transgender HRT Tracker'");
     });
 
+    it('does not link to disabled Issues from the Credits page', () => {
+        const credits = read('src/pages/Credits.tsx');
+        expect(credits).not.toContain('/issues/new/choose');
+        expect(credits).toContain('/pulls');
+    });
+
     it('renames release metadata and requires an explicit desktop API origin', () => {
         const workflow = read('.github/workflows/release.yml');
         expect(workflow).toContain('/Applications/Transgender HRT Tracker.app');

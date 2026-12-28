@@ -25,6 +25,7 @@
 import { dayOf, monotonePath } from './chartGeometry';
 import { bandAround } from './chartBand';
 import { type ChartPicture, type PictureRange, type PictureSeries } from './chartPicture';
+import { placePictureFooter } from './pictureFooter';
 
 export interface LevelPicture {
     /** What the chart on the page had (utils/chartPicture.ts), read when the picture was asked for. */
@@ -592,12 +593,15 @@ export async function drawLevelPicture(p: LevelPicture, options: Partial<Picture
         }
         const brandX = PAD + (logo ? icon + 10 : 0);
         const firstW = measure(`${p.name[0]} `, 400, 17, T.display);
+        const secondW = measure(p.name[1], 300, 17, T.display);
+        const hostW = measure(p.host, 400, 12);
+        const footer = placePictureFooter(firstW, secondW, hostW, W - PAD - brandX);
         if (draw) {
             text(`${p.name[0]} `, brandX, y + 20, 400, 17, T.text, 'left', T.display);
             text(p.name[1], brandX + firstW, y + 20, 300, 17, T.muted, 'left', T.display);
-            text(p.host, W - PAD, y + 19, 400, 12, T.muted, 'right');
+            text(p.host, W - PAD, y + footer.hostBaselineOffset, 400, 12, T.muted, 'right');
         }
-        y += icon + PAD;
+        y += Math.max(icon, footer.contentHeight) + PAD;
         return y;
     };
 
