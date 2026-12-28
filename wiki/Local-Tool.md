@@ -19,8 +19,8 @@ for using the CLI against a real API without touching a shared deployment.
 
 ```bash
 git clone --branch v1.6.0 --depth 1 \
-  https://github.com/xunxunProjects/Oyama-s-HRT-Tracker.git
-cd Oyama-s-HRT-Tracker
+  https://github.com/fantuanmtf/Transgender-HRT-Tracker.git
+cd Transgender-HRT-Tracker
 
 cp docker/env.example .env
 printf 'JWT_SECRET=%s\n' "$(openssl rand -base64 48)" >> .env

@@ -16,10 +16,14 @@ a clone of your fork.
 
 - Node.js 22.23.4+ and npm.
 - A Cloudflare account with D1 and R2 available. R2 has to be enabled once in
-  the dashboard before the first bucket can be created.
+  the dashboard before the first bucket can be created. For self-hosting,
+  Cloudflare Workers Paid (USD $5/month) is sufficient for login and database
+  queries. The project maintainer's own Cloudflare domain/account setup is
+  handled separately by @SweetSophia and is not automated by this repository.
 - A domain is optional; without one the Worker gets a `workers.dev` address.
   Passkeys, installation, and offline use need HTTPS, which Cloudflare
-  provides on both.
+  provides on both. There is no live official hosted instance after the rename;
+  see [Migration](Migration).
 
 ## 1. Sign in
 

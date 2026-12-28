@@ -79,8 +79,8 @@ Run the app on loopback only. Never point a scanner at a public instance and
 never use real medical data.
 
 ```bash
-git clone https://github.com/xunxunProjects/Oyama-s-HRT-Tracker.git
-cd Oyama-s-HRT-Tracker
+git clone https://github.com/fantuanmtf/Transgender-HRT-Tracker.git
+cd Transgender-HRT-Tracker
 git checkout main
 
 cp docker/env.example .env
@@ -171,7 +171,7 @@ PKI, and Tor/I2P transport is not post-quantum; see
 ## Reporting
 
 Use the repository's private advisory form:
-<https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/security/advisories/new>.
+<https://github.com/fantuanmtf/Transgender-HRT-Tracker/security/advisories/new>.
 The policy in `SECURITY.md` promises an acknowledgement within 7 days and
 accepts reports in English or Chinese. Include the commit, prerequisites,
 request/response evidence, impact, and a minimal reproduction. See

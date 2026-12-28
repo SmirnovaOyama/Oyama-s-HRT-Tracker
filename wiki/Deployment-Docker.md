@@ -17,8 +17,8 @@ first deploy:
 
 ```bash
 git clone --branch v1.6.0 --depth 1 \
-  https://github.com/xunxunProjects/Oyama-s-HRT-Tracker.git
-cd Oyama-s-HRT-Tracker
+  https://github.com/fantuanmtf/Transgender-HRT-Tracker.git
+cd Transgender-HRT-Tracker
 ./scripts/Dependency-Detection.sh --docker   # read-only preflight
 ./scripts/docker-install.sh                  # asks: loopback, domain, or LAN
 ```
@@ -40,6 +40,14 @@ terminate TLS:
 
 The script sets `PUBLIC_APP_ORIGIN` and `TRUSTED_IP_SOURCE` and prints a Caddy,
 nginx, Cloudflare, or Tailscale snippet. It does not edit your proxy config.
+
+> **Upgrading from the old name:** the Compose project, service, container, and
+> local image are now `transgender-hrt-tracker`. Stop the former stack with
+> `docker compose -p oyama-hrt down`, keep `./data`, then start the new stack
+> from this checkout. Do not delete `./data`. `scripts/docker-install.sh`
+> detects the legacy container and stops with these instructions instead of
+> taking over the old stack; `scripts/Dependency-Detection.sh` warns about it.
+> See [Migration](Migration).
 
 For a trusted LAN without TLS, use `--mode lan --port 18787`; never expose that
 port directly to the internet.

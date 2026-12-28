@@ -1,7 +1,8 @@
 # Usage
 
 This page describes the web app. The command-line client is documented in the
-[Tools wiki](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker-Tools/wiki).
+[HRT Tracker Tools wiki](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker-Tools/wiki)
+(an independent repository that was not renamed).
 
 ## First run
 
@@ -150,7 +151,7 @@ the stored payload.
 
 The **F2F** page handles cohort keyrings. Cohort membership and escrow are
 operator features; the protocol, keyring format, and operator commands are
-documented in the [Tools wiki](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker-Tools/wiki/F2F-Keyrings)
+documented in the [HRT Tracker Tools wiki](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker-Tools/wiki/F2F-Keyrings)
 and in `docs/hrt-protocol/F2F_SERVICE.md`.
 
 ## Account and security
@@ -240,7 +241,7 @@ both or neither), or use the deployment's account controls. See
 `hrt-tool` reads the same data model from the command line: `status`, `look`,
 `add dose`, `lab`, `weight`, `export`, and the interactive console. It talks to
 a server over `https://` or `hrt://` and keeps its own encrypted vault. Start
-with the [Tools wiki Quick Start](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker-Tools/wiki/Quick-Start).
+with the [HRT Tracker Tools wiki Quick Start](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker-Tools/wiki/Quick-Start).
 
 ## Troubleshooting
 

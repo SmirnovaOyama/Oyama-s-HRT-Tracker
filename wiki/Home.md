@@ -10,6 +10,7 @@ you, then follow the page. Every page says which version it describes.
 | **I develop it** — frontend, Worker, API, desktop, or raw transport | [Developers](Developers)                     | `main`, following `.github/CONTRIBUTING.md`         |
 | **I test its security** — pentest, code review, or a local lab      | [Security-Researchers](Security-Researchers) | **Latest commit on `main`**                         |
 | **I run it locally as a tool** — loopback only, no public port      | [Local-Tool](Local-Tool)                     | Release build + Docker on `127.0.0.1`               |
+| **I am migrating from the old name or hosted site**                 | [Migration](Migration)                       | Current repository and compatibility notes          |
 | **I am an AI or a contributor** — committing code or wiki pages     | [AI-Contributors](AI-Contributors)           | Branch + pull request                               |
 
 ## The short version
@@ -19,9 +20,12 @@ levels they produce. It has a feminizing mode (estradiol, with cyproterone
 acetate as an adjunct) and a masculinizing mode (testosterone), and it can
 record other adjunct drugs without drawing a curve for them.
 
-It runs in a browser, as an installable web app, as a macOS or Windows desktop
-app, or on your own server. The source is MIT-licensed and free of accounts you
-do not create yourself.
+Transgender HRT Tracker runs in a browser, as an installable web app, as a
+macOS or Windows desktop app, or on your own server. The source is
+MIT-licensed and free of accounts you do not create yourself, and is maintained
+at [fantuanmtf/Transgender-HRT-Tracker](https://github.com/fantuanmtf/Transgender-HRT-Tracker).
+If you are coming from the former name, hosted site, or Docker stack, start
+with [Migration](Migration).
 
 ## Project map
 
@@ -35,6 +39,7 @@ do not create yourself.
 | [Security-Researchers](Security-Researchers) | Where the latest code is, what was recently fixed, and how to run a safe local lab               |
 | [Security-Reporting](Security-Reporting)     | Report templates for low, medium, high, RCE, information-disclosure, and other findings          |
 | [Recent-Updates](Recent-Updates)             | A transparent index of the last 40 merged pull requests, with unmerged PRs excluded              |
+| [Migration](Migration)                       | What changed in the rename, what data stays compatible, and how to upgrade                       |
 | [AI-Contributors](AI-Contributors)           | What an AI or a new contributor must check before committing                                     |
 
 ## Version policy
@@ -53,7 +58,9 @@ do not create yourself.
   `docs/CHANGELOG.md` and [Security-Researchers](Security-Researchers); they are not
   in a release until the next tag.
 - **Developers work on `main`** and follow `.github/CONTRIBUTING.md`.
-- **The Tools wiki** covers the command-line clients and has its own
+- **HRT Tracker Tools** (the independent, not-renamed
+  [xunxunProjects/Oyama-s-HRT-Tracker-Tools](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker-Tools)
+  repository) covers the command-line clients and has its own
   [version policy](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker-Tools/wiki).
 
 > **Not medical advice.** The app shows estimates from a pharmacokinetic

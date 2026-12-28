@@ -150,7 +150,7 @@ The repository runs:
 - `.github/workflows/release.yml` — release packaging.
 
 Run the same commands locally before opening a pull request; the
-[contributing guide](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/blob/main/.github/CONTRIBUTING.md)
+[contributing guide](https://github.com/fantuanmtf/Transgender-HRT-Tracker/blob/main/.github/CONTRIBUTING.md)
 lists them in one place.
 
 ## Troubleshooting

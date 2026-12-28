@@ -57,7 +57,7 @@ sudo mkdir -p /opt/hrt-tracker /var/lib/hrt-tracker
 sudo chown hrt:hrt /opt/hrt-tracker /var/lib/hrt-tracker
 
 sudo -u hrt git clone --branch v1.6.0 --depth 1 \
-  https://github.com/xunxunProjects/Oyama-s-HRT-Tracker.git /opt/hrt-tracker
+  https://github.com/fantuanmtf/Transgender-HRT-Tracker.git /opt/hrt-tracker
 cd /opt/hrt-tracker
 sudo -u hrt npm ci
 sudo -u hrt npm run build
@@ -100,7 +100,7 @@ migrations.
 
 ```ini
 [Unit]
-Description=Oyama HRT Tracker (Wrangler local runtime)
+Description=Transgender HRT Tracker (Wrangler local runtime)
 After=network-online.target
 Wants=network-online.target
 

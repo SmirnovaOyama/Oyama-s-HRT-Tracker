@@ -8,7 +8,7 @@ the data is encrypted, and keep the server and its database private.
 Do **not** open a public issue, discussion, or pull request for a security
 problem. Use GitHub's private advisory form:
 
-<https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/security/advisories/new>
+<https://github.com/fantuanmtf/Transgender-HRT-Tracker/security/advisories/new>
 
 Include the version or deployment, reproduction steps, and what an attacker
 could do. Use test accounts and sample data; never access data that is not
@@ -18,12 +18,41 @@ The maintainers aim to acknowledge a report within seven days, fix confirmed
 problems with a regression test, and publish an advisory once users can
 update. Please allow a reasonable window before public disclosure. The full
 policy, scope, and supported versions are in
-[`SECURITY.md`](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/blob/main/.github/SECURITY.md).
+[`SECURITY.md`](https://github.com/fantuanmtf/Transgender-HRT-Tracker/blob/main/.github/SECURITY.md).
 Use [Security-Reporting](Security-Reporting) to pick a template for a low,
 medium, high, RCE, information-disclosure, or other finding.
 
 For the command-line tools, use the Tools repository's advisory form; its
 security model is documented in the Tools wiki.
+
+## Release signing
+
+The former release signing key is **revoked**. Its fingerprint is:
+
+`D8673DAE5E8222E597564DC20BAE60175E7820DB`
+
+That key (`xunxunProjects`, from the `v1.6.0` asset
+`oyama-release-key.asc`; older docs mentioned a differently named
+`xunxunProjects-public.asc`) must no longer be trusted, even if an old
+signature verifies against it. Do not treat artifacts signed with it as
+proof of origin.
+
+The expected fingerprint of the replacement key is:
+
+`74E9A1F9139AE1037205C2C97F48C5124D0D5298E1869D676960F8D2ACE56096`
+
+At the time of the rename, no verified URL, keyserver entry, public-key file,
+or signed artifact for the replacement key had been published. Verify any
+future published key before trusting a signature:
+
+```bash
+gpg --show-keys --with-fingerprint <keyfile>
+gpg --verify <signature> <artifact>
+```
+
+Confirm the fingerprint matches exactly. If it does not match, stop and report
+it privately through the advisory form above. Never use a fingerprint or key
+download from an unverified mirror.
 
 ## What the server can see
 
