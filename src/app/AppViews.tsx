@@ -19,7 +19,6 @@ import {
     CalibrationSettings,
     CatStates,
     ChangePasswordPage,
-    CommunityVote,
     Credits,
     Updates,
     DeleteAccountPage,
@@ -49,6 +48,7 @@ import {
     Simulator,
     StorageDiagnostics,
     Supplies,
+    Support,
     TargetSettings,
     TwoFactorPage,
     WeightSettings,
@@ -154,11 +154,7 @@ const AppViews = ({ shell }: { shell: AppShell }) => {
         isQuickAddLabOpen,
         setIsQuickAddLabOpen,
         signInReason,
-        communityVoteReturn,
-        setCommunityVoteReturn,
         requireSignIn,
-        openCommunityVote,
-        signInForCommunityVote,
         handleLogPlanItem,
         handleUndoPlanLog,
         undoableIds,
@@ -206,22 +202,7 @@ const AppViews = ({ shell }: { shell: AppShell }) => {
 
     return (
         <div className="h-[100dvh] w-full bg-[var(--bg)] flex flex-col md:flex-row font-sans text-[var(--text)] select-none overflow-hidden">
-            <Sidebar
-                navItems={navItems}
-                currentView={
-                    currentView === 'settings-community' && navItems.some(item => item.id === 'settings-community')
-                        ? 'settings-community'
-                        : currentTab
-                }
-                onViewChange={view => {
-                    // Opened from the sidebar rather than a row, Back returns
-                    // to whatever page was showing when the door was used.
-                    if (view === 'settings-community' && currentView !== 'settings-community') {
-                        setCommunityVoteReturn(currentView);
-                    }
-                    handleTabSelect(view);
-                }}
-            />
+            <Sidebar navItems={navItems} currentView={currentTab} onViewChange={view => handleTabSelect(view)} />
             <div className="flex-1 flex flex-col overflow-hidden w-full bg-[var(--bg)] relative">
                 {/* Mobile site label — reflects the current deployment host. Hidden,
                     it still keeps its top padding, which is what holds the content
@@ -296,8 +277,6 @@ const AppViews = ({ shell }: { shell: AppShell }) => {
                                 onNavigateToYearReview={() => handleViewChange('year-review')}
                                 supplyLeadDays={supplyLeadDays}
                                 target={target}
-                                onNavigateToCommunityVote={() => openCommunityVote('home')}
-                                onCommunityVoteSignIn={() => signInForCommunityVote('home')}
                             />
                         )}
 
@@ -419,7 +398,7 @@ const AppViews = ({ shell }: { shell: AppShell }) => {
                                 onShowIntro={() => setShowOnboarding(true)}
                                 onNavigateToCredits={() => handleViewChange('settings-credits')}
                                 onNavigateToUpdates={() => handleViewChange('settings-updates')}
-                                onNavigateToCommunity={() => openCommunityVote('settings')}
+                                onNavigateToSupport={() => handleViewChange('settings-support')}
                                 weight={weight}
                                 birthYear={birthYear}
                                 ageBeta={ageBeta}
@@ -602,12 +581,7 @@ const AppViews = ({ shell }: { shell: AppShell }) => {
 
                         {currentView === 'settings-updates' && <Updates onBack={() => handleViewChange('settings')} />}
 
-                        {currentView === 'settings-community' && (
-                            <CommunityVote
-                                onBack={() => handleViewChange(communityVoteReturn)}
-                                onSignIn={() => signInForCommunityVote(communityVoteReturn)}
-                            />
-                        )}
+                        {currentView === 'settings-support' && <Support onBack={() => handleViewChange('settings')} />}
 
                         {currentView === 'settings-hrt-guide' && (
                             <HrtGuide onBack={() => handleViewChange('settings')} />
@@ -677,10 +651,10 @@ const AppViews = ({ shell }: { shell: AppShell }) => {
 
                 {/* The bottom bar on a phone (components/BottomNav.tsx). Mobile
                     reaches admin from Settings, so there the settings tab is
-                    the one that reads as current. The funding vote keeps its
-                    page under Settings too, so it never adds a sixth tab. */}
+                    the one that reads as current. Support sits under Settings
+                    too, so it never adds a sixth tab. */}
                 <BottomNav
-                    tabs={navItems.filter(item => item.id !== 'admin' && item.id !== 'settings-community')}
+                    tabs={navItems.filter(item => item.id !== 'admin')}
                     activeTab={currentView === 'admin' ? 'settings' : currentTab}
                     onSelect={id => handleTabSelect(id as ViewKey)}
                     pageKey={currentView}

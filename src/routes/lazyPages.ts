@@ -31,7 +31,7 @@ export const ExportSettings = lazyWithRetry(() => import('../pages/ExportSetting
 export const ImportSettings = lazyWithRetry(() => import('../pages/ImportSettings'), 'ImportSettings');
 export const Credits = lazyWithRetry(() => import('../pages/Credits'), 'Credits');
 export const Updates = lazyWithRetry(() => import('../pages/Updates'), 'Updates');
-export const CommunityVote = lazyWithRetry(() => import('../pages/CommunityVote'), 'CommunityVote');
+export const Support = lazyWithRetry(() => import('../pages/Support'), 'Support');
 export const Disclaimer = lazyWithRetry(() => import('../pages/Disclaimer'), 'Disclaimer');
 export const HrtGuide = lazyWithRetry(() => import('../pages/HrtGuide'), 'HrtGuide');
 export const OpSec = lazyWithRetry(() => import('../pages/OpSec'), 'OpSec');

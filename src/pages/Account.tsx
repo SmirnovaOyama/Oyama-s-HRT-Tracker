@@ -82,7 +82,7 @@ interface AccountProps {
     lastSyncedAt: number | null;
     /** Signed out, and sent here by a feature that needs an account: the form
      *  says which, and why, above itself. */
-    signInReason?: 'share' | 'vote';
+    signInReason?: 'share';
     /** Only the sign-in form, without the page around it or signing up. */
     signInOnly?: boolean;
     /** Back to Settings, which the account is a page of. */
@@ -1369,9 +1369,6 @@ const Account: React.FC<AccountProps> = ({
                                 </p>
                             );
                         })()}
-                    {signInReason === 'vote' && (
-                        <p className="mb-5 text-sm leading-relaxed text-[var(--text)]">{t('vote.signin.reason')}</p>
-                    )}
                     {!signInOnly && (
                         <>
                             {/* What an account is for, before the form asks for one.

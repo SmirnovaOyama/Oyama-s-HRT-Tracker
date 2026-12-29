@@ -45,7 +45,7 @@ export type ViewKey =
     | 'settings-import'
     | 'settings-credits'
     | 'settings-updates'
-    | 'settings-community'
+    | 'settings-support'
     | 'settings-disclaimer'
     | 'settings-hrt-guide'
     | 'settings-opsec'
@@ -84,7 +84,7 @@ const VIEW_TAB: Partial<Record<ViewKey, ViewKey>> = {
     'settings-model': 'settings',
     'settings-credits': 'settings',
     'settings-updates': 'settings',
-    'settings-community': 'settings',
+    'settings-support': 'settings',
     'settings-disclaimer': 'settings',
     'settings-milk-tea': 'settings',
     'settings-cat-states': 'settings',
@@ -171,7 +171,7 @@ const VIEW_ORDER: ViewKey[] = [
     'settings-pk-viz',
     'settings-credits',
     'settings-updates',
-    'settings-community',
+    'settings-support',
     'settings-disclaimer',
     'settings-milk-tea',
     'settings-cat-states',
@@ -183,12 +183,11 @@ type Direction = 'forward' | 'backward';
 const directionOf = (from: ViewKey, to: ViewKey): Direction =>
     VIEW_ORDER.indexOf(to) >= VIEW_ORDER.indexOf(from) ? 'forward' : 'backward';
 
-/** A sidebar destination. The badge is the quiet dot that marks an open vote. */
+/** A sidebar destination. */
 interface NavItem {
     id: string;
     label: string;
     icon: ElementType;
-    badge?: boolean;
 }
 
 export const useAppNavigation = (user: any) => {

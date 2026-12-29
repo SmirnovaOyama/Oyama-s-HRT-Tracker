@@ -81,6 +81,61 @@ describe('age model copy', () => {
     }
 });
 
+describe('Support page translations', () => {
+    const supportKeys = [
+        'support.title',
+        'support.intro',
+        'support.optional',
+        'support.costs.title',
+        'support.costs.vps',
+        'support.costs.domain',
+        'support.costs.cloudflare',
+        'support.costs.development',
+        'support.split.title',
+        'support.split.fantuanmtf',
+        'support.split.sophia',
+        'support.split.project',
+        'support.split.notice',
+        'support.xmr.title',
+        'support.xmr.copy',
+        'support.xmr.copied',
+        'support.xmr.note',
+        'support.trocador.title',
+        'support.trocador.description',
+        'support.trocador.bitcoin',
+        'support.trocador.custom',
+        'support.trocador.ticker',
+        'support.trocador.network',
+        'support.trocador.submit',
+        'support.trocador.submitting',
+        'support.trocador.invalid',
+        'support.trocador.error',
+        'support.trocador.note',
+        'support.footer',
+        'settings.support.value',
+    ];
+    const oldAddresses = [
+        '83cW4PFAGbjT1RiP1q5HG2gcKWqZXG4DRGcyXvPDBzUmVxMi6LgXZGjZn8hLp6CT6hCzysxyiS6H9Ss8JqQGqmKE9neYCm9',
+        '83SY3c9josvFA3CUQJpfUpe3KWkjxYUJT9EoWPwEGmUe4fmR5Yy7gvafGu73TBP21ajQ7XCNMHi9F8FVmcwvLBJDG7N8xkq',
+        '86556jrJs9JVCV3j1VGpw8HdkMdd4q2JFN7pTaASh7z2NYRCLeRRDjxWtAoyZhyNqVEvNicjHte4AdPCbKtMARZtKJzbSER',
+    ];
+
+    for (const lang of ['en', 'zh', 'zh-TW', 'ru', 'uk'] as const) {
+        it(`${lang} has the support keys and no vote or old support state keys`, () => {
+            const pack = TRANSLATIONS[lang] as Record<string, string>;
+            for (const key of supportKeys) expect(pack[key], key).toBeTruthy();
+            expect(Object.keys(pack).filter(key => key.startsWith('vote.'))).toEqual([]);
+            expect(pack['settings.community']).toBeUndefined();
+            expect(pack['settings.support.value_open']).toBeUndefined();
+            expect(pack['settings.support.value_closed']).toBeUndefined();
+            for (const [key, value] of Object.entries(pack)) {
+                for (const address of oldAddresses) expect(value, key).not.toContain(address);
+                expect(value, key).not.toContain('30/30/40');
+            }
+        });
+    }
+});
+
 describe('Russian and Ukrainian', () => {
     const en = TRANSLATIONS.en as Record<string, string>;
     const placeholders = (s: string) => (s.match(/\{\w+\}/g) ?? []).sort();
