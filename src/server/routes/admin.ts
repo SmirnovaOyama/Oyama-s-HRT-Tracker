@@ -4,7 +4,6 @@ import { SignJWT, jwtVerify } from 'jose';
 import { passwordCheckAllowed } from '../rateLimit';
 import { timingSafeEqual } from '../security';
 import { validateUsername, validatePassword, reservedForAdmin } from '../validation';
-import { ensureCommunityVoteSchema } from '../communityVoteServer';
 import { isMemorialAccount, logDeletion } from '../userHelpers';
 import { readSmallJsonBody } from '../requestInput';
 import { LIVE_SESSION_SQL } from './sessions';
@@ -662,7 +661,6 @@ export async function handleAdminRoute(ctx: RequestContext, payload: any): Promi
             .bind(targetId)
             .first()) as any;
         const deletedAt = Math.floor(Date.now() / 1000);
-        await ensureCommunityVoteSchema(env);
         await env.DB.batch([
             env.DB.prepare('DELETE FROM dosage_shares WHERE user_id = ?').bind(targetId),
             env.DB.prepare('DELETE FROM content WHERE user_id = ?').bind(targetId),
@@ -670,7 +668,6 @@ export async function handleAdminRoute(ctx: RequestContext, payload: any): Promi
             env.DB.prepare('DELETE FROM passkeys WHERE user_id = ?').bind(targetId),
             env.DB.prepare('DELETE FROM backup_codes WHERE user_id = ?').bind(targetId),
             env.DB.prepare('DELETE FROM f2f_cli_codes WHERE user_id = ?').bind(targetId),
-            env.DB.prepare('DELETE FROM community_vote_ballots WHERE user_id = ?').bind(targetId),
             env.DB.prepare('DELETE FROM hrt_devices WHERE user_id = ?').bind(targetId),
             env.DB.prepare('DELETE FROM hrt_trusted_ips WHERE user_id = ?').bind(targetId),
             env.DB.prepare('DELETE FROM hrt_pair_requests WHERE user_id = ?').bind(targetId),

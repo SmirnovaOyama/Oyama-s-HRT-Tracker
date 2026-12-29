@@ -3,7 +3,6 @@ import bcrypt from 'bcryptjs';
 import { checkRateLimit, passwordCheckAllowed } from '../rateLimit';
 import { validateUsername, validatePassword, reservedForAdmin } from '../validation';
 import { checkStepUp } from '../stepUp';
-import { ensureCommunityVoteSchema } from '../communityVoteServer';
 import { logDeletion } from '../userHelpers';
 import { readSmallBody, readSmallJsonBody } from '../requestInput';
 
@@ -130,7 +129,6 @@ export async function handleUserProfileRoute(
         }
 
         const deletedAt = Math.floor(Date.now() / 1000);
-        await ensureCommunityVoteSchema(env);
         await env.DB.batch([
             env.DB.prepare('DELETE FROM dosage_shares WHERE user_id = ?').bind(userId),
             env.DB.prepare('DELETE FROM content WHERE user_id = ?').bind(userId),
@@ -138,7 +136,6 @@ export async function handleUserProfileRoute(
             env.DB.prepare('DELETE FROM passkeys WHERE user_id = ?').bind(userId),
             env.DB.prepare('DELETE FROM backup_codes WHERE user_id = ?').bind(userId),
             env.DB.prepare('DELETE FROM f2f_cli_codes WHERE user_id = ?').bind(userId),
-            env.DB.prepare('DELETE FROM community_vote_ballots WHERE user_id = ?').bind(userId),
             env.DB.prepare('DELETE FROM hrt_devices WHERE user_id = ?').bind(userId),
             env.DB.prepare('DELETE FROM hrt_trusted_ips WHERE user_id = ?').bind(userId),
             env.DB.prepare('DELETE FROM hrt_pair_requests WHERE user_id = ?').bind(userId),

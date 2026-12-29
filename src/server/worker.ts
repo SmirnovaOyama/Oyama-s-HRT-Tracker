@@ -29,7 +29,6 @@ import {
     MAX_WRAPPED_SHARE_KEY_BYTES,
     shareOriginFor,
 } from './shareConstants';
-import { ensureCommunityVoteSchema, handleCommunityVoteMe, handleCommunityVoteSubmit } from './communityVoteServer';
 import { logDeletion } from './userHelpers';
 import { handlePublicRoutes } from './routes/public';
 import { handleSessionsRoute } from './routes/sessions';
@@ -628,44 +627,6 @@ export default {
                 // must not reach account, sharing or HRT-management routes.
                 if (payload.hrt === true && !url.pathname.startsWith('/api/tool/v1/')) {
                     return jsonError('FORBIDDEN', 'This token is limited to tool operations', 403);
-                }
-
-                // --- community funding vote (same session auth) ---
-                if (url.pathname === '/api/vote/me' && request.method === 'GET') {
-                    if (!(await checkRateLimit(env, `vote:me:${userId}`, 60))) {
-                        return jsonError('RATE_LIMITED', 'Too many requests. Please try again later.', 429, {
-                            'Retry-After': '60',
-                        });
-                    }
-                    const result = await handleCommunityVoteMe(env, userId);
-                    return withSecurityHeaders(
-                        new Response(JSON.stringify(result.body), {
-                            status: result.status,
-                            headers: {
-                                ...corsHeaders,
-                                'Content-Type': 'application/json',
-                                'Cache-Control': 'no-store',
-                            },
-                        }),
-                    );
-                }
-                if (url.pathname === '/api/vote' && request.method === 'POST') {
-                    if (!(await checkRateLimit(env, `vote:submit:${userId}`, 10))) {
-                        return jsonError('RATE_LIMITED', 'Too many requests. Please try again later.', 429, {
-                            'Retry-After': '60',
-                        });
-                    }
-                    const result = await handleCommunityVoteSubmit(request, env, userId);
-                    return withSecurityHeaders(
-                        new Response(JSON.stringify(result.body), {
-                            status: result.status,
-                            headers: {
-                                ...corsHeaders,
-                                'Content-Type': 'application/json',
-                                'Cache-Control': 'no-store',
-                            },
-                        }),
-                    );
                 }
 
                 // --- hrt pairing web UI (same session auth) ---
