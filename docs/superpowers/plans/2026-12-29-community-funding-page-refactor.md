@@ -34,6 +34,7 @@
 ### Task 1: Canonical donation contract, server simplification, admin UI removal, migration
 
 **Files:**
+
 - Create: `src/shared/donation.ts`
 - Create: `migrations/0022_drop_vote_and_donation_addresses.sql`
 - Modify: `src/services/donation.ts`
@@ -46,6 +47,7 @@
 - Test: `tests/donation.test.ts`, `tests/trocador.test.ts`, `tests/donationAddress.test.ts`, `tests/supportDonation.test.ts`
 
 **Interfaces:**
+
 - Consumes: existing `validateMoneroAddress`, `upsertDonationTrade`, `createAnonPayInvoice`, `parseInvoiceRequest` contracts; existing `donation_trades` table shape.
 - Produces:
   - `export const DONATION_MONERO_ADDRESS: string`
@@ -68,25 +70,27 @@ import { DONATION_MONERO_ADDRESS, DONATION_SPLIT, parseSupportInvoiceInput } fro
 import { validateMoneroAddress } from '../src/server/donation';
 
 test('canonical XMR address and split are fixed', () => {
-    expect(DONATION_MONERO_ADDRESS).toBe('868Nd59CYJhdBh1E2An4b99BffG99PBxL8tU9PDU3PxWeLAebFgSahD1kqw3t8PafDF48FTN9UF5Sfj3WpYdHkPxEMdShJJ');
-    expect(validateMoneroAddress(DONATION_MONERO_ADDRESS)).toBe(true);
-    expect(DONATION_SPLIT).toEqual({ fantuanmtf: 40, sweetSophia: 40, project: 20 });
-    expect(Object.values(DONATION_SPLIT).reduce((a, b) => a + b, 0)).toBe(100);
+  expect(DONATION_MONERO_ADDRESS).toBe(
+    '868Nd59CYJhdBh1E2An4b99BffG99PBxL8tU9PDU3PxWeLAebFgSahD1kqw3t8PafDF48FTN9UF5Sfj3WpYdHkPxEMdShJJ',
+  );
+  expect(validateMoneroAddress(DONATION_MONERO_ADDRESS)).toBe(true);
+  expect(DONATION_SPLIT).toEqual({ fantuanmtf: 40, sweetSophia: 40, project: 20 });
+  expect(Object.values(DONATION_SPLIT).reduce((a, b) => a + b, 0)).toBe(100);
 });
 
 test('Trocador input validation normalizes and rejects bad values', () => {
-    expect(parseSupportInvoiceInput(' BTC ', 'Mainnet')).toEqual({ ticker: 'btc', network: 'Mainnet' });
-    expect(parseSupportInvoiceInput('', 'Mainnet')).toBeNull();
-    expect(parseSupportInvoiceInput('xmr', 'Mainnet')).toBeNull();
-    expect(parseSupportInvoiceInput('btc', 'Mainnet<script>')).toBeNull();
-    expect(parseSupportInvoiceInput('a'.repeat(13), 'Mainnet')).toBeNull();
+  expect(parseSupportInvoiceInput(' BTC ', 'Mainnet')).toEqual({ ticker: 'btc', network: 'Mainnet' });
+  expect(parseSupportInvoiceInput('', 'Mainnet')).toBeNull();
+  expect(parseSupportInvoiceInput('xmr', 'Mainnet')).toBeNull();
+  expect(parseSupportInvoiceInput('btc', 'Mainnet<script>')).toBeNull();
+  expect(parseSupportInvoiceInput('a'.repeat(13), 'Mainnet')).toBeNull();
 });
 
 test('migration drops vote and address tables but keeps trades', () => {
-    const sql = readFileSync('migrations/0022_drop_vote_and_donation_addresses.sql', 'utf8');
-    expect(sql).toMatch(/DROP TABLE IF EXISTS community_vote_ballots/i);
-    expect(sql).toMatch(/DROP TABLE IF EXISTS donation_addresses/i);
-    expect(sql).not.toMatch(/DROP TABLE IF EXISTS donation_trades/i);
+  const sql = readFileSync('migrations/0022_drop_vote_and_donation_addresses.sql', 'utf8');
+  expect(sql).toMatch(/DROP TABLE IF EXISTS community_vote_ballots/i);
+  expect(sql).toMatch(/DROP TABLE IF EXISTS donation_addresses/i);
+  expect(sql).not.toMatch(/DROP TABLE IF EXISTS donation_trades/i);
 });
 ```
 
@@ -103,6 +107,7 @@ Expected: FAIL because `src/shared/donation.ts`, migration `0022`, and simplifie
 Create `src/shared/donation.ts` with the four exported values/functions and `parseSupportInvoiceInput` behavior: trim and lowercase `ticker`, trim `network`; reject empty/out-of-range values, ticker outside `^[a-z0-9]+$`, ticker `xmr`, and network outside `^[A-Za-z0-9][A-Za-z0-9 ._-]{1,31}$`; return normalized pair or `null`.
 
 Update `src/server/donation.ts`:
+
 - Keep `DonationEnv`, `validateMoneroAddress`, `upsertDonationTrade`, and `TrocadorTrade`/payload types needed by webhook handling.
 - Delete `DONATION_COLUMNS`, address row/draft/public helpers, `parseDonationDraft`, `readDonationPayout`, `handleDonationPublic`, `serializeDonation`, and `donation_addresses` creation/alter logic.
 - Rename schema helper to `ensureDonationTradesSchema`; create only `donation_trades` and its index, matching old migration `0017` columns; call it from `upsertDonationTrade`.
@@ -110,6 +115,7 @@ Update `src/server/donation.ts`:
 Update `src/services/donation.ts`: keep `DonationInvoice` and `donationService.createInvoice`; remove `DonationConfig`, `DonationAddresses`, `DonationDraft`, `get`, `getStored`, `save`, and `adminWrite` import.
 
 Update `src/server/routes/public.ts`:
+
 - Remove `GET /api/donation` and imports of `handleDonationPublic`/`readDonationPayout`.
 - In `POST /api/donation/invoice`, use `DONATION_MONERO_ADDRESS` as the payout; validate it with `validateMoneroAddress` and return the existing unavailable response if invalid; keep `parseInvoiceRequest`, rate limit, webhook URL/key construction, `createAnonPayInvoice`, and response `{ invoice }`.
 - Keep `POST /api/donation/webhook` behavior and `upsertDonationTrade` usage unchanged.
@@ -143,6 +149,7 @@ git commit -m "feat: simplify donation backend around canonical XMR address"
 ### Task 2: Remove voting backend, schema bootstrap, and related tests
 
 **Files:**
+
 - Delete: `src/shared/communityVote.ts`
 - Delete: `src/utils/communityVote.ts`
 - Delete: `src/server/communityVoteServer.ts`
@@ -155,6 +162,7 @@ git commit -m "feat: simplify donation backend around canonical XMR address"
 - Modify: `tests/supportRefactor.test.ts` (new)
 
 **Interfaces:**
+
 - Consumes: Task 1 route/server simplification; existing auth/rate-limit helpers in `worker.ts`.
 - Produces: no `/api/vote`, `/api/vote/me`, `ensureCommunityVoteSchema`, or vote cleanup calls anywhere in runtime code; `tests/supportRefactor.test.ts` guards structural absence.
 
@@ -165,15 +173,26 @@ Create `tests/supportRefactor.test.ts`:
 ```ts
 import { existsSync, readFileSync } from 'node:fs';
 
-const gone = ['src/shared/communityVote.ts', 'src/utils/communityVote.ts', 'src/server/communityVoteServer.ts', 'tests/communityVote.test.ts', 'tests/voteErrorOrder.test.ts'];
+const gone = [
+  'src/shared/communityVote.ts',
+  'src/utils/communityVote.ts',
+  'src/server/communityVoteServer.ts',
+  'tests/communityVote.test.ts',
+  'tests/voteErrorOrder.test.ts',
+];
 test('vote backend files are removed', () => {
-    for (const file of gone) expect(existsSync(file)).toBe(false);
+  for (const file of gone) expect(existsSync(file)).toBe(false);
 });
 test('runtime routes no longer reference vote endpoints', () => {
-    for (const file of ['src/server/worker.ts', 'src/server/routes/public.ts', 'src/server/routes/admin.ts', 'src/server/routes/userProfile.ts']) {
-        const src = readFileSync(file, 'utf8');
-        expect(src).not.toMatch(/communityVote|community_vote|ensureCommunityVoteSchema|\/api\/vote/);
-    }
+  for (const file of [
+    'src/server/worker.ts',
+    'src/server/routes/public.ts',
+    'src/server/routes/admin.ts',
+    'src/server/routes/userProfile.ts',
+  ]) {
+    const src = readFileSync(file, 'utf8');
+    expect(src).not.toMatch(/communityVote|community_vote|ensureCommunityVoteSchema|\/api\/vote/);
+  }
 });
 ```
 
@@ -207,6 +226,7 @@ git commit -m "refactor: remove community vote backend and schema bootstrap"
 ### Task 3: Replace vote page with Support page, routing, and translations
 
 **Files:**
+
 - Create: `src/pages/Support.tsx`
 - Modify: `src/app/AppViews.tsx`, `src/app/useAccountFlows.ts`, `src/app/useAppShell.ts` (if needed)
 - Modify: `src/hooks/useAppNavigation.ts`
@@ -216,6 +236,7 @@ git commit -m "refactor: remove community vote backend and schema bootstrap"
 - Test: `tests/supportPage.test.ts` (new), `tests/translations.test.ts`
 
 **Interfaces:**
+
 - Consumes: `DONATION_MONERO_ADDRESS`, `DONATION_SPLIT`, `TROCADOR_NETWORKS`, `parseSupportInvoiceInput` from Task 1; `donationService.createInvoice`; `groupMoneroAddress`/`moneroQrValue`.
 - Produces: view key `settings-support`; `Support` page component with `onBack: () => void`; Settings Support row always navigable; translations with `support.*` keys and no `vote.*` keys in the five supported locales.
 
@@ -227,26 +248,34 @@ Create `tests/supportPage.test.ts`:
 import { existsSync, readFileSync } from 'node:fs';
 
 test('vote page and prompt are gone and Support page exists', () => {
-    expect(existsSync('src/pages/Support.tsx')).toBe(true);
-    expect(existsSync('src/pages/CommunityVote.tsx')).toBe(false);
-    expect(existsSync('src/components/CommunityVotePrompt.tsx')).toBe(false);
+  expect(existsSync('src/pages/Support.tsx')).toBe(true);
+  expect(existsSync('src/pages/CommunityVote.tsx')).toBe(false);
+  expect(existsSync('src/components/CommunityVotePrompt.tsx')).toBe(false);
 });
 
 test('Support page is a no-login donation page with canonical address and Trocador', () => {
-    const src = readFileSync('src/pages/Support.tsx', 'utf8');
-    expect(src).toContain('DONATION_MONERO_ADDRESS');
-    expect(src).toContain('moneroQrValue');
-    expect(src).toContain('createInvoice');
-    expect(src).toContain('support.');
-    expect(src).not.toMatch(/communityVote|CommunityVote|\/api\/vote|donationService\.get|signIn|requireSignIn/);
+  const src = readFileSync('src/pages/Support.tsx', 'utf8');
+  expect(src).toContain('DONATION_MONERO_ADDRESS');
+  expect(src).toContain('moneroQrValue');
+  expect(src).toContain('createInvoice');
+  expect(src).toContain('support.');
+  expect(src).not.toMatch(/communityVote|CommunityVote|\/api\/vote|donationService\.get|signIn|requireSignIn/);
 });
 
 test('app routing no longer references community vote', () => {
-    for (const file of ['src/app/AppViews.tsx', 'src/app/useAccountFlows.ts', 'src/hooks/useAppNavigation.ts', 'src/pages/Home.tsx', 'src/pages/Settings.tsx', 'src/routes/lazyPages.ts', 'src/components/Doodle.tsx']) {
-        const src = readFileSync(file, 'utf8');
-        expect(src).not.toMatch(/CommunityVote|communityVote|settings-community|openCommunityVote|voteStatusAt/);
-    }
-    expect(readFileSync('src/hooks/useAppNavigation.ts', 'utf8')).toContain('settings-support');
+  for (const file of [
+    'src/app/AppViews.tsx',
+    'src/app/useAccountFlows.ts',
+    'src/hooks/useAppNavigation.ts',
+    'src/pages/Home.tsx',
+    'src/pages/Settings.tsx',
+    'src/routes/lazyPages.ts',
+    'src/components/Doodle.tsx',
+  ]) {
+    const src = readFileSync(file, 'utf8');
+    expect(src).not.toMatch(/CommunityVote|communityVote|settings-community|openCommunityVote|voteStatusAt/);
+  }
+  expect(readFileSync('src/hooks/useAppNavigation.ts', 'utf8')).toContain('settings-support');
 });
 ```
 
@@ -261,6 +290,7 @@ Expected: FAIL because Support page and new keys do not exist and vote reference
 - [ ] **Step 3: Implement Support page and app/routing/i18n changes**
 
 Create `src/pages/Support.tsx` as a standalone, no-auth page using existing design tokens/components/icons and the old Monero/QR/Trocador UI patterns:
+
 - Header/back button (`onBack`), title/intro/optional-donation copy.
 - Costs section covering VPS, domain, Cloudflare/self-host (Workers Paid ~$5/month enough for login/DB), and development/testing AI token costs.
 - Split section 40% @fantuanmtf (server costs), 40% @SweetSophia, 20% project development & maintenance, plus notice that the old vote/old allocation ended and donations no longer belong to the old project team; received by current maintainers (do not print old team name or old `30/30/40` numbers).
@@ -269,6 +299,7 @@ Create `src/pages/Support.tsx` as a standalone, no-auth page using existing desi
 - Use only `support.*` and existing `settings.support.*` keys; no auth hooks/API vote calls.
 
 Update app plumbing:
+
 - `useAccountFlows.ts`: remove `communityVoteReturn`/`openCommunityVote`/`signInForCommunityVote` and narrow `signInReason` to `'share' | undefined`; update callers/types (`useAppShell.ts`, `AppViews.tsx`, `Home.tsx`, `Settings.tsx`) accordingly.
 - `useAppNavigation.ts`: replace `settings-community` with `settings-support` in `ViewKey`, tab/order maps; remove vote status polling/interval, `voteOpen` nav-item insertion and badge logic. Keep `settings-support` navigable from Settings always.
 - `lazyPages.ts`: replace `CommunityVote` lazy export with `Support`; `Doodle.tsx` map `'settings-support'` to heart.
@@ -298,6 +329,7 @@ git commit -m "feat: replace funding vote with support page"
 ### Task 4: Clean active documentation, wiki, changelog, and address references
 
 **Files:**
+
 - Delete: `docs/community-vote.md`
 - Modify: `README.md`, `docs/README.zh-CN.md`
 - Modify: `docs/DONATE.md`, `docs/DONATE.zh-CN.md`
@@ -307,6 +339,7 @@ git commit -m "feat: replace funding vote with support page"
 - Test: `tests/supportDocs.test.ts` (new)
 
 **Interfaces:**
+
 - Consumes: Task 1–3 removed routes/features and final canonical address/split copy.
 - Produces: active docs describe Support page, static XMR-only donation address (new address), current 40/40/20 split, migration `0022` (23 migrations total), no old vote/old addresses/old team allocation; historical exemptions untouched.
 
@@ -318,29 +351,43 @@ Create `tests/supportDocs.test.ts`:
 import { existsSync, readFileSync } from 'node:fs';
 
 const oldAddresses = [
-    '83cW4PFAGbjT1RiP1q5HG2gcKWqZXG4DRGcyXvPDBzUmVxMi6LgXZGjZn8hLp6CT6hCzysxyiS6H9Ss8JqQGqmKE9neYCm9',
-    '83SY3c9josvFA3CUQJpfUpe3KWkjxYUJT9EoWPwEGmUe4fmR5Yy7gvafGu73TBP21ajQ7XCNMHi9F8FVmcwvLBJDG7N8xkq',
-    '86556jrJs9JVCV3j1VGpw8HdkMdd4q2JFN7pTaASh7z2NYRCLeRRDjxWtAoyZhyNqVEvNicjHte4AdPCbKtMARZtKJzbSER',
-    '86fnX9pg9VqD5SjJNDjbxKemf5wEvHz7mDojKztJyov8PVKCGVeC7QKijLQrb9QT7KabaXhXFn3HoPbDvWAk6dYrUBgB9p5',
-    'bc1qdgfj0rm0tguna4nk36lxmeq45h59hscusrthk2',
+  '83cW4PFAGbjT1RiP1q5HG2gcKWqZXG4DRGcyXvPDBzUmVxMi6LgXZGjZn8hLp6CT6hCzysxyiS6H9Ss8JqQGqmKE9neYCm9',
+  '83SY3c9josvFA3CUQJpfUpe3KWkjxYUJT9EoWPwEGmUe4fmR5Yy7gvafGu73TBP21ajQ7XCNMHi9F8FVmcwvLBJDG7N8xkq',
+  '86556jrJs9JVCV3j1VGpw8HdkMdd4q2JFN7pTaASh7z2NYRCLeRRDjxWtAoyZhyNqVEvNicjHte4AdPCbKtMARZtKJzbSER',
+  '86fnX9pg9VqD5SjJNDjbxKemf5wEvHz7mDojKztJyov8PVKCGVeC7QKijLQrb9QT7KabaXhXFn3HoPbDvWAk6dYrUBgB9p5',
+  'bc1qdgfj0rm0tguna4nk36lxmeq45h59hscusrthk2',
 ];
 const activeDocs = [
-    'README.md', 'docs/README.zh-CN.md', 'docs/DONATE.md', 'docs/DONATE.zh-CN.md',
-    'docs/MIGRATION.md', 'docs/MIGRATION.zh-CN.md', 'wiki/Migration.md', 'wiki/_Footer.md',
-    'wiki/Home.md', 'wiki/_Sidebar.md', 'wiki/Architecture.md', 'wiki/Developers.md', 'wiki/Usage.md',
-    'wiki/Deployment-Cloudflare.md', 'wiki/Deployment-VPS.md', 'docs/AI-GUIDE.md',
+  'README.md',
+  'docs/README.zh-CN.md',
+  'docs/DONATE.md',
+  'docs/DONATE.zh-CN.md',
+  'docs/MIGRATION.md',
+  'docs/MIGRATION.zh-CN.md',
+  'wiki/Migration.md',
+  'wiki/_Footer.md',
+  'wiki/Home.md',
+  'wiki/_Sidebar.md',
+  'wiki/Architecture.md',
+  'wiki/Developers.md',
+  'wiki/Usage.md',
+  'wiki/Deployment-Cloudflare.md',
+  'wiki/Deployment-VPS.md',
+  'docs/AI-GUIDE.md',
 ];
 
 test('old vote doc is gone and active docs are clean', () => {
-    expect(existsSync('docs/community-vote.md')).toBe(false);
-    for (const file of activeDocs) {
-        const text = readFileSync(file, 'utf8');
-        for (const address of oldAddresses) expect(text).not.toContain(address);
-        expect(text).not.toMatch(/\/api\/vote|\/api\/admin\/donation|30\/30\/40|30%\/30%\/40%/);
-    }
-    expect(readFileSync('docs/DONATE.md', 'utf8')).toContain('868Nd59CYJhdBh1E2An4b99BffG99PBxL8tU9PDU3PxWeLAebFgSahD1kqw3t8PafDF48FTN9UF5Sfj3WpYdHkPxEMdShJJ');
-    expect(readFileSync('docs/AI-GUIDE.md', 'utf8')).toMatch(/0022|23/);
-    expect(readFileSync('docs/CHANGELOG.md', 'utf8')).toMatch(/Unreleased/);
+  expect(existsSync('docs/community-vote.md')).toBe(false);
+  for (const file of activeDocs) {
+    const text = readFileSync(file, 'utf8');
+    for (const address of oldAddresses) expect(text).not.toContain(address);
+    expect(text).not.toMatch(/\/api\/vote|\/api\/admin\/donation|30\/30\/40|30%\/30%\/40%/);
+  }
+  expect(readFileSync('docs/DONATE.md', 'utf8')).toContain(
+    '868Nd59CYJhdBh1E2An4b99BffG99PBxL8tU9PDU3PxWeLAebFgSahD1kqw3t8PafDF48FTN9UF5Sfj3WpYdHkPxEMdShJJ',
+  );
+  expect(readFileSync('docs/AI-GUIDE.md', 'utf8')).toMatch(/0022|23/);
+  expect(readFileSync('docs/CHANGELOG.md', 'utf8')).toMatch(/Unreleased/);
 });
 ```
 
@@ -381,11 +428,13 @@ git commit -m "docs: document support page and clean old vote references"
 ### Task 5: Full verification, audit, and PR
 
 **Files:**
+
 - Verify all changed files; fix only issues found and commit with `chore: finalize support page refactor` if needed.
 
 - [ ] **Step 1: Run full verification**
 
 Run:
+
 ```bash
 npm run format:check
 npx tsc --noEmit
@@ -398,14 +447,17 @@ Expected: all PASS. If Playwright environment supports it, optionally run target
 - [ ] **Step 2: Audit active source/docs**
 
 Run:
+
 ```bash
 rg -n "83cW4PFAGbjT1RiP1q5HG2gcKWqZXG4DRGcyXvPDBzUmVxMi6LgXZGjZn8hLp6CT6hCzysxyiS6H9Ss8JqQGqmKE9neYCm9|83SY3c9josvFA3CUQJpfUpe3KWkjxYUJT9EoWPwEGmUe4fmR5Yy7gvafGu73TBP21ajQ7XCNMHi9F8FVmcwvLBJDG7N8xkq|86556jrJs9JVCV3j1VGpw8HdkMdd4q2JFN7pTaASh7z2NYRCLeRRDjxWtAoyZhyNqVEvNicjHte4AdPCbKtMARZtKJzbSER|86fnX9pg9VqD5SjJNDjbxKemf5wEvHz7mDojKztJyov8PVKCGVeC7QKijLQrb9QT7KabaXhXFn3HoPbDvWAk6dYrUBgB9p5|bc1qdgfj0rm0tguna4nk36lxmeq45h59hscusrthk2|bc1qpx|/api/vote|/api/admin/donation|settings-community|CommunityVote" --glob '!node_modules' --glob '!dist' .
 ```
+
 Inspect every hit: allowed only in exempt historical files listed in Global Constraints, migration history (`0013`/`0016`/`0017`), or migration `0022` drop statements. Fix any active leaks and rerun tests/format/typecheck/build.
 
 - [ ] **Step 3: Push branch and create PR**
 
 Run:
+
 ```bash
 git push -u origin feat/community-funding-page
 gh pr create --base main --title "feat: replace funding vote with support page" --body-file <(cat <<'EOF'
