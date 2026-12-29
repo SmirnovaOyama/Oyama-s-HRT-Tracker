@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { handleDonationPublic, parseDonationDraft, serializeDonation, type DonationRow } from '../src/server/donation';
-
-const MONERO = '83cW4PFAGbjT1RiP1q5HG2gcKWqZXG4DRGcyXvPDBzUmVxMi6LgXZGjZn8hLp6CT6hCzysxyiS6H9Ss8JqQGqmKE9neYCm9';
-const PAYOUT = '86fnX9pg9VqD5SjJNDjbxKemf5wEvHz7mDojKztJyov8PVKCGVeC7QKijLQrb9QT7KabaXhXFn3HoPbDvWAk6dYrUBgB9p5';
+import { DONATION_MONERO_ADDRESS } from '../src/shared/donation';
+import { upsertDonationTrade, validateMoneroAddress, type DonationEnv } from '../src/server/donation';
+import type { TrocadorTrade } from '../src/server/trocador';
 
 class FakeStatement {
     private params: unknown[] = [];
@@ -18,141 +17,129 @@ class FakeStatement {
     }
 
     async run(): Promise<{ success: true; meta: { changes: number } }> {
-        if (this.sql.includes('CREATE TABLE IF NOT EXISTS donation_addresses')) {
-            this.db.schemaReady = true;
-            return { success: true, meta: { changes: 0 } };
-        }
-        if (this.sql.includes('ALTER TABLE donation_addresses ADD COLUMN monero_payout_address')) {
-            this.db.payoutColumnReady = true;
-            return { success: true, meta: { changes: 0 } };
-        }
-        if (this.sql.includes('CREATE TABLE IF NOT EXISTS donation_trades')) {
+        this.db.statements.push(this.sql);
+        if (/CREATE TABLE IF NOT EXISTS donation_trades\b/i.test(this.sql)) {
             this.db.tradesReady = true;
             return { success: true, meta: { changes: 0 } };
         }
-        if (this.sql.includes('INSERT INTO donation_trades')) {
+        if (/CREATE INDEX IF NOT EXISTS idx_donation_trades_created_at ON donation_trades\b/i.test(this.sql)) {
+            this.db.indexReady = true;
+            return { success: true, meta: { changes: 0 } };
+        }
+        if (/INSERT INTO donation_trades\b/i.test(this.sql)) {
             this.db.trades.push(this.params);
             return { success: true, meta: { changes: 1 } };
         }
         throw new Error(`Unsupported write in test fake: ${this.sql}`);
     }
-
-    async first<T = unknown>(): Promise<T | null> {
-        if (this.sql.includes('SELECT monero_address')) {
-            if (!this.db.schemaReady) throw new Error('D1_ERROR: no such table: donation_addresses');
-            return this.db.row as T | null;
-        }
-        throw new Error(`Unsupported SELECT in test fake: ${this.sql}`);
-    }
 }
 
 class FakeDonationDb {
-    schemaReady = false;
-    payoutColumnReady = false;
     tradesReady = false;
-    row: DonationRow | null = null;
+    indexReady = false;
     trades: unknown[][] = [];
+    statements: string[] = [];
 
     prepare(sql: string): FakeStatement {
         return new FakeStatement(this, sql);
     }
 }
 
-const env = (db: FakeDonationDb) => ({ DB: db as unknown as D1Database });
+const env = (db: FakeDonationDb): DonationEnv => ({ DB: db as unknown as D1Database });
 
-describe('parseDonationDraft', () => {
-    it('accepts two distinct Monero addresses', () => {
-        expect(parseDonationDraft({ monero: MONERO, moneroPayout: PAYOUT })).toEqual({
-            ok: true,
-            value: { monero: MONERO, moneroPayout: PAYOUT },
-        });
-    });
-
-    it('accepts only the direct address', () => {
-        expect(parseDonationDraft({ monero: MONERO, moneroPayout: '' })).toEqual({
-            ok: true,
-            value: { monero: MONERO, moneroPayout: '' },
-        });
-    });
-
-    it('accepts only the Trocador payout address', () => {
-        expect(parseDonationDraft({ monero: '', moneroPayout: PAYOUT })).toEqual({
-            ok: true,
-            value: { monero: '', moneroPayout: PAYOUT },
-        });
-    });
-
-    it('clears both addresses when the draft is empty', () => {
-        expect(parseDonationDraft({ monero: '', moneroPayout: '' })).toEqual({
-            ok: true,
-            value: { monero: '', moneroPayout: '' },
-        });
-    });
-
-    it('rejects using the same address for both purposes', () => {
-        const result = parseDonationDraft({ monero: MONERO, moneroPayout: MONERO });
-        expect(result.ok).toBe(false);
+describe('validateMoneroAddress', () => {
+    it('accepts the canonical mainnet address, including surrounding whitespace', () => {
+        expect(validateMoneroAddress(DONATION_MONERO_ADDRESS)).toBe(true);
+        expect(validateMoneroAddress(` ${DONATION_MONERO_ADDRESS} `)).toBe(true);
     });
 
     it('rejects a Monero address with a broken checksum', () => {
-        const broken = `${MONERO.slice(0, -1)}${MONERO.endsWith('9') ? '8' : '9'}`;
-        const result = parseDonationDraft({ monero: broken, moneroPayout: '' });
-        expect(result.ok).toBe(false);
+        const broken = `${DONATION_MONERO_ADDRESS.slice(0, -1)}K`;
+        expect(validateMoneroAddress(broken)).toBe(false);
     });
 
-    it('rejects a non-base58 Monero address', () => {
-        expect(parseDonationDraft({ monero: 'not-a-monero-address', moneroPayout: '' }).ok).toBe(false);
+    it('rejects a non-base58 value', () => {
+        expect(validateMoneroAddress('not-a-monero-address')).toBe(false);
+        expect(validateMoneroAddress(`8${'0'.repeat(94)}`)).toBe(false);
     });
 
-    it('rejects an address longer than the storage limit', () => {
-        expect(parseDonationDraft({ monero: MONERO.repeat(2), moneroPayout: '' }).ok).toBe(false);
-    });
-});
-
-describe('serializeDonation', () => {
-    it('maps database columns to the admin shape', () => {
-        expect(
-            serializeDonation({
-                monero_address: MONERO,
-                monero_payout_address: PAYOUT,
-                updated_at: 1_791_590_400,
-            }),
-        ).toEqual({
-            monero: MONERO,
-            moneroPayout: PAYOUT,
-            updatedAt: 1_791_590_400,
-        });
+    it('rejects an address of the wrong length', () => {
+        expect(validateMoneroAddress(DONATION_MONERO_ADDRESS.slice(0, -1))).toBe(false);
+        expect(validateMoneroAddress(`${DONATION_MONERO_ADDRESS}1`)).toBe(false);
+        expect(validateMoneroAddress('')).toBe(false);
     });
 });
 
-describe('handleDonationPublic', () => {
-    it('returns no donation and no Trocador flag until anything is configured', async () => {
+describe('upsertDonationTrade', () => {
+    it('creates only the trades table and index, then upserts the trade', async () => {
         const db = new FakeDonationDb();
-        const result = await handleDonationPublic(env(db));
-        expect(result).toEqual({ status: 200, body: { donation: null, trocador: false } });
-        expect(db.schemaReady).toBe(true);
+        const trade: TrocadorTrade = {
+            id: 'CRHYXLH5Zr',
+            status: 'finished',
+            tickerFrom: 'btc',
+            networkFrom: 'Mainnet',
+            amountFrom: '0.01',
+            amountTo: '1.25',
+        };
+        const payload = { ID: trade.id, status: 'Finished', note: 'x'.repeat(9_000) };
+
+        await upsertDonationTrade(env(db), trade, payload);
+
+        expect(db.tradesReady).toBe(true);
+        expect(db.indexReady).toBe(true);
+        expect(db.statements.some(sql => /donation_addresses/i.test(sql))).toBe(false);
+        expect(db.trades).toHaveLength(1);
+        const [id, status, tickerFrom, networkFrom, amountFrom, amountTo, serialized] = db.trades[0];
+        expect([id, status, tickerFrom, networkFrom, amountFrom, amountTo]).toEqual([
+            'CRHYXLH5Zr',
+            'finished',
+            'btc',
+            'Mainnet',
+            '0.01',
+            '1.25',
+        ]);
+        expect(typeof serialized).toBe('string');
+        expect((serialized as string).length).toBe(8_000);
+        expect(serialized as string).toMatch(/^\{"ID":"CRHYXLH5Zr"/);
     });
 
-    it('shows only the direct address and never leaks the payout address', async () => {
+    it('reuses the cached trades schema for later webhook updates', async () => {
         const db = new FakeDonationDb();
-        db.row = {
-            monero_address: MONERO,
-            monero_payout_address: PAYOUT,
-            updated_at: 1_791_590_400,
+        const trade: TrocadorTrade = {
+            id: 'CRHYXLH5Zr',
+            status: 'finished',
+            tickerFrom: null,
+            networkFrom: null,
+            amountFrom: null,
+            amountTo: null,
         };
-        const result = await handleDonationPublic(env(db));
-        expect(result.body).toEqual({ donation: { monero: MONERO }, trocador: true });
-        expect(JSON.stringify(result.body)).not.toContain(PAYOUT);
+
+        const sharedEnv = env(db);
+        await upsertDonationTrade(sharedEnv, trade, { ID: trade.id });
+        await upsertDonationTrade(sharedEnv, { ...trade, status: 'confirmed' }, { ID: trade.id, status: 'Confirmed' });
+
+        expect(db.trades).toHaveLength(2);
+        expect(db.statements.filter(sql => /CREATE TABLE/i.test(sql))).toHaveLength(1);
+        expect(db.statements.filter(sql => /CREATE INDEX/i.test(sql))).toHaveLength(1);
+        expect(db.statements.every(sql => /donation_trades/i.test(sql))).toBe(true);
     });
 
-    it('enables Trocador when only the payout address is set', async () => {
+    it('stores an empty payload when serialization fails', async () => {
         const db = new FakeDonationDb();
-        db.row = {
-            monero_address: '',
-            monero_payout_address: PAYOUT,
-            updated_at: 1_791_590_400,
+        const trade: TrocadorTrade = {
+            id: 'CRHYXLH5Zr',
+            status: 'finished',
+            tickerFrom: null,
+            networkFrom: null,
+            amountFrom: null,
+            amountTo: null,
         };
-        const result = await handleDonationPublic(env(db));
-        expect(result.body).toEqual({ donation: null, trocador: true });
+        const circular: { self?: unknown } = {};
+        circular.self = circular;
+
+        await upsertDonationTrade(env(db), trade, circular);
+
+        expect(db.trades).toHaveLength(1);
+        expect(db.trades[0][6]).toBe('');
     });
 });

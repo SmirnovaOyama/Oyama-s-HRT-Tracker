@@ -1,12 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ChevronRight, Flower, Megaphone, Server, Users } from '../../components/icons';
+import { ChevronRight, Megaphone, Server, Users } from '../../components/icons';
 import PageHeader, { PAGE_COLUMN } from '../../components/PageHeader';
 import PasswordPrompt from '../../components/PasswordPrompt';
 import { settingsSection, rowBleed } from '../../components/SettingsListItem';
 import Tabs, { useSwitchAnimation } from '../../components/Tabs';
 import { navDepth, pushNavEntry, readNavEntry, replaceNavEntry, stepBack, TAB_RESELECT } from '../../hooks/navHistory';
 import { setAdminReauthPrompt } from '../../services/adminReauth';
-import { useDonation, DonationPanel } from './DonationPanel';
 import { NoticePanel, useNotice } from './NoticePanel';
 import { SystemPanel, useStorage } from './SystemPanel';
 import { CAT_ORDER, MOBILE_ORDER, AdminCat, MobileView } from './types';
@@ -14,10 +13,10 @@ import { muted, on, rowBase, useWide } from './shared';
 import { UsersPanel, useUsers } from './users';
 
 /*
- * The admin area, laid out like Settings: on a phone a list of four rows,
+ * The admin area, laid out like Settings: on a phone a list of three rows,
  * each opening its own level (a history entry, so the system Back steps out
  * of it); on a wide screen the same page header and column as every other
- * page, with the four as tabs. Everything is in the page's own scroller, so
+ * page, with the three as tabs. Everything is in the page's own scroller, so
  * the bottom bar's clearance (scroll-pb-nav) applies and nothing scrolls
  * sideways.
  */
@@ -41,7 +40,6 @@ const leaveMobileCat = (setMobileView: (v: MobileView) => void) => {
 const CATS: { id: AdminCat; label: string; Icon: React.ElementType; hint: string }[] = [
     { id: 'users', label: 'Users', Icon: Users, hint: 'Accounts, sign-in and cloud backups' },
     { id: 'notice', label: 'Notice', Icon: Megaphone, hint: 'The banner across the top of the site' },
-    { id: 'donation', label: 'Donation', Icon: Flower, hint: 'Direct Monero and Trocador payout' },
     { id: 'system', label: 'System', Icon: Server, hint: 'Storage and server status' },
 ];
 
@@ -115,7 +113,6 @@ const Admin: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
     const active = wide ? cat : mobileView;
     const users = useUsers();
     const notice = useNotice({ active: active === 'notice' });
-    const donation = useDonation({ active: active === 'donation' });
     const storage = useStorage();
 
     const catContent = (id: AdminCat) =>
@@ -123,8 +120,6 @@ const Admin: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
             <UsersPanel state={users} />
         ) : id === 'notice' ? (
             <NoticePanel state={notice} />
-        ) : id === 'donation' ? (
-            <DonationPanel state={donation} />
         ) : (
             <SystemPanel state={storage} />
         );
@@ -139,7 +134,7 @@ const Admin: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
                 description="This action changes account data. Enter the admin password to continue."
                 masked
             />
-            {/* ── Phone: the four rows, then one of them ─────────────── */}
+            {/* ── Phone: the three rows, then one of them ────────────── */}
             {!wide && (
                 <div>
                     {/* The title bar stays put while the page under it changes,
@@ -185,7 +180,7 @@ const Admin: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
             )}
 
             {/* ── Wide screen: the page header and column every page has,
-                with the four as tabs under the title. ── */}
+                with the three as tabs under the title. ── */}
             {wide && (
                 <div>
                     <PageHeader title="Admin" />

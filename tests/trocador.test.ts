@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { DONATION_MONERO_ADDRESS } from '../src/shared/donation';
 import {
     buildAnonPayUrl,
     createAnonPayInvoice,
@@ -8,7 +9,14 @@ import {
     webhookKeyMatches,
 } from '../src/server/trocador';
 
-const PAYOUT = '83cW4PFAGbjT1RiP1q5HG2gcKWqZXG4DRGcyXvPDBzUmVxMi6LgXZGjZn8hLp6CT6hCzysxyiS6H9Ss8JqQGqmKE9neYCm9';
+const PAYOUT = DONATION_MONERO_ADDRESS;
+const INVOICE_INPUT = {
+    tickerFrom: 'btc',
+    networkFrom: 'Mainnet',
+    payoutAddress: PAYOUT,
+    webhookUrl: '',
+    webhookKey: '',
+};
 
 describe('parseInvoiceRequest', () => {
     it('normalises the ticker and keeps an explicit network', () => {
@@ -25,6 +33,12 @@ describe('parseInvoiceRequest', () => {
 
     it('rejects characters that do not belong in a ticker', () => {
         expect(parseInvoiceRequest({ ticker: 'btc<script>', network: 'Mainnet' }).ok).toBe(false);
+    });
+
+    it('rejects xmr and characters that do not belong in a network', () => {
+        expect(parseInvoiceRequest({ ticker: 'xmr', network: 'Mainnet' }).ok).toBe(false);
+        expect(parseInvoiceRequest({ ticker: 'btc', network: 'Mainnet<script>' }).ok).toBe(false);
+        expect(parseInvoiceRequest({ ticker: 'btc', network: 'a' }).ok).toBe(false);
     });
 });
 
@@ -47,6 +61,9 @@ describe('buildAnonPayUrl', () => {
         expect(url.searchParams.get('ticker_from')).toBe('btc');
         expect(url.searchParams.get('network_from')).toBe('Mainnet');
         expect(url.searchParams.get('address')).toBe(PAYOUT);
+        expect(url.toString()).toContain(
+            '868Nd59CYJhdBh1E2An4b99BffG99PBxL8tU9PDU3PxWeLAebFgSahD1kqw3t8PafDF48FTN9UF5Sfj3WpYdHkPxEMdShJJ',
+        );
         expect(url.searchParams.get('donation')).toBe('True');
         expect(url.searchParams.get('editable')).toBe('True');
         expect(url.searchParams.get('remove_direct_pay')).toBe('True');
@@ -155,17 +172,61 @@ describe('createAnonPayInvoice', () => {
 
     it('throws when Trocador rejects the request', async () => {
         const fetchMock = vi.fn(async () => new Response('nope', { status: 502 }));
-        await expect(
-            createAnonPayInvoice(
-                {
-                    tickerFrom: 'btc',
-                    networkFrom: 'Mainnet',
-                    payoutAddress: PAYOUT,
-                    webhookUrl: '',
-                    webhookKey: '',
-                },
-                fetchMock as unknown as typeof fetch,
-            ),
-        ).rejects.toThrow('Trocador');
+        await expect(createAnonPayInvoice(INVOICE_INPUT, fetchMock as unknown as typeof fetch)).rejects.toThrow(
+            'Trocador',
+        );
+    });
+
+    it('throws when the network request fails', async () => {
+        const fetchMock = vi.fn(async () => {
+            throw new TypeError('fetch failed');
+        });
+        await expect(createAnonPayInvoice(INVOICE_INPUT, fetchMock as unknown as typeof fetch)).rejects.toThrow(
+            'fetch failed',
+        );
+    });
+
+    it('throws when Trocador returns malformed JSON', async () => {
+        const fetchMock = vi.fn(
+            async () => new Response('not json', { status: 200, headers: { 'Content-Type': 'application/json' } }),
+        );
+        await expect(createAnonPayInvoice(INVOICE_INPUT, fetchMock as unknown as typeof fetch)).rejects.toThrow(
+            'unexpected invoice',
+        );
+    });
+
+    it('throws when Trocador returns a non-trocador.app invoice URL', async () => {
+        const fetchMock = vi.fn(
+            async () =>
+                new Response(
+                    JSON.stringify({
+                        ID: 'CRHYXLH5Zr',
+                        url: 'https://evil.example/anonpay/CRHYXLH5Zr',
+                    }),
+                    { status: 200, headers: { 'Content-Type': 'application/json' } },
+                ),
+        );
+        await expect(createAnonPayInvoice(INVOICE_INPUT, fetchMock as unknown as typeof fetch)).rejects.toThrow(
+            'unexpected invoice',
+        );
+    });
+
+    it('aborts the request after ten seconds', async () => {
+        vi.useFakeTimers();
+        try {
+            const fetchMock = vi.fn(
+                (_url: string, init?: RequestInit) =>
+                    new Promise<Response>((_resolve, reject) => {
+                        init?.signal?.addEventListener('abort', () => reject(new Error('aborted')));
+                    }),
+            );
+            const pending = createAnonPayInvoice(INVOICE_INPUT, fetchMock as unknown as typeof fetch);
+            const rejection = expect(pending).rejects.toThrow('aborted');
+            await vi.advanceTimersByTimeAsync(10_000);
+            await rejection;
+            expect(fetchMock).toHaveBeenCalledOnce();
+        } finally {
+            vi.useRealTimers();
+        }
     });
 });

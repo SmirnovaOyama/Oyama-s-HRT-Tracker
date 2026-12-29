@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { DONATION_MONERO_ADDRESS } from '../src/shared/donation';
 import { groupMoneroAddress, moneroQrValue } from '../src/utils/donationAddress';
 
 const ADDRESS = `4${'A'.repeat(94)}`;
@@ -19,5 +20,15 @@ describe('donation address display', () => {
 
     it('builds a wallet-scannable Monero URI', () => {
         expect(moneroQrValue(ADDRESS)).toBe(`monero:${ADDRESS}`);
+    });
+
+    it('groups and encodes the canonical support address', () => {
+        const grouped = groupMoneroAddress(DONATION_MONERO_ADDRESS);
+
+        expect(grouped.lead).toBe(DONATION_MONERO_ADDRESS.slice(0, 4));
+        expect(grouped.middle.length).toBeGreaterThan(0);
+        expect(grouped.middle.join('')).toBe(DONATION_MONERO_ADDRESS.slice(4, -4));
+        expect(grouped.tail).toBe(DONATION_MONERO_ADDRESS.slice(-4));
+        expect(moneroQrValue(DONATION_MONERO_ADDRESS).startsWith('monero:868Nd')).toBe(true);
     });
 });
