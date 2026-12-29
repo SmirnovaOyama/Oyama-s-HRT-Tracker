@@ -17,6 +17,20 @@ describe('Support page replacement', () => {
         expect(src).not.toMatch(/communityVote|CommunityVote|\/api\/vote|donationService\.get|signIn|requireSignIn/);
     });
 
+    it('clears the invoice busy state after the request settles', () => {
+        const src = readFileSync('src/pages/Support.tsx', 'utf8');
+        const start = src.indexOf('const startInvoice = async');
+        expect(start).toBeGreaterThan(-1);
+        const fnEnd = src.indexOf('\n    };', start);
+        expect(fnEnd).toBeGreaterThan(start);
+        const fn = src.slice(start, fnEnd);
+        const finallyStart = fn.indexOf('finally');
+        expect(finallyStart).toBeGreaterThan(-1);
+        const finallyBlock = fn.slice(finallyStart);
+        expect(finallyBlock).toContain('setInvoiceBusy(false)');
+        expect(finallyBlock).toContain('setInvoiceSource(null)');
+    });
+
     it('removes vote references from app routing and adds the support view', () => {
         for (const file of [
             'src/app/AppViews.tsx',

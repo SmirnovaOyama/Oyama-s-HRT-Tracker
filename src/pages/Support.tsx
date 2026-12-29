@@ -72,6 +72,7 @@ const Support: React.FC<SupportProps> = ({ onBack }) => {
             setInvoiceError('failed');
         } finally {
             setInvoiceBusy(false);
+            setInvoiceSource(null);
         }
     };
 
