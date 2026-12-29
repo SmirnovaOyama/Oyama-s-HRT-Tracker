@@ -118,10 +118,13 @@ operational consequences.
   `src/domain/`.
 - **API:** `src/server/worker.ts` dispatch and `src/server/routes/` route groups: public,
   auth, user, admin, shares, content, sessions, 2FA, passkeys; plus tool, F2F,
-  voting, and anonymous reminders modules.
-- **Storage:** D1 migrations `migrations/0000`–`0021`; R2 avatar/content objects.
+  and anonymous reminders modules. Support donations use the canonical address
+  and split in `src/shared/donation.ts`, with Trocador invoices for other coins.
+- **Storage:** D1 migrations `migrations/0000`–`0022`; R2 avatar/content objects.
   Migration `0021_reminders.sql` adds `reminder_devices`; it stores push
   endpoint, key hash, and reminder times with no account link or health data.
+  Migration `0022_drop_vote_and_donation_addresses.sql` drops the old vote and
+  donation-address tables while preserving the `donation_trades` ledger.
   `src/server/storageBudget.ts` enforces a 9 GiB default ceiling over the
   `storage_usage` counter from migration 0014, tunable with
   `MAX_STORED_CONTENT_BYTES`.

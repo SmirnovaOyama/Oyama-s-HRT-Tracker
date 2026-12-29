@@ -103,7 +103,7 @@ Domain and Cloudflare setup for the maintainers is handled externally by [@Sweet
 
 ## Funding policy
 
-The historical November 2026 community vote (40% project development, 30% [@fantuanmtf](https://github.com/fantuanmtf), 30% [@SmirnovaOyama](https://github.com/SmirnovaOyama)) remains unchanged in historical records such as [`docs/community-vote.md`](community-vote.md), vote code, fixtures, and translations. It is not the current donation split.
+The earlier funding vote and its allocation have ended. Donations now go to the current maintainers and no longer belong to the old project team.
 
 The current split is:
 
@@ -111,7 +111,7 @@ The current split is:
 - 40% — [@SweetSophia](https://github.com/SweetSophia)
 - 20% — project development and maintenance
 
-Donation addresses are unchanged; see [`docs/DONATE.md`](DONATE.md) for the published channels and `docs/DONATE.zh-CN.md` for the Chinese version.
+Migration `0022_drop_vote_and_donation_addresses.sql` drops the old vote and donation-address tables while preserving `donation_trades`. The only published donation address is Monero `868Nd59CYJhdBh1E2An4b99BffG99PBxL8tU9PDU3PxWeLAebFgSahD1kqw3t8PafDF48FTN9UF5Sfj3WpYdHkPxEMdShJJ`; other coins are swapped through the Support page in the app (no account required). See [`docs/DONATE.md`](DONATE.md) for the published channels and `docs/DONATE.zh-CN.md` for the Chinese version.
 
 ---
 

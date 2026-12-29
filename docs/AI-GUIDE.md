@@ -64,7 +64,7 @@ There are two largely independent halves:
 
 A few pure TypeScript modules are shared by both halves:
 `src/shared/backupPolicy.ts`, `src/shared/passwordStrength.ts`, `src/shared/shareExpiry.ts`,
-`src/shared/shareSnapshotSchema.ts`, and `src/shared/communityVote.ts`. Keep them free of React, DOM,
+`src/shared/shareSnapshotSchema.ts`, and `src/shared/donation.ts`. Keep them free of React, DOM,
 and Worker-only APIs so both bundles can import them.
 
 Important product constraints:
@@ -117,14 +117,14 @@ Important product constraints:
 | `src/server/hrtPairing.ts`          | `hrt://` pairing, device fingerprints, holds, and trusted IPs.                                                                                  |
 | `src/server/requestInput.ts`        | Client-address extraction and bounded JSON body reads for the Worker.                                                                           |
 | `src/server/workerUtil.ts`          | JSON/error responses, SHA-256, hex and base64, and constant-time compare for the Worker modules.                                                |
-| `src/shared/communityVote.ts`       | Community funding vote constants, option ids, window, and tally rules. Shared by the page and the Worker.                                       |
-| `src/server/communityVoteServer.ts` | `/api/vote` handlers: public tally, account eligibility, and ballot upsert.                                                                     |
+| `src/shared/donation.ts`            | Canonical Monero address, 40/40/20 split, Trocador networks, and invoice input validation. Shared by the Support page and Worker.               |
+| `src/server/donation.ts`            | Monero address validation and the `donation_trades` ledger; Trocador invoice and webhook handling lives in `src/server/trocador.ts`.            |
 
 ### Supporting directories
 
 | Path                                                        | Responsibility                                                                                                                                                                                                                                                                                                                           |
 | ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `migrations/`                                               | D1 schema history. `0000`–`0021` exist at this snapshot. Add the next number; never edit a shipped migration.                                                                                                                                                                                                                            |
+| `migrations/`                                               | D1 schema history. `0000`–`0022` exist at this snapshot. Add the next number; never edit a shipped migration.                                                                                                                                                                                                                            |
 | `wrangler.toml`                                             | Worker entry, assets binding, D1/R2 bindings, rate-limit bindings, and cron trigger.                                                                                                                                                                                                                                                     |
 | `src-tauri/`                                                | Tauri 2.x desktop shell (Rust). It wraps the same web build; it is not a second frontend.                                                                                                                                                                                                                                                |
 | `hrt-server/`                                               | Optional Node 22 raw TLS adapter for the `hrt/1` protocol. Disabled unless `HRT_RAW_ENABLED=1`.                                                                                                                                                                                                                                          |
@@ -183,13 +183,13 @@ Important product constraints:
 
 ### Pages
 
-| Group                 | Files                                                                                                                                                                                                                                                                                                                          |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Core tracking         | `Home`, `History`, `Lab`, `Plan`, `Forecast`, `Supplies`, `PicturePage`, `YearReview`                                                                                                                                                                                                                                          |
-| Settings              | `Settings`, `AppearanceSettings`, `LanguageSettings`, `HRTModeSettings`, `WeightSettings`, `AgeSettings`, `PKParams`, `CalibrationSettings`, `TargetSettings`, `ExportSettings`, `ImportSettings`, `ShareSettings`, `Credits`, `CommunityVote`, `Disclaimer`, `Updates`, `HrtGuide`, `ModelGuide`, `OpSec`, `CalibrationGuide` |
-| Account and security  | `Account`, `ChangePassword`, `DeleteAccount`, `EditProfile`, `EditAvatar`, `Sessions`, `TwoFactor`, `HrtSecurity`, `F2f`, `Admin` (`src/pages/admin/`), `StorageDiagnostics`                                                                                                                                                   |
-| Public and onboarding | `PublicShare`, `Onboarding`                                                                                                                                                                                                                                                                                                    |
-| Developer/easter egg  | `CatStates`, `MilkTeaEasterEgg`, `PKCalculationSandbox`, `PKDemos`, `PKVisualization`, `Simulator` (dev mode only)                                                                                                                                                                                                             |
+| Group                 | Files                                                                                                                                                                                                                                                                                                                    |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Core tracking         | `Home`, `History`, `Lab`, `Plan`, `Forecast`, `Supplies`, `PicturePage`, `YearReview`                                                                                                                                                                                                                                    |
+| Settings              | `Settings`, `AppearanceSettings`, `LanguageSettings`, `HRTModeSettings`, `WeightSettings`, `AgeSettings`, `PKParams`, `CalibrationSettings`, `TargetSettings`, `ExportSettings`, `ImportSettings`, `ShareSettings`, `Credits`, `Support`, `Disclaimer`, `Updates`, `HrtGuide`, `ModelGuide`, `OpSec`, `CalibrationGuide` |
+| Account and security  | `Account`, `ChangePassword`, `DeleteAccount`, `EditProfile`, `EditAvatar`, `Sessions`, `TwoFactor`, `HrtSecurity`, `F2f`, `Admin` (`src/pages/admin/`), `StorageDiagnostics`                                                                                                                                             |
+| Public and onboarding | `PublicShare`, `Onboarding`                                                                                                                                                                                                                                                                                              |
+| Developer/easter egg  | `CatStates`, `MilkTeaEasterEgg`, `PKCalculationSandbox`, `PKDemos`, `PKVisualization`, `Simulator` (dev mode only)                                                                                                                                                                                                       |
 
 ### State and data flow
 
@@ -257,24 +257,23 @@ handlers live in `src/server/routes/` and the root server modules listed below.
 
 ### Route groups
 
-| Group          | Prefix / examples                                                                                          | Main code                           |
-| -------------- | ---------------------------------------------------------------------------------------------------------- | ----------------------------------- |
-| Public         | `/api/transparency`, `/api/notice`, `/api/vote`, `/api/donation`, avatar GET, tool version/compute         | `src/server/routes/public.ts`       |
-| Share access   | `POST /api/shares/access`                                                                                  | `src/server/routes/sharesAccess.ts` |
-| Auth           | `/api/register`, `/api/login`, `/api/tool/v1/login`, passkey options/verify                                | `src/server/routes/auth.ts`         |
-| User profile   | `/api/user/profile`, `/api/user/password`, `DELETE /api/user/me`, `/api/user/avatar`                       | `src/server/routes/userProfile.ts`  |
-| Sessions       | `/api/user/sessions`                                                                                       | `src/server/routes/sessions.ts`     |
-| Two-factor     | `/api/user/2fa*`                                                                                           | `src/server/routes/twoFactor.ts`    |
-| Passkeys       | `/api/user/passkeys*`                                                                                      | `src/server/routes/passkeys.ts`     |
-| Shares         | `/api/shares`, `/api/shares/live`, `/api/shares/keys`                                                      | `src/server/routes/shares.ts`       |
-| Content        | `/api/content`                                                                                             | `src/server/routes/content.ts`      |
-| Admin          | `/api/admin/*` (users, storage, backups, notices, donation settings, password/username/2FA resets, reauth) | `src/server/routes/admin.ts`        |
-| Community vote | `GET /api/vote/me`, `POST /api/vote`                                                                       | `src/server/communityVoteServer.ts` |
-| Tool           | protected `/api/tool/v1/*`                                                                                 | `src/server/toolApi.ts`             |
-| F2F            | `/api/f2f/*`                                                                                               | `src/server/f2f.ts`                 |
-| HRT pairing    | `/api/hrt/*`                                                                                               | `src/server/hrtPairing.ts`          |
-| Scheduled      | `scheduled()` every 6 hours: expired sessions, shares, WebAuthn challenges, F2F sweep                      | `src/server/worker.ts`              |
-| Dose reminders | `/api/reminders` and a 5-minute trigger; payload-free Web Push, no account link                            | `src/server/reminders.ts`           |
+| Group          | Prefix / examples                                                                                                      | Main code                           |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| Public         | `/api/transparency`, `/api/notice`, `/api/donation/invoice`, `/api/donation/webhook`, avatar GET, tool version/compute | `src/server/routes/public.ts`       |
+| Share access   | `POST /api/shares/access`                                                                                              | `src/server/routes/sharesAccess.ts` |
+| Auth           | `/api/register`, `/api/login`, `/api/tool/v1/login`, passkey options/verify                                            | `src/server/routes/auth.ts`         |
+| User profile   | `/api/user/profile`, `/api/user/password`, `DELETE /api/user/me`, `/api/user/avatar`                                   | `src/server/routes/userProfile.ts`  |
+| Sessions       | `/api/user/sessions`                                                                                                   | `src/server/routes/sessions.ts`     |
+| Two-factor     | `/api/user/2fa*`                                                                                                       | `src/server/routes/twoFactor.ts`    |
+| Passkeys       | `/api/user/passkeys*`                                                                                                  | `src/server/routes/passkeys.ts`     |
+| Shares         | `/api/shares`, `/api/shares/live`, `/api/shares/keys`                                                                  | `src/server/routes/shares.ts`       |
+| Content        | `/api/content`                                                                                                         | `src/server/routes/content.ts`      |
+| Admin          | `/api/admin/*` (users, storage, backups, notices, password/username/2FA resets, reauth)                                | `src/server/routes/admin.ts`        |
+| Tool           | protected `/api/tool/v1/*`                                                                                             | `src/server/toolApi.ts`             |
+| F2F            | `/api/f2f/*`                                                                                                           | `src/server/f2f.ts`                 |
+| HRT pairing    | `/api/hrt/*`                                                                                                           | `src/server/hrtPairing.ts`          |
+| Scheduled      | `scheduled()` every 6 hours: expired sessions, shares, WebAuthn challenges, F2F sweep                                  | `src/server/worker.ts`              |
+| Dose reminders | `/api/reminders` and a 5-minute trigger; payload-free Web Push, no account link                                        | `src/server/reminders.ts`           |
 
 ### Shared server helpers
 
@@ -389,8 +388,10 @@ acceptance vectors are in
 - Migration `0021_reminders.sql` adds `reminder_devices` for anonymous dose
   reminder subscriptions (key hash, push endpoint, future times; no account or
   dose records).
-- The community funding vote uses migration `0013`. Its constants and privacy
-  rules are documented in [`community-vote.md`](./community-vote.md).
+- Migration `0022_drop_vote_and_donation_addresses.sql` drops the old vote and
+  donation-address tables while preserving `donation_trades`. The Support page
+  publishes only the canonical Monero address from `src/shared/donation.ts` and
+  uses Trocador for swaps.
 
 ## 6. Security and privacy invariants
 
@@ -656,7 +657,7 @@ The ten stages were tags on that one branch, not ten branches:
 | rc2 – rc5 | Fixed the prioritized findings: technical debt, AI-generated cruft, and security work.                                                  |
 | rc6       | Added the bilingual HRT medicines, effects and safety guide in Settings → About.                                                        |
 | rc7       | Brought signed-out record import and read-only local storage diagnostics to the rc line.                                                |
-| rc8       | Redesigned the community-vote donation card: Monero QR, grouped address, quieter Trocador section.                                      |
+| rc8       | Redesigned the donation card: Monero QR, grouped address, quieter Trocador section.                                                     |
 | rc9       | Post-quantum and compatibility transition: versioned envelope v2, optional hybrid hrt/1 device auth, Tor/I2P fixes. No unrelated churn. |
 | rc10      | Final candidate: integrated `main`, closed the release blockers, and cut `1.6.0-rc.10`. It was merged as `1.6.0` on 2026-12-07.         |
 

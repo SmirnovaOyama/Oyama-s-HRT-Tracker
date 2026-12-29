@@ -63,7 +63,7 @@ with `baseURL` pointed at your port and no `webServer`, as described in
 | `src/server/toolApi.ts`   | Tool-scoped snapshot, version, and login endpoints                                           |
 | `hrt-server/`             | Optional raw `hrt/1` TLS adapter (Node 22)                                                   |
 | `src-tauri/`              | Tauri 2.x desktop wrapper                                                                    |
-| `migrations/`             | D1 schema, `0000`–`0021`                                                                     |
+| `migrations/`             | D1 schema, `0000`–`0022`                                                                     |
 | `tests/`                  | Vitest and Worker unit tests                                                                 |
 | `e2e/`                    | Playwright specs and the local Worker launcher                                               |
 | `docker/`                 | Entrypoint, reconcile script, container image support, `reminders-sw.js`                     |
@@ -94,17 +94,16 @@ See [Architecture](Architecture) for the component and request-flow view.
 
 Route groups:
 
-| Group     | Examples                                                                                                  | Auth                                                             |
-| --------- | --------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| Public    | `/api/notice`, `/api/transparency`, `/api/hrt/capability`, `/api/tool/v1/version`, `/api/shares/access`   | None                                                             |
-| Account   | `/api/register`, `/api/login`, `/api/tool/v1/login`                                                       | None, rate-limited                                               |
-| User      | `/api/user/profile`, `/api/user/password`, `/api/user/sessions`, `/api/user/2fa/*`, `/api/user/passkeys*` | Bearer session; sensitive changes need the current second factor |
-| Shares    | `/api/shares`, `/api/shares/live`, `/api/shares/keys`                                                     | Owner session; `/api/shares/access` is public                    |
-| Content   | `/api/content`                                                                                            | Owner session                                                    |
-| Admin     | `/api/admin/users`, `/api/admin/storage`, `/api/admin/users/:id/*`                                        | Admin role; non-GET also needs `X-Admin-Reauth`                  |
-| Vote      | `GET /api/vote` (public), `GET /api/vote/me`, `POST /api/vote`                                            | None for the tally; Bearer session to vote                       |
-| Reminders | `GET`/`PUT`/`DELETE /api/reminders`                                                                       | None; anonymous push subscription and times, rate-limited        |
-| Tool      | `/api/tool/v1/hrt/*`, `/api/tool/v1/f2f/*`                                                                | Tool session or F2F-scoped token                                 |
+| Group     | Examples                                                                                                                                                  | Auth                                                             |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| Public    | `/api/notice`, `/api/transparency`, `/api/hrt/capability`, `/api/donation/invoice`, `/api/donation/webhook`, `/api/tool/v1/version`, `/api/shares/access` | None; webhook requires its key                                   |
+| Account   | `/api/register`, `/api/login`, `/api/tool/v1/login`                                                                                                       | None, rate-limited                                               |
+| User      | `/api/user/profile`, `/api/user/password`, `/api/user/sessions`, `/api/user/2fa/*`, `/api/user/passkeys*`                                                 | Bearer session; sensitive changes need the current second factor |
+| Shares    | `/api/shares`, `/api/shares/live`, `/api/shares/keys`                                                                                                     | Owner session; `/api/shares/access` is public                    |
+| Content   | `/api/content`                                                                                                                                            | Owner session                                                    |
+| Admin     | `/api/admin/users`, `/api/admin/storage`, `/api/admin/users/:id/*`                                                                                        | Admin role; non-GET also needs `X-Admin-Reauth`                  |
+| Reminders | `GET`/`PUT`/`DELETE /api/reminders`                                                                                                                       | None; anonymous push subscription and times, rate-limited        |
+| Tool      | `/api/tool/v1/hrt/*`, `/api/tool/v1/f2f/*`                                                                                                                | Tool session or F2F-scoped token                                 |
 
 The full route inventory is in `src/server/worker.ts` dispatch plus `src/server/routes/`;
 the tool subset is in `src/server/toolApi.ts`.

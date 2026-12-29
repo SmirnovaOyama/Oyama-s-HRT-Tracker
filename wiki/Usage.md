@@ -28,8 +28,8 @@ The main navigation has five tabs: **Overview**, **History**, **Labs**,
 **Settings**, and **Account**. **Plan**, **Forecast**, and **Share** open from
 the Overview. **Account** holds the signed-in user's security and profile pages.
 **Admin** appears only for administrators; on a phone it opens from Settings.
-While the community funding vote is open, it gets a **Community funding** entry
-in the sidebar.
+The optional **Support** page opens from Settings → General and needs no
+account.
 
 ## Doses and history
 
@@ -205,8 +205,8 @@ stored with your local settings. Nine languages are available: 简体中文,
 
 Appearance settings include the theme and the prediction-curve preference. The
 app respects the system preference where the browser exposes it. General holds
-the therapy mode, weight, age controls, target range, and the community-funding
-entry. Data settings hold backup, export/import, local-data controls, and
+the therapy mode, weight, age controls, target range, and the Support entry.
+Data settings hold backup, export/import, local-data controls, and
 **Year in Review**; in December and January it also opens from the Overview.
 The review shows an animated pixel winter landscape grown from your records,
 with totals, estimated levels, doses, and lab results, and saves as an image
@@ -224,9 +224,9 @@ reach restricted or be removed on Douyin.
 ## Administrators
 
 An administrator sees an **Admin** page in addition to the normal navigation.
-It has four areas: **Users** (accounts, sign-in, cloud backups, two-factor
-reset, and memorial accounts), **Notice** (the site banner), **Donation**
-(direct Monero and Trocador payout), and **System** (storage and server status).
+It has three areas: **Users** (accounts, sign-in, cloud backups, two-factor
+reset, and memorial accounts), **Notice** (the site banner), and **System**
+(storage and server status).
 Destructive writes ask for the admin password again and use a short-lived
 step-up token; a missing or expired token returns `ADMIN_REAUTH_REQUIRED`.
 Administrator access is authorized by the Worker; hiding the page in the

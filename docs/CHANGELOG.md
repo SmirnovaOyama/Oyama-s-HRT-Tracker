@@ -60,6 +60,24 @@ Notable changes to this project. Full release notes for each version are on the
   工具与文档：确定性的 20 万次 PK 压力测试套件与 PubMed 文献验证基线；仓库根目录
   整理（#387、#388）；提交与 PR 不添加 AI 共作者或生成标识；透明度页面下线，
   `/api/transparency` 仍作为公开统计接口保留。
+- The ended community funding vote is replaced by a permanent, no-login Support
+  page under Settings (`settings-support`). Donations use the single canonical
+  Monero address `868Nd59CYJhdBh1E2An4b99BffG99PBxL8tU9PDU3PxWeLAebFgSahD1kqw3t8PafDF48FTN9UF5Sfj3WpYdHkPxEMdShJJ`,
+  with Trocador invoices for other coins and the current 40/40/20 split
+  (@fantuanmtf for server costs, @SweetSophia, project development and
+  maintenance); the old vote and its allocation have ended and donations no
+  longer belong to the old project team.
+  已结束的社区资助投票已替换为设置中的永久、无需登录支持页面（`settings-support`）。
+  捐赠使用唯一规范 Monero 地址 `868Nd59CYJhdBh1E2An4b99BffG99PBxL8tU9PDU3PxWeLAebFgSahD1kqw3t8PafDF48FTN9UF5Sfj3WpYdHkPxEMdShJJ`，
+  其他币种通过 Trocador 生成兑换账单，当前分配为 40/40/20（@fantuanmtf 用于服务器费用、
+  @SweetSophia、项目开发与维护）；旧投票及其分配方案已结束，捐赠不再属于旧项目团队。
+- Removed the funding vote UI, APIs, shared rules, admin donation address
+  configuration, and old public donation addresses. Migration
+  `0022_drop_vote_and_donation_addresses.sql` drops `community_vote_ballots`
+  and `donation_addresses` while preserving `donation_trades`.
+  移除资助投票界面、API、共享规则、管理员捐赠地址配置和旧的公开捐赠地址。迁移
+  `0022_drop_vote_and_donation_addresses.sql` 删除 `community_vote_ballots` 与
+  `donation_addresses`，保留 `donation_trades`。
 
 ---
 

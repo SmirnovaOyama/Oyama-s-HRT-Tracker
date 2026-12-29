@@ -7,14 +7,15 @@ maintainers in continuing the work.
 
 ## Why donations are needed
 
-Operating the project incurs real costs: the domain, Cloudflare and self-host
-infrastructure, and the AI calls used during development and testing. The old
-public hosted instance is no longer running. If funding remains insufficient
-for an extended period, development will slow down.
+Operating the project incurs real costs: a VPS and domain, Cloudflare and
+self-host infrastructure, and development and testing including the AI token
+costs used to build and review changes. The old public hosted instance is no
+longer running. If funding remains insufficient for an extended period,
+development will slow down.
 
-For self-hosting, the Cloudflare Workers Paid plan (US$5/month) is sufficient
-for sign-in and database queries; external Cloudflare setup is handled
-separately.
+For self-hosting, the Cloudflare Workers Paid plan (about US$5/month) is
+sufficient for sign-in and database queries; external Cloudflare setup is
+handled separately.
 
 ## Where the money goes
 
@@ -22,15 +23,15 @@ separately.
 - 40% — [@SweetSophia](https://github.com/SweetSophia)
 - 20% — project development and maintenance
 
-The earlier 30% @fantuanmtf / 30% @SmirnovaOyama / 40% project split recorded
-in the 2026-11 community vote is historical and is not the current allocation.
+The earlier funding vote and its allocation have ended. Donations now go to the
+current maintainers and no longer belong to the old project team.
 
 ## Channels
 
-- Monero (direct): `83cW4PFAGbjT1RiP1q5HG2gcKWqZXG4DRGcyXvPDBzUmVxMi6LgXZGjZn8hLp6CT6hCzysxyiS6H9Ss8JqQGqmKE9neYCm9`
-- Bitcoin, Ethereum and other coins: use the donation button on the Community
-  funding page. Trocador converts them to Monero; the project does not hold the
-  original coin.
+- Monero (direct): `868Nd59CYJhdBh1E2An4b99BffG99PBxL8tU9PDU3PxWeLAebFgSahD1kqw3t8PafDF48FTN9UF5Sfj3WpYdHkPxEMdShJJ`
+- Bitcoin, Ethereum and other coins: use the Support page in the app
+  (Settings → Support; no account required). Trocador converts them to Monero;
+  the project does not hold the original coin.
 
 Only the Monero address is published. Other coins are handled by Trocador and
 its partner exchanges; the project does not custody funds. A donation counts

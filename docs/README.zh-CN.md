@@ -71,12 +71,14 @@
 
 本工具免费且将一直免费：没有订阅、没有付费功能、没有广告，捐赠也不会解锁或增加任何功能。如果您认为本工具有所帮助并愿意提供支持，可以进行捐赠。捐赠**完全自愿，绝不强制**。
 
-资金用途：项目的域名、Cloudflare/自托管基础设施，以及开发测试（含 AI 调用）均会产生实际费用。旧的公开托管实例已停止运行。如果长期资金不足，开发进度将会放缓。
+资金用途：项目每月都有实际开销，包括 VPS 与域名、Cloudflare/自托管基础设施（Cloudflare Workers Paid 计划约每月 5 美元，足以支持登录与数据库查询），以及开发和测试（含 AI token 费用）。旧的公开托管实例已停止运行。如果长期资金不足，开发进度将会放缓。
 
-- Monero：`86fnX9pg9VqD5SjJNDjbxKemf5wEvHz7mDojKztJyov8PVKCGVeC7QKijLQrb9QT7KabaXhXFn3HoPbDvWAk6dYrUBgB9p5`
-- Bitcoin：`bc1qdgfj0rm0tguna4nk36lxmeq45h59hscusrthk2`
+此前的资助投票及其分配方案已结束。捐赠现在归当前维护者所有，不再属于旧项目团队。
 
-资金分配见 [DONATE.zh-CN.md](./DONATE.zh-CN.md)（40% @fantuanmtf 用于服务器费用、40% @SweetSophia、20% 项目开发与维护）。2026-11 社区投票中的 30/30/40 方案属于历史记录，详见[迁移指南](./MIGRATION.zh-CN.md)。
+- Monero：`868Nd59CYJhdBh1E2An4b99BffG99PBxL8tU9PDU3PxWeLAebFgSahD1kqw3t8PafDF48FTN9UF5Sfj3WpYdHkPxEMdShJJ`
+- 其他币种（包括 Bitcoin、Ethereum 和 USDT）：请使用应用内的支持页面（`设置 → 支持`，无需登录）。Trocador 会将其兑换为 Monero；项目不持有原币种。
+
+资金分配见 [DONATE.zh-CN.md](./DONATE.zh-CN.md)（40% @fantuanmtf 用于服务器费用、40% @SweetSophia、20% 项目开发与维护）。
 
 # 功能
 

@@ -45,11 +45,13 @@ Copy the `database_id` it prints into the `[[d1_databases]]` block of
 `wrangler.toml`, replacing the maintainer's ID. **Keep the name
 `hrt-tracker-prod`**: the npm migration scripts pass that name explicitly.
 
-The repository ships 22 migrations (`migrations/0000` through `0021`). They
+The repository ships 23 migrations (`migrations/0000` through `0022`). They
 create and extend the account, session, backup, share, invitation, rate-limit,
-pairing, F2F, community-vote, storage-budget, memorial-account, donation,
-Trocador, WebAuthn-challenge, HRT post-quantum device, and dose-reminder tables.
-Do not create tables by hand.
+pairing, F2F, storage-budget, memorial-account, Trocador, WebAuthn-challenge,
+HRT post-quantum device, and dose-reminder tables. Migration
+`0022_drop_vote_and_donation_addresses.sql` drops the retired vote and
+donation-address tables while preserving `donation_trades`. Do not create tables
+by hand.
 
 ## 3. Create the avatar bucket
 

@@ -101,7 +101,7 @@ gpg --verify <artifact>.sig <artifact>
 
 ## 捐款政策
 
-2026 年 11 月社区投票的历史记录（40% 项目开发、30% [@fantuanmtf](https://github.com/fantuanmtf)、30% [@SmirnovaOyama](https://github.com/SmirnovaOyama)）在[`docs/community-vote.md`](community-vote.md)、投票代码、测试夹具和翻译中保持不变，但已不是当前捐款分配。
+此前的资助投票及其分配方案已结束。捐赠现在归当前维护者所有，不再属于旧项目团队。
 
 当前分配比例为：
 
@@ -109,7 +109,7 @@ gpg --verify <artifact>.sig <artifact>
 - 40% — [@SweetSophia](https://github.com/SweetSophia)
 - 20% — 项目开发与维护
 
-捐款地址没有变化；已公布的渠道见 [`docs/DONATE.zh-CN.md`](DONATE.zh-CN.md)，英文版见 [`docs/DONATE.md`](DONATE.md)。
+迁移 `0022_drop_vote_and_donation_addresses.sql` 会删除旧的投票表与捐赠地址表，并保留 `donation_trades`。唯一公布的捐赠地址是 Monero `868Nd59CYJhdBh1E2An4b99BffG99PBxL8tU9PDU3PxWeLAebFgSahD1kqw3t8PafDF48FTN9UF5Sfj3WpYdHkPxEMdShJJ`；其他币种通过应用内支持页面（无需登录）兑换。已公布的渠道见 [`docs/DONATE.zh-CN.md`](DONATE.zh-CN.md)，英文版见 [`docs/DONATE.md`](DONATE.md)。
 
 ---
 

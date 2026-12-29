@@ -98,7 +98,7 @@ sudo -u hrt ./node_modules/.bin/wrangler d1 migrations apply \
 ```
 
 `reconcile.mjs` is only needed for a data directory created by an older image;
-it is idempotent. The migration command applies the missing `0000`–`0021`
+it is idempotent. The migration command applies the missing `0000`–`0022`
 migrations.
 
 ## Run under systemd

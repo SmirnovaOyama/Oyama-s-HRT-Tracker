@@ -71,5 +71,5 @@ Oyama's HRT Tracker 已更名为 **Transgender HRT Tracker**，规范仓库为 [
 ### Tools and funding
 
 - Tools remains at `https://github.com/xunxunProjects/Oyama-s-HRT-Tracker-Tools` (**HRT Tracker Tools**), not renamed.
-- The historical November 2026 vote (40% project / 30% @fantuanmtf / 30% @SmirnovaOyama) stays unchanged in historical records and code fixtures; it is not current policy.
-- Current donation split: @fantuanmtf 40% (server costs), @SweetSophia 40%, project development and maintenance 20%. Donation addresses are unchanged; see [`docs/DONATE.md`](https://github.com/fantuanmtf/Transgender-HRT-Tracker/blob/main/docs/DONATE.md).
+- The earlier funding vote and its allocation have ended. Donations now go to the current maintainers and no longer belong to the old project team.
+- Current donation split: @fantuanmtf 40% (server costs), @SweetSophia 40%, project development and maintenance 20%. Migration `0022_drop_vote_and_donation_addresses.sql` drops the old vote and donation-address tables while keeping `donation_trades`. The single published address is Monero `868Nd59CYJhdBh1E2An4b99BffG99PBxL8tU9PDU3PxWeLAebFgSahD1kqw3t8PafDF48FTN9UF5Sfj3WpYdHkPxEMdShJJ`; other coins are swapped through the Support page in the app. See [`docs/DONATE.md`](https://github.com/fantuanmtf/Transgender-HRT-Tracker/blob/main/docs/DONATE.md).

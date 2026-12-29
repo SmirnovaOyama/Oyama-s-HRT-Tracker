@@ -71,12 +71,14 @@ From left to right: the overview with the current estimate, a month of estradiol
 
 The tracker is free and will remain free: there are no subscriptions, paid features or advertisements, and donations never unlock or add anything. If you find it useful and wish to support it, you may make a donation. Donations are **optional and never required**.
 
-Why donations are needed: the project's domain, Cloudflare/self-host infrastructure, development and testing (including AI calls) all incur real costs. The old public hosted instance is no longer running. If funding remains insufficient for an extended period, development will slow down.
+Why donations are needed: running the project costs money every month: a VPS and domain, Cloudflare/self-host infrastructure (the Cloudflare Workers Paid plan is about US$5/month and is enough for login and database queries), and development and testing, including AI token costs. The old public hosted instance is no longer running. If funding remains insufficient for an extended period, development will slow down.
 
-- Monero: `86fnX9pg9VqD5SjJNDjbxKemf5wEvHz7mDojKztJyov8PVKCGVeC7QKijLQrb9QT7KabaXhXFn3HoPbDvWAk6dYrUBgB9p5`
-- Bitcoin: `bc1qdgfj0rm0tguna4nk36lxmeq45h59hscusrthk2`
+The earlier funding vote and its allocation have ended. Donations now go to the current maintainers and no longer belong to the old project team.
 
-See [DONATE.md](./docs/DONATE.md) for how donations are split (40% @fantuanmtf for server costs, 40% @SweetSophia, 20% project development and maintenance). The earlier 30/30/40 split from the 2026-11 community vote is historical; see the [migration guide](./docs/MIGRATION.md).
+- Monero: `868Nd59CYJhdBh1E2An4b99BffG99PBxL8tU9PDU3PxWeLAebFgSahD1kqw3t8PafDF48FTN9UF5Sfj3WpYdHkPxEMdShJJ`
+- Other coins (including Bitcoin, Ethereum and USDT): use the Support page in the app (`Settings → Support`; no account needed). Trocador swaps them to Monero; the project does not hold the original coin.
+
+See [DONATE.md](./docs/DONATE.md) for how donations are split (40% @fantuanmtf for server costs, 40% @SweetSophia, 20% project development and maintenance).
 
 # Features
 
