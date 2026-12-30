@@ -361,9 +361,6 @@ Cloudflare 生产数据库或存储桶。
   <br />
   everyone on this planet
   <br />
-  <br />
-  <img src="../src/assets/everyone.webp" alt="双马尾的动漫女孩微笑着伸出手" width="480" />
-  <br />
   The one cannot be defeated
   <br />
   <br />
