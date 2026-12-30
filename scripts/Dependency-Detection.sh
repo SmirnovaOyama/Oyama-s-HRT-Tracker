@@ -39,7 +39,7 @@ Exit codes:
   2  Invalid command line
 
 This script only checks. It does not install packages, create .env, or start
-containers.
+containers. See wiki/Deployment.md for the deployment paths.
 
 It also reads package.json: an app version older than 1.5.2 fails the check,
 and a checkout that is not a release tag gets a warning.

@@ -39,6 +39,7 @@
   - [备份与分享](#备份与分享)
   - [模型来源](#模型来源)
 - [命令行工具](#命令行工具)
+- [自行部署](#自行部署)
 - [参与贡献](#参与贡献)
 - [给 AI 开发者](#给-ai-开发者)
 - [维护者](#维护者)
@@ -48,7 +49,7 @@
 
 **Oyama's HRT Tracker**（HRT 记录工具）是一个注重隐私的工具，用于记录激素替代疗法用药，并模拟这些剂量带来的激素水平。它提供女性化模式（雌二醇，以及醋酸环丙孕酮）和男性化模式（睾酮），也可以记录其他辅助用药。
 
-**可以在浏览器中使用，也可以安装为应用，或在 macOS 与 Windows 上运行。**
+**可以在浏览器中使用，也可以安装为应用、在 macOS 与 Windows 上运行，或部署到您自己的服务器。**
 
 <p align="center">
   <picture>
@@ -134,6 +135,215 @@
 
 命令行工具仍在实验阶段，网站不依赖它，也不会接触 OpenPGP 密钥或口令。构建方式与发布下载见 [Tools 仓库](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker-Tools)。
 
+# 自行部署
+
+本节记录 Docker 与 [Cloudflare](#cloudflare) 两种部署方式。
+
+## Docker
+
+Docker 镜像会在本地运行完整应用，包括 Worker API、D1 数据库和兼容 R2 的头像存储。
+数据直接保存在项目目录的 `./data` 中，容器重启不会丢失。镜像会在您的机器上从源码构建，
+需要先安装 Git 和带 Compose 的 Docker。
+
+最快的路径是使用仓库中的两个辅助脚本；它们不会安装 Docker 本身。
+
+```bash
+git clone https://github.com/xunxunProjects/Oyama-s-HRT-Tracker.git
+cd Oyama-s-HRT-Tracker
+./scripts/Dependency-Detection.sh --docker   # 只读预检
+./scripts/docker-install.sh                  # 询问：本机回环、公网域名或局域网
+```
+
+`scripts/Dependency-Detection.sh --docker` 会检查应用版本与发布标签、Docker、Compose、
+守护进程、`.env`、`./data` 与端口；Docker 路径不需要在宿主机上安装 Node.js。应用版本
+低于 1.5.2 时检查失败，不是发布标签的检出会收到警告。`scripts/docker-install.sh` 会创建
+包含随机生成 `JWT_SECRET` 的 `.env`（权限 600）、为 uid 1000 准备 `./data`、启动 Compose
+并等待 `/api/transparency`。它从不打印密钥。对于公网域名，它会将应用保留在回环地址，并
+打印 Caddy、nginx、Cloudflare 或 Tailscale 配置供您完成设置；它不会修改您的反向代理。
+使用 `--dry-run` 查看计划，`--yes --mode loopback` 可无人值守完成回环安装，或使用
+`--mode lan --port 18787` 在可信局域网中不使用 TLS 运行。
+
+如果更喜欢手动操作：
+
+```bash
+cp docker/env.example .env
+# 将 .env 中的 JWT_SECRET 替换为下列命令的输出：
+openssl rand -base64 48
+mkdir -p ./data
+sudo chown 1000:1000 ./data
+docker compose up -d --build
+```
+
+然后访问 <http://localhost:8787>。端口只发布在 `127.0.0.1` 上，默认局域网内无法
+访问。除非前端已有反向代理，或您确实需要，否则请保持这样，或在 `.env` 中刻意设置
+`HRT_BIND_HOST=0.0.0.0`（或使用 `./scripts/docker-install.sh --mode lan`）。局域网
+模式没有 TLS，绝不要直接暴露到公网。
+
+第一次构建需要几分钟。以后更新时，拉取新代码并重新构建即可，`./data` 中的数据会保留：
+
+```bash
+git pull
+docker compose up -d --build
+```
+
+### 用药提醒
+
+在 `.env` 中设置 `REMINDERS_ENABLED=1` 后，用药方案页面会提供提醒功能。容器会在 `./data` 中生成自己的推送
+密钥，并联系每个已开启提醒的浏览器所用的推送服务（Google、Mozilla、Apple 或 Microsoft）。除 `localhost`
+外，浏览器要求使用 https。存储内容见[隐私说明](./PRIVACY.zh-CN.md#用药提醒)。
+
+### 关于 http 与 https
+
+在其他设备上通过普通 http 访问（例如 `http://192.168.1.5:8787`）时，请在 `.env`
+中设置 `HRT_BIND_HOST=0.0.0.0`，或运行 `./scripts/docker-install.sh --mode lan --port 18787`，
+或在前端配置反向代理。通过普通 http 访问时，备份、导出和分享链接依然是端到端加密的。
+不过浏览器只在 https（或 `localhost`）下开放少数功能：安装为应用、离线打开应用外壳与
+已经访问过的页面、通行密钥登录。需要这些功能时，可以在容器前面加一个 https 反向代理，例如
+[Caddy](https://caddyserver.com/docs/quick-starts/reverse-proxy)
+（`caddy reverse-proxy --from 您的域名 --to localhost:8787`）或
+[Tailscale Serve](https://tailscale.com/kb/1312/serve)。
+
+### 数据库结构
+
+数据库结构只由 `migrations/` 目录定义。容器每次启动都会自动应用迁移；旧版镜像创建的
+数据卷会先经过 `docker/reconcile.mjs` 对账，升级无需手动操作。
+
+在 Cloudflare 上部署时，第一次部署包含 `0000` 迁移的版本之前，请先执行一次以下两个步骤：
+
+```bash
+npm run wrangler:migrate:reconcile
+npm run wrangler:migrate:remote
+```
+
+Web 与 Docker 版本默认使用同源的 `/api` 请求。桌面版和其他使用自定义协议的版本，需要在构建时把
+`VITE_API_ORIGIN` 设为对应的 Worker 或 API 地址；发布流程会自动填入官方托管的地址。
+
+停止应用但保留数据：
+
+```bash
+docker compose down
+```
+
+不使用 Compose 时，可以直接用 Docker 构建并运行：
+
+```bash
+docker build -t hrt-tracker:local .
+docker run -d --name hrt-tracker \
+  -p 127.0.0.1:8787:8787 \
+  --env-file .env \
+  -v "$(pwd)/data:/data" \
+  hrt-tracker:local
+```
+
+上面的映射只绑定本机回环地址。仅在确实需要向局域网开放时使用 `-p 8787:8787`，
+并且切勿将端口直接暴露到公网：请在前端配置负责 TLS 的反向代理（或
+Tor/I2P 守护进程）。
+
+`ADMIN_USERNAME` 与 `ADMIN_PASSWORD` 是可选项；如需管理员账号，请同时设置。
+容器使用 Wrangler 的本地 workerd 运行时以及本地持久化 D1/R2 资源，不会连接
+Cloudflare 生产数据库或存储桶。
+
+`TRUSTED_IP_SOURCE` 也是可选项。默认是 `none`，因为客户端可以自己设置
+`CF-Connecting-IP` 或 `X-Forwarded-For`。仅当 Cloudflare 确实位于前端、并且
+其边缘会覆盖 `CF-Connecting-IP` 时才设为 `cf`；仅当前端恰有一层可信反向代理、
+并且它会追加客户端地址时才设为 `x-forwarded-for`。设为 `none` 时，每个接口共用
+一个限额，而不是按地址分别限额。`scripts/docker-install.sh` 会按模式设置对应的值；如果
+手动配置代理，应让代理覆盖相应的请求头，而不是原样传递客户端提供的值。
+
+`PUBLIC_APP_ORIGIN`（例如 `https://hrt.example.com`）也是可选项。分享链接会用这个
+地址；代理未传递浏览器的 `Host` 请求头时，通行密钥登录也接受该地址。
+
+`.github/workflows/docker-publish.yml` 会在 PR 中验证构建，并在 `main`、版本标签或
+手动运行时向 GitHub Container Registry 发布 `linux/amd64` 与 `linux/arm64` 镜像。
+该镜像包目前是私有的，没有权限时无法拉取，请按上面的步骤从源码构建。
+
+## Cloudflare
+
+`wrangler.toml` 中填写的是维护者自己的数据库和存储桶，这些 ID 只在维护者的 Cloudflare
+账号中有效，因此需要替换为您在自己账号中创建的资源。以下命令均在您克隆的仓库中运行。
+
+1. **登录**
+
+   ```bash
+   npm install
+   npx wrangler login
+   ```
+
+2. **创建数据库**
+
+   ```bash
+   npx wrangler d1 create hrt-tracker-prod
+   ```
+
+   将命令输出的 `database_id` 填入 `wrangler.toml` 的 `[[d1_databases]]` 中，替换原来的值。
+   请保留 `hrt-tracker-prod` 这个名字，下面的 npm 脚本会用到它。
+
+3. **创建头像存储桶**
+
+   ```bash
+   npx wrangler r2 bucket create hrt-tracker-avatars
+   ```
+
+   把 `[[r2_buckets]]` 中的 `bucket_name` 改成 `hrt-tracker-avatars`（或您设定的名称）。第一次创建
+   存储桶之前，需要先在 Cloudflare 控制台中启用一次 R2。
+
+4. **删除预览配置**
+
+   删除 `wrangler.toml` 末尾所有 `[[previews.*]]` 开头的配置。它们指向维护者的预览数据库，
+   只给 Workers Builds 的拉取请求预览使用。如果您也需要预览，可以再建一个数据库和存储桶，把它们的
+   名称和 ID 填写在该处。
+
+5. **创建数据表**
+
+   ```bash
+   npm run wrangler:migrate:remote
+   ```
+
+   以后拉取的更新如果在 `migrations/` 中新增了文件，请再次运行。
+
+6. **部署**
+
+   ```bash
+   npm run build
+   npx wrangler deploy
+   ```
+
+   Wrangler 会输出一个 `workers.dev` 地址。想使用自己的域名，可以在 Cloudflare 控制台的 Worker
+   设置里的 Domains & Routes 添加。如果分享链接需要使用与访问地址不同的域名，可以设置变量
+   `PUBLIC_APP_ORIGIN`（例如 `https://hrt.example.com`）。
+
+7. **设置密钥**
+
+   登录功能需要 `JWT_SECRET`，请在首次部署后立即设置。
+
+   ```bash
+   openssl rand -base64 48 | npx wrangler secret put JWT_SECRET
+   # 可选的内置管理员账号，两项须同时设置或同时留空
+   npx wrangler secret put ADMIN_USERNAME
+   npx wrangler secret put ADMIN_PASSWORD
+   ```
+
+   为 Worker 设置 Web Push 密钥对后，应用才会提供用药提醒。密钥对只需生成一次，请妥善保留；更换后，各设备的
+   提醒会停止，直到在该设备上再次打开应用。第一条命令会同时输出两个密钥，请只运行一次：每次运行都会生成新的
+   一对，来自不同密钥对的两个密钥无法配合使用。
+
+   ```bash
+   npm run reminders:keys
+   npx wrangler secret put VAPID_PUBLIC_KEY
+   npx wrangler secret put VAPID_PRIVATE_KEY
+   ```
+
+如果希望每次推送都自动部署，先把上面对 `wrangler.toml` 的修改提交到您的分叉仓库，再在 Worker
+设置的 Builds 里连接仓库，构建命令填 `npm run build`，部署命令填 `npx wrangler deploy`。
+
+## 署名要求
+
+如果您将该应用公开部署，请：
+
+1. **保留原始算法的鸣谢信息**：在显眼位置添加指向 [HRT-Recorder-PKcomponent-Test](https://github.com/LaoZhong-Mihari/HRT-Recorder-PKcomponent-Test) 仓库的链接。
+
+2. **遵守许可协议**：确保您遵循原始算法代码所适用的全部许可条款。
+
 # 参与贡献
 
 欢迎参与贡献，不具备编程经验同样可以提供帮助。本地运行、代码结构、新增翻译与发布新版本的方法见 [CONTRIBUTING.md](../.github/CONTRIBUTING.md)，请遵守[行为准则](../.github/CODE_OF_CONDUCT.md)。报告安全问题请参阅 [SECURITY.md](../.github/SECURITY.md)。
@@ -179,5 +389,3 @@
 **Oyama's HRT Tracker 仅供参考，不构成医疗建议。估算值来自模型，可能与您真实的激素水平相差很大。使用风险由您自行承担，任何治疗调整请先咨询医生。**
 
 本项目遵守 MIT License，详见 [LICENSE](../LICENSE)。数据的处理方式见[隐私说明](./PRIVACY.zh-CN.md)。
-
-公开使用本项目代码时，请保留原始算法的鸣谢信息：在显眼位置链接到 [HRT-Recorder-PKcomponent-Test](https://github.com/LaoZhong-Mihari/HRT-Recorder-PKcomponent-Test)，并遵守该代码的许可条款。

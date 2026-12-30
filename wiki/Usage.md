@@ -233,7 +233,7 @@ frontend is not the security boundary.
 
 Set the built-in administrator with `ADMIN_USERNAME` and `ADMIN_PASSWORD` (set
 both or neither), or use the deployment's account controls. See
-[Security](Security).
+[Deployment](Deployment) and [Security](Security).
 
 ## Command line
 
@@ -263,4 +263,4 @@ with the [Tools wiki Quick Start](https://github.com/xunxunProjects/Oyama-s-HRT-
 - **Admin actions return `ADMIN_REAUTH_REQUIRED`.** Re-enter the admin password
   when prompted; the step-up token expires after five minutes.
 - **A self-hosted instance answers 503 on every route.** The Worker rejected
-  `JWT_SECRET`.
+  `JWT_SECRET`. See [Deployment-Docker](Deployment-Docker) for the rules.
