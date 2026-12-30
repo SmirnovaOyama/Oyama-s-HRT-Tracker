@@ -93,6 +93,7 @@ function copyDeployProject(): string {
     mkdirSync(join(dir, 'scripts'));
     mkdirSync(join(dir, 'docker'));
     for (const file of [
+        'install.sh',
         'scripts/Dependency-Detection.sh',
         'scripts/docker-install.sh',
         'compose.yaml',
@@ -101,9 +102,43 @@ function copyDeployProject(): string {
     ]) {
         copyFileSync(join(repoRoot, file), join(dir, file));
     }
+    chmodSync(join(dir, 'install.sh'), 0o755);
     chmodSync(join(dir, 'scripts/Dependency-Detection.sh'), 0o755);
     chmodSync(join(dir, 'scripts/docker-install.sh'), 0o755);
     return dir;
+}
+
+function fakeMacCommands(
+    options: {
+        os?: string;
+        arch?: string;
+        clt?: boolean;
+        nodeVersion?: string;
+        rust?: boolean;
+        targets?: string[];
+    } = {},
+): Record<string, string> {
+    const os = options.os ?? 'Darwin';
+    const arch = options.arch ?? 'arm64';
+    const clt = options.clt ?? true;
+    const nodeVersion = options.nodeVersion ?? 'v22.23.4';
+    const rust = options.rust ?? true;
+    const targets = options.targets ?? ['aarch64-apple-darwin'];
+    const commands: Record<string, string> = {
+        uname: `case "\${1:-}" in\n  -s) printf '%s\\n' '${os}' ;;\n  -m) printf '%s\\n' '${arch}' ;;\n  *) printf '%s\\n' '${os}' ;;\nesac`,
+        sw_vers: `printf '%s\\n' '15.0'`,
+        node: `if [ "\${1:-}" = "--version" ]; then printf '%s\\n' '${nodeVersion}'; else exit 0; fi`,
+        npm: `printf '%s\\n' '10.9.0'`,
+    };
+    if (clt) commands['xcode-select'] = `printf '%s\\n' '/Library/Developer/CommandLineTools'`;
+    else commands['xcode-select'] = `exit 1`;
+    if (rust) {
+        const quotedTargets = targets.map(target => `'${target}'`).join(' ');
+        commands.rustup = `case "\${1:-}" in\n  --version) printf '%s\\n' 'rustup 1.28.0 (test)' ;;\n  target) printf '%s\\n' ${quotedTargets} ;;\n  *) exit 0 ;;\nesac`;
+        commands.cargo = `printf '%s\\n' 'cargo 1.88.0 (test)'`;
+        commands.rustc = `printf '%s\\n' 'rustc 1.88.0 (test)'`;
+    }
+    return commands;
 }
 
 describe('compose.yaml', () => {
@@ -340,5 +375,112 @@ describe('docker-install.sh', () => {
         );
         expect(result.status).toBe(1);
         expect(String(result.stderr)).toMatch(/container|Compose project/i);
+    });
+});
+
+describe('install.sh', () => {
+    it('prints wrapper usage and the underlying installer help for --help', () => {
+        const result = runScript('install.sh', ['--help']);
+        expect(result.status).toBe(0);
+        expect(String(result.stdout)).toContain('Environment is checked first');
+        expect(String(result.stdout)).toContain('--check');
+        expect(String(result.stdout)).toContain('--mode');
+        expect(String(result.stdout)).toContain('--dry-run');
+    });
+
+    it('runs the read-only Docker preflight for --check', () => {
+        const dir = copyDeployProject();
+        const bin = fakeBin(fakeCommands());
+        const result = runScript('install.sh', ['--check'], { PATH: pathWith(bin) }, dir);
+        expect(result.status).toBe(0);
+        expect(String(result.stdout)).toContain('Docker Compose');
+        expect(existsSync(join(dir, '.env'))).toBe(false);
+    });
+
+    it('fails --check when Docker is unavailable', () => {
+        const dir = copyDeployProject();
+        const bin = fakeBin(fakeCommands({ docker: false }));
+        const result = runScript('install.sh', ['--check'], { PATH: pathWith(bin) }, dir);
+        expect(result.status).toBe(1);
+        expect(String(result.stdout)).toContain('Docker CLI');
+    });
+
+    it('delegates a loopback dry run without writing .env', () => {
+        const dir = copyDeployProject();
+        const bin = fakeBin(fakeCommands());
+        const result = runScript(
+            'install.sh',
+            ['--dry-run', '--yes', '--mode', 'loopback'],
+            { PATH: pathWith(bin) },
+            dir,
+        );
+        expect(result.status).toBe(0);
+        expect(existsSync(join(dir, '.env'))).toBe(false);
+        expect(String(result.stdout)).toContain('127.0.0.1:8787');
+    });
+
+    it('checks dependencies before creating .env when deployment runs', () => {
+        const dir = copyDeployProject();
+        const bin = fakeBin(fakeCommands({ docker: false }));
+        const result = runScript('install.sh', ['--yes', '--mode', 'loopback'], { PATH: pathWith(bin) }, dir);
+        expect(result.status).toBe(1);
+        expect(String(result.stderr)).toContain('Dependency check failed');
+        expect(existsSync(join(dir, '.env'))).toBe(false);
+    });
+});
+
+describe('package-macos.sh', () => {
+    it('prints usage for --help', () => {
+        const result = runScript('package-macos.sh', ['--help']);
+        expect(result.status).toBe(0);
+        expect(String(result.stdout)).toContain('--check');
+        expect(String(result.stdout)).toContain('--universal');
+        expect(String(result.stdout)).toContain('--api-origin');
+    });
+
+    it('rejects a non-macOS host before building', () => {
+        const bin = fakeBin(fakeMacCommands({ os: 'Linux', clt: false, rust: false, targets: [] }));
+        const result = runScript('package-macos.sh', ['--check'], { PATH: pathWith(bin) });
+        expect(result.status).toBe(1);
+        expect(String(result.stdout)).toContain('macOS is required');
+        expect(String(result.stderr)).toContain('Preflight failed');
+    });
+
+    it('passes the preflight with simulated macOS dependencies', () => {
+        const bin = fakeBin(fakeMacCommands());
+        const result = runScript('package-macos.sh', ['--check', '--api-origin', 'https://hrt.example.com'], {
+            PATH: pathWith(bin),
+        });
+        expect(result.status).toBe(0);
+        expect(String(result.stdout)).toContain('Xcode Command Line Tools');
+        expect(String(result.stdout)).toContain('Rust target aarch64-apple-darwin installed');
+        expect(String(result.stdout)).toContain('VITE_API_ORIGIN=https://hrt.example.com');
+        expect(String(result.stdout)).toContain('Preflight passed');
+    });
+
+    it('requires both Rust targets for --universal', () => {
+        const bin = fakeBin(fakeMacCommands({ targets: ['aarch64-apple-darwin'] }));
+        const result = runScript('package-macos.sh', ['--check', '--universal'], { PATH: pathWith(bin) });
+        expect(result.status).toBe(1);
+        expect(String(result.stdout)).toContain('missing Rust target(s): x86_64-apple-darwin');
+        expect(String(result.stdout)).toContain('rustup target add x86_64-apple-darwin');
+    });
+
+    it('lists all missing dependencies in one preflight pass', () => {
+        const bin = fakeBin(fakeMacCommands({ clt: false, nodeVersion: 'v20.0.0', rust: false }));
+        const result = runScript('package-macos.sh', ['--check'], { PATH: pathWith(bin) });
+        expect(result.status).toBe(1);
+        expect(String(result.stdout)).toContain('xcode-select --install');
+        expect(String(result.stdout)).toContain('older than v22.23.4');
+        expect(String(result.stdout)).toContain('rustup not found');
+    });
+
+    it('rejects a malformed API origin during the preflight', () => {
+        const bin = fakeBin(fakeMacCommands());
+        const result = runScript('package-macos.sh', ['--check', '--api-origin', 'https://hrt.example.com/api'], {
+            PATH: pathWith(bin),
+        });
+        expect(result.status).toBe(1);
+        expect(String(result.stdout)).toContain('invalid --api-origin');
     });
 });

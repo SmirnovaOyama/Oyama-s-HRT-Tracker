@@ -214,7 +214,12 @@ fails, stop and restore the backup; do not delete the data directory.
 ## Related pages
 
 - [Deployment](Deployment) — compare the paths
+- [Detailed bilingual VPS guide](../docs/DEPLOYMENT-VPS.md) ([简体中文](../docs/DEPLOYMENT-VPS.zh-CN.md)) — step-by-step host preparation, Docker and native deployments, backups, monitoring
+- [Clearnet public HTTPS service](../docs/DEPLOYMENT-CLEARNET.md) ([简体中文](../docs/DEPLOYMENT-CLEARNET.zh-CN.md))
+- [Tor onion service](../docs/DEPLOYMENT-TOR.md) ([简体中文](../docs/DEPLOYMENT-TOR.zh-CN.md))
+- [I2P server tunnel](../docs/DEPLOYMENT-I2P.md) ([简体中文](../docs/DEPLOYMENT-I2P.zh-CN.md))
 - [Deployment-Docker](Deployment-Docker) — supported container path
 - [Deployment-Cloudflare](Deployment-Cloudflare) — edge path
+- [Packaging](Packaging) — desktop and mobile builds
 - [Security](Security) — hardening and reporting
 - [Dependencies](Dependencies) — runtime and build requirements

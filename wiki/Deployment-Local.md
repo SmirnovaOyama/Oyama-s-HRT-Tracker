@@ -17,7 +17,8 @@ interface; open `:8787` to use the built app served by the Worker itself.
 
 - Node.js 22.23.4+ and npm.
 - For the desktop app: a Rust toolchain and the Tauri 2 system dependencies for
-  your platform.
+  your platform. Each platform's full dependency list and build commands are in
+  [`docs/PACKAGING.md`](../docs/PACKAGING.md) ([简体中文](../docs/PACKAGING.zh-CN.md)).
 - Optional: Docker, if you want to run the container locally.
 
 ## Frontend only
@@ -87,7 +88,13 @@ The desktop shell loads the built app. Point it at a server with
 VITE_API_ORIGIN=https://hrt.example.com npm run tauri:dev
 ```
 
-For a release build, use `npm run tauri:build`. Tauri 2 is pinned through
+For a release build, use `npm run tauri:build`. On macOS, `./package-macos.sh`
+checks Xcode Command Line Tools, Node.js 22.23.4+, Rust, and the required Rust
+targets before installing dependencies or building a DMG; see
+[Packaging](Packaging) and [`docs/PACKAGING.md`](../docs/PACKAGING.md).
+`VITE_API_ORIGIN` must be a bare HTTP(S) origin (no path, query, credentials, or
+fragment); the desktop scripts add it to the Tauri `connect-src` CSP for both
+development and release builds. Tauri 2 is pinned through
 `src-tauri/Cargo.lock`; update it as a reviewed dependency change.
 
 ## Tests and checks

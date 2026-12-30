@@ -94,10 +94,15 @@ backend together.
 ### Docker
 
 To run the complete app the way self-hosters do, follow the Docker section of
-the [README](../README.md#docker). To test your own changes in a container,
-build the image from your checkout:
+the [README](../README.md#docker) or the deployment quick start in
+[docs/DEPLOYMENT.md](../docs/DEPLOYMENT.md)
+([简体中文](../docs/DEPLOYMENT.zh-CN.md)); `./install.sh --check` runs the
+read-only preflight first. To test your own changes in a container, build the
+image from your checkout:
 
-如果想像自托管用户那样运行完整应用，请参考 [README](../README.md#docker) 中的 Docker 一节。
+如果想像自托管用户那样运行完整应用，请参考 [README](../README.md#docker) 中的 Docker 一节，
+或阅读 [docs/DEPLOYMENT.zh-CN.md](../docs/DEPLOYMENT.zh-CN.md) 的部署快速开始
+（[English](../docs/DEPLOYMENT.md)）；`./install.sh --check` 会先执行只读预检。
 若要在容器中测试您自己的修改，请从本地代码构建镜像：
 
 ```bash
@@ -110,10 +115,17 @@ docker run --rm -p 127.0.0.1:8787:8787 --env-file .env -v "$(pwd)/data:/data" hr
 
 The desktop app is a [Tauri 2](https://tauri.app/start/) shell around the
 same web build. It needs a Rust toolchain and the Tauri system dependencies for
-your platform. Then:
+your platform. See [docs/PACKAGING.md](../docs/PACKAGING.md)
+([简体中文](../docs/PACKAGING.zh-CN.md)) for each platform's dependency list,
+package commands, and output paths. On macOS, `./package-macos.sh --check`
+performs a read-only preflight (macOS, Xcode CLT, Node.js 22.23.4+, Rust, and
+Rust targets) before building a DMG. For development:
 
 桌面应用是基于同一份网页构建的 [Tauri 2](https://tauri.app/start/) 外壳，需要安装
-Rust 工具链以及对应平台的 Tauri 系统依赖，然后运行：
+Rust 工具链以及对应平台的 Tauri 系统依赖。各平台的依赖、打包命令与输出路径见
+[docs/PACKAGING.zh-CN.md](../docs/PACKAGING.zh-CN.md)
+（[English](../docs/PACKAGING.md)）。在 macOS 上，`./package-macos.sh --check`
+会先只读检查 macOS、Xcode CLT、Node.js 22.23.4+、Rust 与 Rust 目标，再构建 DMG。开发时运行：
 
 ```bash
 npm run tauri:dev

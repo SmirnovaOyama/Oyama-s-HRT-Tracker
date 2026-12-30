@@ -34,23 +34,26 @@ for operators who need a native service and accept the extra maintenance.
 
 ## Preflight and one-command Docker
 
-Two scripts in the repository root keep the first deploy short:
+The repository root helpers keep the first deploy short:
 
 ```bash
+./install.sh --check     # read-only Docker preflight (forwards to Dependency-Detection.sh --docker)
+./install.sh             # preflight, then asks: loopback, domain, or LAN
 ./scripts/Dependency-Detection.sh --vps     # read-only native-host checks
-./scripts/Dependency-Detection.sh --docker  # read-only Docker checks
 ./scripts/Dependency-Detection.sh --json    # machine-readable result for automation
 ```
 
-The checker never installs packages, uses sudo, or writes files. It reports
-`ok`, `warn`, and `fail` items and exits non-zero when a required check fails.
-It also reads `package.json`: an app version older than 1.5.2 is a failure, and
-a checkout that is not a release tag gets a warning so a production host does
-not accidentally deploy `main`. Use `--port N` when the host port is not 8787.
+`./install.sh --check` is equivalent to `./scripts/Dependency-Detection.sh --docker`
+and accepts the checker flags such as `--port N` and `--json`. The checker never
+installs packages, uses sudo, or writes files. It reports `ok`, `warn`, and
+`fail` items and exits non-zero when a required check fails. It also reads
+`package.json`: an app version older than 1.5.2 is a failure, and a checkout
+that is not a release tag gets a warning so a production host does not
+accidentally deploy `main`. Use `--port N` when the host port is not 8787.
 
-For Docker, `./scripts/docker-install.sh` runs the checker, creates or validates `.env`,
-generates `JWT_SECRET` without printing it, prepares `./data` for uid 1000,
-starts `docker compose -p oyama-hrt up -d --build`, and waits for
+For Docker, `./install.sh` forwards to `scripts/docker-install.sh`, which runs the checker **before** writing `.env`,
+generating `JWT_SECRET` without printing it, preparing `./data` for uid 1000,
+starting `docker compose -p oyama-hrt up -d --build`, and waiting for
 `/api/transparency`. It refuses to rotate an existing weak secret or take over a
 container owned by another Compose project.
 
@@ -62,8 +65,9 @@ container owned by another Compose project.
 - `--mode lan --port 18787` publishes `0.0.0.0:18787` without TLS. Use it only
   on a trusted network and never expose it to the internet.
 
-Use `--dry-run` to preview the plan, and `--yes` for an unattended run with
-defaults. The script assumes Docker Engine and Compose v2 are already installed.
+Use `./install.sh --dry-run` to preview the plan, and `--yes` for an unattended
+run with defaults. The script assumes Docker Engine and Compose v2 are already
+installed and does not install Docker itself.
 
 ## Requirements
 
@@ -72,7 +76,7 @@ defaults. The script assumes Docker Engine and Compose v2 are already installed.
   a domain if you do not want a `workers.dev` address.
 - **Docker:** Git, Docker Engine, Docker Compose v2. The image is built from
   source; the published GHCR image is private for now. Run
-  `./scripts/Dependency-Detection.sh --docker` first.
+  `./install.sh --check` first.
 - **VPS native:** Node.js 22.23.4+, npm, a build toolchain for native modules, a
   reverse proxy (Caddy or nginx), and systemd. Run
   `./scripts/Dependency-Detection.sh --vps` first. Rust is only needed for the desktop
@@ -143,8 +147,8 @@ session metadata, so protect the database and the host.
 - [ ] If `hrt://` is enabled: certificate, key, and service token are mode 600,
       the raw port is published only where clients need it, and the service
       token is long and random.
-- [ ] `./scripts/Dependency-Detection.sh --docker` passes (or every required issue is
-      understood) before the first deploy.
+- [ ] `./install.sh --check` passes (or every required issue is understood)
+      before the first deploy.
 - [ ] `./data` is owned by uid 1000, backed up with the container stopped, and
       readable only by the operator.
 - [ ] The app is not exposed directly to the internet; a TLS proxy or a Tor/I2P
@@ -159,7 +163,7 @@ See [Security](Security) for the reasoning and for vulnerability reporting.
 1. Read the release notes and `docs/CHANGELOG.md`.
 2. Back up the data directory, or D1 and R2.
 3. Check out the new release tag; do not merge `main`.
-4. Rebuild and restart. For Docker, `./scripts/docker-install.sh` is idempotent and
+4. Rebuild and restart. For Docker, `./install.sh` is idempotent and
    handles the rebuild; it keeps `./data` and only recreates the container when
    `.env` changed. The container reconciles old volumes and applies migrations
    on start. Cloudflare and VPS-native need the migration command for the new
@@ -169,12 +173,23 @@ See [Security](Security) for the reasoning and for vulnerability reporting.
 If a migration fails, stop and restore the backup. Do not delete the database to
 "start clean" on a real instance.
 
+## Public and anonymity-network guides
+
+Bilingual step-by-step guides in the repository cover the common ways to expose a
+server publicly:
+
+- [Clearnet public HTTPS service](../docs/DEPLOYMENT-CLEARNET.md) ([简体中文](../docs/DEPLOYMENT-CLEARNET.zh-CN.md))
+- [Detailed VPS deployment](../docs/DEPLOYMENT-VPS.md) ([简体中文](../docs/DEPLOYMENT-VPS.zh-CN.md))
+- [Tor onion service](../docs/DEPLOYMENT-TOR.md) ([简体中文](../docs/DEPLOYMENT-TOR.zh-CN.md))
+- [I2P server tunnel](../docs/DEPLOYMENT-I2P.md) ([简体中文](../docs/DEPLOYMENT-I2P.zh-CN.md))
+
 ## Related pages
 
 - [Deployment-Cloudflare](Deployment-Cloudflare)
 - [Deployment-Docker](Deployment-Docker)
 - [Deployment-VPS](Deployment-VPS)
 - [Deployment-Local](Deployment-Local)
+- [Packaging](Packaging) — desktop and mobile builds
 - [Local-Tool](Local-Tool) — loopback-only personal instance
 - [Security](Security)
 - [Dependencies](Dependencies)
