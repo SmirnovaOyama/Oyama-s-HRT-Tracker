@@ -12,30 +12,31 @@ bucket.
 
 ## Quick start
 
-You need Git, Docker, and Docker Compose v2. The repository scripts can do the
-first deploy:
+You need Git, Docker, and Docker Compose v2. The repository root installer can
+do the first deploy and checks the environment before writing anything:
 
 ```bash
-git clone --branch v1.6.0 --depth 1 \
-  https://github.com/xunxunProjects/Oyama-s-HRT-Tracker.git
+git clone --depth 1 https://github.com/SmirnovaOyama/Oyama-s-HRT-Tracker.git
 cd Oyama-s-HRT-Tracker
-./scripts/Dependency-Detection.sh --docker   # read-only preflight
-./scripts/docker-install.sh                  # asks: loopback, domain, or LAN
+./install.sh --check   # read-only preflight (scripts/Dependency-Detection.sh --docker)
+./install.sh           # checks first, then asks: loopback, domain, or LAN
 ```
 
 The Docker preflight checks the app version in `package.json`, the release tag,
 Docker, Compose, the daemon, `.env`, `./data`, and the port. It does not require
-Node.js on the host; the app and its build run inside the image. `scripts/docker-install.sh` creates `.env` with a generated
-`JWT_SECRET` (mode 600), prepares `./data` for uid 1000, starts the stack, and
-waits for `/api/transparency`. It never prints the secret and does not install
-Docker itself. For unattended loopback installs use
-`./scripts/docker-install.sh --yes --mode loopback`; `--dry-run` previews the plan.
+Node.js on the host; the app and its build run inside the image. `./install.sh`
+forwards to `scripts/docker-install.sh`, which runs the preflight before writing
+anything and then creates `.env` with a generated `JWT_SECRET` (mode 600),
+prepares `./data` for uid 1000, starts the stack, and waits for
+`/api/transparency`. It never prints the secret and does not install Docker
+itself. For unattended loopback installs use `./install.sh --yes --mode loopback`;
+`./install.sh --dry-run` previews the plan.
 
 For a public domain, keep the app on loopback and let an existing HTTPS proxy
 terminate TLS:
 
 ```bash
-./scripts/docker-install.sh --mode proxy --domain hrt.example.com --proxy caddy
+./install.sh --mode proxy --domain hrt.example.com --proxy caddy
 ```
 
 The script sets `PUBLIC_APP_ORIGIN` and `TRUSTED_IP_SOURCE` and prints a Caddy,
@@ -141,7 +142,7 @@ The container runs as uid 1000, so `./data` must be writable by uid 1000:
 - **Back up**: stop the container first, then copy `./data`. The folder holds
   accounts and sessions even though backups and share payloads are encrypted.
 - **Update**: check out the new release tag
-  (`git fetch --tags && git checkout <tag>`), then run `./scripts/docker-install.sh`
+  (`git fetch --tags && git checkout <tag>`), then run `./install.sh`
   (or `docker compose up -d --build`). Pending migrations run at startup and
   `./data` is kept.
 - **Change `.env`**: `docker compose up -d --force-recreate`.
@@ -161,7 +162,7 @@ this one, answer 503, so the container becomes `unhealthy`. Check
 ## Reverse proxy and HTTPS
 
 Compose publishes the port on loopback, so a reverse proxy on the same host is
-the normal setup. `./scripts/docker-install.sh --mode proxy --domain ... --proxy ...`
+the normal setup. `./install.sh --mode proxy --domain ... --proxy ...`
 sets the matching `PUBLIC_APP_ORIGIN` and `TRUSTED_IP_SOURCE` values and prints
 a starting-point snippet; finish and reload the proxy yourself.
 

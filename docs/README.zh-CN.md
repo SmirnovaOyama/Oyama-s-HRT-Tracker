@@ -26,8 +26,15 @@
 > [!IMPORTANT]
 > 托管网站 [hrt.mahiro.uk](https://hrt.mahiro.uk) 已停止服务，仅提供数据下载。
 
+# 快速开始
+
+- **用 Docker 部署：** 在仓库根目录运行 `./install.sh --check`（只读依赖预检），然后运行 `./install.sh`。详见 [docs/DEPLOYMENT.zh-CN.md](./DEPLOYMENT.zh-CN.md) 或 [English](./DEPLOYMENT.md)。
+- **公网或匿名网络对外部署：** 中英文详细指南涵盖[明网 HTTPS 服务](./DEPLOYMENT-CLEARNET.zh-CN.md)（[English](./DEPLOYMENT-CLEARNET.md)）、[VPS 部署](./DEPLOYMENT-VPS.zh-CN.md)（[English](./DEPLOYMENT-VPS.md)）、[Tor 洋葱服务](./DEPLOYMENT-TOR.zh-CN.md)（[English](./DEPLOYMENT-TOR.md)）和 [I2P](./DEPLOYMENT-I2P.zh-CN.md)（[English](./DEPLOYMENT-I2P.md)）。
+- **macOS 个人打包 DMG：** 在 Mac 上运行 `./package-macos.sh --check`，然后运行 `./package-macos.sh`（会先检查 Xcode CLT、Node、Rust 与 Rust 目标）。macOS、Windows MSI/EXE、Linux AppImage/deb/rpm 与 Android APK 的依赖与命令见 [docs/PACKAGING.zh-CN.md](./PACKAGING.zh-CN.md) 或 [English](./PACKAGING.md)。
+
 # 目录
 
+- [快速开始](#快速开始)
 - [介绍](#介绍)
 - [支持项目](#支持项目)
 - [功能](#功能)
@@ -40,6 +47,7 @@
   - [模型来源](#模型来源)
 - [命令行工具](#命令行工具)
 - [自行部署](#自行部署)
+- [打包桌面客户端](#打包桌面客户端)
 - [参与贡献](#参与贡献)
 - [给 AI 开发者](#给-ai-开发者)
 - [维护者](#维护者)
@@ -137,7 +145,7 @@
 
 # 自行部署
 
-本节记录 Docker 与 [Cloudflare](#cloudflare) 两种部署方式。
+本节记录 Docker 与 [Cloudflare](#cloudflare) 两种部署方式。简明部署指南见 [docs/DEPLOYMENT.zh-CN.md](./DEPLOYMENT.zh-CN.md)（[English](./DEPLOYMENT.md)），完整运维说明见 [wiki](../wiki/Deployment.md)。
 
 ## Docker
 
@@ -145,23 +153,16 @@ Docker 镜像会在本地运行完整应用，包括 Worker API、D1 数据库�
 数据直接保存在项目目录的 `./data` 中，容器重启不会丢失。镜像会在您的机器上从源码构建，
 需要先安装 Git 和带 Compose 的 Docker。
 
-最快的路径是使用仓库中的两个辅助脚本；它们不会安装 Docker 本身。
+最快的路径是使用仓库根目录的一键安装脚本；它会先检查环境，且不会安装 Docker 本身。
 
 ```bash
-git clone https://github.com/xunxunProjects/Oyama-s-HRT-Tracker.git
+git clone https://github.com/SmirnovaOyama/Oyama-s-HRT-Tracker.git
 cd Oyama-s-HRT-Tracker
-./scripts/Dependency-Detection.sh --docker   # 只读预检
-./scripts/docker-install.sh                  # 询问：本机回环、公网域名或局域网
+./install.sh --check     # 只读预检（等同于 Dependency-Detection.sh --docker）
+./install.sh             # 先检查环境，再询问：本机回环、公网域名或局域网
 ```
 
-`scripts/Dependency-Detection.sh --docker` 会检查应用版本与发布标签、Docker、Compose、
-守护进程、`.env`、`./data` 与端口；Docker 路径不需要在宿主机上安装 Node.js。应用版本
-低于 1.5.2 时检查失败，不是发布标签的检出会收到警告。`scripts/docker-install.sh` 会创建
-包含随机生成 `JWT_SECRET` 的 `.env`（权限 600）、为 uid 1000 准备 `./data`、启动 Compose
-并等待 `/api/transparency`。它从不打印密钥。对于公网域名，它会将应用保留在回环地址，并
-打印 Caddy、nginx、Cloudflare 或 Tailscale 配置供您完成设置；它不会修改您的反向代理。
-使用 `--dry-run` 查看计划，`--yes --mode loopback` 可无人值守完成回环安装，或使用
-`--mode lan --port 18787` 在可信局域网中不使用 TLS 运行。
+`./install.sh` 会转发到 `scripts/docker-install.sh`。在写入 `.env`、准备 `./data` 或启动容器之前，它会运行 `scripts/Dependency-Detection.sh --docker`，检查应用版本与发布标签、Docker、Compose、守护进程、`.env`、`./data` 与端口；Docker 路径不需要在宿主机上安装 Node.js。应用版本低于 1.5.2 时检查失败，不是发布标签的检出会收到警告。随后 `./install.sh` 会创建包含随机生成 `JWT_SECRET` 的 `.env`（权限 600）、为 uid 1000 准备 `./data`、启动 Compose 并等待 `/api/transparency`。它从不打印密钥。对于公网域名，它会将应用保留在回环地址，并打印 Caddy、nginx、Cloudflare 或 Tailscale 配置供您完成设置；它不会修改您的反向代理。使用 `--dry-run` 查看计划，`--yes --mode loopback` 可无人值守完成回环安装，或使用 `--mode lan --port 18787` 在可信局域网中不使用 TLS 运行。
 
 如果更喜欢手动操作：
 
@@ -176,7 +177,7 @@ docker compose up -d --build
 
 然后访问 <http://localhost:8787>。端口只发布在 `127.0.0.1` 上，默认局域网内无法
 访问。除非前端已有反向代理，或您确实需要，否则请保持这样，或在 `.env` 中刻意设置
-`HRT_BIND_HOST=0.0.0.0`（或使用 `./scripts/docker-install.sh --mode lan`）。局域网
+`HRT_BIND_HOST=0.0.0.0`（或使用 `./install.sh --mode lan`）。局域网
 模式没有 TLS，绝不要直接暴露到公网。
 
 第一次构建需要几分钟。以后更新时，拉取新代码并重新构建即可，`./data` 中的数据会保留：
@@ -195,7 +196,7 @@ docker compose up -d --build
 ### 关于 http 与 https
 
 在其他设备上通过普通 http 访问（例如 `http://192.168.1.5:8787`）时，请在 `.env`
-中设置 `HRT_BIND_HOST=0.0.0.0`，或运行 `./scripts/docker-install.sh --mode lan --port 18787`，
+中设置 `HRT_BIND_HOST=0.0.0.0`，或运行 `./install.sh --mode lan --port 18787`，
 或在前端配置反向代理。通过普通 http 访问时，备份、导出和分享链接依然是端到端加密的。
 不过浏览器只在 https（或 `localhost`）下开放少数功能：安装为应用、离线打开应用外壳与
 已经访问过的页面、通行密钥登录。需要这些功能时，可以在容器前面加一个 https 反向代理，例如
@@ -343,6 +344,16 @@ Cloudflare 生产数据库或存储桶。
 1. **保留原始算法的鸣谢信息**：在显眼位置添加指向 [HRT-Recorder-PKcomponent-Test](https://github.com/LaoZhong-Mihari/HRT-Recorder-PKcomponent-Test) 仓库的链接。
 
 2. **遵守许可协议**：确保您遵循原始算法代码所适用的全部许可条款。
+
+# 打包桌面客户端
+
+桌面客户端是基于同一份网页构建的 [Tauri 2](https://tauri.app/) 外壳。各目标平台的完整依赖、命令、签名说明与故障排查见 [docs/PACKAGING.zh-CN.md](./PACKAGING.zh-CN.md)（[English](./PACKAGING.md)）。
+
+- **macOS DMG：** 在 Mac 上运行 `./package-macos.sh --check`，然后运行 `./package-macos.sh --api-origin https://your.server`。脚本会在安装依赖或构建之前检查 macOS、Xcode Command Line Tools、Node.js 22.23.4+、Rust 与所需 Rust 目标。输出：`src-tauri/target/<target>/release/bundle/dmg/*.dmg`。加 `--universal` 可生成 Apple 芯片 + Intel 通用 DMG；不传 `--api-origin` 则为本地优先构建。
+- **Windows MSI / NSIS `.exe`：** 在 Windows 上用 Visual Studio Build Tools（使用 C++ 的桌面开发，MSVC + Windows SDK）、WebView2 Runtime、Rust MSVC 与 Node.js 22 构建。`npm run tauri:build` 会在 `src-tauri/target/release/bundle/msi/` 生成 MSI；加 `-- --bundles nsis` 生成 `src-tauri/target/release/bundle/nsis/*.exe`。
+- **Linux AppImage / deb / rpm：** 按打包指南安装 WebKitGTK 4.1 与对应发行版的构建工具（含 Debian/Ubuntu、Fedora、Arch 命令），然后运行 `npm run tauri:build -- --bundles appimage`（或 `appimage,deb,rpm`）。输出位于 `src-tauri/target/release/bundle/`。
+- **Android APK：** 仓库尚未配置（没有 `src-tauri/gen/android`）。打包指南列出 JDK 17、Android SDK/NDK 与 Rust 目标步骤，以及 PWA 与 Trusted Web Activity 替代方案。
+- **发布 CI：** `.github/workflows/release.yml` 在版本标签上构建 macOS 通用 DMG 与 Windows MSI。它要求仓库变量 `VITE_API_ORIGIN`，配置可选 `APPLE_*` Secrets 后会为 macOS 签名并公证；没有 Linux 或 Android 发布任务。
 
 # 参与贡献
 

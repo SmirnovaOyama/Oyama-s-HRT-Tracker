@@ -26,8 +26,15 @@
 > [!IMPORTANT]
 > The hosted site, [hrt.mahiro.uk](https://hrt.mahiro.uk), is no longer available and only offers a download of your data.
 
+# Quick start
+
+- **Deploy with Docker:** run `./install.sh --check` (read-only dependency preflight), then `./install.sh` from the repository root. See [docs/DEPLOYMENT.md](./docs/DEPLOYMENT.md) or [简体中文](./docs/DEPLOYMENT.zh-CN.md).
+- **Expose the service publicly or anonymously:** detailed English/Chinese guides cover [clearnet HTTPS](./docs/DEPLOYMENT-CLEARNET.md) ([中文](./docs/DEPLOYMENT-CLEARNET.zh-CN.md)), [VPS deployment](./docs/DEPLOYMENT-VPS.md) ([中文](./docs/DEPLOYMENT-VPS.zh-CN.md)), [Tor onion services](./docs/DEPLOYMENT-TOR.md) ([中文](./docs/DEPLOYMENT-TOR.zh-CN.md)), and [I2P](./docs/DEPLOYMENT-I2P.md) ([中文](./docs/DEPLOYMENT-I2P.zh-CN.md)).
+- **Build a macOS DMG for personal use:** on a Mac, run `./package-macos.sh --check`, then `./package-macos.sh` (checks Xcode CLT, Node, Rust and Rust targets first). See [docs/PACKAGING.md](./docs/PACKAGING.md) or [简体中文](./docs/PACKAGING.zh-CN.md) for macOS, Windows MSI/EXE, Linux AppImage/deb/rpm, and Android APK dependencies and commands.
+
 # Table of Contents
 
+- [Quick start](#quick-start)
 - [Introduction](#introduction)
 - [Support the project](#support-the-project)
 - [Features](#features)
@@ -40,6 +47,7 @@
   - [Where the model comes from](#where-the-model-comes-from)
 - [Command-line tools](#command-line-tools)
 - [Self-hosting](#self-hosting)
+- [Packaging desktop apps](#packaging-desktop-apps)
 - [Contributing](#contributing)
 - [For AI contributors](#for-ai-contributors)
 - [Maintainers](#maintainers)
@@ -138,7 +146,7 @@ The CLI is experimental; the website does not depend on it and never handles Ope
 
 # Self-hosting
 
-This section documents the Docker and [Cloudflare](#cloudflare) setups.
+This section documents the Docker and [Cloudflare](#cloudflare) setups. The short guide is [docs/DEPLOYMENT.md](./docs/DEPLOYMENT.md) ([简体中文](./docs/DEPLOYMENT.zh-CN.md)); full operator notes are in the [wiki](wiki/Deployment.md).
 
 ## Docker
 
@@ -147,27 +155,28 @@ database, and R2-compatible avatar storage. Data is kept in the project's `./dat
 directory and survives container restarts. The image is built from source on
 your machine, so you need Git and Docker with Compose.
 
-The fastest path is the two helper scripts in the repository root. They do not
-install Docker itself.
+The fastest path is the one-command installer in the repository root. It checks
+the environment first and does not install Docker itself.
 
 ```bash
-git clone https://github.com/xunxunProjects/Oyama-s-HRT-Tracker.git
+git clone https://github.com/SmirnovaOyama/Oyama-s-HRT-Tracker.git
 cd Oyama-s-HRT-Tracker
-./scripts/Dependency-Detection.sh --docker   # read-only preflight
-./scripts/docker-install.sh                  # asks: loopback, public domain, or LAN
+./install.sh --check     # read-only preflight (same as Dependency-Detection.sh --docker)
+./install.sh             # checks, then asks: loopback, public domain, or LAN
 ```
 
-`scripts/Dependency-Detection.sh --docker` checks the app version and release tag,
-Docker, Compose, the daemon, `.env`, `./data`, and the port; the Docker path does
-not need Node.js on the host. An app version older than 1.5.2 fails the check,
-and a checkout that is not a release tag gets a warning.
-`scripts/docker-install.sh` creates `.env` with a generated `JWT_SECRET` (mode 600),
-prepares `./data` for uid 1000, starts the Compose stack, and waits for
-`/api/transparency`. It never prints the secret. For a public domain it keeps
-the app on loopback and prints a Caddy, nginx, Cloudflare, or Tailscale
-configuration to finish; it does not edit your proxy. Use `--dry-run` to see
-the plan, `--yes --mode loopback` for an unattended loopback install, or
-`--mode lan --port 18787` for a trusted LAN without TLS.
+`./install.sh` forwards to `scripts/docker-install.sh`. Before it writes `.env`,
+prepares `./data`, or starts a container, it runs `scripts/Dependency-Detection.sh --docker`,
+which checks the app version and release tag, Docker, Compose, the daemon, `.env`,
+`./data`, and the port; the Docker path does not need Node.js on the host. An app
+version older than 1.5.2 fails the check, and a checkout that is not a release
+tag gets a warning. `./install.sh` then creates `.env` with a generated
+`JWT_SECRET` (mode 600), prepares `./data` for uid 1000, starts the Compose
+stack, and waits for `/api/transparency`. It never prints the secret. For a
+public domain it keeps the app on loopback and prints a Caddy, nginx, Cloudflare,
+or Tailscale configuration to finish; it does not edit your proxy. Use
+`--dry-run` to see the plan, `--yes --mode loopback` for an unattended loopback
+install, or `--mode lan --port 18787` for a trusted LAN without TLS.
 
 If you prefer the manual path:
 
@@ -183,7 +192,7 @@ docker compose up -d --build
 Then open <http://localhost:8787>. The port is published on `127.0.0.1` only,
 so the app is not reachable from the LAN by default. Keep it that way unless a
 reverse proxy sits in front, or deliberately set `HRT_BIND_HOST=0.0.0.0` in
-`.env` (or use `./scripts/docker-install.sh --mode lan`). LAN mode has no TLS; never
+`.env` (or use `./install.sh --mode lan`). LAN mode has no TLS; never
 expose it directly to the internet.
 
 The first build takes a few minutes. To update later, pull the new code and
@@ -206,7 +215,7 @@ is described under [Privacy](docs/PRIVACY.md#dose-reminders).
 
 To open the app over plain http from another device (for example
 `http://192.168.1.5:8787`), set `HRT_BIND_HOST=0.0.0.0` in `.env` or run
-`./scripts/docker-install.sh --mode lan --port 18787`, or put the container behind a
+`./install.sh --mode lan --port 18787`, or put the container behind a
 reverse proxy first. Backups, exports and share links stay end-to-end encrypted
 over plain http too. Browsers do hold back a few features until the page is
 served over https (or opened as `localhost`): installing it as an app, offline
@@ -374,6 +383,16 @@ If you deploy this app publicly, please:
 1. **Keep the original algorithm credits**: Visibly link back to the [HRT-Recorder-PKcomponent-Test](https://github.com/LaoZhong-Mihari/HRT-Recorder-PKcomponent-Test) repository.
 
 2. **Respect the license**: Ensure you follow any licensing terms associated with the original algorithm code.
+
+# Packaging desktop apps
+
+Desktop builds are [Tauri 2](https://tauri.app/) shells around the same web build. Full dependency lists, commands, signing notes, and troubleshooting for every target are in [docs/PACKAGING.md](./docs/PACKAGING.md) ([简体中文](./docs/PACKAGING.zh-CN.md)).
+
+- **macOS DMG:** on a Mac, run `./package-macos.sh --check`, then `./package-macos.sh --api-origin https://your.server`. The script checks macOS, Xcode Command Line Tools, Node.js 22.23.4+, Rust, and the required Rust target(s) before installing or building. Output: `src-tauri/target/<target>/release/bundle/dmg/*.dmg`. Use `--universal` for an Apple silicon + Intel DMG, or omit `--api-origin` for a local-first build.
+- **Windows MSI / NSIS `.exe`:** build on Windows with Visual Studio Build Tools (Desktop development with C++, MSVC + Windows SDK), WebView2 Runtime, Rust MSVC, and Node.js 22. `npm run tauri:build` produces an MSI under `src-tauri/target/release/bundle/msi/`; add `-- --bundles nsis` for `src-tauri/target/release/bundle/nsis/*.exe`.
+- **Linux AppImage / deb / rpm:** install WebKitGTK 4.1 and your distro's build tools (see the packaging guide for Debian/Ubuntu, Fedora, and Arch commands), then run `npm run tauri:build -- --bundles appimage` (or `appimage,deb,rpm`). Outputs are under `src-tauri/target/release/bundle/`.
+- **Android APK:** not configured in this repository yet (no `src-tauri/gen/android`). The packaging guide lists the JDK 17, Android SDK/NDK, and Rust target steps, plus PWA and Trusted Web Activity alternatives.
+- **Release CI:** `.github/workflows/release.yml` builds the macOS universal DMG and Windows MSI for version tags. It requires the `VITE_API_ORIGIN` repository variable and signs/notarizes macOS when the optional `APPLE_*` secrets are present; there are no Linux or Android release jobs.
 
 # Contributing
 

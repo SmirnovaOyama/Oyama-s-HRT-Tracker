@@ -7,6 +7,7 @@
   - [Docker / Compose](Deployment-Docker)
   - [VPS, native Node](Deployment-VPS)
   - [Local development](Deployment-Local)
+  - [Packaging desktop apps](Packaging)
 - [Run it locally](Local-Tool)
 - [Developers](Developers)
 - [Security researchers](Security-Researchers)
