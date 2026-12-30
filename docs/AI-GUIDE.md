@@ -18,7 +18,7 @@
 
 1. This file: repository shape, module boundaries, invariants, and the checks
    CI runs.
-2. [`README.md`](../README.md): what the product does.
+2. [`README.md`](../README.md): what the product does and how it is deployed.
 3. [`CONTRIBUTING.md`](../.github/CONTRIBUTING.md): human contribution rules, local
    setup, translations, and releases.
 4. The document for the area you are touching:
@@ -31,7 +31,7 @@
 | Share links and backups                 | [`docs/backup-schema-audit/BACKUP_TEST_VECTORS.md`](./backup-schema-audit/BACKUP_TEST_VECTORS.md)                        |
 | F2F cohorts or the raw `hrt/1` protocol | [`docs/hrt-protocol/F2F_SERVICE.md`](./hrt-protocol/F2F_SERVICE.md), [`hrt-server/README.md`](../hrt-server/README.md)   |
 | UI, styling, motion                     | [`design/system/README.md`](../design/system/README.md), [`src/styles/oyama-tokens.css`](../src/styles/oyama-tokens.css) |
-| Deployment, versions, wiki              | [`wiki/Deployment-Local.md`](../wiki/Deployment-Local.md)                                                                |
+| Deployment, versions, wiki              | [`wiki/Deployment.md`](../wiki/Deployment.md), [`wiki/Deployment-Docker.md`](../wiki/Deployment-Docker.md)               |
 | Security reports                        | [`wiki/Security-Reporting.md`](../wiki/Security-Reporting.md)                                                            |
 
 `CONTRIBUTING.md` and the wiki are useful, but they are summaries. The source
@@ -592,7 +592,7 @@ This overrides a tool's default attribution. See `wiki/AI-Contributors.md`.
 
 | Document                                                                                          | Use it for                                                           |
 | ------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| [`README.md`](../README.md)                                                                       | Product features.                                                    |
+| [`README.md`](../README.md)                                                                       | Product features, self-hosting, Cloudflare, Docker.                  |
 | [`README.zh-CN.md`](./README.zh-CN.md)                                                            | Chinese product documentation.                                       |
 | [`CONTRIBUTING.md`](../.github/CONTRIBUTING.md)                                                   | Local setup, codebase map, translations, releases.                   |
 | [`Algorithm Explanation.md`](./Algorithm%20Explanation.md)                                        | Model equations, compartments, parameter sources.                    |
@@ -601,6 +601,9 @@ This overrides a tool's default attribution. See `wiki/AI-Contributors.md`.
 | [`wiki/Architecture.md`](../wiki/Architecture.md)                                                 | Components, request flow, trust boundaries.                          |
 | [`wiki/Security.md`](../wiki/Security.md)                                                         | Operational security and deployment consequences.                    |
 | [`wiki/Security-Reporting.md`](../wiki/Security-Reporting.md)                                     | Report templates for low/medium/high/RCE/info-leak findings.         |
+| [`wiki/Deployment.md`](../wiki/Deployment.md)                                                     | Deployment comparison and version/tag checks.                        |
+| [`wiki/Deployment-Docker.md`](../wiki/Deployment-Docker.md)                                       | Docker install and operations.                                       |
+| [`wiki/Deployment-VPS.md`](../wiki/Deployment-VPS.md)                                             | VPS and reverse-proxy setup.                                         |
 | [`wiki/Recent-Updates.md`](../wiki/Recent-Updates.md)                                             | Last 40 merged pull requests and security-relevant changes.          |
 | [`wiki/AI-Contributors.md`](../wiki/AI-Contributors.md)                                           | Short contributor and commit checklist.                              |
 | [`docs/superpowers/2026-11-27-1.6-rc1-audit.md`](./superpowers/2026-11-27-1.6-rc1-audit.md)       | Actionable 1.6-rc1 audit findings, severity, and fix windows.        |

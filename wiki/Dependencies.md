@@ -66,7 +66,8 @@ reviewed dependency changes, not automatic major bumps.
   GitHub Actions uses `node-version: 22`, which resolves to the latest 22.x
   release. Do not use an older Node 22 patch locally or in deployment.
 - **nginx is not bundled.** If an operator puts nginx in front, use 1.30.6+ or
-  1.31.7+ for the October 2026 advisories.
+  1.31.7+ for the October 2026 advisories; see
+  [Deployment-VPS](Deployment-VPS#tls-reverse-proxy).
 - **`npm audit --omit=dev` is clean.** Development-only audit findings are
   still fixed promptly; `vitest` is kept at 4.1.12 or later.
 - **Rust lockfile audited.** The dependency-audit workflow runs

@@ -168,4 +168,5 @@ The latest release is `v1.6.0` (2026-12-07). Production deployments use that
 tag, not `main`; `main` may carry unreleased post-1.6.0 changes. A release is
 built from a tag, checked by CI, and published; unreleased commits may contain
 incomplete features. See
+[Deployment](Deployment) for the three supported deployment paths and
 [AI-Contributors](AI-Contributors) for the commit checklist.

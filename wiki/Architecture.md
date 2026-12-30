@@ -133,10 +133,12 @@ operational consequences.
 - **Raw transport:** `hrt-server/`, ALPN `hrt/1`, four-byte big-endian length
   plus JSON frames.
 - **CLI:** `tools/` (see the Tools wiki).
+- **Deployments:** [Deployment](Deployment) compares Cloudflare, Docker, VPS,
+  and local development.
 
 ## Canonical sources
 
-- `README.md` — user-facing feature overview.
+- `README.md` — user-facing feature and self-hosting overview.
 - `src/server/worker.ts` — Worker entry, middleware, auth gate, rate limits, and dispatch.
 - `src/server/routes/` — concrete `/api/*` route handlers.
 - `src/app/` — signed-in shell composition.
